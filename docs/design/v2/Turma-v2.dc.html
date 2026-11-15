@@ -23,7 +23,7 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
       <span style="width: 48px; height: 48px; border-radius: 16px; background: #FF7A2F; color: #0B0D10; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center">VQ</span>
       <div style="flex: 1">
         <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.05; text-transform: uppercase">Vôlei de Quinta</h1>
-        <p style="margin: 2px 0 0; font-size: 12px; color: #A1A7B3">22 membros · 9 mensalistas · você é admin</p>
+        <p style="margin: 2px 0 0; font-size: 12px; color: #A1A7B3">22 membros · 9 fixos · você é admin</p>
       </div>
       <button aria-label="Configurações da turma" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; justify-content: center">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
@@ -35,7 +35,7 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
       <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">ONDE</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">Ginásio [LOCAL]</p></div>
       <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">LISTA ABRE</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">48 h antes (ter 19:30)</p></div>
       <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">VAGAS</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">18 + espera automática</p></div>
-      <p style="grid-column: 1 / -1; margin: 0; font-size: 12px; color: #A1A7B3">Mensalistas têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.</p>
+      <p style="grid-column: 1 / -1; margin: 0; font-size: 12px; color: #A1A7B3">Membros fixos têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.</p>
     </section>
 
     <section style="background: #15181D; border: 1px solid #262B33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
@@ -63,7 +63,7 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 6px">
         <sc-for list="{{going}}" as="p" hint-placeholder-count="14">
-          <button onClick="{{p.drop}}" aria-label="{{p.aria}}" class="{{p.cls}}" style="{{p.style}}">{{p.name}}<sc-if value="{{p.monthly}}" hint-placeholder-val="{{ false }}"><span style="font-size: 9px; font-weight: 800; color: #FFC24B">M</span></sc-if></button>
+          <button onClick="{{p.drop}}" aria-label="{{p.aria}}" class="{{p.cls}}" style="{{p.style}}">{{p.name}}<sc-if value="{{p.monthly}}" hint-placeholder-val="{{ false }}"><span style="font-size: 9px; font-weight: 800; color: #FFC24B">F</span></sc-if></button>
         </sc-for>
       </div>
       <h2 style="margin: 4px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">LISTA DE ESPERA · SOBE SOZINHA QUANDO ABRE VAGA</h2>

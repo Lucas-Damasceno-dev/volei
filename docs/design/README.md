@@ -15,4 +15,6 @@ fontes Barlow Condensed (display/números) + Inter (texto).
 10. `Turma-v2` — turma recorrente (lista abre sozinha, vagas, espera com promoção automática, datas canceláveis)
 11. `Escolha-v2` — montar times: sorteio ao vivo com código verificável / capitães (levantadores) escolhem em cobra com timer
 
+12. `Feedback-v2` — bugs, ideias, elogios com texto, imagem e áudio; "Meus envios" com status (acesso: avatar no Início ou sacudir o celular)
+
 Navegação: a aba "Pelada" virou **Turma** (Turma → Montar times → Fila → Jogo).

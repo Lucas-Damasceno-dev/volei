@@ -60,15 +60,23 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 **Escolhido:**
 - **Turma recorrente**: grupo com admin(s); pelada recorrente (ex.: toda quinta 19h30, local, nº de vagas) que gera cada data
   sozinha e **abre a lista X horas antes**; datas podem ser canceladas (feriado/chuva); presença com **vagas + lista de espera
-  com promoção automática**; mensalistas com prioridade até um prazo configurável.
+  com promoção automática**; membros **fixos** com prioridade até um prazo configurável.
 - **Sorteio transparente**: sorteio animado ao vivo + **código do sorteio** (seed) visível — quem tiver o código e a lista refaz e chega ao mesmo resultado.
 - **Capitães escolhem**: modo alternativo ao sorteio. Capitães = **levantadores** por padrão (ou escolhidos à mão);
   ordem em **cobra** (A, B, B, A, A, B…) para compensar quem escolhe primeiro; **timer por escolha** com escolha automática
   (melhor nota disponível) se estourar; barra de equilíbrio atualizando a cada escolha.
 - Já aprovados antes: cards para WhatsApp, MVP, ranking da temporada, conquistas, química de duplas.
-- **Rateio com Pix**: aguardando decisão (ver explicação na conversa de 15/11).
+- **Sem dinheiro no app** (decisão): nada de rateio, Pix, mensalidade ou caixa.
 
-**Backlog (não escolhido agora):** check-in por QR, índice de "furão", caixa da turma, resenha semanal, avaliação entre pares, mural.
+**Backlog (não escolhido agora):** check-in por QR, índice de "furão", resenha semanal, avaliação entre pares, mural.
+
+## Feedback (bugs, sugestões, elogios)
+- Acesso: **Perfil → Ajuda e feedback** e **sacudir o celular** em qualquer tela (abre já com a captura da tela atual).
+- Tipo: bug · sugestão · elogio · outro. Conteúdo: **texto**, **imagens** (captura automática + galeria, até 3) e **áudio** (gravar, ouvir, regravar; até 2 min).
+- Contexto opcional (o usuário vê e pode desligar): versão do app, modelo/Android, tela de origem, últimos eventos de navegação. Sem dados pessoais.
+- Offline-first: fica numa fila local e sobe quando houver internet. Destino: tabela `feedback` + storage (imagem/áudio) no Supabase;
+  opcional, uma Edge Function abre issue no GitHub do projeto para bugs.
+- "Meus envios" com status (enviado → em análise → resolvido) e resposta do admin.
 
 ## Placar — correções e interrupções
 - **Desfazer** (último evento) sempre visível no placar.
@@ -90,7 +98,7 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 ## Fases
 **F0 — Fundação (infra):** ✅ flake, justfile/gate, i18n. Falta: tema Night + Sol, drift, navegação, CI.
 
-**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · **turma + pelada recorrente + presença com vagas/espera (no aparelho do admin)** · sorteio equilibrado **transparente** + **capitães/levantadores escolhem** · cards de compartilhamento (WhatsApp) · tela de **Regras** · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
+**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · **turma + pelada recorrente + presença com vagas/espera (no aparelho do admin)** · sorteio equilibrado **transparente** + **capitães/levantadores escolhem** · cards de compartilhamento (WhatsApp) · tela de **Regras** · **Feedback** (fila local; envio quando a nuvem chegar na F2) · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
 
 **F2 — Partida e scout:** log de eventos · placar com rotação automática no side-out · scout rápido + **scout em fluxo de rali** (próximo fundamento sugerido; 2 toques por ação; botões diretos ponto/erro adversário) · histórico editável, ajuste, pausa, substituição, encerramento · stats (eficiência, side-out %, break %; radar por posição) · Elo + rebalanceamento · wakelock + sons · botão **erro nosso** com tipo (rede, invasão, saque/ataque fora, dois toques, condução, rotação) · **MVP, ranking da temporada, conquistas, química de duplas** · **login + presença online** (Supabase mínimo: cada jogador confirma no próprio celular; resto do sync fica na F4).
 

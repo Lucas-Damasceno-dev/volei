@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+textarea::placeholder{color:#8A909B}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.7}}
+.rec{animation:pulse 1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.wv{transform-origin:center;animation:wave .8s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden; padding: 16px 16px 14px; gap: 12px">
+  <header style="display: flex; align-items: center; gap: 8px">
+    <a href="Inicio-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">AJUDA E FEEDBACK · OU SACUDA O CELULAR</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Fale com a gente</h1>
+    </div>
+  </header>
+
+  <sc-if value="{{editing}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div role="group" aria-label="Tipo" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="4">
+          <button onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; line-height: 1">{{k.icon}}</span>
+            <span style="font-size: 12px; font-weight: 700">{{k.label}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">{{prompt}}</span>
+        <textarea onInput="{{typing}}" rows="4" placeholder="{{placeholder}}" style="resize: none; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; padding: 12px; font: 500 14px/1.45 Inter, sans-serif; outline: none"></textarea>
+      </label>
+
+      <section aria-label="Anexos" style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">ANEXOS (OPCIONAL)</span>
+        <div style="display: flex; gap: 8px; align-items: stretch">
+          <sc-for list="{{images}}" as="im" hint-placeholder-count="1">
+            <div style="position: relative; width: 72px; height: 96px; border-radius: 12px; overflow: hidden; border: 1px solid #262B33; background: #15181D; flex-shrink: 0">
+              <span style="position: absolute; left: 8px; right: 8px; top: 8px; height: 10px; border-radius: 3px; background: #262B33"></span>
+              <span style="position: absolute; left: 8px; right: 20px; top: 24px; height: 26px; border-radius: 4px; background: #FF7A2F; opacity: .8"></span>
+              <span style="position: absolute; left: 8px; right: 8px; top: 56px; height: 8px; border-radius: 3px; background: #262B33"></span>
+              <span style="position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 5px; background: rgba(11,13,16,.85); font-size: 9px; font-weight: 700">{{im.label}}</span>
+              <button onClick="{{im.remove}}" aria-label="Remover imagem" style="position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; border-radius: 14px; border: 0; background: rgba(11,13,16,.85); color: #F3F2EF; font-size: 14px">×</button>
+            </div>
+          </sc-for>
+          <button onClick="{{addImage}}" aria-label="Adicionar imagem" style="width: 72px; height: 96px; flex-shrink: 0; border-radius: 12px; border: 1px dashed #4A505B; background: transparent; color: #A1A7B3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg>Imagem</button>
+          <div style="{{audio.box}}">
+            <sc-if value="{{audio.idle}}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{audio.start}}" style="width: 100%; height: 100%; border: 0; background: transparent; color: #F3F2EF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700">
+                <span style="width: 44px; height: 44px; border-radius: 22px; background: #FF5A5F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0D10" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></span>Gravar áudio</button>
+            </sc-if>
+            <sc-if value="{{audio.recording}}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{audio.stop}}" aria-label="Parar gravação" style="width: 100%; height: 100%; border: 0; background: transparent; color: #F3F2EF; display: flex; align-items: center; gap: 10px; padding: 0 12px">
+                <span class="rec" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: #FF5A5F; display: flex; align-items: center; justify-content: center"><span style="width: 14px; height: 14px; border-radius: 3px; background: #0B0D10"></span></span>
+                <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1">
+                  <span style="display: flex; gap: 3px; align-items: center; height: 22px">
+                    <sc-for list="{{bars}}" as="b" hint-placeholder-count="12"><span class="wv" style="{{b}}"></span></sc-for>
+                  </span>
+                  <span style="font-size: 12px; font-weight: 800; color: #FF8A8E">GRAVANDO {{audio.time}} · toque p/ parar</span>
+                </span>
+              </button>
+            </sc-if>
+            <sc-if value="{{audio.ready}}" hint-placeholder-val="{{ false }}">
+              <div style="width: 100%; height: 100%; display: flex; align-items: center; gap: 8px; padding: 0 8px; box-sizing: border-box">
+                <button onClick="{{audio.play}}" aria-label="{{audio.playLabel}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #F3F2EF; color: #0B0D10; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{audio.playing}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg></sc-if>
+                  <sc-if value="{{audio.paused}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+                </button>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+                  <span style="height: 4px; border-radius: 2px; background: #262B33; overflow: hidden; display: block"><span style="{{audio.progress}}"></span></span>
+                  <span style="font-size: 12px; font-weight: 700">Áudio · {{audio.time}}</span>
+                </span>
+                <button onClick="{{audio.discard}}" aria-label="Apagar áudio" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 0; background: #1F1214; color: #FF8A8E; display: flex; align-items: center; justify-content: center">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </section>
+
+      <button onClick="{{toggleCtx}}" aria-pressed="{{ctx}}" style="min-height: 56px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; gap: 12px; padding: 8px 12px; text-align: left">
+        <span style="{{ctxSwitch}}"><span style="{{ctxKnob}}"></span></span>
+        <span style="flex: 1"><span style="display: block; font-size: 13px; font-weight: 700">Incluir informações do aparelho</span><span style="display: block; font-size: 11px; color: #A1A7B3">v0.4.0 · Android 15 · tela: Scout ao vivo · sem dados pessoais</span></span>
+      </button>
+
+      <button onClick="{{send}}" aria-disabled="{{cantSend}}" style="{{sendStyle}}">{{sendLabel}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+    <section style="background: rgba(61,220,132,.10); border: 1px solid #1F5C3B; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+      <span style="width: 48px; height: 48px; border-radius: 24px; background: #3DDC84; color: #0B0D10; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800">✓</span>
+      <p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">VALEU! RECEBEMOS.</p>
+      <p style="margin: 0; font-size: 13px; color: #CFEFDC">Protocolo <strong>#{{lastId}}</strong>. Sem internet? Fica guardado e sobe sozinho quando conectar. Você acompanha o status abaixo.</p>
+      <button onClick="{{again}}" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #3DDC84; color: #0B0D10; font-weight: 800; font-size: 13px">Enviar outro</button>
+    </section>
+  </sc-if>
+
+  <section style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+    <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">MEUS ENVIOS</h2>
+    <sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+      <div style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; gap: 10px; padding: 8px 12px">
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; width: 22px; text-align: center">{{h.icon}}</span>
+        <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.title}}</span><span style="display: block; font-size: 11px; color: #A1A7B3">#{{h.id}} · {{h.when}} · {{h.att}}</span></span>
+        <span style="{{h.badge}}">{{h.status}}</span>
+      </div>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      kind: 'bug', text: '', images: ['captura · Scout'], audio: 'idle', secs: 0, pos: 0, ctx: true, sent: false, nextId: 1043,
+      history: [
+        { id: 1038, kind: 'sug', title: 'Poder escolher a cor dos times', when: '12 nov', att: 'texto', status: 'em análise' },
+        { id: 1021, kind: 'bug', title: 'Placar não girou a rotação no side-out', when: '05 nov', att: 'texto + imagem', status: 'resolvido' }
+      ]
+    };
+  }
+  componentDidMount() {
+    this.t = setInterval(() => {
+      const s = this.state;
+      if (s.audio === 'rec') this.setState({ secs: Math.min(120, s.secs + 1) });
+      if (s.audio === 'play') { const p = s.pos + 1; this.setState(p >= s.secs ? { audio: 'ready', pos: 0 } : { pos: p }); }
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state;
+    const K = { bug: { icon: '!', label: 'Bug', p: 'O QUE ACONTECEU?', ph: 'Ex.: marquei ponto e o placar não mudou. O que você esperava que acontecesse?' }, sug: { icon: '+', label: 'Ideia', p: 'QUAL A SUA IDEIA?', ph: 'Ex.: poder escolher a cor dos times' }, elo: { icon: '♥', label: 'Elogio', p: 'O QUE VOCÊ CURTIU?', ph: 'Conta pra gente!' }, out: { icon: '?', label: 'Outro', p: 'MENSAGEM', ph: 'Escreva aqui' } };
+    const kinds = Object.keys(K).map((k) => {
+      const on = s.kind === k;
+      return { icon: K[k].icon, label: K[k].label, on, pick: () => this.setState({ kind: k }), style: 'height: 60px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid ' + (on ? '#FF7A2F' : '#262B33') + '; background: ' + (on ? 'rgba(255,122,47,.16)' : '#15181D') + '; color: ' + (on ? '#FF7A2F' : '#F3F2EF') };
+    });
+    const fmt = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    const hasAudio = s.audio === 'ready' || s.audio === 'play';
+    const canSend = s.text.trim().length > 0 || s.images.length > 0 || hasAudio;
+    const att = [s.text.trim() ? 'texto' : null, s.images.length ? s.images.length + ' imagem' + (s.images.length > 1 ? 's' : '') : null, hasAudio ? 'áudio ' + fmt(s.secs) : null].filter(Boolean).join(' + ');
+    const badge = (st) => 'font-size: 10px; font-weight: 800; border-radius: 6px; padding: 3px 7px; white-space: nowrap; background: ' + (st === 'resolvido' ? 'rgba(61,220,132,.14)' : (st === 'em análise' ? 'rgba(255,194,75,.14)' : 'rgba(77,141,255,.16)')) + '; color: ' + (st === 'resolvido' ? '#3DDC84' : (st === 'em análise' ? '#FFC24B' : '#A9C6FF'));
+    const bars = [6, 14, 9, 18, 11, 20, 8, 16, 12, 19, 7, 13].map((h, i) => 'display: block; width: 3px; height: ' + h + 'px; border-radius: 2px; background: #FF8A8E; animation-delay: ' + (i * 0.07) + 's');
+    return {
+      editing: !s.sent, sent: s.sent, lastId: s.nextId - 1,
+      kinds, prompt: K[s.kind].p, placeholder: K[s.kind].ph,
+      typing: (e) => this.setState({ text: e.target.value }),
+      images: s.images.map((label, i) => ({ label, remove: () => this.setState({ images: s.images.filter((_, j) => j !== i) }) })),
+      addImage: () => { if (s.images.length < 3) this.setState({ images: s.images.concat(['galeria ' + (s.images.length + 1)]) }); },
+      bars,
+      audio: {
+        idle: s.audio === 'idle', recording: s.audio === 'rec', ready: hasAudio,
+        playing: s.audio === 'play', paused: s.audio !== 'play',
+        playLabel: s.audio === 'play' ? 'Pausar áudio' : 'Ouvir áudio',
+        time: s.audio === 'play' ? fmt(s.pos) + ' / ' + fmt(s.secs) : fmt(s.secs),
+        progress: 'display: block; height: 4px; background: #FF7A2F; width: ' + (s.secs ? (s.pos / s.secs * 100) : 0) + '%',
+        box: 'flex: 1; min-width: 0; height: 96px; border-radius: 12px; border: 1px ' + (s.audio === 'idle' ? 'dashed #4A505B' : 'solid ' + (s.audio === 'rec' ? '#FF5A5F' : '#262B33')) + '; background: ' + (s.audio === 'rec' ? '#1F1214' : '#15181D') + '; overflow: hidden',
+        start: () => this.setState({ audio: 'rec', secs: 0, pos: 0 }),
+        stop: () => this.setState({ audio: 'ready', secs: Math.max(1, s.secs) }),
+        play: () => this.setState({ audio: s.audio === 'play' ? 'ready' : 'play' }),
+        discard: () => this.setState({ audio: 'idle', secs: 0, pos: 0 })
+      },
+      ctx: s.ctx,
+      toggleCtx: () => this.setState({ ctx: !s.ctx }),
+      ctxSwitch: 'width: 44px; height: 26px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ' + (s.ctx ? 'flex-end' : 'flex-start') + '; background: ' + (s.ctx ? '#3DDC84' : '#3A3F48'),
+      ctxKnob: 'width: 20px; height: 20px; border-radius: 10px; background: #F3F2EF; display: block',
+      cantSend: !canSend,
+      sendLabel: canSend ? 'ENVIAR · ' + att : 'Escreva, anexe uma imagem ou grave um áudio',
+      sendStyle: 'min-height: 52px; border-radius: 14px; border: 0; font-weight: 800; font-size: 14px; padding: 0 12px; background: ' + (canSend ? '#FF7A2F' : '#1D2128') + '; color: ' + (canSend ? '#0B0D10' : '#A1A7B3'),
+      send: () => {
+        if (!canSend) return;
+        const title = s.text.trim() || (hasAudio ? 'Áudio de ' + fmt(s.secs) : 'Imagem anexada');
+        this.setState({ sent: true, nextId: s.nextId + 1, history: [{ id: s.nextId, kind: s.kind, title, when: 'agora', att, status: 'enviado' }].concat(s.history), text: '', images: [], audio: 'idle', secs: 0, pos: 0 });
+      },
+      again: () => this.setState({ sent: false, images: ['captura · Scout'] }),
+      history: s.history.map((h) => ({ ...h, icon: K[h.kind].icon, badge: badge(h.status) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
