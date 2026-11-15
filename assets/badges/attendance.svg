@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="attendance_rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58EA98"/>
+      <stop offset="100%" stop-color="#1DA855"/>
+    </linearGradient>
+    <linearGradient id="attendance_inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181C22"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="89" rx="26" ry="4" fill="#000000" opacity="0.3"/>
+  <path d="M 28 8 L 68 8 Q 84 8 84 24 L 84 46 Q 84 68 48 86 Q 12 68 12 46 L 12 24 Q 12 8 28 8 Z" fill="url(#attendance_rim)"/>
+  <path d="M 32 10 L 64 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  <path d="M 30 12 L 66 12 Q 80 12 80 26 L 80 46 Q 80 65 48 81 Q 16 65 16 46 L 16 26 Q 16 12 30 12 Z" fill="url(#attendance_inner)"/>
+  <path d="M 33 15 L 63 15 Q 77 15 77 28 L 77 46 Q 77 63 48 77 Q 19 63 19 46 L 19 28 Q 19 15 33 15 Z" stroke="#3DDC84" stroke-width="1" opacity="0.35" fill="none"/>
+  <polygon points="48,78 51,81 48,84 45,81" fill="#3DDC84" opacity="0.8"/>
+  <rect x="29" y="30" width="38" height="37" rx="6" fill="#000000" opacity="0.3"/>
+  <rect x="29" y="28" width="38" height="38" rx="6" fill="#181D24" stroke="#262B33" stroke-width="1.5"/>
+  <path d="M 29 34 Q 29 28 35 28 L 61 28 Q 67 28 67 34 L 67 38 L 29 38 Z" fill="#3DDC84"/>
+  <rect x="36" y="24" width="4" height="8" rx="2" fill="#F3F2EF"/>
+  <circle cx="38" cy="33" r="1.5" fill="#181D24"/>
+  <rect x="56" y="24" width="4" height="8" rx="2" fill="#F3F2EF"/>
+  <circle cx="58" cy="33" r="1.5" fill="#181D24"/>
+  <g fill="#3DDC84" opacity="0.3">
+    <circle cx="36" cy="44" r="1.5"/>
+    <circle cx="42" cy="44" r="1.5"/>
+    <circle cx="48" cy="44" r="1.5"/>
+    <circle cx="54" cy="44" r="1.5"/>
+    <circle cx="60" cy="44" r="1.5"/>
+    <circle cx="36" cy="50" r="1.5"/>
+    <circle cx="42" cy="50" r="1.5"/>
+    <circle cx="48" cy="50" r="1.5"/>
+    <circle cx="54" cy="50" r="1.5"/>
+    <circle cx="60" cy="50" r="1.5"/>
+    <circle cx="36" cy="56" r="1.5"/>
+    <circle cx="42" cy="56" r="1.5"/>
+    <circle cx="48" cy="56" r="1.5"/>
+    <circle cx="54" cy="56" r="1.5"/>
+    <circle cx="60" cy="56" r="1.5"/>
+  </g>
+  <circle cx="48" cy="51" r="14" fill="#111317" opacity="0.9"/>
+  <circle cx="48" cy="51" r="14" stroke="#3DDC84" stroke-width="1.5" opacity="0.5" fill="none"/>
+  <path d="M 40 51 L 46 57 L 57 44" fill="none" stroke="#3DDC84" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 40 51 L 46 57 L 57 44" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="23,34 24.5,37 23,40 21.5,37" fill="#3DDC84"/>
+  <polygon points="73,50 74.5,53 73,56 71.5,53" fill="#3DDC84"/>
+</svg>

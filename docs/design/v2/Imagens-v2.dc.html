@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Imagens do app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1360px; height: 1720px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; padding: 56px 64px; display: flex; flex-direction: column; gap: 44px">
+  <header style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div>
+      <p style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #A1A7B3">FEITAS POR WORKERS AGY · SVG COMPATÍVEL COM FLUTTER · 35 ARQUIVOS</p>
+      <h1 style="margin: 6px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 800; line-height: 1; text-transform: uppercase">Imagens do app</h1>
+    </div>
+    <p style="margin: 0; max-width: 420px; font-size: 14px; line-height: 1.5; color: #A1A7B3; text-align: right">Comente direto em cima de cada imagem o que mudar. Arquivos em <span style="color: #F3F2EF">assets/illustrations</span>, <span style="color: #F3F2EF">assets/icons</span> e <span style="color: #F3F2EF">assets/badges</span>.</p>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #FF7A2F">ILUSTRAÇÕES · TELAS VAZIAS, PRIMEIRO USO E CONFIRMAÇÕES</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{ill}}" as="i" hint-placeholder-count="7">
+        <figure style="margin: 0; background: #111418; border: 1px solid #22262D; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+          <img src="{{i.src}}" alt="{{i.name}}" style="width: 100%; aspect-ratio: 4 / 3; display: block">
+          <figcaption style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><strong>{{i.name}}</strong><span style="color: #A1A7B3; text-align: right">{{i.where}}</span></figcaption>
+        </figure>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px">
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #FF7A2F">ÍCONE DO APP · ANDROID ADAPTATIVO</h2>
+      <div style="display: flex; gap: 20px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><img src="/_blob/b8c4cdfea090b0b490cf64fd1aad5018" alt="Ícone completo" style="width: 150px; height: 150px; border-radius: 36px; display: block"><span style="font-size: 12px; color: #A1A7B3">completo</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 150px; height: 150px; border-radius: 75px; overflow: hidden; display: block; background: #FF7A2F"><img src="/_blob/312e01dc657ac72b58fe1a4a4696aeab" alt="Ícone sobre fundo laranja" style="width: 150px; height: 150px; display: block"></span><span style="font-size: 12px; color: #A1A7B3">máscara redonda</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 96px; height: 96px; border-radius: 48px; overflow: hidden; display: block; background: #2A2F38"><img src="/_blob/548c68854047e5a61f3614b09f6889b4" alt="Ícone monocromático" style="width: 96px; height: 96px; display: block"></span><span style="font-size: 12px; color: #A1A7B3">tema Android 13+</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><img src="/_blob/b8c4cdfea090b0b490cf64fd1aad5018" alt="Ícone pequeno" style="width: 48px; height: 48px; border-radius: 12px; display: block"><span style="font-size: 12px; color: #A1A7B3">48 px</span></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #FFC24B">Ajuste pendente (eu faço): bola maior dentro da área segura.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #FF7A2F">ITENS DO EDITOR DE TREINO · SOBRE A QUADRA</h2>
+      <div style="background: #D47A3F; border: 4px solid #FFFFFF; border-radius: 16px; padding: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 10px">
+        <sc-for list="{{editor}}" as="e" hint-placeholder-count="9">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><img src="{{e.src}}" alt="{{e.name}}" style="width: 64px; height: 64px; display: block"><span style="font-size: 12px; font-weight: 700; color: #0B0D10">{{e.name}}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px">
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #FF7A2F">FUNDAMENTOS · 48 PX E 24 PX</h2>
+      <div style="background: #111418; border: 1px solid #22262D; border-radius: 20px; padding: 18px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{skills}}" as="k" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><img src="{{k.src}}" alt="{{k.name}}" style="width: 48px; height: 48px; display: block"><img src="{{k.src}}" alt="" style="width: 24px; height: 24px; display: block"><span style="font-size: 12px; font-weight: 700">{{k.name}}</span></div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 2px; color: #FF7A2F">MEDALHAS · CONQUISTAS DA TEMPORADA</h2>
+      <div style="background: #111418; border: 1px solid #22262D; border-radius: 20px; padding: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 10px">
+        <sc-for list="{{badges}}" as="b" hint-placeholder-count="9">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><img src="{{b.src}}" alt="{{b.name}}" style="width: 96px; height: 96px; display: block"><span style="font-size: 12px; font-weight: 700; text-align: center">{{b.name}}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const b = (id) => '/_blob/' + id;
+    return {
+      ill: [
+        ['Apresentação', 'primeiro uso', 'f24c45e2d25bf3b23271847466792993'],
+        ['Quadra vazia', 'sem turma', '50f9f1a8781b841f638c8ecf3fc78fe7'],
+        ['Estatísticas vazias', 'sem jogos', 'bdbf78145d83cf8c3e3e9928750663df'],
+        ['Offline', 'sem internet', '7f5d87fc9a49fff7b502a352c965e629'],
+        ['Feedback enviado', 'confirmação', '12f694963d97e3cc1c2b2af862a520d0'],
+        ['Lista de espera', 'turma', '5706f5f77f06439dbf8da32c59e231aa'],
+        ['Sorteio ao vivo', 'montar times', 'f4d7eb808da3cc3883ede77713572cce']
+      ].map((x) => ({ name: x[0], where: x[1], src: b(x[2]) })),
+      editor: [
+        ['Cone', '7e4703628a327c77bba6fab4c1b3a77f'], ['Barreira', '27d246769ab8d94fd0c105736dea6267'], ['Escada', '48a2daca3805c7e5153ea4ac65c76f40'],
+        ['Alvo', '1f928d1913095c5cc015b19ea3117917'], ['Bola', 'dd48358208739917c378033fa1c17c84'], ['Carrinho', '082726e4da4b58f14b20cfb69699b907'],
+        ['Atleta A', 'aeb974f17220331fb7bcfd76c8d21f6a'], ['Atleta B', '5361e39802dedeaf27bc6e433e98d1f1'], ['Técnico', '77b533afc813e4e50dd6cef92b268671']
+      ].map((x) => ({ name: x[0], src: b(x[1]) })),
+      skills: [
+        ['Saque', 'af8a984f39994dcd11d9f2cd524648f4'], ['Recepção', 'cfd58e0d139e8ac16a2d4bb09f188f66'], ['Levant.', 'a5e5d058135de36fa3218238b03ef55b'],
+        ['Ataque', '5aadda2c2dc70886cb6369ac92a23dd8'], ['Bloqueio', 'e76025af33ab5eaa2bb78579d86ff842'], ['Defesa', '213894ffa449be88d669c3e5f1f1fa12']
+      ].map((x) => ({ name: x[0], src: b(x[1]) })),
+      badges: [
+        ['Muralha', '6052530bfbde18b7451e32c20418fdcd'], ['Sequência de fogo', '0044d7383dbecfa7d9e6775aa592ecb8'], ['Presença 100%', '5928e8d605162729c17eaea0340904f0'],
+        ['MVP', 'ae9a1a311391e8796dcdf8eb6237a38c'], ['Ás do saque', '3c840ad1009290b86057c0c34e8e657d'], ['Primeiro jogo', 'b102d311e01c0c681ee1be919f381862'],
+        ['Líbero de ouro', '938b5817b76786f87335542ff1681b6a'], ['Dupla imbatível', 'e29ee0a2c7e0ccf509f3f347038d8d42'], ['Bloqueada', 'be5587d456b0340b9390129f54d1e236']
+      ].map((x) => ({ name: x[0], src: b(x[1]) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

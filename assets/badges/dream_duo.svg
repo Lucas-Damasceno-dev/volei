@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="dream_duo_rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D8B4FE"/>
+      <stop offset="100%" stop-color="#8B2FE0"/>
+    </linearGradient>
+    <linearGradient id="dream_duo_inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181C22"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="89" rx="26" ry="4" fill="#000000" opacity="0.3"/>
+  <path d="M 28 8 L 68 8 Q 84 8 84 24 L 84 46 Q 84 68 48 86 Q 12 68 12 46 L 12 24 Q 12 8 28 8 Z" fill="url(#dream_duo_rim)"/>
+  <path d="M 32 10 L 64 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  <path d="M 30 12 L 66 12 Q 80 12 80 26 L 80 46 Q 80 65 48 81 Q 16 65 16 46 L 16 26 Q 16 12 30 12 Z" fill="url(#dream_duo_inner)"/>
+  <path d="M 33 15 L 63 15 Q 77 15 77 28 L 77 46 Q 77 63 48 77 Q 19 63 19 46 L 19 28 Q 19 15 33 15 Z" stroke="#C084FC" stroke-width="1" opacity="0.35" fill="none"/>
+  <polygon points="48,78 51,81 48,84 45,81" fill="#C084FC" opacity="0.8"/>
+  <path d="M 23 64 Q 48 72 73 64" stroke="#C084FC" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <polygon points="21,32 22.5,34.5 21,37 19.5,34.5" fill="#C084FC"/>
+  <polygon points="75,32 76.5,34.5 75,37 73.5,34.5" fill="#C084FC"/>
+  <g>
+    <circle cx="34" cy="29" r="5.5" fill="#E9D5FF"/>
+    <path d="M 26 39 L 41 39 L 43 58 L 24 58 Z" fill="#C084FC"/>
+    <path d="M 30 39 L 34 39 L 36 58 L 32 58 Z" fill="#E9D5FF" opacity="0.4"/>
+  </g>
+  <g>
+    <circle cx="62" cy="29" r="5.5" fill="#E9D5FF"/>
+    <path d="M 55 39 L 70 39 L 72 58 L 53 58 Z" fill="#9333EA"/>
+    <path d="M 62 39 L 66 39 L 64 58 L 60 58 Z" fill="#E9D5FF" opacity="0.4"/>
+  </g>
+  <path d="M 38 46 L 46 50" stroke="#C084FC" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 58 46 L 50 50" stroke="#9333EA" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="48" cy="50" rx="3.5" ry="2.5" fill="#F3F2EF"/>
+  <polygon points="48,46 49.5,49 48,52 46.5,49" fill="#FFFFFF"/>
+  <g>
+    <circle cx="48" cy="20" r="6.5" fill="#F3F2EF" stroke="#262B33" stroke-width="1.1"/>
+    <path d="M 48 20 Q 46.4 23.2 48.0 26.5 A 6.5 6.5 0 0 1 42.4 16.8 Q 46.0 17.0 48 20 Z" fill="#C084FC" stroke="#262B33" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M 48 20 Q 46.0 17.0 42.4 16.8 A 6.5 6.5 0 0 1 53.6 16.7 Q 51.6 19.8 48 20 Z" fill="#F3F2EF" stroke="#262B33" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M 48 20 Q 51.6 19.8 53.6 16.7 A 6.5 6.5 0 0 1 48.0 26.5 Q 46.4 23.2 48 20 Z" fill="#FFC24B" stroke="#262B33" stroke-width="1.1" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,93 @@
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Piso Lado Esquerdo (Time A - Laranja) -->
+  <rect x="25" y="170" width="125" height="45" rx="6" fill="#FF7A2F" fill-opacity="0.12" stroke="#FF7A2F" stroke-width="1.5" stroke-opacity="0.6"/>
+  <line x1="35" y1="185" x2="140" y2="185" stroke="#FFFFFF" stroke-width="1.2" opacity="0.65"/>
+  <line x1="100" y1="170" x2="100" y2="215" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+
+  <!-- Piso Lado Direito (Time B - Azul) -->
+  <rect x="170" y="170" width="125" height="45" rx="6" fill="#4D8DFF" fill-opacity="0.12" stroke="#4D8DFF" stroke-width="1.5" stroke-opacity="0.6"/>
+  <line x1="180" y1="185" x2="285" y2="185" stroke="#FFFFFF" stroke-width="1.2" opacity="0.65"/>
+  <line x1="220" y1="170" x2="220" y2="215" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+
+  <!-- Rede central dividindo os lados -->
+  <line x1="160" y1="90" x2="160" y2="215" stroke="#A1A7B3" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="148" y1="95" x2="172" y2="95" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="152" y="96" width="16" height="60" fill="#15181D" opacity="0.5" stroke="#F3F2EF" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Trajetoria de sorteio tracejada para a esquerda (Laranja) -->
+  <path d="M 145,55 C 125,58 110,75 105,90" fill="none" stroke="#FF7A2F" stroke-width="2.5" stroke-dasharray="4,4"/>
+  <!-- Trajetoria de sorteio tracejada para a direita (Azul) -->
+  <path d="M 175,55 C 195,58 210,75 215,90" fill="none" stroke="#4D8DFF" stroke-width="2.5" stroke-dasharray="4,4"/>
+
+  <!-- Jogador Laranja no chao -->
+  <g>
+    <ellipse cx="65" cy="197" rx="13" ry="3.5" fill="#000000" opacity="0.3"/>
+    <line x1="61" y1="180" x2="61" y2="195" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="69" y1="180" x2="69" y2="195" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="57" y="172" width="16" height="8" rx="2" fill="#1D2128"/>
+    <rect x="57" y="148" width="16" height="24" rx="4" fill="#FF7A2F"/>
+    <circle cx="65" cy="138" r="7.5" fill="#F3F2EF"/>
+  </g>
+
+  <!-- Jogador Laranja caindo/descendo no sorteio -->
+  <g>
+    <line x1="101" y1="120" x2="98" y2="132" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="109" y1="120" x2="112" y2="132" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 97,104 L 88,97" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 113,104 L 122,98" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <rect x="97" y="97" width="16" height="22" rx="4" fill="#FF7A2F"/>
+    <circle cx="105" cy="88" r="7" fill="#F3F2EF"/>
+  </g>
+
+  <!-- Jogador Azul no chao -->
+  <g>
+    <ellipse cx="255" cy="197" rx="13" ry="3.5" fill="#000000" opacity="0.3"/>
+    <line x1="251" y1="180" x2="251" y2="195" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="259" y1="180" x2="259" y2="195" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="247" y="172" width="16" height="8" rx="2" fill="#1D2128"/>
+    <rect x="247" y="148" width="16" height="24" rx="4" fill="#4D8DFF"/>
+    <circle cx="255" cy="138" r="7.5" fill="#F3F2EF"/>
+  </g>
+
+  <!-- Jogador Azul caindo/descendo no sorteio -->
+  <g>
+    <line x1="211" y1="120" x2="208" y2="132" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="219" y1="120" x2="222" y2="132" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 207,104 L 198,98" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 223,104 L 232,97" stroke="#F3F2EF" stroke-width="3" stroke-linecap="round"/>
+    <rect x="207" y="97" width="16" height="22" rx="4" fill="#4D8DFF"/>
+    <circle cx="215" cy="88" r="7" fill="#F3F2EF"/>
+  </g>
+
+  <!-- Arcos giratorios de sorteio no topo -->
+  <path d="M 144,38 A 18,18 0 0 0 144,52" fill="none" stroke="#FF7A2F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 176,38 A 18,18 0 0 1 176,52" fill="none" stroke="#4D8DFF" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Particulas de energia do sorteio -->
+  <polygon points="135,32 138,35 135,38 132,35" fill="#FF7A2F"/>
+  <polygon points="185,32 188,35 185,38 182,35" fill="#4D8DFF"/>
+  <circle cx="160" cy="20" r="2" fill="#FFD43B"/>
+
+  <!-- Bola de Volei Oficial no centro do sorteio -->
+  <g transform="translate(160.0,45.0) rotate(0.0)">
+    <!-- Gomo 0 (Amarelo #FFD43B) -->
+    <path d="M 0,0 C -3.5,-2.8 -3.1,-9.1 0.0,-14.0 A 14.0 14.0 0 0 1 12.1,7.0 C 9.4,1.9 4.2,-1.6 0,0 Z" fill="#FFD43B"/>
+    <path d="M 0,0 C -0.9,-4.4 3.5,-9.0 9.0,-10.7" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+
+    <!-- Gomo 1 (Azul #2F6BFF) -->
+    <path d="M 0,0 C 4.2,-1.6 9.4,1.9 12.1,7.0 A 14.0 14.0 0 0 1 -12.1,7.0 C -6.3,7.2 -0.7,4.4 0,0 Z" fill="#2F6BFF"/>
+    <path d="M 0,0 C 4.2,1.4 6.0,7.5 4.8,13.2" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+
+    <!-- Gomo 2 (Branco #F3F2EF) -->
+    <path d="M 0,0 C -0.7,4.4 -6.3,7.2 -12.1,7.0 A 14.0 14.0 0 0 1 0.0,-14.0 C -3.1,-9.1 -3.5,-2.8 0,0 Z" fill="#F3F2EF"/>
+    <path d="M 0,0 C -3.4,3.0 -9.5,1.5 -13.8,-2.4" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+
+    <!-- Costuras principais entre os gomos que se encontram no centro -->
+    <path d="M 0,0 C -3.5,-2.8 -3.1,-9.1 0.0,-14.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+    <path d="M 0,0 C 4.2,-1.6 9.4,1.9 12.1,7.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+    <path d="M 0,0 C -0.7,4.4 -6.3,7.2 -12.1,7.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+
+    <!-- Contorno externo da bola -->
+    <circle cx="0" cy="0" r="14.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+  </g>
+</svg>

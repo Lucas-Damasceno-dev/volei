@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <g fill="#FFFFFF">
+    <!-- Volleyball panels with negative space seams -->
+    <path d="M 55.0 45.4 Q 60.0 36.8 55.2 29.2 A 16.8 16.8 0 0 1 69.1 53.4 Q 60.0 54.0 55.0 45.4 Z"/>
+    <path d="M 54.0 47.2 Q 59.0 55.8 67.9 55.4 A 16.8 16.8 0 0 1 40.1 55.4 Q 44.1 47.2 54.0 47.2 Z"/>
+    <path d="M 53.0 45.4 Q 43.1 45.4 38.9 53.4 A 16.8 16.8 0 0 1 52.8 29.2 Q 57.9 36.8 53.0 45.4 Z"/>
+    <!-- Fine Net top tape -->
+    <rect x="32" y="68" width="44" height="2" rx="1" fill="#FFFFFF"/>
+    <!-- Fine Net mesh cords -->
+    <line x1="38" y1="70" x2="38" y2="78" stroke="#FFFFFF" stroke-width="1"/>
+    <line x1="46" y1="70" x2="46" y2="79" stroke="#FFFFFF" stroke-width="1"/>
+    <line x1="54" y1="70" x2="54" y2="79.5" stroke="#FFFFFF" stroke-width="1"/>
+    <line x1="62" y1="70" x2="62" y2="79" stroke="#FFFFFF" stroke-width="1"/>
+    <line x1="70" y1="70" x2="70" y2="78" stroke="#FFFFFF" stroke-width="1"/>
+    <!-- Court line -->
+    <path d="M 42 82 L 66 82" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

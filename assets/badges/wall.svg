@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="wall_rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6BA4FF"/>
+      <stop offset="100%" stop-color="#2F6BFF"/>
+    </linearGradient>
+    <linearGradient id="wall_inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181C22"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="89" rx="26" ry="4" fill="#000000" opacity="0.3"/>
+  <path d="M 28 8 L 68 8 Q 84 8 84 24 L 84 46 Q 84 68 48 86 Q 12 68 12 46 L 12 24 Q 12 8 28 8 Z" fill="url(#wall_rim)"/>
+  <path d="M 32 10 L 64 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  <path d="M 30 12 L 66 12 Q 80 12 80 26 L 80 46 Q 80 65 48 81 Q 16 65 16 46 L 16 26 Q 16 12 30 12 Z" fill="url(#wall_inner)"/>
+  <path d="M 33 15 L 63 15 Q 77 15 77 28 L 77 46 Q 77 63 48 77 Q 19 63 19 46 L 19 28 Q 19 15 33 15 Z" stroke="#4D8DFF" stroke-width="1" opacity="0.35" fill="none"/>
+  <polygon points="48,78 51,81 48,84 45,81" fill="#4D8DFF" opacity="0.8"/>
+  <g opacity="0.35" stroke="#4D8DFF" stroke-width="1">
+    <line x1="24" y1="58" x2="72" y2="58"/>
+    <line x1="24" y1="64" x2="72" y2="64"/>
+    <line x1="28" y1="52" x2="28" y2="68"/>
+    <line x1="34" y1="52" x2="34" y2="72"/>
+    <line x1="40" y1="52" x2="40" y2="74"/>
+    <line x1="48" y1="52" x2="48" y2="76"/>
+    <line x1="56" y1="52" x2="56" y2="74"/>
+    <line x1="62" y1="52" x2="62" y2="72"/>
+    <line x1="68" y1="52" x2="68" y2="68"/>
+  </g>
+  <rect x="22" y="50" width="52" height="4" rx="1.5" fill="#F3F2EF"/>
+  <g>
+    <circle cx="48" cy="18" r="7" fill="#F3F2EF" stroke="#4D8DFF" stroke-width="1.2"/>
+    <path d="M 43 15 Q 48 18 53 15" stroke="#FFD43B" stroke-width="1.2" fill="none"/>
+    <path d="M 44 21 Q 48 19 52 21" stroke="#2F6BFF" stroke-width="1.2" fill="none"/>
+    <polygon points="48,26 49.2,28.5 52,29 49.2,30 48,32.5 46.8,30 44,29 46.8,28.5" fill="#FFFFFF"/>
+    <line x1="40" y1="22" x2="36" y2="19" stroke="#6BA4FF" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="56" y1="22" x2="60" y2="19" stroke="#6BA4FF" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M 32 50 L 34 38 L 44 38 L 42 50 Z" fill="#2F6BFF"/>
+    <path d="M 33 37 L 44 37 L 43 41 L 33 41 Z" fill="#4D8DFF"/>
+    <rect x="33.5" y="26" width="2.4" height="13" rx="1.2" fill="#4D8DFF"/>
+    <rect x="36.5" y="24" width="2.4" height="15" rx="1.2" fill="#6BA4FF"/>
+    <rect x="39.5" y="25" width="2.4" height="14" rx="1.2" fill="#4D8DFF"/>
+    <rect x="42.5" y="27" width="2.4" height="12" rx="1.2" fill="#2F6BFF"/>
+    <rect x="29" y="34" width="2.4" height="8" rx="1.2" transform="rotate(-30 29 34)" fill="#2F6BFF"/>
+  </g>
+  <g>
+    <path d="M 54 50 L 52 38 L 62 38 L 64 50 Z" fill="#2F6BFF"/>
+    <path d="M 52 37 L 63 37 L 63 41 L 53 41 Z" fill="#4D8DFF"/>
+    <rect x="51.1" y="27" width="2.4" height="12" rx="1.2" fill="#2F6BFF"/>
+    <rect x="54.1" y="25" width="2.4" height="14" rx="1.2" fill="#4D8DFF"/>
+    <rect x="57.1" y="24" width="2.4" height="15" rx="1.2" fill="#6BA4FF"/>
+    <rect x="60.1" y="26" width="2.4" height="13" rx="1.2" fill="#4D8DFF"/>
+    <rect x="65" y="34" width="2.4" height="8" rx="1.2" transform="rotate(30 65 34)" fill="#2F6BFF"/>
+  </g>
+</svg>

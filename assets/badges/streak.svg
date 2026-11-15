@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="streak_rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFA05C"/>
+      <stop offset="100%" stop-color="#E65A15"/>
+    </linearGradient>
+    <linearGradient id="streak_inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181C22"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+    <linearGradient id="streak_flame_out" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#E65A15"/>
+      <stop offset="60%" stop-color="#FF7A2F"/>
+      <stop offset="100%" stop-color="#FFA05C"/>
+    </linearGradient>
+    <linearGradient id="streak_flame_in" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FF7A2F"/>
+      <stop offset="60%" stop-color="#FFC24B"/>
+      <stop offset="100%" stop-color="#FFE082"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="89" rx="26" ry="4" fill="#000000" opacity="0.3"/>
+  <path d="M 28 8 L 68 8 Q 84 8 84 24 L 84 46 Q 84 68 48 86 Q 12 68 12 46 L 12 24 Q 12 8 28 8 Z" fill="url(#streak_rim)"/>
+  <path d="M 32 10 L 64 10" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  <path d="M 30 12 L 66 12 Q 80 12 80 26 L 80 46 Q 80 65 48 81 Q 16 65 16 46 L 16 26 Q 16 12 30 12 Z" fill="url(#streak_inner)"/>
+  <path d="M 33 15 L 63 15 Q 77 15 77 28 L 77 46 Q 77 63 48 77 Q 19 63 19 46 L 19 28 Q 19 15 33 15 Z" stroke="#FF7A2F" stroke-width="1" opacity="0.35" fill="none"/>
+  <polygon points="48,78 51,81 48,84 45,81" fill="#FF7A2F" opacity="0.8"/>
+  <path d="M 48 69 C 38 69 28 60 28 48 C 28 39 34 34 32 26 C 36 30 38 35 41 33 C 44 30 46 22 48 16 C 50 22 52 30 55 33 C 58 35 60 30 64 26 C 62 34 68 39 68 48 C 68 60 58 69 48 69 Z" fill="url(#streak_flame_out)"/>
+  <path d="M 48 66 C 41 66 34 60 34 50 C 34 43 38 39 37 32 C 40 36 43 39 45 37 C 47 34 47 28 48 24 C 49 28 49 34 51 37 C 53 39 56 36 59 32 C 58 39 62 43 62 50 C 62 60 55 66 48 66 Z" fill="url(#streak_flame_in)"/>
+  <circle cx="48" cy="51" r="11" fill="#15181D" opacity="0.4"/>
+  <g>
+    <circle cx="48" cy="50" r="10.5" fill="#F3F2EF" stroke="#15181D" stroke-width="1.1"/>
+    <path d="M 48 50 Q 45.4 55.2 48.0 60.5 A 10.5 10.5 0 0 1 38.9 44.8 Q 44.8 45.1 48 50 Z" fill="#FFD43B" stroke="#15181D" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M 48 50 Q 44.8 45.1 38.9 44.8 A 10.5 10.5 0 0 1 57.1 44.7 Q 53.9 49.6 48 50 Z" fill="#F3F2EF" stroke="#15181D" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M 48 50 Q 53.9 49.6 57.1 44.7 A 10.5 10.5 0 0 1 48.0 60.5 Q 45.4 55.2 48 50 Z" fill="#FF5A15" stroke="#15181D" stroke-width="1.1" stroke-linejoin="round"/>
+  </g>
+  <polygon points="48,11 49.5,13.5 48,16 46.5,13.5" fill="#FFE082"/>
+  <polygon points="63,20 64.2,22 63,24 61.8,22" fill="#FFA05C"/>
+  <polygon points="33,20 34.2,22 33,24 31.8,22" fill="#FFA05C"/>
+</svg>
