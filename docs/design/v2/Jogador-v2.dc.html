@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+input::placeholder{color:#8A909B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 16px 16px 8px">
+    <a href="Turma-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">{{kicker}}</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">{{heading}}</h1>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; gap: 14px; align-items: center">
+      <div style="position: relative; flex-shrink: 0">
+        <span style="width: 84px; height: 84px; border-radius: 28px; background: #FF7A2F; color: #0B0D10; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 800">ED</span>
+        <button aria-label="Trocar foto" style="position: absolute; right: -6px; bottom: -6px; width: 36px; height: 36px; border-radius: 18px; border: 3px solid #0B0D10; background: #F3F2EF; color: #0B0D10; display: flex; align-items: center; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+        </button>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+        <label style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">NOME</span>
+          <input value="Eduardo" style="height: 44px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; padding: 0 12px; font: 600 15px Inter, sans-serif; outline: none"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">APELIDO NO PLACAR</span>
+          <input value="Edu" style="height: 44px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; padding: 0 12px; font: 600 15px Inter, sans-serif; outline: none"></label>
+      </div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">TIPO</span>
+      <div role="group" aria-label="Tipo de jogador" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="2"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+      <sc-if value="{{guest}}" hint-placeholder-val="{{ true }}">
+        <div style="border-radius: 14px; background: rgba(77,141,255,.10); border: 1px solid #2A4372; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+          <p style="margin: 0; font-size: 13px; color: #CFE0FF; line-height: 1.4">Convidado não precisa instalar nada: o admin confirma a presença por ele e ele entra no sorteio, na fila e no scout normalmente.</p>
+          <button style="height: 44px; border-radius: 12px; border: 0; background: #4D8DFF; color: #0B0D10; font-weight: 800; font-size: 13px">Convidar para o app (leva o histórico junto)</button>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">POSIÇÃO PREFERIDA</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{positions}}" as="p" hint-placeholder-count="6"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+      </div>
+      <div role="group" aria-label="Mão dominante" style="display: flex; gap: 6px">
+        <sc-for list="{{hands}}" as="h" hint-placeholder-count="2"><button onClick="{{h.pick}}" aria-pressed="{{h.on}}" style="{{h.style}}">{{h.label}}</button></sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">NOTAS POR FUNDAMENTO</span>
+        <span style="font-size: 11px; color: #A1A7B3">scout entre parênteses</span>
+      </div>
+      <sc-for list="{{skills}}" as="k" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 78px 1fr 40px; align-items: center; gap: 8px">
+          <span style="font-size: 13px; font-weight: 700">{{k.label}}</span>
+          <div role="group" aria-label="{{k.aria}}" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+            <sc-for list="{{k.dots}}" as="d" hint-placeholder-count="5"><button onClick="{{d.pick}}" aria-label="{{d.aria}}" style="{{d.style}}">{{d.n}}</button></sc-for>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; color: #A1A7B3; text-align: right">{{k.scout}}</span>
+        </div>
+      </sc-for>
+      <p style="margin: 2px 0 0; font-size: 11px; color: #A1A7B3">A nota final mistura a sua com o scout: quanto mais jogos com scout, mais peso para os números.</p>
+    </section>
+
+    <a href="Config-v2.dc.html" style="min-height: 56px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; gap: 12px; padding: 8px 12px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A1A7B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      <span style="flex: 1"><span style="display: block; font-size: 13px; font-weight: 700">Notas: admins e o próprio jogador</span><span style="display: block; font-size: 11px; color: #A1A7B3">O jogador vê as próprias; ninguém vê a nota dos outros</span></span>
+      <span style="font-size: 12px; font-weight: 800; color: #FF7A2F">Alterar</span>
+    </a>
+  </main>
+
+  <div style="padding: 10px 16px 16px; border-top: 1px solid #22262D; background: #0B0D10">
+    <button onClick="{{save}}" style="{{saveStyle}}">{{saveLabel}}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'guest', pos: 'Pt', hand: 'D', r: [3, 4, 2, 3, 2, 4], saved: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const seg = (on) => 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3');
+    const chip = (on) => 'height: 44px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid ' + (on ? '#FF7A2F' : '#262B33') + '; background: ' + (on ? 'rgba(255,122,47,.16)' : '#15181D') + '; color: ' + (on ? '#FF7A2F' : '#F3F2EF');
+    const types = [{ id: 'app', t: 'Tem o app' }, { id: 'guest', t: 'Convidado (sem app)' }].map((t) => ({ label: t.t, on: s.type === t.id, pick: () => this.setState({ type: t.id, saved: false }), style: seg(s.type === t.id) }));
+    const positions = [['P', 'Levantador'], ['O', 'Oposto'], ['C', 'Central'], ['Pt', 'Ponteiro'], ['L', 'Líbero'], ['*', 'Qualquer']].map((p) => ({ label: p[1], on: s.pos === p[0], pick: () => this.setState({ pos: p[0], saved: false }), style: chip(s.pos === p[0]) }));
+    const hands = [['D', 'Destro'], ['C', 'Canhoto']].map((h) => ({ label: h[1], on: s.hand === h[0], pick: () => this.setState({ hand: h[0], saved: false }), style: chip(s.hand === h[0]) + '; flex: 1' }));
+    const names = ['Saque', 'Recepção', 'Levant.', 'Ataque', 'Bloqueio', 'Defesa'];
+    const scout = ['(3,2)', '(3,8)', '—', '(2,9)', '(2,1)', '(3,6)'];
+    const skills = names.map((label, i) => ({
+      label, scout: scout[i], aria: 'Nota de ' + label,
+      dots: [1, 2, 3, 4, 5].map((n) => {
+        const on = n <= s.r[i];
+        return { n, aria: label + ' ' + n, pick: () => { const r = s.r.slice(); r[i] = n; this.setState({ r, saved: false }); }, style: 'height: 36px; border-radius: 8px; border: 0; font-size: 12px; font-weight: 800; background: ' + (on ? '#FF7A2F' : '#1D2128') + '; color: ' + (on ? '#0B0D10' : '#5E6470') };
+      })
+    }));
+    const guest = s.type === 'guest';
+    return {
+      types, positions, hands, skills, guest,
+      kicker: guest ? 'CONVIDADO · VÔLEI DE QUINTA' : 'MEMBRO · VÔLEI DE QUINTA',
+      heading: 'Edu',
+      saveLabel: s.saved ? 'Salvo ✓' : 'SALVAR',
+      saveStyle: 'width: 100%; height: 52px; border-radius: 14px; border: 0; font-weight: 800; font-size: 15px; background: ' + (s.saved ? '#3DDC84' : '#FF7A2F') + '; color: #0B0D10',
+      save: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

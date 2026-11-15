@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configurações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 10px; padding: 16px 16px 8px">
+    <a href="Inicio-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="flex: 1; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; text-transform: uppercase">Configurações</h1>
+  </header>
+
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 18px">
+    <a href="Jogador-v2.dc.html" style="border-radius: 18px; border: 1px solid #262B33; background: #15181D; padding: 12px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 52px; height: 52px; border-radius: 16px; background: #FF7A2F; color: #0B0D10; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px">LD</span>
+      <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 800">Meu perfil</span><span style="display: block; font-size: 12px; color: #A1A7B3">Ponteiro · destro · admin do Vôlei de Quinta</span></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A7B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+    </a>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">APARÊNCIA E IDIOMA</h2>
+      <div role="group" aria-label="Tema" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{themes}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+      <p style="margin: 0; font-size: 11px; color: #A1A7B3">{{themeHint}}</p>
+      <div role="group" aria-label="Idioma" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{langs}}" as="t" hint-placeholder-count="2"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">NOTIFICAÇÕES</h2>
+      <sc-for list="{{notifs}}" as="n" hint-placeholder-count="4">
+        <button onClick="{{n.toggle}}" aria-pressed="{{n.on}}" style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; gap: 12px; padding: 6px 12px; text-align: left">
+          <span style="flex: 1; font-size: 14px; font-weight: 600">{{n.label}}</span>
+          <span style="{{n.sw}}"><span style="width: 20px; height: 20px; border-radius: 10px; background: #F3F2EF; display: block"></span></span>
+        </button>
+      </sc-for>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">REGRAS PADRÃO DA TURMA · ADMIN</h2>
+      <sc-for list="{{steppers}}" as="st" hint-placeholder-count="4">
+        <div style="min-height: 56px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px">
+          <span style="flex: 1"><span style="display: block; font-size: 14px; font-weight: 600">{{st.label}}</span><span style="display: block; font-size: 11px; color: #A1A7B3">{{st.hint}}</span></span>
+          <button onClick="{{st.dec}}" aria-label="{{st.decAria}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #1D2128; color: #F3F2EF; font-size: 20px">−</button>
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; min-width: 44px; text-align: center">{{st.value}}</span>
+          <button onClick="{{st.inc}}" aria-label="{{st.incAria}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #1D2128; color: #F3F2EF; font-size: 20px">+</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">PRIVACIDADE</h2>
+      <p style="margin: 0; font-size: 13px; font-weight: 700">Quem vê as notas dos jogadores</p>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{noteVis}}" as="v" hint-placeholder-count="3">
+          <button onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="{{v.style}}">
+            <span style="{{v.radio}}"></span>
+            <span style="flex: 1; text-align: left"><span style="display: block; font-size: 14px; font-weight: 700">{{v.label}}</span><span style="display: block; font-size: 11px; color: #A1A7B3">{{v.desc}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 13px; font-weight: 700">Elo, ranking e confrontos</p>
+      <div role="group" aria-label="Visibilidade do Elo" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{eloVis}}" as="t" hint-placeholder-count="2"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">SEUS DADOS (LGPD)</h2>
+      <button onClick="{{exportData}}" style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 14px; font-weight: 600">{{exportLabel}}<span style="font-size: 12px; color: #A1A7B3">JSON + CSV</span></button>
+      <sc-if value="{{notConfirming}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{askDelete}}" style="min-height: 52px; border-radius: 14px; border: 1px solid #5C2326; background: #1F1214; color: #FF8A8E; padding: 0 12px; font-size: 14px; font-weight: 700; text-align: left">Apagar minha conta e meus dados</button>
+      </sc-if>
+      <sc-if value="{{confirming}}" hint-placeholder-val="{{ false }}">
+        <div style="border-radius: 14px; border: 1px solid #FF5A5F; background: #1F1214; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+          <p style="margin: 0; font-size: 13px; color: #FFD0D2; line-height: 1.4">Isso apaga seu perfil, notas e histórico pessoal. Os placares das partidas continuam para a turma, com seu nome trocado por “Ex-membro”.</p>
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{cancelDelete}}" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; font-weight: 700; font-size: 13px">Cancelar</button>
+            <button style="flex: 1; height: 44px; border-radius: 12px; border: 0; background: #FF5A5F; color: #0B0D10; font-weight: 800; font-size: 13px">Apagar de vez</button>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">AJUDA</h2>
+      <a href="Feedback-v2.dc.html" style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; padding: 0 12px; font-size: 14px; font-weight: 600">Feedback, bugs e sugestões</a>
+      <a href="Regras-v2.dc.html" style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; padding: 0 12px; font-size: 14px; font-weight: 600">Regras do vôlei</a>
+      <a href="Onboarding-v2.dc.html" style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; padding: 0 12px; font-size: 14px; font-weight: 600">Ver a apresentação de novo</a>
+      <p style="margin: 4px 0 0; font-size: 11px; color: #A1A7B3; text-align: center">Vôlei v0.4.0 · sem anúncios · sem pagamentos</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      theme: 'auto', lang: 'pt', n: [true, true, true, false],
+      pts: 25, wins: 2, spots: 18, open: 48, noteVis: 'self', elo: 'all', confirm: false, exported: false
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const seg = (on) => 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3');
+    const segs = (key, opts) => opts.map((o) => ({ label: o[1], on: s[key] === o[0], pick: () => this.setState({ [key]: o[0] }), style: seg(s[key] === o[0]) }));
+    const NL = ['Lista da turma abriu', 'Você saiu da lista de espera', 'Lembrete 2 h antes do jogo', 'Resposta do seu feedback'];
+    const notifs = NL.map((label, i) => ({
+      label, on: s.n[i],
+      toggle: () => { const n = s.n.slice(); n[i] = !n[i]; this.setState({ n }); },
+      sw: 'width: 44px; height: 26px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ' + (s.n[i] ? 'flex-end' : 'flex-start') + '; background: ' + (s.n[i] ? '#3DDC84' : '#3A3F48')
+    }));
+    const step = (key, label, hint, min, max, d, fmt) => ({
+      label, hint, value: fmt ? fmt(s[key]) : s[key],
+      decAria: 'Diminuir ' + label, incAria: 'Aumentar ' + label,
+      dec: () => this.setState({ [key]: Math.max(min, s[key] - d) }),
+      inc: () => this.setState({ [key]: Math.min(max, s[key] + d) })
+    });
+    const V = [['admins', 'Só admins', 'Nem o próprio jogador vê a nota'], ['self', 'Admins e o próprio', 'Cada um vê só a própria (padrão)'], ['all', 'Todos da turma', 'Transparência total — pode gerar atrito']];
+    const noteVis = V.map((v) => {
+      const on = s.noteVis === v[0];
+      return {
+        label: v[1], desc: v[2], on, pick: () => this.setState({ noteVis: v[0] }),
+        style: 'min-height: 56px; border-radius: 14px; border: 1px solid ' + (on ? '#FF7A2F' : '#262B33') + '; background: ' + (on ? 'rgba(255,122,47,.10)' : '#15181D') + '; color: #F3F2EF; display: flex; align-items: center; gap: 12px; padding: 6px 12px',
+        radio: 'width: 20px; height: 20px; border-radius: 10px; flex-shrink: 0; box-sizing: border-box; border: ' + (on ? '6px solid #FF7A2F' : '2px solid #4A505B')
+      };
+    });
+    return {
+      themes: segs('theme', [['night', 'Night'], ['sun', 'Sol'], ['auto', 'Automático']]),
+      themeHint: s.theme === 'auto' ? 'Automático usa o sensor de luz: muito sol → Modo Sol.' : (s.theme === 'sun' ? 'Claro de alto contraste, para quadra aberta.' : 'Escuro, padrão do app.'),
+      langs: segs('lang', [['pt', 'Português'], ['en', 'English']]),
+      notifs,
+      steppers: [
+        step('pts', 'Pontos por set', '5º set sempre a 15', 15, 25, 2),
+        step('wins', 'Vitórias para descansar', 'regra da fila · 0 = desligada', 0, 3, 1, (v) => (v === 0 ? 'off' : v)),
+        step('spots', 'Vagas por data', 'o resto vai para a espera', 6, 30, 1),
+        step('open', 'Lista abre antes', 'horas antes do jogo', 12, 96, 12, (v) => v + 'h')
+      ],
+      noteVis,
+      eloVis: segs('elo', [['all', 'Todos veem'], ['self', 'Só o próprio']]),
+      exportLabel: s.exported ? 'Arquivo pronto ✓ (salvo em Downloads)' : 'Exportar meus dados',
+      exportData: () => this.setState({ exported: true }),
+      confirming: s.confirm, notConfirming: !s.confirm,
+      askDelete: () => this.setState({ confirm: true }),
+      cancelDelete: () => this.setState({ confirm: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

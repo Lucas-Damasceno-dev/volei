@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Confrontos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+.bar{transition:width .5s cubic-bezier(.4,0,.2,1)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <header style="display: flex; align-items: center; gap: 8px">
+      <a href="Stats-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">VÔLEI DE QUINTA · TEMPORADA 2026</p>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Confrontos</h1>
+      </div>
+    </header>
+
+    <div role="group" aria-label="Ver" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+        <button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isTeams}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <section style="border-radius: 22px; background: #15181D; border: 1px solid #262B33; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
+            <div><p style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: #FF7A2F">LARANJA</p><p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 800; line-height: .9">7</p></div>
+            <span style="font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #A1A7B3; text-align: center">VITÓRIAS<br>EM 11 JOGOS</span>
+            <div style="text-align: right"><p style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: #4D8DFF">AZUL</p><p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 800; line-height: .9">4</p></div>
+          </div>
+          <div style="display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px"><span style="flex: 7; background: #FF7A2F"></span><span style="flex: 4; background: #4D8DFF"></span></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center">
+            <div style="background: #1D2128; border-radius: 12px; padding: 8px 4px"><p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800">16–10</p><p style="margin: 0; font-size: 10px; font-weight: 700; color: #A1A7B3">SETS</p></div>
+            <div style="background: #1D2128; border-radius: 12px; padding: 8px 4px"><p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800">+2,8</p><p style="margin: 0; font-size: 10px; font-weight: 700; color: #A1A7B3">PONTOS/SET</p></div>
+            <div style="background: #1D2128; border-radius: 12px; padding: 8px 4px"><p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800">4</p><p style="margin: 0; font-size: 10px; font-weight: 700; color: #A1A7B3">MAIOR SEQUÊNCIA</p></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px">
+            <span style="font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #A1A7B3; margin-right: 4px">ÚLTIMOS</span>
+            <sc-for list="{{last}}" as="r" hint-placeholder-count="5"><span style="{{r.style}}">{{r.score}}</span></sc-for>
+          </div>
+        </section>
+        <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">TODOS OS CONFRONTOS</h2>
+        <sc-for list="{{matchups}}" as="m" hint-placeholder-count="4">
+          <div style="min-height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; gap: 10px; padding: 8px 12px">
+            <span style="{{m.ca}}"></span><span style="font-size: 14px; font-weight: 700; width: 64px">{{m.a}}</span>
+            <span style="flex: 1; display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px"><span style="{{m.barA}}"></span><span style="{{m.barB}}"></span></span>
+            <span style="font-size: 14px; font-weight: 700; width: 64px; text-align: right">{{m.b}}</span><span style="{{m.cb}}"></span>
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; width: 40px; text-align: right">{{m.score}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isPlayers}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div role="group" aria-label="Jogador" style="display: flex; gap: 6px; overflow-x: auto">
+          <sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+            <button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.name}}</button>
+          </sc-for>
+        </div>
+        <section style="border-radius: 20px; background: rgba(255,194,75,.10); border: 1px solid #5C4A16; padding: 12px 14px">
+          <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #FFC24B">CURIOSIDADE</p>
+          <p style="margin: 3px 0 0; font-size: 14px; color: #F1E7CC">{{fact}}</p>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #3DDC84">MELHORES PARCEIROS · VITÓRIAS JUNTOS</h2>
+          <sc-for list="{{partners}}" as="r" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 72px 1fr 44px 46px; align-items: center; gap: 8px; min-height: 36px">
+              <span style="font-size: 14px; font-weight: 700">{{r.name}}</span>
+              <span style="height: 8px; border-radius: 4px; background: #262B33; overflow: hidden; display: block"><span class="bar" style="{{r.bar}}"></span></span>
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; text-align: right">{{r.pct}}</span>
+              <span style="font-size: 11px; color: #A1A7B3; text-align: right">{{r.games}}</span>
+            </div>
+          </sc-for>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #FF8A8E">RIVAIS MAIS DUROS · SUAS VITÓRIAS CONTRA</h2>
+          <sc-for list="{{rivals}}" as="r" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 72px 1fr 44px 46px; align-items: center; gap: 8px; min-height: 36px">
+              <span style="font-size: 14px; font-weight: 700">{{r.name}}</span>
+              <span style="height: 8px; border-radius: 4px; background: #262B33; overflow: hidden; display: block"><span class="bar" style="{{r.bar}}"></span></span>
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; text-align: right">{{r.pct}}</span>
+              <span style="font-size: 11px; color: #A1A7B3; text-align: right">{{r.games}}</span>
+            </div>
+          </sc-for>
+        </section>
+        <p style="margin: 0; font-size: 11px; color: #A1A7B3">Só aparecem duplas com 5+ jogos juntos ou contra. A química também pode ser usada no sorteio para separar “panelinhas”.</p>
+      </div>
+    </sc-if>
+    <div style="height: 6px"></div>
+  </main>
+  <nav aria-label="Navegação principal" style="height: 80px; background: #111418; border-top: 1px solid #22262D; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 10px; box-sizing: border-box">
+    <a href="Inicio-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</a>
+    <a href="Turma-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14c2.5.2 4.5 2.3 4.5 5"></path></svg></span>Turma</a>
+    <a href="Scout-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.5 4-2.5 10 2 13.5"></path><path d="M3.6 9.5c4.5 1 9.5-.2 12.6-4.6"></path><path d="M7.5 20c1.4-4.3 5.6-7.6 13.3-6.6"></path></svg></span>Jogo</a>
+    <a href="Treinos-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M8 13h8"></path><path d="M3 21h18"></path></svg></span>Treinos</a>
+    <a href="Stats-v2.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #FF7A2F; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: rgba(255,122,47,.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V5"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>Stats</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'players', who: 'Rafael' };
+    this.data = {
+      Rafael: { fact: 'Rafael e Bruno juntos: 11 vitórias em 14 jogos, a dupla mais vencedora da turma.', partners: [['Bruno', 79, 14], ['Caio', 64, 11], ['Fábio', 58, 12]], rivals: [['Ícaro', 33, 9], ['Gui', 40, 10], ['Hugo', 45, 11]] },
+      Bruno: { fact: 'Bruno nunca perdeu quando jogou contra o Kauã (6 jogos).', partners: [['Rafael', 79, 14], ['Fábio', 67, 9], ['Edu', 60, 10]], rivals: [['Ícaro', 38, 8], ['Hugo', 44, 9], ['João', 50, 8]] },
+      Caio: { fact: 'Caio vence 2 de cada 3 jogos quando o levantador é o Bruno.', partners: [['Bruno', 66, 12], ['Rafael', 64, 11], ['Léo', 55, 9]], rivals: [['Gui', 36, 11], ['Ícaro', 42, 12], ['Diego', 47, 15]] },
+      Gui: { fact: 'Gui é o rival mais duro do Caio: venceu 7 dos 11 confrontos.', partners: [['Ícaro', 71, 14], ['Hugo', 62, 13], ['Léo', 57, 7]], rivals: [['Rafael', 41, 10], ['Bruno', 45, 11], ['Fábio', 50, 8]] },
+      Edu: { fact: 'Edu tem 9 jogos seguidos sem faltar: maior sequência de presença.', partners: [['Bruno', 60, 10], ['Kauã', 56, 9], ['João', 52, 12]], rivals: [['Rafael', 30, 10], ['Ícaro', 38, 8], ['Hugo', 43, 7]] },
+      Fábio: { fact: 'Com o Fábio de líbero, o time recebe 12 pts melhor na recepção.', partners: [['Bruno', 67, 9], ['Rafael', 58, 12], ['Caio', 55, 11]], rivals: [['Gui', 44, 9], ['Léo', 48, 10], ['Ícaro', 50, 6]] }
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const seg = (on) => 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3');
+    const tabs = [{ id: 'teams', t: 'Times' }, { id: 'players', t: 'Com e contra' }].map((t) => ({ label: t.t, on: s.tab === t.id, pick: () => this.setState({ tab: t.id }), style: seg(s.tab === t.id) }));
+    const C = { Laranja: '#FF7A2F', Azul: '#4D8DFF', Verde: '#3DDC84', Roxo: '#C084FC' };
+    const last = [['25–21', 'A'], ['19–25', 'B'], ['15–12', 'A'], ['25–23', 'A'], ['22–25', 'B']].map((r) => ({ score: r[0], style: 'font-size: 11px; font-weight: 800; border-radius: 6px; padding: 4px 6px; background: ' + (r[1] === 'A' ? 'rgba(255,122,47,.18)' : 'rgba(77,141,255,.18)') + '; color: ' + (r[1] === 'A' ? '#FFB089' : '#A9C6FF') }));
+    const matchups = [['Laranja', 'Azul', 7, 4], ['Laranja', 'Verde', 3, 3], ['Azul', 'Roxo', 2, 5], ['Verde', 'Roxo', 4, 1]].map((m) => ({
+      a: m[0], b: m[1], score: m[2] + '–' + m[3],
+      ca: 'width: 10px; height: 10px; border-radius: 5px; background: ' + C[m[0]], cb: 'width: 10px; height: 10px; border-radius: 5px; background: ' + C[m[1]],
+      barA: 'flex: ' + m[2] + '; background: ' + C[m[0]], barB: 'flex: ' + m[3] + '; background: ' + C[m[1]]
+    }));
+    const d = this.data[s.who];
+    const row = (r, good) => ({ name: r[0], pct: r[1] + '%', games: r[2] + ' j', bar: 'display: block; height: 8px; width: ' + r[1] + '%; background: ' + (good ? '#3DDC84' : '#FF5A5F') });
+    const people = Object.keys(this.data).map((n) => ({ name: n, on: s.who === n, pick: () => this.setState({ who: n }), style: 'height: 40px; padding: 0 14px; flex-shrink: 0; border-radius: 20px; font-size: 13px; font-weight: 700; border: 1px solid ' + (s.who === n ? '#F3F2EF' : '#262B33') + '; background: ' + (s.who === n ? '#F3F2EF' : '#15181D') + '; color: ' + (s.who === n ? '#0B0D10' : '#F3F2EF') }));
+    return {
+      tabs, last, matchups, people,
+      isTeams: s.tab === 'teams', isPlayers: s.tab === 'players',
+      fact: d.fact,
+      partners: d.partners.map((r) => row(r, true)),
+      rivals: d.rivals.map((r) => row(r, false))
+    };
+  }
+}
+</script>
+</body>
+</html>

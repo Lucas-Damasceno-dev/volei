@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estados vazios e offline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1.2s linear infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="background: #3A2C08; border-bottom: 1px solid #6B5212; padding: 10px 16px; display: flex; align-items: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC24B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M8.5 16.4a5 5 0 0 1 7 0"></path><path d="M5 12.9a10 10 0 0 1 5.2-2.7"></path><path d="M19 12.9a10 10 0 0 0-2.3-1.6"></path><path d="M12 20h.01"></path></svg>
+      <span style="flex: 1; font-size: 13px; color: #FFE3A3"><strong>Sem internet.</strong> Tudo fica salvo no aparelho e sincroniza sozinho depois.</span>
+    </div>
+  </sc-if>
+
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 6px; border: 1px dashed #4A505B; border-radius: 14px; padding: 8px">
+      <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">PROTÓTIPO · VER ESTADO</span>
+      <div role="group" aria-label="Estado" style="display: flex; gap: 3px">
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{isFirst}}" hint-placeholder-val="{{ true }}">
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding-bottom: 24px">
+        <div aria-hidden="true" style="position: relative; width: 220px; height: 170px">
+          <span style="position: absolute; left: 10px; right: 10px; bottom: 0; height: 110px; border: 3px dashed #3A3F48; border-radius: 6px"></span>
+          <span style="position: absolute; left: 0; right: 0; bottom: 108px; height: 6px; background: repeating-linear-gradient(90deg,#3A3F48 0 3px,transparent 3px 8px)"></span>
+          <span class="bob" style="position: absolute; left: 85px; top: 0; width: 50px; height: 50px; border-radius: 50%; background: conic-gradient(#FFD43B 0 33%,#F3F2EF 0 66%,#2F6BFF 0)"></span>
+        </div>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 800; line-height: 1; text-transform: uppercase">Quadra vazia por enquanto</h1>
+        <p style="margin: 0; font-size: 14px; color: #A1A7B3; max-width: 300px; line-height: 1.45">Crie a turma da sua pelada ou entre numa com o convite que te mandaram.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px; width: 100%">
+          <a href="Turma-v2.dc.html" style="height: 52px; border-radius: 14px; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center">Criar turma</a>
+          <a href="Onboarding-v2.dc.html" style="height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center">Entrar com convite</a>
+          <a href="Scout-v2.dc.html" style="height: 44px; font-weight: 700; font-size: 14px; color: #A1A7B3; display: flex; align-items: center; justify-content: center">Só marcar um placar agora →</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isNoGames}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; text-transform: uppercase">Estatísticas</h1>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" aria-hidden="true">
+          <span style="height: 84px; border-radius: 16px; border: 1px dashed #33383F"></span>
+          <span style="height: 84px; border-radius: 16px; border: 1px dashed #33383F"></span>
+          <span style="grid-column: 1 / -1; height: 120px; border-radius: 16px; border: 1px dashed #33383F; background: repeating-linear-gradient(0deg, transparent 0 29px, #1A1D22 29px 30px)"></span>
+        </div>
+        <div style="border-radius: 20px; background: #15181D; border: 1px solid #262B33; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; line-height: 1.05">AINDA SEM PARTIDAS</p>
+          <p style="margin: 0; font-size: 14px; color: #A1A7B3; line-height: 1.45">Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.</p>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; display: flex; gap: 8px"><span style="color: #3DDC84; font-weight: 800">✓</span>Turma criada</span>
+            <span style="font-size: 13px; display: flex; gap: 8px"><span style="color: #3DDC84; font-weight: 800">✓</span>14 jogadores cadastrados</span>
+            <span style="font-size: 13px; display: flex; gap: 8px; color: #A1A7B3"><span style="font-weight: 800">○</span>Primeiro jogo</span>
+          </div>
+          <a href="Escolha-v2.dc.html" style="height: 52px; border-radius: 14px; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center">Montar times e começar</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; text-transform: uppercase">Turma</h1>
+        <div style="border-radius: 18px; background: #15181D; border: 1px solid #262B33; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 13px; font-weight: 800">{{pending}}</span>
+            <sc-if value="{{syncing}}" hint-placeholder-val="{{ false }}"><span class="spin" style="width: 18px; height: 18px; border-radius: 9px; border: 2px solid #FFC24B; border-top-color: transparent; display: block"></span></sc-if>
+          </div>
+          <sc-for list="{{queue}}" as="q" hint-placeholder-count="3">
+            <div style="display: flex; gap: 10px; align-items: center; font-size: 13px; min-height: 28px">
+              <span style="{{q.dot}}"></span><span style="flex: 1">{{q.text}}</span><span style="font-size: 11px; font-weight: 700; color: {{q.color}}">{{q.status}}</span>
+            </div>
+          </sc-for>
+          <button onClick="{{simulate}}" style="height: 44px; border-radius: 12px; border: 1px solid #262B33; background: #1D2128; color: #F3F2EF; font-size: 13px; font-weight: 700">{{simLabel}}</button>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #A1A7B3; line-height: 1.45">Sem internet dá para: marcar placar e scout, montar times, rodar a fila, ver regras e treinos. Precisa de internet só para: confirmação de presença dos outros e envio de feedback.</p>
+      </div>
+    </sc-if>
+  </main>
+  <nav aria-label="Navegação principal" style="height: 80px; background: #111418; border-top: 1px solid #22262D; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 10px; box-sizing: border-box">
+    <a href="Inicio-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</a>
+    <a href="Turma-v2.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #FF7A2F; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: rgba(255,122,47,.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14c2.5.2 4.5 2.3 4.5 5"></path></svg></span>Turma</a>
+    <a href="Scout-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.5 4-2.5 10 2 13.5"></path><path d="M3.6 9.5c4.5 1 9.5-.2 12.6-4.6"></path><path d="M7.5 20c1.4-4.3 5.6-7.6 13.3-6.6"></path></svg></span>Jogo</a>
+    <a href="Treinos-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M8 13h8"></path><path d="M3 21h18"></path></svg></span>Treinos</a>
+    <a href="Stats-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V5"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>Stats</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { st: 'offline', phase: 'waiting' };
+  }
+  componentDidMount() {
+    this.t = setInterval(() => { if (this.state.phase === 'syncing') this.setState({ phase: 'done' }); }, 1800);
+  }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state;
+    const states = [['first', 'Primeiro uso'], ['nogames', 'Sem jogos'], ['offline', 'Offline']].map((t) => {
+      const on = s.st === t[0];
+      return { label: t[1], on, pick: () => this.setState({ st: t[0], phase: 'waiting' }), style: 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 12px; font-weight: 700; background: ' + (on ? '#F3F2EF' : '#15181D') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+    });
+    const done = s.phase === 'done';
+    const st = done ? ['enviado', '#3DDC84'] : (s.phase === 'syncing' ? ['enviando…', '#FFC24B'] : ['no aparelho', '#FFC24B']);
+    const queue = ['Placar Laranja 2 × 1 Azul (qui)', 'Presença: Bia confirmada', 'Feedback #1043 com áudio'].map((text) => ({
+      text, status: st[0], color: st[1],
+      dot: 'width: 8px; height: 8px; border-radius: 4px; background: ' + st[1]
+    }));
+    return {
+      states,
+      isFirst: s.st === 'first', isNoGames: s.st === 'nogames', offline: s.st === 'offline',
+      queue,
+      syncing: s.phase === 'syncing',
+      pending: done ? 'Tudo sincronizado' : '3 alterações aguardando internet',
+      simLabel: done ? 'Simular de novo' : (s.phase === 'syncing' ? 'Sincronizando…' : 'Simular volta da internet'),
+      simulate: () => this.setState({ phase: done ? 'waiting' : 'syncing' })
+    };
+  }
+}
+</script>
+</body>
+</html>
