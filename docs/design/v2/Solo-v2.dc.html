@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Treino sozinho</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+*{scrollbar-width:none;-ms-overflow-style:none;-webkit-tap-highlight-color:transparent}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+main,[role=group]{overscroll-behavior:contain;scroll-behavior:smooth}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; padding: 16px 16px 6px">
+    <a href="Treinos-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">EM CASA, NA PRAÇA OU NA PAREDE</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Treino sozinho</h1>
+    </div>
+  </header>
+
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">ONDE</span>
+      <div role="group" aria-label="Onde" style="display: flex; gap: 6px; overflow-x: auto">
+        <sc-for list="{{places}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">O QUE VOCÊ TEM · TOQUE PARA MARCAR</span>
+      <div role="group" aria-label="Equipamento" style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{gear}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.mark}}{{c.label}}</button></sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">OBJETIVO</span>
+      <div role="group" aria-label="Objetivo" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{goals}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+      </div>
+    </section>
+
+    <div style="display: flex; gap: 8px; align-items: stretch">
+      <div role="group" aria-label="Tempo" style="flex: 1; display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{times}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+      </div>
+      <button onClick="{{toggleQuiet}}" aria-pressed="{{quiet}}" style="{{quietStyle}}">Modo<br>apartamento</button>
+    </div>
+    <sc-if value="{{quiet}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: -4px 0 0; font-size: 12px; color: #A9C6FF">Sem saltos, sem bola batendo no chão e sem impacto: só controle, força e mobilidade.</p>
+    </sc-if>
+
+    <section style="border-radius: 22px; background: #15181D; border: 1px solid #262B33; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <div>
+          <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #FF7A2F">SUA SESSÃO</p>
+          <p style="margin: 2px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">{{sessionTitle}}</p>
+        </div>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800">{{total}}'</span>
+      </div>
+      <sc-for list="{{plan}}" as="d" hint-placeholder-count="5">
+        <div style="display: flex; gap: 10px; align-items: center; min-height: 48px; border-top: 1px solid #22262D; padding-top: 8px">
+          <span style="{{d.badge}}">{{d.min}}'</span>
+          <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">{{d.name}}</span><span style="display: block; font-size: 12px; color: #A1A7B3">{{d.how}}</span></span>
+          <span style="{{d.tag}}">{{d.needs}}</span>
+        </div>
+      </sc-for>
+      <a href="Execucao-v2.dc.html" style="height: 52px; border-radius: 14px; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>COMEÇAR · COM TIMER E VOZ</a>
+    </section>
+
+    <section style="border-radius: 18px; background: rgba(61,220,132,.08); border: 1px solid #1F5C3B; padding: 12px 14px; display: flex; gap: 12px; align-items: center">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; color: #3DDC84; line-height: 1">{{reps}}</span>
+      <span style="flex: 1; font-size: 13px; color: #CFEFDC">toques seguidos na parede: seu recorde. O app conta pelo microfone (som da bola) ou você marca no fim.</span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { place: 'casa', gear: { bola: true, parede: true }, goal: 'fund', time: 20, quiet: false };
+    // [nome, como, minutos, precisa (null = nada), objetivo, impacto(salto/batida)]
+    this.lib = [
+      ['Mobilidade de ombro e quadril', 'círculos, rotação de tronco, abertura de quadril', 4, null, 'all', false],
+      ['Manchete na parede', 'a 2 m da parede, plataforma firme, 3 × 40 toques', 5, 'bola+parede', 'fund', true],
+      ['Toque na parede', 'mãos em triângulo acima da testa, 3 × 30', 5, 'bola+parede', 'fund', true],
+      ['Autopasse alternado', 'toque, manchete, toque… sem deixar cair', 4, 'bola', 'fund', true],
+      ['Controle de bola sentado', 'toques curtos deitado/sentado, sem barulho', 4, 'bola', 'fund', false],
+      ['Passada de ataque sem bola', '3 passos + braços, 4 × 6 (sem saltar no modo apartamento)', 4, null, 'salto', true],
+      ['Agachamento com salto', '4 × 8, aterrissagem macia', 4, null, 'salto', true],
+      ['Pular corda', '6 × 40 s, ritmo de jogo', 5, 'corda', 'salto', true],
+      ['Deslocamento lateral de defesa', 'base baixa, 6 × 20 s entre 2 marcas', 4, null, 'fis', false],
+      ['Prancha + prancha lateral', '3 × 30 s cada lado', 4, null, 'fis', false],
+      ['Rotação externa com elástico', 'prevenção de ombro, 3 × 15 cada braço', 4, 'elastico', 'prev', false],
+      ['Agachamento búlgaro na cadeira', 'força unilateral, 3 × 8 cada perna', 4, 'cadeira', 'prev', false],
+      ['Alongamento final', 'posterior, quadríceps, ombros, punhos', 3, null, 'all', false]
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const chip = (on) => 'height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 22px; font-size: 13px; font-weight: 700; border: 1px solid ' + (on ? '#F3F2EF' : '#262B33') + '; background: ' + (on ? '#F3F2EF' : '#15181D') + '; color: ' + (on ? '#0B0D10' : '#F3F2EF');
+    const places = [['casa', 'Casa'], ['parede', 'Muro / parede'], ['praca', 'Praça / rua'], ['quadra', 'Quadra vazia']].map((p) => ({ label: p[1], on: s.place === p[0], pick: () => this.setState({ place: p[0] }), style: chip(s.place === p[0]) }));
+    const G = [['bola', 'Bola'], ['parede', 'Parede'], ['elastico', 'Elástico'], ['corda', 'Corda'], ['cadeira', 'Cadeira'], ['nada', 'Nada']];
+    const gear = G.map((g) => {
+      const on = g[0] === 'nada' ? !Object.keys(s.gear).some((k) => s.gear[k]) : !!s.gear[g[0]];
+      return {
+        label: g[1], on, mark: on ? '✓ ' : '',
+        pick: () => this.setState({ gear: g[0] === 'nada' ? {} : Object.assign({}, s.gear, { [g[0]]: !s.gear[g[0]] }) }),
+        style: 'height: 40px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid ' + (on ? '#FF7A2F' : '#262B33') + '; background: ' + (on ? 'rgba(255,122,47,.16)' : '#15181D') + '; color: ' + (on ? '#FF7A2F' : '#F3F2EF')
+      };
+    });
+    const goals = [['fund', 'Fundamentos com bola'], ['salto', 'Salto e explosão'], ['fis', 'Físico e agilidade'], ['prev', 'Prevenção de lesão']].map((g) => {
+      const on = s.goal === g[0];
+      return { label: g[1], on, pick: () => this.setState({ goal: g[0] }), style: 'min-height: 48px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid ' + (on ? '#FF7A2F' : '#262B33') + '; background: ' + (on ? 'rgba(255,122,47,.16)' : '#15181D') + '; color: ' + (on ? '#FF7A2F' : '#F3F2EF') };
+    });
+    const times = [10, 20, 30].map((t) => ({ label: t + ' min', on: s.time === t, pick: () => this.setState({ time: t }), style: 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (s.time === t ? '#F3F2EF' : 'transparent') + '; color: ' + (s.time === t ? '#0B0D10' : '#A1A7B3') }));
+    const has = (need) => !need || need.split('+').every((n) => s.gear[n] || (n === 'parede' && (s.place === 'parede' || s.place === 'quadra')));
+    const ok = (d) => has(d[3]) && !(s.quiet && d[5]);
+    const first = this.lib[0]; const last = this.lib[this.lib.length - 1];
+    let body = this.lib.slice(1, -1).filter(ok).sort((a, b) => (b[4] === s.goal) - (a[4] === s.goal));
+    const plan = [first]; let total = first[2] + last[2];
+    for (const d of body) { if (total + d[2] > s.time) continue; plan.push(d); total += d[2]; }
+    plan.push(last);
+    const titles = { fund: 'Bola na mão', salto: 'Explosão', fis: 'Motor ligado', prev: 'Ombro e joelho em dia' };
+    const NE = { bola: 'bola', 'bola+parede': 'bola + parede', corda: 'corda', elastico: 'elástico', cadeira: 'cadeira' };
+    return {
+      places, gear, goals, times,
+      quiet: s.quiet,
+      toggleQuiet: () => this.setState({ quiet: !s.quiet }),
+      quietStyle: 'width: 112px; border-radius: 12px; font-size: 12px; font-weight: 800; line-height: 1.15; border: 1px solid ' + (s.quiet ? '#4D8DFF' : '#262B33') + '; background: ' + (s.quiet ? 'rgba(77,141,255,.16)' : '#15181D') + '; color: ' + (s.quiet ? '#A9C6FF' : '#F3F2EF'),
+      sessionTitle: titles[s.goal],
+      total,
+      plan: plan.map((d) => ({
+        name: d[0], how: d[1], min: d[2], needs: d[3] ? NE[d[3]] : 'nada',
+        badge: 'width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: Barlow Condensed, sans-serif; font-size: 18px; font-weight: 800; background: ' + (d[4] === s.goal ? 'rgba(255,122,47,.18)' : '#1D2128') + '; color: ' + (d[4] === s.goal ? '#FF7A2F' : '#D5D8DE'),
+        tag: 'font-size: 10px; font-weight: 800; border-radius: 6px; padding: 3px 6px; white-space: nowrap; background: #1D2128; color: #A1A7B3'
+      })),
+      reps: 47
+    };
+  }
+}
+</script>
+</body>
+</html>
