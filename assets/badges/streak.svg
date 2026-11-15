@@ -28,11 +28,11 @@
   <path d="M 48 69 C 38 69 28 60 28 48 C 28 39 34 34 32 26 C 36 30 38 35 41 33 C 44 30 46 22 48 16 C 50 22 52 30 55 33 C 58 35 60 30 64 26 C 62 34 68 39 68 48 C 68 60 58 69 48 69 Z" fill="url(#streak_flame_out)"/>
   <path d="M 48 66 C 41 66 34 60 34 50 C 34 43 38 39 37 32 C 40 36 43 39 45 37 C 47 34 47 28 48 24 C 49 28 49 34 51 37 C 53 39 56 36 59 32 C 58 39 62 43 62 50 C 62 60 55 66 48 66 Z" fill="url(#streak_flame_in)"/>
   <circle cx="48" cy="51" r="11" fill="#15181D" opacity="0.4"/>
-  <g>
-    <circle cx="48" cy="50" r="10.5" fill="#F3F2EF" stroke="#15181D" stroke-width="1.1"/>
-    <path d="M 48 50 Q 45.4 55.2 48.0 60.5 A 10.5 10.5 0 0 1 38.9 44.8 Q 44.8 45.1 48 50 Z" fill="#FFD43B" stroke="#15181D" stroke-width="1.1" stroke-linejoin="round"/>
-    <path d="M 48 50 Q 44.8 45.1 38.9 44.8 A 10.5 10.5 0 0 1 57.1 44.7 Q 53.9 49.6 48 50 Z" fill="#F3F2EF" stroke="#15181D" stroke-width="1.1" stroke-linejoin="round"/>
-    <path d="M 48 50 Q 53.9 49.6 57.1 44.7 A 10.5 10.5 0 0 1 48.0 60.5 Q 45.4 55.2 48 50 Z" fill="#FF5A15" stroke="#15181D" stroke-width="1.1" stroke-linejoin="round"/>
+  <g transform="translate(32.2 34.2) scale(0.66)">
+    <path d="M 24 24 Q 28.4 16.4 24.0 8.0 A 16 16 0 0 1 37.9 32.0 Q 28.4 31.6 24 24 Z" fill="#FFD43B" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M 24 24 Q 28.4 31.6 37.9 32.0 A 16 16 0 0 1 10.1 32.0 Q 15.2 24.0 24 24 Z" fill="#FF5A15" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M 24 24 Q 15.2 24.0 10.1 32.0 A 16 16 0 0 1 24.0 8.0 Q 28.4 16.4 24 24 Z" fill="#F3F2EF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="24" cy="24" r="16" fill="none" stroke="#0B0D10" stroke-width="2"/>
   </g>
   <polygon points="48,11 49.5,13.5 48,16 46.5,13.5" fill="#FFE082"/>
   <polygon points="63,20 64.2,22 63,24 61.8,22" fill="#FFA05C"/>

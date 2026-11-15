@@ -1,6 +1,6 @@
 <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
-  <!-- Trajetoria de voo em arco tracejado -->
-  <path d="M 68,185 C 95,170 125,145 140,118 C 150,98 165,85 180,85" fill="none" stroke="#4D8DFF" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/>
+  <!-- Trajetoria de voo em arco tracejado saindo da bola padrao -->
+  <path d="M 75,170 C 115,165 150,135 165,115 C 175,102 180,95 188,90" fill="none" stroke="#4D8DFF" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/>
 
   <!-- Selo de Confirmacao com Check Verde -->
   <ellipse cx="92" cy="108" rx="32" ry="32" fill="#000000" opacity="0.25"/>
@@ -8,14 +8,14 @@
   <circle cx="90" cy="105" r="23" fill="#1E3D2F"/>
   <path d="M 78,105 L 87,114 L 103,94" fill="none" stroke="#3DDC84" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Aviaozinho de papel em voo geometrico -->
+  <!-- Aviaozinho de papel classico em vista 3/4 -->
   <g id="paper-plane">
-    <!-- Asa superior esquerda -->
-    <polygon points="215,45 155,90 248,72" fill="#F3F2EF" stroke="#15181D" stroke-width="1.5" stroke-linejoin="round"/>
-    <!-- Corpo central e dobra -->
-    <polygon points="215,45 190,105 248,72" fill="#A1A7B3" stroke="#15181D" stroke-width="1.5" stroke-linejoin="round"/>
-    <!-- Dobra inferior com sombra -->
-    <polygon points="190,105 175,90 215,45" fill="#262B33" stroke="#15181D" stroke-width="1" stroke-linejoin="round"/>
+    <!-- Face de baixo / quilha inferior (mais escura) -->
+    <polygon points="252,42 188,88 196,106" fill="#A1A7B3" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Asa direita -->
+    <polygon points="252,42 188,88 226,96" fill="#D5D8DE" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Asa esquerda (triangular superior, iluminada) -->
+    <polygon points="252,42 168,54 188,88" fill="#F3F2EF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
   </g>
 
   <!-- Particulas geometricas esportivas flutuando -->
@@ -35,26 +35,15 @@
   <!-- Sombra da bola na base -->
   <ellipse cx="65" cy="199" rx="18" ry="4.5" fill="#000000" opacity="0.35"/>
 
-  <!-- Bola de Volei Oficial na origem do lancamento -->
-  <g transform="translate(65.0,182.0) rotate(20.0)">
-    <!-- Gomo 0 (Amarelo #FFD43B) -->
-    <path d="M 0,0 C -4.0,-3.2 -3.5,-10.4 0.0,-16.0 A 16.0 16.0 0 0 1 13.9,8.0 C 10.8,2.2 4.8,-1.9 0,0 Z" fill="#FFD43B"/>
-    <path d="M 0,0 C -1.0,-5.0 4.0,-10.2 10.3,-12.3" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Gomo 1 (Azul #2F6BFF) -->
-    <path d="M 0,0 C 4.8,-1.9 10.8,2.2 13.9,8.0 A 16.0 16.0 0 0 1 -13.9,8.0 C -7.2,8.2 -0.8,5.1 0,0 Z" fill="#2F6BFF"/>
-    <path d="M 0,0 C 4.9,1.6 6.9,8.6 5.5,15.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Gomo 2 (Branco #F3F2EF) -->
-    <path d="M 0,0 C -0.8,5.1 -7.2,8.2 -13.9,8.0 A 16.0 16.0 0 0 1 0.0,-16.0 C -3.5,-10.4 -4.0,-3.2 0,0 Z" fill="#F3F2EF"/>
-    <path d="M 0,0 C -3.8,3.4 -10.9,1.7 -15.8,-2.8" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Costuras principais entre os gomos que se encontram no centro -->
-    <path d="M 0,0 C -4.0,-3.2 -3.5,-10.4 0.0,-16.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-    <path d="M 0,0 C 4.8,-1.9 10.8,2.2 13.9,8.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-    <path d="M 0,0 C -0.8,5.1 -7.2,8.2 -13.9,8.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Contorno externo da bola -->
-    <circle cx="0" cy="0" r="16.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+  <!-- Bola de Volei Oficial na origem do lancamento (assets/icons/editor/ball.svg) -->
+  <g transform="translate(41 158) scale(1)">
+    <!-- Panel 0: Amarelo #FFD43B -->
+    <path d="M 24 24 Q 28.4 16.4 24.0 8.0 A 16 16 0 0 1 37.9 32.0 Q 28.4 31.6 24 24 Z" fill="#FFD43B" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Panel 1: Azul #2F6BFF -->
+    <path d="M 24 24 Q 28.4 31.6 37.9 32.0 A 16 16 0 0 1 10.1 32.0 Q 15.2 24.0 24 24 Z" fill="#2F6BFF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Panel 2: Branco #F3F2EF -->
+    <path d="M 24 24 Q 15.2 24.0 10.1 32.0 A 16 16 0 0 1 24.0 8.0 Q 28.4 16.4 24 24 Z" fill="#F3F2EF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Perimeter circle -->
+    <circle cx="24" cy="24" r="16" fill="none" stroke="#0B0D10" stroke-width="2"/>
   </g>
 </svg>

@@ -40,8 +40,8 @@
     <!-- Pernas em movimento de subida -->
     <path d="M 164,145 L 168,158 L 175,162" fill="none" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 172,145 L 168,162 L 162,172" fill="none" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Shorts escuro -->
-    <rect x="160" y="136" width="16" height="9" rx="2" fill="#1D2128"/>
+    <!-- Shorts com contorno -->
+    <rect x="160" y="136" width="16" height="9" rx="2" fill="#3A3F48" stroke="#0B0D10" stroke-width="1.5"/>
     <!-- Tronco Laranja ativo -->
     <rect x="160" y="112" width="16" height="24" rx="4" fill="#FF7A2F"/>
     <!-- Cabeca -->
@@ -52,26 +52,15 @@
     <path d="M 176,115 L 186,104 L 188,92" fill="none" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
-  <!-- Bola de Volei Oficial esperando na vaga -->
-  <g transform="translate(247.0,85.0) rotate(0.0)">
-    <!-- Gomo 0 (Amarelo #FFD43B) -->
-    <path d="M 0,0 C -3.5,-2.8 -3.1,-9.1 0.0,-14.0 A 14.0 14.0 0 0 1 12.1,7.0 C 9.4,1.9 4.2,-1.6 0,0 Z" fill="#FFD43B"/>
-    <path d="M 0,0 C -0.9,-4.4 3.5,-9.0 9.0,-10.7" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Gomo 1 (Azul #2F6BFF) -->
-    <path d="M 0,0 C 4.2,-1.6 9.4,1.9 12.1,7.0 A 14.0 14.0 0 0 1 -12.1,7.0 C -6.3,7.2 -0.7,4.4 0,0 Z" fill="#2F6BFF"/>
-    <path d="M 0,0 C 4.2,1.4 6.0,7.5 4.8,13.2" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Gomo 2 (Branco #F3F2EF) -->
-    <path d="M 0,0 C -0.7,4.4 -6.3,7.2 -12.1,7.0 A 14.0 14.0 0 0 1 0.0,-14.0 C -3.1,-9.1 -3.5,-2.8 0,0 Z" fill="#F3F2EF"/>
-    <path d="M 0,0 C -3.4,3.0 -9.5,1.5 -13.8,-2.4" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Costuras principais entre os gomos que se encontram no centro -->
-    <path d="M 0,0 C -3.5,-2.8 -3.1,-9.1 0.0,-14.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-    <path d="M 0,0 C 4.2,-1.6 9.4,1.9 12.1,7.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-    <path d="M 0,0 C -0.7,4.4 -6.3,7.2 -12.1,7.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Contorno externo da bola -->
-    <circle cx="0" cy="0" r="14.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+  <!-- Bola de Volei Oficial esperando na vaga (assets/icons/editor/ball.svg) -->
+  <g transform="translate(226 64) scale(0.875)">
+    <!-- Panel 0: Amarelo #FFD43B -->
+    <path d="M 24 24 Q 28.4 16.4 24.0 8.0 A 16 16 0 0 1 37.9 32.0 Q 28.4 31.6 24 24 Z" fill="#FFD43B" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Panel 1: Azul #2F6BFF -->
+    <path d="M 24 24 Q 28.4 31.6 37.9 32.0 A 16 16 0 0 1 10.1 32.0 Q 15.2 24.0 24 24 Z" fill="#2F6BFF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Panel 2: Branco #F3F2EF -->
+    <path d="M 24 24 Q 15.2 24.0 10.1 32.0 A 16 16 0 0 1 24.0 8.0 Q 28.4 16.4 24 24 Z" fill="#F3F2EF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Perimeter circle -->
+    <circle cx="24" cy="24" r="16" fill="none" stroke="#0B0D10" stroke-width="2"/>
   </g>
 </svg>

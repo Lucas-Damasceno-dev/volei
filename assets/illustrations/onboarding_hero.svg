@@ -15,11 +15,30 @@
   <line x1="107.5" y1="154" x2="247.5" y2="157.8" stroke="#FFFFFF" stroke-width="1.5" opacity="0.7"/>
 
   <!-- Sombras dos atletas e bola no chao -->
+  <ellipse cx="162" cy="155" rx="13" ry="4" fill="#000000" opacity="0.25"/>
   <ellipse cx="94" cy="180" rx="16" ry="5" fill="#000000" opacity="0.3"/>
-  <ellipse cx="160" cy="170" rx="14" ry="4" fill="#000000" opacity="0.3"/>
-  <ellipse cx="126" cy="172" rx="8" ry="3" fill="#000000" opacity="0.25"/>
+  <ellipse cx="126" cy="168" rx="8" ry="3" fill="#000000" opacity="0.25"/>
 
-  <!-- Rede de volei -->
+  <!-- Bloqueador Azul (Time B - do outro lado da rede, virado para o atacante) -->
+  <g id="blocker">
+    <!-- Pernas estendidas em impulsao vertical no ar -->
+    <line x1="158" y1="123" x2="158" y2="141" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="166" y1="123" x2="166" y2="141" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Shorts com contorno -->
+    <rect x="154" y="114" width="16" height="9" rx="2" fill="#3A3F48" stroke="#0B0D10" stroke-width="1.5"/>
+    <!-- Tronco Azul (16x24 rx=4) -->
+    <rect x="154" y="90" width="16" height="24" rx="4" fill="#4D8DFF"/>
+    <!-- Cabeca (r=7.5) -->
+    <circle cx="162" cy="78" r="7.5" fill="#F3F2EF"/>
+    <!-- Braco direito erguido acima da borda superior da rede -->
+    <path d="M 170,94 L 162,72 L 154,50" fill="none" stroke="#4D8DFF" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="154" cy="50" r="3.5" fill="#F3F2EF"/>
+    <!-- Braco esquerdo erguido acima da borda superior da rede -->
+    <path d="M 154,94 L 148,72 L 142,50" fill="none" stroke="#4D8DFF" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="142" cy="50" r="3.5" fill="#F3F2EF"/>
+  </g>
+
+  <!-- Rede de volei (posicionada entre o bloqueador e o atacante) -->
   <polygon points="88,98 232,105 232,135 88,128" fill="#15181D" opacity="0.5"/>
   <line x1="88" y1="105" x2="232" y2="112" stroke="#F3F2EF" stroke-width="0.8" opacity="0.35"/>
   <line x1="88" y1="113" x2="232" y2="120" stroke="#F3F2EF" stroke-width="0.8" opacity="0.35"/>
@@ -35,69 +54,40 @@
   <line x1="105" y1="80" x2="105" y2="130" stroke="#FF5A5F" stroke-width="2"/>
   <line x1="215" y1="86" x2="215" y2="136" stroke="#FF5A5F" stroke-width="2"/>
 
-  <!-- Atacante Laranja (saltando, braco armado acima da rede) -->
+  <!-- Atacante Laranja (Time A - na frente da rede, saltando) -->
   <g id="spiker">
-    <!-- Braco direito armado para o ataque (atras do tronco/cabeca) -->
-    <path d="M 86,92 L 74,74 L 102,46" fill="none" stroke="#FF7A2F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="104" cy="45" r="3.5" fill="#F3F2EF"/>
+    <!-- Braco direito armado para o ataque (cotovelo alto ao lado e mao atras e acima da cabeca) -->
+    <path d="M 88,92 L 78,78 L 81,61" fill="none" stroke="#FF7A2F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="81" cy="61" r="3.5" fill="#F3F2EF"/>
 
     <!-- Pernas flexionadas para tras em suspensao atletica -->
     <path d="M 89,121 L 82,134 L 74,138" fill="none" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 97,121 L 92,136 L 86,143" fill="none" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Shorts escuro -->
-    <rect x="86" y="112" width="16" height="9" rx="2" fill="#1D2128"/>
-    <!-- Tronco Laranja (mesma proporcao 16x24 rx=4) -->
+    <!-- Shorts com contorno -->
+    <rect x="86" y="112" width="16" height="9" rx="2" fill="#3A3F48" stroke="#0B0D10" stroke-width="1.5"/>
+    <!-- Tronco Laranja (16x24 rx=4) -->
     <rect x="86" y="88" width="16" height="24" rx="4" fill="#FF7A2F"/>
-    <!-- Braco esquerdo (guia/mira estendido a frente) -->
-    <path d="M 98,92 L 112,85 L 122,82" fill="none" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Braco esquerdo guia/mira (mesmo comprimento e espessura humana) -->
+    <path d="M 98,92 L 111,84 L 126,72" fill="none" stroke="#FF7A2F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="126" cy="72" r="3.5" fill="#F3F2EF"/>
     <!-- Cabeca (r=7.5) -->
     <circle cx="94" cy="75" r="7.5" fill="#F3F2EF"/>
   </g>
 
-  <!-- Bloqueador Azul (saltando, DUAS maos claramente acima da rede) -->
-  <g id="blocker">
-    <!-- Pernas estendidas em impulsao vertical no ar -->
-    <line x1="156" y1="128" x2="156" y2="146" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
-    <line x1="164" y1="128" x2="164" y2="146" stroke="#F3F2EF" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- Shorts escuro -->
-    <rect x="152" y="119" width="16" height="9" rx="2" fill="#1D2128"/>
-    <!-- Tronco Azul (mesma proporcao 16x24 rx=4) -->
-    <rect x="152" y="95" width="16" height="24" rx="4" fill="#4D8DFF"/>
-    <!-- Cabeca (r=7.5) -->
-    <circle cx="160" cy="82" r="7.5" fill="#F3F2EF"/>
-    <!-- Braco esquerdo erguido acima da rede -->
-    <path d="M 152,99 L 148,78 L 145,56" fill="none" stroke="#4D8DFF" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="145" cy="55" r="3.5" fill="#F3F2EF"/>
-    <!-- Braco direito erguido acima da rede -->
-    <path d="M 168,99 L 164,78 L 160,56" fill="none" stroke="#4D8DFF" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="160" cy="55" r="3.5" fill="#F3F2EF"/>
-  </g>
-
   <!-- Linhas cineticas de impacto/velocidade -->
-  <path d="M 116,40 C 120,34 128,32 134,36" fill="none" stroke="#F3F2EF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-  <circle cx="138" cy="38" r="1.5" fill="#FFD43B"/>
-  <circle cx="114" cy="32" r="1.5" fill="#FF7A2F"/>
+  <path d="M 112,38 C 118,32 126,30 132,34" fill="none" stroke="#F3F2EF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <circle cx="136" cy="36" r="1.5" fill="#FFD43B"/>
+  <circle cx="110" cy="30" r="1.5" fill="#FF7A2F"/>
 
-  <!-- Bola de Volei Oficial no ar (entre ataque e bloqueio) -->
-  <g transform="translate(126.0,52.0) rotate(20.0)">
-    <!-- Gomo 0 (Amarelo #FFD43B) -->
-    <path d="M 0,0 C -3.2,-2.6 -2.9,-8.5 0.0,-13.0 A 13.0 13.0 0 0 1 11.3,6.5 C 8.7,1.7 3.9,-1.5 0,0 Z" fill="#FFD43B"/>
-    <path d="M 0,0 C -0.8,-4.1 3.2,-8.3 8.4,-10.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Gomo 1 (Azul #2F6BFF) -->
-    <path d="M 0,0 C 3.9,-1.5 8.7,1.7 11.3,6.5 A 13.0 13.0 0 0 1 -11.3,6.5 C -5.9,6.7 -0.6,4.1 0,0 Z" fill="#2F6BFF"/>
-    <path d="M 0,0 C 3.9,1.3 5.6,7.0 4.4,12.2" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Gomo 2 (Branco #F3F2EF) -->
-    <path d="M 0,0 C -0.6,4.1 -5.9,6.7 -11.3,6.5 A 13.0 13.0 0 0 1 0.0,-13.0 C -2.9,-8.5 -3.2,-2.6 0,0 Z" fill="#F3F2EF"/>
-    <path d="M 0,0 C -3.1,2.7 -8.8,1.3 -12.8,-2.3" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Costuras principais entre os gomos que se encontram no centro -->
-    <path d="M 0,0 C -3.2,-2.6 -2.9,-8.5 0.0,-13.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-    <path d="M 0,0 C 3.9,-1.5 8.7,1.7 11.3,6.5" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-    <path d="M 0,0 C -0.6,4.1 -5.9,6.7 -11.3,6.5" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
-
-    <!-- Contorno externo da bola -->
-    <circle cx="0" cy="0" r="13.0" fill="none" stroke="#0B0D10" stroke-width="1.5"/>
+  <!-- Bola de Volei Oficial no ar (assets/icons/editor/ball.svg) -->
+  <g transform="translate(106.8 28.8) scale(0.8)">
+    <!-- Panel 0: Amarelo #FFD43B -->
+    <path d="M 24 24 Q 28.4 16.4 24.0 8.0 A 16 16 0 0 1 37.9 32.0 Q 28.4 31.6 24 24 Z" fill="#FFD43B" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Panel 1: Azul #2F6BFF -->
+    <path d="M 24 24 Q 28.4 31.6 37.9 32.0 A 16 16 0 0 1 10.1 32.0 Q 15.2 24.0 24 24 Z" fill="#2F6BFF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Panel 2: Branco #F3F2EF -->
+    <path d="M 24 24 Q 15.2 24.0 10.1 32.0 A 16 16 0 0 1 24.0 8.0 Q 28.4 16.4 24 24 Z" fill="#F3F2EF" stroke="#0B0D10" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Perimeter circle -->
+    <circle cx="24" cy="24" r="16" fill="none" stroke="#0B0D10" stroke-width="2"/>
   </g>
 </svg>
