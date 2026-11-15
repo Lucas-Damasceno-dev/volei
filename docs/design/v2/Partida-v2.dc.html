@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerenciar partida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden; padding: 16px 16px 12px; gap: 10px">
+  <header style="display: flex; align-items: center; gap: 8px">
+    <a href="Scout-v2.dc.html" aria-label="Voltar ao placar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">LARANJA × AZUL · SET 3</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Gerenciar partida</h1>
+    </div>
+    <span style="{{status.style}}">{{status.text}}</span>
+  </header>
+
+  <section style="background: #15181D; border: 1px solid #262B33; border-radius: 20px; padding: 10px 14px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
+    <div><span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #FF7A2F">LARANJA</span><span style="display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 800; line-height: .95">{{a}}</span></div>
+    <span style="font-size: 11px; font-weight: 700; color: #A1A7B3; text-align: center">{{adjNote}}</span>
+    <div style="text-align: right"><span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #4D8DFF">AZUL</span><span style="display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 800; line-height: .95">{{b}}</span></div>
+  </section>
+
+  <div role="group" aria-label="Ações" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <button onClick="{{togglePause}}" style="{{btn.pause}}">
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+      <sc-if value="{{running}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg></sc-if>
+      {{pauseLabel}}</button>
+    <button onClick="{{open.sub}}" aria-pressed="{{is.sub}}" style="{{btn.sub}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"></path><path d="M17 17H6l3 3"></path></svg>Substituir</button>
+    <button onClick="{{open.adj}}" aria-pressed="{{is.adj}}" style="{{btn.adj}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h6"></path><path d="M13 12h6"></path><path d="M16 9v6"></path></svg>Ajustar</button>
+    <button onClick="{{open.end}}" aria-pressed="{{is.end}}" style="{{btn.end}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"></path><path d="M5 4h12l-2 4 2 4H5"></path></svg>Encerrar</button>
+  </div>
+
+  <sc-if value="{{is.adj}}" hint-placeholder-val="{{ false }}">
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 12px; color: #A1A7B3">Ajuste manual do placar — fica registrado no histórico e <strong style="color: #F3F2EF">não gera estatística</strong>.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #FF7A2F; border-radius: 14px; padding: 4px">
+          <button onClick="{{adj.aMinus}}" aria-label="Tirar ponto do Laranja" style="width: 48px; height: 48px; border-radius: 10px; border: 0; background: #1D2128; color: #F3F2EF; font-size: 22px">−</button>
+          <span style="font-weight: 800; color: #FF7A2F">LAR</span>
+          <button onClick="{{adj.aPlus}}" aria-label="Dar ponto ao Laranja" style="width: 48px; height: 48px; border-radius: 10px; border: 0; background: #1D2128; color: #F3F2EF; font-size: 22px">+</button>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #4D8DFF; border-radius: 14px; padding: 4px">
+          <button onClick="{{adj.bMinus}}" aria-label="Tirar ponto do Azul" style="width: 48px; height: 48px; border-radius: 10px; border: 0; background: #1D2128; color: #F3F2EF; font-size: 22px">−</button>
+          <span style="font-weight: 800; color: #4D8DFF">AZU</span>
+          <button onClick="{{adj.bPlus}}" aria-label="Dar ponto ao Azul" style="width: 48px; height: 48px; border-radius: 10px; border: 0; background: #1D2128; color: #F3F2EF; font-size: 22px">+</button>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{is.sub}}" hint-placeholder-val="{{ false }}">
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">SAI (EM QUADRA)</p>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{onCourt}}" as="p" hint-placeholder-count="6">
+          <button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.name}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">ENTRA (BANCO)</p>
+      <div style="display: flex; gap: 4px">
+        <sc-for list="{{bench}}" as="p" hint-placeholder-count="3">
+          <button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.name}}</button>
+        </sc-for>
+        <button onClick="{{confirmSub}}" style="flex: 1; height: 48px; border-radius: 12px; border: 0; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 13px">Confirmar</button>
+      </div>
+      <p style="margin: 0; font-size: 11px; color: #A1A7B3">{{subsLeft}} substituições restantes no set · stats e Elo contam só os ralis jogados</p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{is.end}}" hint-placeholder-val="{{ false }}">
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{endOptions}}" as="o" hint-placeholder-count="3">
+        <button onClick="{{o.pick}}" style="min-height: 56px; border-radius: 14px; border: 1px solid #262B33; background: #1D2128; color: #F3F2EF; text-align: left; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px">
+          <span style="{{o.titleStyle}}">{{o.title}}</span>
+          <span style="font-size: 12px; color: #A1A7B3">{{o.desc}}</span>
+        </button>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <section style="flex: 1; min-height: 0; background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; overflow: hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">HISTÓRICO DO SET · TOQUE PARA CORRIGIR</h2>
+      <button onClick="{{undo}}" style="height: 36px; border: 0; background: none; color: #FF7A2F; font-weight: 800; font-size: 12px">DESFAZER</button>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+      <div style="display: flex; flex-direction: column">
+        <button onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="min-height: 44px; border: 0; border-top: 1px solid #22262D; background: transparent; color: #F3F2EF; display: flex; align-items: center; gap: 10px; padding: 0; text-align: left">
+          <span style="{{r.tag}}"></span>
+          <span style="flex: 1; font-size: 13px">{{r.text}}</span>
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; color: #D5D8DE">{{r.score}}</span>
+        </button>
+        <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 6px; padding: 0 0 8px 18px">
+            <button onClick="{{r.flip}}" style="height: 44px; flex: 1; border-radius: 10px; border: 1px solid #262B33; background: #1D2128; color: #F3F2EF; font-size: 12px; font-weight: 700">Ponto foi do {{r.other}}</button>
+            <button onClick="{{r.remove}}" style="height: 44px; flex: 1; border-radius: 10px; border: 1px solid #5C2326; background: #1F1214; color: #FF8A8E; font-size: 12px; font-weight: 700">Remover rali</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const base = [];
+    const seq = 'ABAABBABAAABABBAAB';
+    for (let i = 0; i < seq.length; i++) base.push({ id: 'r' + i, kind: 'point', who: seq[i], text: seq[i] === 'A' ? ['Ataque #7 Rafael', 'Bloqueio #12 Caio', 'Erro de saque Azul', 'Ataque #4 Diego'][i % 4] : ['Erro de ataque #9 Edu', 'Ataque Azul', 'Ace Azul', 'Bloqueio Azul'][i % 4] });
+    this.state = {
+      events: base, openId: null, panel: null, paused: false, ended: null,
+      onCourt: ['Bruno', 'Diego', 'Caio', 'Rafael', 'Edu', 'Fábio'], benchList: ['Marcos', 'Gui', 'Kauã'], subOut: 4, subIn: 0, subs: 1, seq: 100
+    };
+  }
+  replay(events) {
+    let a = 0; let b = 0;
+    const rows = events.map((e) => {
+      if (e.kind === 'point') { if (e.who === 'A') a++; else b++; }
+      if (e.kind === 'adj') { a = Math.max(0, a + e.da); b = Math.max(0, b + e.db); }
+      return Object.assign({}, e, { score: a + '–' + b });
+    });
+    return { a, b, rows };
+  }
+  add(ev) {
+    const s = this.state;
+    this.setState({ events: s.events.concat([Object.assign({ id: 'e' + s.seq }, ev)]), seq: s.seq + 1 });
+  }
+  renderVals() {
+    const s = this.state;
+    const r = this.replay(s.events);
+    const adjCount = s.events.filter((e) => e.kind === 'adj').length;
+    const tile = (on, danger) => 'height: 72px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 800; border: 1px solid ' + (on ? (danger ? '#FF5A5F' : '#F3F2EF') : '#262B33') + '; background: ' + (on ? (danger ? '#1F1214' : '#2A2F38') : '#15181D') + '; color: ' + (danger ? '#FF8A8E' : '#F3F2EF');
+    const toggle = (p) => () => this.setState({ panel: s.panel === p ? null : p });
+    const rows = r.rows.slice().reverse().slice(0, 9).map((e) => {
+      const open = s.openId === e.id;
+      const isPoint = e.kind === 'point';
+      return {
+        text: e.text, score: e.score, open,
+        other: e.who === 'A' ? 'Azul' : 'Laranja',
+        tag: 'width: 8px; height: 24px; border-radius: 4px; flex-shrink: 0; background: ' + (isPoint ? (e.who === 'A' ? '#FF7A2F' : '#4D8DFF') : (e.kind === 'adj' ? '#FFC24B' : '#3A3F48')),
+        toggle: () => this.setState({ openId: open ? null : e.id }),
+        flip: () => this.setState({ openId: null, events: s.events.map((x) => (x.id === e.id && x.kind === 'point' ? Object.assign({}, x, { who: x.who === 'A' ? 'B' : 'A', text: x.text + ' (corrigido)' }) : x)) }),
+        remove: () => this.setState({ openId: null, events: s.events.filter((x) => x.id !== e.id) })
+      };
+    });
+    const pickStyle = (on) => 'height: 48px; border-radius: 10px; padding: 0 6px; font-size: 11px; font-weight: 700; border: 1px solid ' + (on ? '#F3F2EF' : '#262B33') + '; background: ' + (on ? '#F3F2EF' : '#1D2128') + '; color: ' + (on ? '#0B0D10' : '#F3F2EF');
+    const onCourt = s.onCourt.map((n, i) => ({ name: n, on: s.subOut === i, pick: () => this.setState({ subOut: i }), style: pickStyle(s.subOut === i) }));
+    const bench = s.benchList.map((n, i) => ({ name: n, on: s.subIn === i, pick: () => this.setState({ subIn: i }), style: pickStyle(s.subIn === i) + '; min-width: 64px' }));
+    const status = s.ended ? { text: s.ended, style: 'font-size: 11px; font-weight: 800; border-radius: 8px; padding: 5px 8px; background: #1D2128; color: #D5D8DE' }
+      : (s.paused ? { text: 'PAUSADA', style: 'font-size: 11px; font-weight: 800; border-radius: 8px; padding: 5px 8px; background: rgba(255,194,75,.16); color: #FFC24B' }
+        : { text: 'AO VIVO', style: 'font-size: 11px; font-weight: 800; border-radius: 8px; padding: 5px 8px; background: rgba(61,220,132,.14); color: #3DDC84' });
+    const end = (label) => () => this.setState({ ended: label, panel: null, paused: false });
+    return {
+      a: r.a, b: r.b, rows, onCourt, bench, status,
+      adjNote: adjCount ? adjCount + ' ajuste(s)' : 'sem ajustes',
+      paused: s.paused, running: !s.paused,
+      pauseLabel: s.paused ? 'Retomar' : 'Pausar',
+      is: { sub: s.panel === 'sub', adj: s.panel === 'adj', end: s.panel === 'end' },
+      open: { sub: toggle('sub'), adj: toggle('adj'), end: toggle('end') },
+      btn: { pause: tile(s.paused, false), sub: tile(s.panel === 'sub', false), adj: tile(s.panel === 'adj', false), end: tile(s.panel === 'end', true) },
+      togglePause: () => { this.setState({ paused: !s.paused }); this.add({ kind: 'note', text: s.paused ? 'Partida retomada' : 'Partida pausada' }); },
+      adj: {
+        aPlus: () => this.add({ kind: 'adj', da: 1, db: 0, text: 'Ajuste: +1 Laranja' }),
+        aMinus: () => this.add({ kind: 'adj', da: -1, db: 0, text: 'Ajuste: −1 Laranja' }),
+        bPlus: () => this.add({ kind: 'adj', da: 0, db: 1, text: 'Ajuste: +1 Azul' }),
+        bMinus: () => this.add({ kind: 'adj', da: 0, db: -1, text: 'Ajuste: −1 Azul' })
+      },
+      subsLeft: 6 - s.subs,
+      confirmSub: () => {
+        const out = s.onCourt[s.subOut]; const inn = s.benchList[s.subIn];
+        const onC = s.onCourt.slice(); onC[s.subOut] = inn;
+        const be = s.benchList.slice(); be[s.subIn] = out;
+        this.setState({ onCourt: onC, benchList: be, subs: s.subs + 1, panel: null, events: s.events.concat([{ id: 'e' + s.seq, kind: 'sub', text: 'Substituição: sai ' + out + ', entra ' + inn }]), seq: s.seq + 1 });
+      },
+      endOptions: [
+        { title: 'Finalizar com o placar atual', desc: 'Conta para resultado, estatísticas e Elo', titleStyle: 'font-size: 14px; font-weight: 800; color: #3DDC84', pick: end('FINALIZADA') },
+        { title: 'Salvar e continuar depois', desc: 'A partida fica pausada no Início, pronta para retomar', titleStyle: 'font-size: 14px; font-weight: 800; color: #FFC24B', pick: end('SALVA') },
+        { title: 'Anular partida', desc: 'Não conta para Elo nem estatísticas (fica no histórico como anulada)', titleStyle: 'font-size: 14px; font-weight: 800; color: #FF8A8E', pick: end('ANULADA') }
+      ],
+      undo: () => this.setState({ events: s.events.slice(0, -1), openId: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

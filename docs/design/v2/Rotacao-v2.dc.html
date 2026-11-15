@@ -100,7 +100,7 @@ class Component extends DCLogic {
   seg(list, cur, key, extra) {
     return list.map((it) => {
       const on = cur === it.id;
-      return { label: it.t, on, pick: () => this.setState({ [key]: it.id }), style: (extra || '') + 'flex: 1; height: 36px; padding: 0 10px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+      return { label: it.t, on, pick: () => this.setState({ [key]: it.id }), style: (extra || '') + 'flex: 1; height: 44px; padding: 0 10px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
     });
   }
   renderVals() {
@@ -108,7 +108,7 @@ class Component extends DCLogic {
     const roster = {
       '5-1': [['P', 'Bruno'], ['Pt', 'Diego'], ['C', 'Caio'], ['O', 'Rafael'], ['Pt', 'Edu'], ['C', 'Marcos']],
       '6-2': [['P', 'Bruno'], ['Pt', 'Diego'], ['C', 'Caio'], ['P', 'Gui'], ['Pt', 'Edu'], ['C', 'Marcos']],
-      '4-2': [['P', 'Bruno'], ['Pt', 'Diego'], ['Pt', 'Edu'], ['P', 'Gui'], ['Pt', 'Hugo'], ['C', 'Caio']]
+      '4-2': [['P', 'Bruno'], ['Pt', 'Diego'], ['C', 'Caio'], ['P', 'Gui'], ['Pt', 'Edu'], ['C', 'Marcos']]
     }[s.system];
     const base = { 1: [290, 262], 2: [290, 70], 3: [179, 70], 4: [68, 70], 5: [68, 262], 6: [179, 262] };
     const recv = { 1: [305, 128], 2: [300, 62], 3: [190, 64], 4: [58, 160], 5: [82, 252], 6: [186, 238] };
@@ -118,7 +118,8 @@ class Component extends DCLogic {
     const players = []; const trails = [];
     roster.forEach((r, i) => {
       const zone = ((i - (s.rot - 1)) % 6 + 6) % 6 + 1;
-      const isLibero = r[0] === 'C' && (zone === 5 || zone === 6 || zone === 1) && s.system !== '4-2';
+      // líbero entra no fundo no lugar do central, mas NÃO saca: na fase de saque o central da zona 1 fica
+      const isLibero = r[0] === 'C' && (zone === 5 || zone === 6 || (zone === 1 && s.phase !== 'saque'));
       const role = isLibero ? 'L' : r[0];
       const name = isLibero ? 'Fábio' : r[1];
       const xy = pos[zone]; const b = base[zone];

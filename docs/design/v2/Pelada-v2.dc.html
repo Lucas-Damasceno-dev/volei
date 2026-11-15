@@ -26,7 +26,7 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
         <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">PELADA DE QUINTA</p>
         <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Sorteio</h1>
       </div>
-      <button style="height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; font-size: 13px; font-weight: 700">12 presentes</button>
+      <a href="Fila-v2.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px">Fila · 4 times<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
     </header>
 
     <div style="display: flex; gap: 6px; align-items: center">
@@ -37,9 +37,9 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
       </div>
       <sc-if value="{{free}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; align-items: center; gap: 2px; background: #15181D; border: 1px solid #262B33; border-radius: 12px; padding: 3px">
-          <button onClick="{{dec}}" aria-label="Menos jogadores" style="width: 32px; height: 36px; border: 0; border-radius: 8px; background: #1D2128; color: #F3F2EF; font-size: 18px">−</button>
+          <button onClick="{{dec}}" aria-label="Menos jogadores" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #1D2128; color: #F3F2EF; font-size: 18px">−</button>
           <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; width: 34px; text-align: center">{{n}}v{{n}}</span>
-          <button onClick="{{inc}}" aria-label="Mais jogadores" style="width: 32px; height: 36px; border: 0; border-radius: 8px; background: #1D2128; color: #F3F2EF; font-size: 18px">+</button>
+          <button onClick="{{inc}}" aria-label="Mais jogadores" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #1D2128; color: #F3F2EF; font-size: 18px">+</button>
         </div>
       </sc-if>
     </div>
@@ -77,7 +77,7 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
           <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #FFC24B">ANTI-HEGEMONIA · 4 VITÓRIAS SEGUIDAS</p>
           <p style="margin: 3px 0 0; font-size: 13px; color: #E9E2CF">Trocar <strong>Bruno ↔ Gui</strong> (levantadores) → 50%</p>
         </div>
-        <button onClick="{{apply}}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: #FFC24B; color: #0B0D10; font-weight: 800; font-size: 13px">Aplicar</button>
+        <button onClick="{{apply}}" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #FFC24B; color: #0B0D10; font-weight: 800; font-size: 13px">Aplicar</button>
       </section>
     </sc-if>
 
@@ -150,10 +150,11 @@ class Component extends DCLogic {
     const probA = Math.round(100 / (1 + Math.pow(10, (eB - eA) / 400)));
     const cov = (xs) => {
       const has = (k) => xs.some((p) => p[1] === k);
-      const miss = ['P', 'C', 'L'].filter((k) => !has(k)).map((k) => names[k].toLowerCase());
+      // pelada: só levantador é exigido (configurável no RuleSet)
+      const miss = ['P'].filter((k) => !has(k)).map((k) => names[k].toLowerCase());
       const ok = miss.length === 0;
       return {
-        text: ok ? '✓ posições cobertas' : 'sem ' + miss.join(', '),
+        text: ok ? '✓ tem levantador' : 'sem ' + miss.join(', '),
         style: 'font-size: 11px; font-weight: 700; border-radius: 8px; padding: 4px 8px; background: ' + (ok ? 'rgba(61,220,132,.12)' : 'rgba(255,90,95,.14)') + '; color: ' + (ok ? '#3DDC84' : '#FF8A8E')
       };
     };
@@ -171,7 +172,7 @@ class Component extends DCLogic {
     });
     const modes = ['6x6', '4x4', '2x2', 'Livre'].map((label) => {
       const on = s.mode === label;
-      return { label, on, pick: () => this.setState({ mode: label }), style: 'flex: 1; height: 36px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+      return { label, on, pick: () => this.setState({ mode: label }), style: 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
     });
     const bIdx = s.A.findIndex((p) => p[0] === 'Bruno');
     const gIdx = s.B.findIndex((p) => p[0] === 'Gui');

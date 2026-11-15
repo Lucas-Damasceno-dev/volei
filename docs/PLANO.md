@@ -9,66 +9,98 @@ Objetivo: portfólio + uso próprio. PT-BR + EN desde o início.
 | Tema | Decisão |
 |---|---|
 | Stack | Flutter (Dart), Android primeiro; iOS/Web depois |
-| Modalidades | Presets 6x6 / 4x4 / 2x2 (regras oficiais) + **custom** (N jogadores, sets, pontos, rotação on/off, líbero on/off) |
+| Modalidades | Presets 6x6 / 4x4 / 2x2 (regras oficiais) + **custom** (N jogadores, sets, pontos, rotação on/off, líbero on/off, posições exigidas) |
 | Dados | Local-first (drift/SQLite) + sync opcional **Supabase** (auth, Postgres, realtime) |
 | Rating | Manual por fundamento + ajuste por scout; **Elo por resultado** gera recomendações de rebalanceamento |
-| Scout | Dois níveis: rápido (ponto/erro por jogador) e completo (fundamento + qualidade `# + ! - =`) |
-| 3D | Adiado (fase 5). Antes: diagramas 2D animados (Rive/Lottie) e vídeo |
+| Scout | Dois níveis: rápido (ponto/erro por jogador) e completo (rali como sequência de toques, qualidade `# + ! - =`) |
+| Pelada | Fila **"quem ganha fica"** + **regra das 2 vitórias** (ver abaixo) |
+| Placar | **Log de eventos** — tudo é desfazível/editável; pausa, substituição e encerramento com opções |
+| Tema | **Night** (escuro, padrão) + **Modo Sol** (claro de alto contraste), alternável no placar |
+| Toque | Alvos ≥ **48dp**; wakelock em jogo/treino; avisos sonoros/vibração |
+| 3D | Adiado (fase 5). Antes: diagramas 2D animados |
 | i18n | ARB (`flutter_localizations`), pt-BR + en |
 | Local | `portfolio/mobile/volei/` (repo Git próprio) |
 
 ## Arquitetura
 ```
 lib/
-  core/        # domínio PURO em Dart, sem Flutter — regras, rotação, rating, simulação
-  data/        # drift (tabelas, DAOs), repositórios, outbox de sync Supabase
-  features/    # players, teams, match, scout, stats, training, board, simulator
+  core/        # domínio PURO em Dart, sem Flutter — regras, rotação, rating, fila, simulação
+  data/        # drift (tabelas, DAOs), repositórios, sync Supabase
+  features/    # players, teams, queue, match, scout, stats, training, drill_editor, simulator
   l10n/        # app_pt.arb, app_en.arb
 test/core/     # testes unitários do domínio (alvo principal de delegação)
 ```
-- Estado: Riverpod · Rotas: go_router · Modelos: freezed + json_serializable
-- Sync: tabela `outbox` local → push p/ Supabase; pull por `updated_at`; last-write-wins por campo
-  (scout é append-only, então conflitos são raros).
+- Estado: Riverpod · Rotas: go_router · Persistência: drift (único code-gen obrigatório).
+  No `core/`, preferir classes imutáveis + records/pattern matching do Dart 3; `freezed` só se pagar o custo.
+- **Partida = event sourcing**: eventos append-only (`RallyStarted`, `Touch`, `Point`, `Undo`, `Correction`,
+  `ScoreAdjust`, `Substitution`, `Pause/Resume`, `MatchEnded`) com `(deviceId, seq)`; placar, rotação e stats
+  são **projeções** recalculadas do log. Cada toque é gravado no SQLite na hora (sobrevive ao Android matar o app).
+- Sync: eventos de partida sobem como log (um aparelho "dono" por partida; outros enviam toques para ele).
+  Entidades mutáveis (jogadores, treinos) usam last-write-wins por campo + `updated_at`.
 - `core/` sem dependência de Flutter → `dart test` rápido, ideal para gate do agy.
 
 ## Modelo de domínio (núcleo)
 - `Player` (nome, posição preferida, notas manuais 1–5 por fundamento: saque, recepção, levantamento, ataque, bloqueio, defesa; `elo`)
-- `Team`, `Squad` (time fixo) vs `PickupSession` (pelada: lista de presentes → times sorteados)
-- `RuleSet` (preset ou custom: jogadores em quadra, sets, pontos/set, tie-break, rotação, líbero, substituições)
-- `Match` → `Set` → `Rally` → `Touch` (jogador, fundamento, qualidade, zona opcional)
-- `Lineup` + `RotationState` (posições 1..N, sistema 5-1/6-2/4-2, líbero)
+- `Team`, `Squad` (time fixo) vs `PickupSession` (pelada: presentes → times → **fila**)
+- `RuleSet` (preset ou custom: jogadores em quadra, sets, pontos/set, tie-break, rotação, líbero, substituições/set, posições exigidas)
+- `Match` → `Set` → `Rally` → `Touch` (jogador, fundamento, qualidade, zona opcional) — tudo derivado do log de eventos
+- `Lineup` + `RotationState` (posições 1..N, sistema 5-1/6-2/4-2, líbero; formação de recepção **por rotação**)
+
+## Regras da pelada — fila "quem ganha fica" + regra das 2 vitórias
+- Normal: vencedor fica, perdedor vai para o fim da fila, entra o primeiro da fila.
+- **Regra das 2 vitórias**: ao vencer a 2ª seguida, o time campeão **descansa** e o perdedor vai para o fim da fila;
+  os **2 primeiros da fila** jogam entre si; o vencedor desse jogo enfrenta o campeão.
+- A sequência do campeão **zera ao voltar** (precisa de mais 2 vitórias para descansar de novo).
+- Se o desafiante vencer o campeão e chegar a 2 seguidas, a regra dispara de novo (campeão vai pro fim da fila).
+- Precisa de ≥ 2 times na fila; com menos, vale só "quem ganha fica".
+- Configurável: nº de vitórias para descanso (padrão 2), pontos por jogo, limite de tempo.
+- Anti-hegemonia (Elo) atua na **formação dos times da fila**, não desmonta quem está em quadra.
+
+## Placar — correções e interrupções
+- **Desfazer** (último evento) sempre visível no placar.
+- **Histórico do set**: lista de ralis; qualquer rali pode ser **removido ou editado** (quem pontuou, autor, fundamento);
+  placar, saque e rotação são recalculados a partir do log.
+- **Ajustar placar** (+/− por time): gera `ScoreAdjust` com motivo; não cria estatística.
+- **Pausar/Retomar**: congela relógio; a partida fica salva e pode ser retomada depois (inclusive após fechar o app).
+- **Substituição / troca de jogadores** no meio do jogo: evento com entra/sai; stats e Elo creditados por ralis jogados.
+- **Encerrar** com 3 opções: finalizar com placar atual (conta), salvar para continuar depois, anular (não conta para Elo/stats).
 
 ## Rating e equilíbrio
-1. **Força por fundamento** = média ponderada `manual` ⊕ `scout`: peso do scout cresce com o nº de ações
-   (`w = n / (n + k)`, k≈30). Assim, quem tem pouco scout fica perto da nota manual.
-2. **Sorteio**: minimiza `|força(A) − força(B)|` + penalidade de cobertura de posição (ex.: cada time precisa de um levantador).
-   Algoritmo: guloso (snake draft) + busca local por trocas (2-opt), determinístico com seed.
-3. **Elo** (por jogador, atualizado pelo resultado do time, K adaptativo) → prob. de vitória prevista.
-4. **Anti-hegemonia**: se um time ganha ≥ X seguidas, ou a prob. prevista sai de [40%, 60%],
-   o app **sugere** 1–2 trocas que trazem a previsão para perto de 50% (o usuário aceita ou ignora).
+1. **Força por fundamento** = `manual` ⊕ `scout` com `w = n / (n + k_f)`, **k por fundamento** (ex.: recepção 60, ataque 40,
+   bloqueio 15). Nota do scout vem de **eficiência** (positivas − erros) normalizada por fundamento/posição, não de média linear `# … =`.
+2. **Sorteio**: minimiza `|força(A) − força(B)|` + penalidade de cobertura; **levantador tem prioridade máxima**;
+   posições exigidas vêm do `RuleSet` (pelada padrão: só levantador). Guloso (snake) + 2-opt, determinístico com seed.
+3. **Elo** (por jogador, resultado do time) com K reduzido quando há poucos jogos; K modulado por eficiência quando houver scout.
+4. **Anti-hegemonia**: ver regra da fila; sugere trocas na formação dos próximos times.
 
 ## Fases
-**F0 — Fundação (infra):** `flake.nix` (Flutter + Android SDK), `justfile` (`gate` = `dart format --set-exit-if-changed` + `flutter analyze` + `flutter test`), `.gitignore`, CI GitHub Actions, i18n, tema, drift, navegação.
+**F0 — Fundação (infra):** ✅ flake, justfile/gate, i18n. Falta: tema Night + Sol, drift, navegação, CI.
 
-**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · sorteio equilibrado · presets/custom de regras · quadra interativa (arrastar, sistemas 5-1/6-2/4-2, líbero, validação de sobreposição) · simulador de rotação (as N rotações, destaque das fracas).
+**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · sorteio equilibrado · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
 
-**F2 — Partida e scout:** placar com rotação automática no side-out · scout rápido/completo · desfazer · stats (eficiência por fundamento/jogador/rotação, side-out %, break %) · Elo + recomendações de rebalanceamento · histórico/evolução com gráficos (fl_chart).
+**F2 — Partida e scout:** log de eventos · placar com rotação automática no side-out · scout rápido + **scout em fluxo de rali** (próximo fundamento sugerido; 2 toques por ação; botões diretos ponto/erro adversário) · histórico editável, ajuste, pausa, substituição, encerramento · stats (eficiência, side-out %, break %; radar por posição) · Elo + rebalanceamento · wakelock + sons.
 
-**F3 — Treinos:** biblioteca de drills (fundamento, nível, duração, miniatura do diagrama) · planejador de sessão com timer · presença · sugestão de drills a partir das piores stats.
-**Editor de exercício** (CustomPainter + gestos): quadra (meia/inteira) com itens arrastáveis — cone, barreira, escada, alvo, bola, carrinho, atleta A/B, técnico; ferramentas Item/Mover/Corrida/Bola/Apagar; exercício = sequência de **passos**, cada passo com deslocamentos de atletas e trajetória da bola; reprodução animada (tela de execução usa o mesmo modelo). Modelo: `Drill { items[], steps[{name, note, moves[{itemId, kind: run|ball, to}]}] }` serializado em JSON.
+**F3 — Treinos:** biblioteca de drills **pré-instalada** (≥ 30 exercícios) · planejador de sessão com timer e avisos sonoros · presença · sugestão de drills a partir das piores stats.
+**Editor de exercício** (CustomPainter + gestos, `InteractiveViewer` p/ zoom/pan): quadra (meia/inteira) com itens — cone, barreira, escada, alvo, bola, carrinho, atleta A/B, técnico; ferramentas Item/Mover/Corrida/Bola/Apagar; **ímã** (grade de 0,5 m), alvo de toque ≥ 48dp; exercício = **passos**, cada um com movimentos de atletas e da bola (bola em **arco**, com altura), **atraso** relativo no passo, **orientação** do atleta e **filas de rodízio**; reprodução animada; exportar PNG/PDF; melhor em tablet/horizontal.
+Modelo: `Drill { items[], steps[{name, note, moves[{itemId, kind: run|ball, to, delayMs, apex?, facing?}]}], rotations[] }` em JSON.
 
-**F4 — Simulações e sync:** prancheta tática animada (keyframes de posições) · simulador de partida Monte Carlo (prob. de side-out/break por rotação a partir das stats) · login + sync Supabase · scout multi-dispositivo.
+**F4 — Simulações e sync:** prancheta tática animada · simulador Monte Carlo **com intervalo de confiança** e aviso de amostra pequena · login + sync Supabase · scout multi-dispositivo.
 
-**F5 — 3D:** demonstrações 3D (glTF + flutter_scene/model_viewer) de aquecimento, alongamento e gestos (passada, manchete).
+**F5 — 3D:** demonstrações 3D (glTF + flutter_scene/model_viewer) de aquecimento, alongamento e gestos.
+
+## Revisão externa
+`docs/review/agy-review.md` (agy, 15/11/2026). Aceito: fila, 4-2, líbero no saque, scout por rali, alvos 48dp,
+wakelock/sons, k por fundamento, eficiência, posições configuráveis, event sourcing, melhorias do editor, radar por posição,
+Monte Carlo com incerteza, Modo Sol. Rejeitado (verificado): "sobreposição cria restrições extras" (o código compara só pares
+adjacentes + frente/fundo), "contraste reprova WCAG" (7,5:1 e 6,6:1), "cortar o editor" (decisão de produto: fica).
 
 ## Estratégia com agy-delegate
-- **Você (Claude) faz:** arquitetura, interfaces do `core/`, **testes primeiro**, UX da quadra/scout, revisão.
-- **agy faz:** implementar `core/` contra testes protegidos (`--protect test/`), DAOs drift, telas CRUD seguindo
-  uma tela-exemplo, ARB/traduções, seed da biblioteca de drills, testes de widget.
-- Gate: `just gate` (sem `nix develop` por worktree); `--link .dart_tool` quando possível.
+- **Claude faz:** arquitetura, interfaces do `core/`, **testes primeiro**, UX da quadra/scout, revisão.
+- **agy faz:** implementar `core/` contra testes protegidos (`--protect test/`), DAOs drift, telas seguindo
+  `docs/design/`, ARB/traduções, seed da biblioteca de drills, testes de widget.
+- Receita: `agy-delegate start ... --link .toolchain --setup "just deps" --test "just gate"` (rodar dentro do repo).
 - Pré-requisito: o repo precisa ter commit (o worker não vê mudanças não commitadas).
 
 ## Pendências
 - Nome final do app.
-- Instalar Flutter/Android SDK (via flake) — hoje **não instalado** no host.
-- Subir o daemon `agy-hub` (estava offline no smoke test).
+- `agy-hub-daemon` não sobe no login (habilitar no home-manager).

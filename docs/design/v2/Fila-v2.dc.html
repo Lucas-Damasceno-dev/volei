@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fila da pelada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <header style="display: flex; align-items: center; gap: 8px">
+      <a href="Pelada-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">PELADA DE QUINTA · 4 TIMES DE 6</p>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Fila</h1>
+      </div>
+      <button onClick="{{reset}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; font-size: 13px; font-weight: 700">Reiniciar</button>
+    </header>
+
+    <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; font-weight: 800">
+      <span style="border-radius: 8px; padding: 5px 8px; background: #1D2128">QUEM GANHA FICA</span>
+      <span style="border-radius: 8px; padding: 5px 8px; background: rgba(255,194,75,.14); color: #FFC24B">2 VITÓRIAS SEGUIDAS → DESCANSA</span>
+      <span style="border-radius: 8px; padding: 5px 8px; background: #1D2128">JOGO ATÉ 15</span>
+    </div>
+
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">EM QUADRA · JOGO {{gameNo}}</span>
+        <span style="{{kind.style}}">{{kind.text}}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <span style="{{left.badge}}">{{left.letter}}</span>
+          <span style="font-weight: 800; font-size: 15px">{{left.name}}</span>
+          <span style="{{left.streakStyle}}">{{left.streak}}</span>
+        </div>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; color: #A1A7B3">×</span>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <span style="{{right.badge}}">{{right.letter}}</span>
+          <span style="font-weight: 800; font-size: 15px">{{right.name}}</span>
+          <span style="{{right.streakStyle}}">{{right.streak}}</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button onClick="{{left.win}}" style="{{left.btn}}">{{left.name}} venceu</button>
+        <button onClick="{{right.win}}" style="{{right.btn}}">{{right.name}} venceu</button>
+      </div>
+    </section>
+
+    <sc-if value="{{hasResting}}" hint-placeholder-val="{{ true }}">
+      <section style="background: #1A1508; border: 1px solid #5C4A16; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+        <span style="{{resting.badge}}">{{resting.letter}}</span>
+        <div style="flex: 1">
+          <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #FFC24B">DESCANSANDO · CAMPEÃO</p>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #E9E2CF">{{resting.name}} enfrenta o vencedor deste jogo. A sequência zera quando voltar.</p>
+        </div>
+      </section>
+    </sc-if>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">FILA</h2>
+      <sc-for list="{{queue}}" as="q" hint-placeholder-count="2">
+        <div style="height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; display: flex; align-items: center; gap: 12px; padding: 0 12px">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: #A1A7B3; width: 18px">{{q.pos}}</span>
+          <span style="{{q.badge}}">{{q.letter}}</span>
+          <span style="flex: 1; font-weight: 700">{{q.name}}</span>
+          <span style="font-size: 12px; color: #A1A7B3">{{q.note}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="flex: 1; min-height: 0; background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">HISTÓRICO</h2>
+      <sc-for list="{{log}}" as="l" hint-placeholder-count="4">
+        <div style="display: flex; gap: 8px; align-items: center; font-size: 13px">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; color: #A1A7B3; width: 22px">{{l.n}}</span>
+          <span style="flex: 1">{{l.text}}</span>
+          <sc-if value="{{l.star}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 800; border-radius: 6px; padding: 2px 6px; background: rgba(255,194,75,.16); color: #FFC24B">DESCANSA</span></sc-if>
+        </div>
+      </sc-for>
+    </section>
+    <div style="height: 8px"></div>
+  </main>
+
+  <nav aria-label="Navegação principal" style="height: 80px; background: #111418; border-top: 1px solid #22262D; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 10px; box-sizing: border-box">
+    <a href="Inicio-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</a>
+    <a href="Pelada-v2.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #FF7A2F; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: rgba(255,122,47,.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14c2.5.2 4.5 2.3 4.5 5"></path></svg></span>Pelada</a>
+    <a href="Scout-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.5 4-2.5 10 2 13.5"></path><path d="M3.6 9.5c4.5 1 9.5-.2 12.6-4.6"></path><path d="M7.5 20c1.4-4.3 5.6-7.6 13.3-6.6"></path></svg></span>Jogo</a>
+    <a href="Treinos-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M8 13h8"></path><path d="M3 21h18"></path></svg></span>Treinos</a>
+    <a href="Stats-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V5"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>Stats</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.T = {
+      A: { name: 'Laranja', c: '#FF7A2F' },
+      B: { name: 'Azul', c: '#4D8DFF' },
+      C: { name: 'Verde', c: '#3DDC84' },
+      D: { name: 'Roxo', c: '#C084FC' }
+    };
+    this.start = { playing: ['A', 'B'], queue: ['C', 'D'], resting: null, streak: { A: 0, B: 0, C: 0, D: 0 }, log: [], n: 1 };
+    this.state = Object.assign({}, this.start);
+  }
+  // Regra: vencedor fica; com 2 vitórias seguidas descansa, os 2 primeiros da fila jogam e o vencedor enfrenta o campeão.
+  win(w) {
+    const s = this.state;
+    const l = s.playing[0] === w ? s.playing[1] : s.playing[0];
+    const streak = Object.assign({}, s.streak);
+    streak[w] = (streak[w] || 0) + 1;
+    streak[l] = 0;
+    let queue = s.queue.slice();
+    let playing; let resting = null; let star = false;
+    const N = this.T;
+    let text = N[w].name + ' venceu ' + N[l].name;
+    if (streak[w] >= 2 && queue.length >= 2) {
+      // campeão descansa (sequência zera ao voltar); perdedor vai pro fim da fila
+      star = true;
+      if (s.resting) queue.push(s.resting);
+      queue.push(l);
+      resting = w;
+      streak[w] = 0;
+      playing = [queue.shift(), queue.shift()];
+      text += ' (2ª seguida)';
+    } else if (s.resting) {
+      // jogo entre os da fila: vencedor enfrenta o campeão
+      queue.push(l);
+      playing = [s.resting, w];
+    } else {
+      queue.push(l);
+      playing = [w, queue.shift()];
+    }
+    this.setState({ playing, queue, resting, streak, n: s.n + 1, log: [{ n: s.n, text, star }].concat(s.log).slice(0, 6) });
+  }
+  renderVals() {
+    const s = this.state;
+    const T = this.T;
+    const badge = (k, size) => 'width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + (size / 3) + 'px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: Barlow Condensed, sans-serif; font-weight: 800; font-size: ' + (size * 0.55) + 'px; color: #0B0D10; background: ' + T[k].c;
+    const side = (k) => {
+      const st = s.streak[k] || 0;
+      return {
+        letter: k, name: T[k].name, badge: badge(k, 56),
+        streak: st === 0 ? 'sem sequência' : (st === 1 ? '1 vitória seguida' : st + ' seguidas'),
+        streakStyle: 'font-size: 11px; font-weight: 800; border-radius: 6px; padding: 3px 7px; background: ' + (st >= 1 ? 'rgba(255,194,75,.16)' : '#1D2128') + '; color: ' + (st >= 1 ? '#FFC24B' : '#A1A7B3'),
+        win: () => this.win(k),
+        btn: 'height: 52px; border-radius: 14px; border: 2px solid ' + T[k].c + '; background: transparent; color: #F3F2EF; font-size: 14px; font-weight: 800'
+      };
+    };
+    const challenger = !!s.resting;
+    const queue = s.queue.map((k, i) => ({ pos: i + 1, letter: k, name: T[k].name, badge: badge(k, 32), note: i === 0 ? 'próximo' : '' }));
+    return {
+      gameNo: s.n,
+      left: side(s.playing[0]), right: side(s.playing[1]),
+      kind: challenger ? { text: 'VALE VAGA CONTRA O CAMPEÃO', style: 'font-size: 10px; font-weight: 800; border-radius: 6px; padding: 3px 7px; background: rgba(255,194,75,.16); color: #FFC24B' } : { text: 'QUEM GANHA FICA', style: 'font-size: 10px; font-weight: 800; border-radius: 6px; padding: 3px 7px; background: #1D2128; color: #A1A7B3' },
+      hasResting: challenger,
+      resting: challenger ? { letter: s.resting, name: T[s.resting].name, badge: badge(s.resting, 44) } : { letter: '', name: '', badge: '' },
+      queue,
+      log: s.log.length ? s.log : [{ n: '—', text: 'Toque em quem venceu para avançar a fila', star: false }],
+      reset: () => this.setState(Object.assign({}, this.start))
+    };
+  }
+}
+</script>
+</body>
+</html>
