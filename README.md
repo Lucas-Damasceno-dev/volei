@@ -1,5 +1,7 @@
 # volei
 
+[![CI](https://github.com/Lucas-Damasceno-dev/volei/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-Damasceno-dev/volei/actions/workflows/ci.yml)
+
 App Flutter de vôlei (Android primeiro, local-first): times equilibrados, rotação, scout ao vivo, estatísticas e treinos.
 Plano completo em [`docs/PLANO.md`](docs/PLANO.md).
 
