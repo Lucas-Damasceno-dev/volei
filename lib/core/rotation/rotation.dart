@@ -45,7 +45,21 @@ class OverlapFault {
 ///
 /// Lança [ArgumentError] se [byZone] não tiver 6 itens.
 List<T> rotateClockwise<T>(List<T> byZone) {
-  throw UnimplementedError();
+  if (byZone.length != 6) {
+    throw ArgumentError.value(
+      byZone.length,
+      'byZone',
+      'Deve conter exatamente 6 posições.',
+    );
+  }
+  return List<T>.unmodifiable([
+    byZone[1],
+    byZone[2],
+    byZone[3],
+    byZone[4],
+    byZone[5],
+    byZone[0],
+  ]);
 }
 
 /// Faltas de posição no momento do saque (regra 7.4).
@@ -58,7 +72,39 @@ List<T> rotateClockwise<T>(List<T> byZone) {
 ///
 /// Lança [ArgumentError] se faltar alguma das zonas 1..6.
 List<OverlapFault> overlapFaults(Map<int, CourtPos> byZone) {
-  throw UnimplementedError();
+  for (var zone = 1; zone <= 6; zone++) {
+    if (!byZone.containsKey(zone)) {
+      throw ArgumentError.value(
+        zone,
+        'byZone',
+        'Falta a posição da zona $zone.',
+      );
+    }
+  }
+
+  final p1 = byZone[1]!;
+  final p2 = byZone[2]!;
+  final p3 = byZone[3]!;
+  final p4 = byZone[4]!;
+  final p5 = byZone[5]!;
+  final p6 = byZone[6]!;
+
+  final faults = <OverlapFault>[];
+
+  // Frente/fundo: cada jogador de rede mais perto da rede (menor y) que o seu par do fundo
+  // Ordem: (4,5), (3,6), (2,1)
+  if (p4.y >= p5.y) faults.add(const OverlapFault(4, 5));
+  if (p3.y >= p6.y) faults.add(const OverlapFault(3, 6));
+  if (p2.y >= p1.y) faults.add(const OverlapFault(2, 1));
+
+  // Laterais: x cresce da esquerda para a direita (menor x = mais à esquerda)
+  // Ordem: (4,3), (3,2), (5,6), (6,1)
+  if (p4.x >= p3.x) faults.add(const OverlapFault(4, 3));
+  if (p3.x >= p2.x) faults.add(const OverlapFault(3, 2));
+  if (p5.x >= p6.x) faults.add(const OverlapFault(5, 6));
+  if (p6.x >= p1.x) faults.add(const OverlapFault(6, 1));
+
+  return List<OverlapFault>.unmodifiable(faults);
 }
 
 /// Aplica o líbero: substitui o central ([middles]) que estiver no fundo.
@@ -76,5 +122,28 @@ List<String> applyLibero(
   required String libero,
   required Phase phase,
 }) {
-  throw UnimplementedError();
+  if (byZone.length != 6) {
+    throw ArgumentError.value(
+      byZone.length,
+      'byZone',
+      'Deve conter exatamente 6 posições.',
+    );
+  }
+
+  final result = List<String>.of(byZone);
+
+  // Zona 1 (índice 0): só substitui em Phase.receive
+  if (phase == Phase.receive && middles.contains(result[0])) {
+    result[0] = libero;
+  }
+
+  // Zonas 5 e 6 (índices 4 e 5): sempre substitui se for central
+  if (middles.contains(result[4])) {
+    result[4] = libero;
+  }
+  if (middles.contains(result[5])) {
+    result[5] = libero;
+  }
+
+  return List<String>.unmodifiable(result);
 }

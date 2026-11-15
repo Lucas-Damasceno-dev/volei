@@ -23,6 +23,8 @@
 /// Domínio puro: sem dependência de Flutter.
 library;
 
+import 'dart:math' as math;
+
 enum Side { home, away }
 
 class MatchRules {
@@ -130,5 +132,141 @@ MatchScore projectMatch(
   MatchRules rules = const MatchRules(),
   Side firstServer = Side.home,
 }) {
-  throw UnimplementedError();
+  final sortedLog = List<MatchEvent>.of(log)
+    ..sort((a, b) => a.seq.compareTo(b.seq));
+
+  // 1. Resolve UndoLast removendo o evento mais recente ainda ativo.
+  final activeEvents = <MatchEvent>[];
+  for (final event in sortedLog) {
+    if (event is UndoLast) {
+      if (activeEvents.isNotEmpty) {
+        activeEvents.removeLast();
+      }
+    } else {
+      activeEvents.add(event);
+    }
+  }
+
+  // 2. Aplica RallyCorrected / RallyRemoved sobre os RallyWon alvo.
+  final rallies = <int, RallyWon>{};
+  for (final event in activeEvents) {
+    if (event is RallyWon) {
+      rallies[event.seq] = event;
+    }
+  }
+
+  for (final event in activeEvents) {
+    if (event is RallyCorrected) {
+      final target = rallies[event.targetSeq];
+      if (target != null) {
+        rallies[event.targetSeq] = RallyWon(target.seq, event.winner);
+      }
+    } else if (event is RallyRemoved) {
+      rallies.remove(event.targetSeq);
+    }
+  }
+
+  final effectiveEvents = <MatchEvent>[];
+  for (final event in activeEvents) {
+    if (event is RallyWon) {
+      final effective = rallies[event.seq];
+      if (effective != null) {
+        effectiveEvents.add(effective);
+      }
+    } else if (event is ScoreAdjusted) {
+      effectiveEvents.add(event);
+    }
+  }
+
+  // 3. Replay calculando pontos, sets, saque e rotações.
+  final sets = <SetScore>[];
+  var home = 0;
+  var away = 0;
+  var serving = firstServer;
+  var rotationHome = 1;
+  var rotationAway = 1;
+  Side? winner;
+
+  Side nextServerForSet(int setNumber) {
+    return (setNumber % 2 == 1) ? firstServer : _other(firstServer);
+  }
+
+  int targetPointsForSet(int setNumber) {
+    final decisiveSet = rules.setsToWin * 2 - 1;
+    return setNumber == decisiveSet ? rules.tieBreakPoints : rules.pointsPerSet;
+  }
+
+  bool isSetOver(int h, int a, int target) {
+    if (h >= target && (h - a) >= rules.minLead) return true;
+    if (a >= target && (a - h) >= rules.minLead) return true;
+    return false;
+  }
+
+  void checkAndHandleSetOver() {
+    final target = targetPointsForSet(sets.length + 1);
+    if (!isSetOver(home, away, target)) return;
+
+    sets.add(SetScore(home, away));
+    home = 0;
+    away = 0;
+    rotationHome = 1;
+    rotationAway = 1;
+
+    final setsHomeWon = sets.where((s) => s.home > s.away).length;
+    final setsAwayWon = sets.where((s) => s.away > s.home).length;
+
+    if (setsHomeWon >= rules.setsToWin) {
+      winner = Side.home;
+    } else if (setsAwayWon >= rules.setsToWin) {
+      winner = Side.away;
+    } else {
+      serving = nextServerForSet(sets.length + 1);
+    }
+  }
+
+  for (final event in effectiveEvents) {
+    // 4. Ignora eventos após o fim da partida.
+    if (winner != null) break;
+
+    if (event is RallyWon) {
+      if (event.winner == Side.home) {
+        home++;
+      } else {
+        away++;
+      }
+
+      if (event.winner != serving) {
+        serving = event.winner;
+        if (event.winner == Side.home) {
+          rotationHome = _nextRotation(rotationHome);
+        } else {
+          rotationAway = _nextRotation(rotationAway);
+        }
+      }
+
+      checkAndHandleSetOver();
+    } else if (event is ScoreAdjusted) {
+      if (event.side == Side.home) {
+        home = math.max(0, home + event.delta);
+      } else {
+        away = math.max(0, away + event.delta);
+      }
+
+      checkAndHandleSetOver();
+    }
+  }
+
+  return MatchScore(
+    sets: List.unmodifiable(sets),
+    home: home,
+    away: away,
+    serving: serving,
+    rotationHome: rotationHome,
+    rotationAway: rotationAway,
+    winner: winner,
+  );
 }
+
+Side _other(Side side) => side == Side.home ? Side.away : Side.home;
+
+int _nextRotation(int r) => (r % 6) + 1;
