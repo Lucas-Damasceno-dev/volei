@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editor de exercício</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+.it{position:absolute;display:block;transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1)}
+.it-cone{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #FF7A2F;display:block}
+.it-hurdle{width:30px;height:13px;border:3px solid #FFC24B;border-bottom:0;box-sizing:border-box;border-radius:3px 3px 0 0;display:block}
+.it-ladder{width:60px;height:16px;border:2px solid #FFC24B;box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 9px,#FFC24B 9px 11px);display:block}
+.it-hoop{width:30px;height:30px;border-radius:50%;border:3px solid #3DDC84;box-sizing:border-box;background:rgba(61,220,132,.18);display:block}
+.it-ball{width:16px;height:16px;border-radius:50%;background:conic-gradient(#FFD43B 0 33%,#F3F2EF 0 66%,#2F6BFF 0);box-shadow:0 0 0 2px rgba(11,13,16,.55);display:block}
+.it-cart{width:28px;height:20px;border-radius:5px;border:2px solid #A1A7B3;box-sizing:border-box;background:#2A2F38 radial-gradient(circle at 30% 50%,#FFD43B 3px,transparent 4px);display:block}
+.it-pa,.it-pb,.it-coach{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 12px Inter,sans-serif;border:2px solid #0B0D10;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.it-pa{background:#FF7A2F;color:#0B0D10}.it-pb{background:#4D8DFF;color:#0B0D10}.it-coach{background:#F3F2EF;color:#0B0D10}
+.sel{outline:2px solid #FFFFFF;outline-offset:5px;border-radius:50%}
+.ln{position:absolute;display:block;transform-origin:0 50%;transition:opacity .3s}
+.pv{display:flex;align-items:center;justify-content:center;height:30px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden; padding: 16px 16px 0; gap: 10px">
+  <header style="display: flex; align-items: center; gap: 8px">
+    <a href="Treinos-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1; min-width: 0">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">EDITOR DE EXERCÍCIO</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Recepção + ataque de entrada</h1>
+    </div>
+    <button style="height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 14px">Salvar</button>
+  </header>
+
+  <button type="button" onClick="{{tapCourt}}" aria-label="Quadra: toque para posicionar itens e definir movimentos" style="position: relative; display: block; width: 358px; height: 430px; flex-shrink: 0; padding: 0; border: 0; border-radius: 22px; background: #1E3D6E; overflow: hidden; cursor: crosshair">
+    <span style="position: absolute; display: block; left: 29px; top: 0; width: 300px; height: 58px; background: #B4602F"></span>
+    <span style="position: absolute; left: 0; right: 0; top: 6px; font-size: 9px; font-weight: 800; letter-spacing: 1.6px; color: rgba(255,255,255,.7); text-align: center">LADO ADVERSÁRIO</span>
+    <span style="position: absolute; display: block; left: 29px; top: 64px; width: 300px; height: 300px; background: #D47A3F; border: 3px solid #FFFFFF; border-top: 0; box-sizing: border-box"></span>
+    <span style="position: absolute; display: block; left: 29px; top: 164px; width: 300px; height: 3px; background: #FFFFFF"></span>
+    <span style="position: absolute; display: block; left: 8px; top: 57px; width: 342px; height: 8px; background: repeating-linear-gradient(90deg,#F3F2EF 0 2px,#0B0D10 2px 6px); border-top: 2px solid #F3F2EF; border-bottom: 2px solid #F3F2EF; box-sizing: border-box"></span>
+    <span style="position: absolute; display: block; left: 26px; top: 46px; width: 4px; height: 28px; background: repeating-linear-gradient(#FF5A5F 0 5px,#F3F2EF 5px 10px)"></span>
+    <span style="position: absolute; display: block; left: 328px; top: 46px; width: 4px; height: 28px; background: repeating-linear-gradient(#FF5A5F 0 5px,#F3F2EF 5px 10px)"></span>
+    <span aria-hidden="true" style="position: absolute; left: 29px; top: 64px; width: 300px; height: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 2fr; font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 800; color: rgba(255,255,255,.16); text-align: center; align-items: center">
+      <span>4</span><span>3</span><span>2</span><span>5</span><span>6</span><span>1</span>
+    </span>
+    <span style="position: absolute; left: 0; right: 0; bottom: 8px; font-size: 9px; font-weight: 800; letter-spacing: 1.6px; color: rgba(255,255,255,.6); text-align: center">ZONA LIVRE · ESTAÇÕES</span>
+
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
+      <span class="ln" style="{{l.style}}"></span>
+    </sc-for>
+    <sc-for list="{{ends}}" as="d" hint-placeholder-count="6">
+      <span class="ln" style="{{d.style}}"></span>
+    </sc-for>
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
+      <span class="{{it.cls}}" style="{{it.style}}">{{it.txt}}</span>
+    </sc-for>
+    <sc-for list="{{badges}}" as="b" hint-placeholder-count="3">
+      <span style="{{b.style}}">{{b.n}}</span>
+    </sc-for>
+  </button>
+
+  <p style="margin: 0; min-height: 18px; font-size: 13px; color: #A1A7B3">{{hint}}</p>
+
+  <div role="toolbar" aria-label="Ferramentas" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+    <button onClick="{{pick.add}}" aria-pressed="{{on.add}}" style="{{ts.add}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M3 21h18"></path></svg>Item</button>
+    <button onClick="{{pick.move}}" aria-pressed="{{on.move}}" style="{{ts.move}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"></path><path d="M2 12h20"></path><path d="M9 5l3-3 3 3"></path><path d="M9 19l3 3 3-3"></path><path d="M5 9l-3 3 3 3"></path><path d="M19 9l3 3-3 3"></path></svg>Mover</button>
+    <button onClick="{{pick.run}}" aria-pressed="{{on.run}}" style="{{ts.run}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4" r="2"></circle><path d="M7 21l3-6 3 2v5"></path><path d="M6 12l3-4 4 1 3 4 3 1"></path></svg>Corrida</button>
+    <button onClick="{{pick.ball}}" aria-pressed="{{on.ball}}" style="{{ts.ball}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="7" r="3"></circle><path d="M3 20c3-8 7-12 11-12" stroke-dasharray="3 3"></path></svg>Bola</button>
+    <button onClick="{{pick.erase}}" aria-pressed="{{on.erase}}" style="{{ts.erase}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path></svg>Apagar</button>
+  </div>
+
+  <sc-if value="{{showPalette}}" hint-placeholder-val="{{ false }}">
+    <div role="group" aria-label="Itens de treino" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px">
+      <sc-for list="{{palette}}" as="p" hint-placeholder-count="9">
+        <button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">
+          <span class="pv"><span class="{{p.cls}}">{{p.txt}}</span></span>
+          <span style="font-size: 11px; font-weight: 600">{{p.label}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <div style="display: flex; align-items: center; gap: 6px">
+    <button onClick="{{play}}" aria-label="{{playLabel}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #F3F2EF; color: #0B0D10; display: flex; align-items: center; justify-content: center">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg></sc-if>
+      <sc-if value="{{stopped}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+    </button>
+    <div role="group" aria-label="Passos" style="flex: 1; display: flex; gap: 6px; overflow-x: auto">
+      <sc-for list="{{stepChips}}" as="s" hint-placeholder-count="5">
+        <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="{{s.style}}"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800">{{s.n}}</span> {{s.label}}</button>
+      </sc-for>
+      <button onClick="{{addStep}}" aria-label="Adicionar passo" style="height: 44px; min-width: 44px; border-radius: 12px; border: 1px dashed #4A505B; background: transparent; color: #A1A7B3; font-size: 20px">+</button>
+    </div>
+  </div>
+
+  <section style="background: #15181D; border: 1px solid #262B33; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700">
+      <span style="border-radius: 8px; padding: 4px 8px; background: #1D2128">8 min</span>
+      <span style="border-radius: 8px; padding: 4px 8px; background: #1D2128">3 × 10 rep.</span>
+      <span style="border-radius: 8px; padding: 4px 8px; background: #1D2128">Intermediário</span>
+      <span style="border-radius: 8px; padding: 4px 8px; background: rgba(255,122,47,.16); color: #FFB089">Recepção · Ataque</span>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #A1A7B3"><strong style="color: #F3F2EF">Passo {{cur}} · {{curLabel}}</strong> — {{curNote}}</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.T = {
+      cone: { cls: 'it-cone', label: 'Cone' },
+      hurdle: { cls: 'it-hurdle', label: 'Barreira' },
+      ladder: { cls: 'it-ladder', label: 'Escada' },
+      hoop: { cls: 'it-hoop', label: 'Alvo' },
+      ball: { cls: 'it-ball', label: 'Bola' },
+      cart: { cls: 'it-cart', label: 'Carrinho' },
+      pa: { cls: 'it-pa', label: 'Atleta A', txt: 'A' },
+      pb: { cls: 'it-pb', label: 'Atleta B', txt: 'B' },
+      coach: { cls: 'it-coach', label: 'Técnico', txt: 'T' }
+    };
+    this.state = {
+      tool: 'run', addType: 'cone', sel: 'atk', cur: 3, playing: false, seq: 1,
+      steps: ['Início', 'Saque', 'Recepção', 'Levant.', 'Ataque'],
+      items: [
+        { id: 'tec', type: 'coach', x: 168, y: 28, txt: 'T' },
+        { id: 'cart', type: 'cart', x: 214, y: 28 },
+        { id: 'ball', type: 'ball', x: 188, y: 40 },
+        { id: 'hoop', type: 'hoop', x: 302, y: 28 },
+        { id: 'rec', type: 'pa', x: 90, y: 300, txt: 'R' },
+        { id: 'lev', type: 'pa', x: 282, y: 332, txt: 'L' },
+        { id: 'atk', type: 'pa', x: 44, y: 262, txt: 'A' },
+        { id: 'c1', type: 'cone', x: 58, y: 218 },
+        { id: 'c2', type: 'cone', x: 74, y: 178 },
+        { id: 'h1', type: 'hurdle', x: 120, y: 398 },
+        { id: 'h2', type: 'hurdle', x: 168, y: 398 },
+        { id: 'lad', type: 'ladder', x: 276, y: 398 }
+      ],
+      paths: [
+        { step: 1, kind: 'ball', item: 'ball', to: { x: 92, y: 284 } },
+        { step: 1, kind: 'run', item: 'lev', to: { x: 238, y: 106 } },
+        { step: 2, kind: 'ball', item: 'ball', to: { x: 230, y: 90 } },
+        { step: 3, kind: 'ball', item: 'ball', to: { x: 92, y: 78 } },
+        { step: 3, kind: 'run', item: 'atk', to: { x: 92, y: 108 } },
+        { step: 4, kind: 'ball', item: 'ball', to: { x: 300, y: 26 } },
+        { step: 4, kind: 'run', item: 'rec', to: { x: 142, y: 220 } }
+      ]
+    };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state;
+      if (!s.playing) return;
+      if (s.cur >= s.steps.length - 1) this.setState({ playing: false });
+      else this.setState({ cur: s.cur + 1 });
+    }, 1100);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  posAt(id, step) {
+    const it = this.state.items.find((i) => i.id === id);
+    let p = { x: it.x, y: it.y };
+    this.state.paths.forEach((q) => { if (q.item === id && q.step <= step) p = q.to; });
+    return p;
+  }
+  isAthlete(it) { return it && (it.type === 'pa' || it.type === 'pb' || it.type === 'coach'); }
+  tapCourt(e) {
+    const s = this.state;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.round((e.clientX - r.left) * 358 / r.width);
+    const y = Math.round((e.clientY - r.top) * 430 / r.height);
+    let hit = null; let best = 22;
+    s.items.forEach((it) => { const p = this.posAt(it.id, s.cur); const d = Math.hypot(p.x - x, p.y - y); if (d < best) { best = d; hit = it; } });
+    const step = s.cur === 0 ? 1 : s.cur;
+    const setPath = (item, kind) => {
+      const paths = s.paths.filter((q) => !(q.item === item && q.step === step)).concat([{ step, kind, item, to: { x, y } }]);
+      this.setState({ paths, cur: step });
+    };
+    if (s.tool === 'add') {
+      const t = this.T[s.addType];
+      const id = 'n' + s.seq;
+      this.setState({ items: s.items.concat([{ id, type: s.addType, x, y, txt: t.txt ? t.txt + s.seq : undefined }]), sel: id, seq: s.seq + 1 });
+    } else if (s.tool === 'erase') {
+      if (hit) this.setState({ items: s.items.filter((i) => i !== hit), paths: s.paths.filter((q) => q.item !== hit.id), sel: null });
+    } else if (s.tool === 'move') {
+      if (hit && hit.id !== s.sel) this.setState({ sel: hit.id });
+      else if (s.sel) this.setState({ items: s.items.map((i) => (i.id === s.sel ? Object.assign({}, i, { x, y }) : i)) });
+    } else if (s.tool === 'run') {
+      if (hit && this.isAthlete(hit) && hit.id !== s.sel) this.setState({ sel: hit.id });
+      else if (s.sel && this.isAthlete(s.items.find((i) => i.id === s.sel))) setPath(s.sel, 'run');
+    } else if (s.tool === 'ball') {
+      const ball = s.items.find((i) => i.type === 'ball');
+      if (ball) setPath(ball.id, 'ball');
+    }
+  }
+  renderVals() {
+    const s = this.state;
+    const T = this.T;
+    const color = { pa: '#FF7A2F', pb: '#4D8DFF', coach: '#F3F2EF' };
+    const items = s.items.map((it) => {
+      const p = this.posAt(it.id, s.cur);
+      return { cls: 'it ' + T[it.type].cls + (s.sel === it.id ? ' sel' : ''), txt: it.txt || '', style: 'left: ' + p.x + 'px; top: ' + p.y + 'px' };
+    });
+    const lines = []; const ends = []; const badges = [];
+    s.paths.forEach((q) => {
+      const it = s.items.find((i) => i.id === q.item);
+      if (!it) return;
+      const a = this.posAt(q.item, q.step - 1); const b = q.to;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      const op = q.step === s.cur ? 1 : (q.step < s.cur ? 0.4 : 0.18);
+      const c = q.kind === 'ball' ? '#FFFFFF' : color[it.type];
+      const look = q.kind === 'ball' ? 'height: 0; border-top: 2px dashed ' + c : 'height: 3px; border-radius: 2px; background: ' + c;
+      lines.push({ style: 'left: ' + a.x + 'px; top: ' + a.y + 'px; width: ' + len + 'px; transform: rotate(' + ang + 'deg); opacity: ' + op + '; ' + look });
+      ends.push({ style: 'left: ' + (b.x - 4) + 'px; top: ' + (b.y - 4) + 'px; width: 8px; height: 8px; border-radius: 4px; opacity: ' + op + '; ' + (q.kind === 'ball' ? 'border: 2px solid #FFFFFF; box-sizing: border-box' : 'background: ' + c) });
+      if (q.step === s.cur) badges.push({ n: q.step, style: 'position: absolute; left: ' + ((a.x + b.x) / 2 - 9) + 'px; top: ' + ((a.y + b.y) / 2 - 9) + 'px; width: 18px; height: 18px; border-radius: 9px; background: #0B0D10; color: #F3F2EF; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center' });
+    });
+    const tool = (id) => {
+      const on = s.tool === id;
+      return 'height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; border: 1px solid ' + (on ? '#FF7A2F' : '#262B33') + '; background: ' + (on ? 'rgba(255,122,47,.16)' : '#15181D') + '; color: ' + (on ? '#FF7A2F' : '#F3F2EF');
+    };
+    const ids = ['add', 'move', 'run', 'ball', 'erase'];
+    const ts = {}; const pick = {}; const on = {};
+    ids.forEach((id) => { ts[id] = tool(id); on[id] = s.tool === id; pick[id] = () => this.setState({ tool: id }); });
+    const palette = Object.keys(T).map((k) => ({
+      cls: T[k].cls, txt: T[k].txt || '', label: T[k].label, on: s.addType === k,
+      pick: () => this.setState({ addType: k }),
+      style: 'min-width: 72px; height: 64px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex-shrink: 0; color: #F3F2EF; border: 1px solid ' + (s.addType === k ? '#FF7A2F' : '#262B33') + '; background: ' + (s.addType === k ? 'rgba(255,122,47,.16)' : '#15181D')
+    }));
+    const stepChips = s.steps.map((label, i) => ({
+      n: i, label, on: s.cur === i,
+      pick: () => this.setState({ cur: i, playing: false }),
+      style: 'height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid ' + (s.cur === i ? '#F3F2EF' : '#262B33') + '; background: ' + (s.cur === i ? '#F3F2EF' : '#15181D') + '; color: ' + (s.cur === i ? '#0B0D10' : '#F3F2EF')
+    }));
+    const selItem = s.items.find((i) => i.id === s.sel);
+    const selName = selItem ? (T[selItem.type].label + (selItem.txt ? ' ' + selItem.txt : '')) : '';
+    const hints = {
+      add: 'Toque na quadra para colocar: ' + T[s.addType].label,
+      move: selItem ? 'Toque na quadra para mover ' + selName + ' (posição inicial)' : 'Toque num item para selecionar',
+      run: selItem && this.isAthlete(selItem) ? 'Passo ' + Math.max(1, s.cur) + ': toque no destino da corrida de ' + selName : 'Toque num atleta para definir a corrida',
+      ball: 'Passo ' + Math.max(1, s.cur) + ': toque onde a bola deve chegar',
+      erase: 'Toque num item para apagar (e seus movimentos)'
+    };
+    return {
+      items, lines, ends, badges, ts, pick, on, palette, stepChips,
+      cur: s.cur,
+      curLabel: s.steps[s.cur],
+      curNote: ['Técnico com o carrinho do outro lado; atacante atrás dos cones.', 'Técnico saca na zona 5; levantador infiltra da 1 para a 2/3.', 'Recepção na mão do levantador.', 'Bola alta na entrada; atacante faz a passada entre os cones.', 'Ataque na diagonal mirando o alvo; receptor sobe para a cobertura.'][s.cur] || 'Toque na quadra para definir movimentos deste passo.',
+      hint: hints[s.tool],
+      showPalette: s.tool === 'add',
+      playing: s.playing, stopped: !s.playing,
+      playLabel: s.playing ? 'Pausar animação' : 'Reproduzir animação',
+      tapCourt: (e) => this.tapCourt(e),
+      play: () => this.setState(s.playing ? { playing: false } : { playing: true, cur: 0 }),
+      addStep: () => this.setState({ steps: s.steps.concat(['Passo ' + s.steps.length]), cur: s.steps.length })
+    };
+  }
+}
+</script>
+</body>
+</html>

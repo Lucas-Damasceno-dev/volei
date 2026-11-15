@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Treinos v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+.mk{position:absolute;display:block}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <div>
+        <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">TIME LARANJA</p>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.05; text-transform: uppercase">Treinos</h1>
+      </div>
+      <a href="Editor-v2.dc.html" style="height: 44px; padding: 0 14px; border-radius: 14px; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Exercício</a>
+    </header>
+
+    <div role="tablist" aria-label="Seções" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button role="tab" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="{{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isSession}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <section style="background: #15181D; border: 1px solid #262B33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start">
+            <div>
+              <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #4D8DFF">PRÓXIMA SESSÃO</p>
+              <p style="margin: 2px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; line-height: 1">TER 17 · 19:00</p>
+              <p style="margin: 3px 0 0; font-size: 12px; color: #A1A7B3">90 min · foco: recepção e transição</p>
+            </div>
+            <span style="font-size: 11px; font-weight: 800; border-radius: 8px; padding: 4px 8px; background: rgba(61,220,132,.14); color: #3DDC84">12/14 confirmados</span>
+          </div>
+          <div style="display: flex; height: 10px; gap: 3px">
+            <span style="flex: 15; border-radius: 5px; background: #FFC24B"></span>
+            <span style="flex: 35; border-radius: 5px; background: #FF7A2F"></span>
+            <span style="flex: 30; border-radius: 5px; background: #4D8DFF"></span>
+            <span style="flex: 10; border-radius: 5px; background: #3DDC84"></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <sc-for list="{{blocks}}" as="b" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #22262D">
+                <span style="{{b.dot}}"></span>
+                <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">{{b.name}}</span><span style="display: block; font-size: 12px; color: #A1A7B3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.items}}</span></span>
+                <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800">{{b.min}}'</span>
+              </div>
+            </sc-for>
+          </div>
+          <a href="Execucao-v2.dc.html" style="height: 50px; border-radius: 16px; background: #F3F2EF; color: #0B0D10; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>INICIAR TREINO</a>
+        </section>
+        <section style="background: rgba(77,141,255,.10); border: 1px solid #2A4372; border-radius: 18px; padding: 12px 14px; display: flex; gap: 10px; align-items: center">
+          <div style="flex: 1">
+            <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #A9C6FF">SUGESTÃO DO SCOUT</p>
+            <p style="margin: 3px 0 0; font-size: 13px; color: #CFE0FF">Recepção do time caiu 3 pts e R4 tem 41% de side-out. Adicionar “Recepção em 3 na R4”?</p>
+          </div>
+          <button style="height: 40px; padding: 0 12px; border-radius: 12px; border: 0; background: #4D8DFF; color: #0B0D10; font-weight: 800; font-size: 13px">Adicionar</button>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isLibrary}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div role="group" aria-label="Filtro" style="display: flex; gap: 6px; overflow-x: auto">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+            <button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{drills}}" as="d" hint-placeholder-count="4">
+            <a href="Editor-v2.dc.html" style="background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 8px; display: flex; flex-direction: column; gap: 8px">
+              <span style="position: relative; display: block; height: 96px; border-radius: 12px; background: #1E3D6E; overflow: hidden">
+                <span class="mk" style="left: 10px; top: 14px; right: 10px; bottom: 6px; background: #D47A3F; border: 2px solid #FFFFFF; border-top: 0"></span>
+                <span class="mk" style="left: 4px; right: 4px; top: 10px; height: 4px; background: repeating-linear-gradient(90deg,#F3F2EF 0 2px,#0B0D10 2px 5px)"></span>
+                <span class="mk" style="left: 10px; right: 10px; top: 40px; height: 2px; background: #FFFFFF"></span>
+                <sc-for list="{{d.marks}}" as="m" hint-placeholder-count="4">
+                  <span class="mk" style="{{m}}"></span>
+                </sc-for>
+              </span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.2">{{d.name}}</span>
+              <span style="display: flex; gap: 4px; font-size: 10px; font-weight: 800">
+                <span style="border-radius: 6px; padding: 2px 6px; background: #1D2128; color: #D5D8DE">{{d.min}} min</span>
+                <span style="{{d.tagStyle}}">{{d.tag}}</span>
+              </span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isAttendance}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <p style="margin: 0 0 4px; font-size: 12px; color: #A1A7B3">Chamada · terça 17 · toque para marcar</p>
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="8">
+          <button onClick="{{p.toggle}}" aria-pressed="{{p.on}}" style="height: 52px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; gap: 10px; padding: 0 12px">
+            <span style="{{p.check}}">{{p.mark}}</span>
+            <span style="flex: 1; text-align: left; font-size: 14px; font-weight: 700">{{p.name}}</span>
+            <span style="width: 70px; height: 5px; border-radius: 3px; background: #262B33; display: block; overflow: hidden"><span style="{{p.bar}}"></span></span>
+            <span style="width: 34px; text-align: right; font-size: 12px; font-weight: 700; color: #A1A7B3">{{p.freq}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </main>
+
+  <nav aria-label="Navegação principal" style="height: 80px; background: #111418; border-top: 1px solid #22262D; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 10px; box-sizing: border-box">
+    <a href="Inicio-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</a>
+    <a href="Pelada-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14c2.5.2 4.5 2.3 4.5 5"></path></svg></span>Pelada</a>
+    <a href="Scout-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.5 4-2.5 10 2 13.5"></path><path d="M3.6 9.5c4.5 1 9.5-.2 12.6-4.6"></path><path d="M7.5 20c1.4-4.3 5.6-7.6 13.3-6.6"></path></svg></span>Jogo</a>
+    <a href="Treinos-v2.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #FF7A2F; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: rgba(255,122,47,.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M8 13h8"></path><path d="M3 21h18"></path></svg></span>Treinos</a>
+    <a href="Stats-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V5"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>Stats</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'session', filter: 'Todos', present: [true, true, true, false, true, true, true, true] };
+  }
+  renderVals() {
+    const s = this.state;
+    const tabs = [{ id: 'session', t: 'Sessões' }, { id: 'library', t: 'Biblioteca' }, { id: 'att', t: 'Presença' }].map((t) => {
+      const on = s.tab === t.id;
+      return { label: t.t, on, pick: () => this.setState({ tab: t.id }), style: 'flex: 1; height: 38px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+    });
+    const blocks = [
+      ['Aquecimento', 'Escada de agilidade · barreiras · mobilidade de ombro', 15, '#FFC24B'],
+      ['Fundamentos', 'Passada de ataque · Recepção + ataque de entrada · Manchete em W', 35, '#FF7A2F'],
+      ['Coletivo 6x6', 'Começa na R4 · placar corrido até 25', 30, '#4D8DFF'],
+      ['Alongamento', 'Posterior · quadríceps · ombros', 10, '#3DDC84']
+    ].map((b) => ({ name: b[0], items: b[1], min: b[2], dot: 'width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; background: ' + b[3] }));
+    const dot = (x, y, c) => 'left: ' + x + 'px; top: ' + y + 'px; width: 10px; height: 10px; border-radius: 5px; border: 1.5px solid #0B0D10; box-sizing: border-box; background: ' + c;
+    const cone = (x, y) => 'left: ' + x + 'px; top: ' + y + 'px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid #FF7A2F';
+    const line = (x, y, w, a, dashed) => 'left: ' + x + 'px; top: ' + y + 'px; width: ' + w + 'px; transform-origin: 0 50%; transform: rotate(' + a + 'deg); ' + (dashed ? 'height: 0; border-top: 1.5px dashed #FFFFFF' : 'height: 2px; background: #FF7A2F');
+    const all = [
+      { name: 'Recepção + ataque de entrada', min: 8, tag: 'Recepção', tc: '#FF7A2F', marks: [dot(36, 70, '#FF7A2F'), dot(120, 72, '#FF7A2F'), dot(20, 56, '#FF7A2F'), cone(26, 46), line(40, 74, 80, -14, true), line(112, 44, 90, 160, true), line(24, 60, 22, -60, false)] },
+      { name: 'Manchete em W', min: 8, tag: 'Recepção', tc: '#FF7A2F', marks: [dot(30, 76, '#FF7A2F'), dot(68, 60, '#FF7A2F'), dot(110, 76, '#FF7A2F'), dot(90, 20, '#F3F2EF'), line(92, 26, 50, 120, true)] },
+      { name: 'Passada de ataque 3 passos', min: 6, tag: 'Ataque', tc: '#FFC24B', marks: [cone(24, 70), cone(44, 58), cone(64, 46), dot(20, 82, '#FF7A2F'), line(28, 84, 60, -40, false)] },
+      { name: 'Bloqueio duplo na entrada', min: 10, tag: 'Bloqueio', tc: '#4D8DFF', marks: [dot(28, 20, '#4D8DFF'), dot(44, 20, '#4D8DFF'), dot(110, 70, '#FF7A2F'), line(110, 26, 70, 180, false)] },
+      { name: 'Circuito de agilidade', min: 12, tag: 'Físico', tc: '#3DDC84', marks: [cone(20, 50), cone(60, 70), cone(100, 50), cone(140, 70), dot(14, 76, '#FF7A2F')] },
+      { name: 'Saque flutuante no alvo', min: 10, tag: 'Saque', tc: '#A3E635', marks: [dot(120, 82, '#FF7A2F'), line(120, 84, 90, -150, true)] }
+    ];
+    const filters = ['Todos', 'Recepção', 'Ataque', 'Bloqueio', 'Saque', 'Físico'].map((f) => {
+      const on = s.filter === f;
+      return { label: f, on, pick: () => this.setState({ filter: f }), style: 'height: 36px; padding: 0 12px; flex-shrink: 0; border-radius: 18px; font-size: 13px; font-weight: 700; border: 1px solid ' + (on ? '#F3F2EF' : '#262B33') + '; background: ' + (on ? '#F3F2EF' : '#15181D') + '; color: ' + (on ? '#0B0D10' : '#F3F2EF') };
+    });
+    const drills = all.filter((d) => s.filter === 'Todos' || d.tag === s.filter).slice(0, 4).map((d) => Object.assign({}, d, {
+      tagStyle: 'border-radius: 6px; padding: 2px 6px; background: rgba(255,255,255,.06); color: ' + d.tc
+    }));
+    const names = [['Rafael', 92], ['Bruno', 100], ['Caio', 85], ['Diego', 62], ['Edu', 77], ['Fábio', 100], ['Marcos', 69], ['Gui', 88]];
+    const people = names.map((n, i) => {
+      const on = s.present[i];
+      return {
+        name: n[0], freq: n[1] + '%', on, mark: on ? '✓' : '',
+        toggle: () => { const present = s.present.slice(); present[i] = !on; this.setState({ present }); },
+        check: 'width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; border: 2px solid ' + (on ? '#3DDC84' : '#4A505B') + '; background: ' + (on ? '#3DDC84' : 'transparent') + '; color: #0B0D10',
+        bar: 'display: block; height: 5px; width: ' + n[1] + '%; background: ' + (n[1] >= 80 ? '#3DDC84' : (n[1] >= 70 ? '#FFC24B' : '#FF5A5F'))
+      };
+    });
+    return {
+      tabs, blocks, filters, drills, people,
+      isSession: s.tab === 'session', isLibrary: s.tab === 'library', isAttendance: s.tab === 'att'
+    };
+  }
+}
+</script>
+</body>
+</html>

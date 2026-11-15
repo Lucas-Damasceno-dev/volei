@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Treino em andamento v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+.it{position:absolute;display:block;transform:translate(-50%,-50%);transition:left 1s cubic-bezier(.4,0,.2,1),top 1s cubic-bezier(.4,0,.2,1)}
+.it-cone{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #FF7A2F;display:block}
+.it-hurdle{width:30px;height:13px;border:3px solid #FFC24B;border-bottom:0;box-sizing:border-box;border-radius:3px 3px 0 0;display:block}
+.it-ladder{width:60px;height:16px;border:2px solid #FFC24B;box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 9px,#FFC24B 9px 11px);display:block}
+.it-hoop{width:30px;height:30px;border-radius:50%;border:3px solid #3DDC84;box-sizing:border-box;background:rgba(61,220,132,.18);display:block}
+.it-ball{width:16px;height:16px;border-radius:50%;background:conic-gradient(#FFD43B 0 33%,#F3F2EF 0 66%,#2F6BFF 0);box-shadow:0 0 0 2px rgba(11,13,16,.55),0 6px 10px rgba(0,0,0,.35);display:block;z-index:2}
+.it-cart{width:28px;height:20px;border-radius:5px;border:2px solid #A1A7B3;box-sizing:border-box;background:#2A2F38 radial-gradient(circle at 30% 50%,#FFD43B 3px,transparent 4px);display:block}
+.it-pa,.it-coach{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 12px Inter,sans-serif;border:2px solid #0B0D10;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.it-pa{background:#FF7A2F;color:#0B0D10}.it-coach{background:#F3F2EF;color:#0B0D10}
+.ln{position:absolute;display:block;transform-origin:0 50%;transition:opacity .4s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden; padding: 14px 16px 16px; gap: 10px">
+  <header style="display: flex; align-items: center; gap: 8px">
+    <a href="Treinos-v2.dc.html" aria-label="Encerrar treino" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-left: -8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 5px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">BLOCO 2/4 · FUNDAMENTOS · 41 MIN RESTANTES</span>
+      <span style="display: flex; gap: 3px; height: 6px">
+        <span style="flex: 15; border-radius: 3px; background: #FFC24B"></span>
+        <span style="flex: 35; border-radius: 3px; background: linear-gradient(90deg, #FF7A2F 45%, #3A2416 45%)"></span>
+        <span style="flex: 30; border-radius: 3px; background: #22262D"></span>
+        <span style="flex: 10; border-radius: 3px; background: #22262D"></span>
+      </span>
+    </div>
+  </header>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div>
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #FF7A2F">EXERCÍCIO 2 DE 3</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.05; text-transform: uppercase">Recepção + ataque de entrada</h1>
+    </div>
+  </div>
+
+  <section aria-label="Animação do exercício" style="position: relative; width: 358px; height: 430px; flex-shrink: 0; border-radius: 22px; background: #1E3D6E; overflow: hidden">
+    <span style="position: absolute; display: block; left: 29px; top: 0; width: 300px; height: 58px; background: #B4602F"></span>
+    <span style="position: absolute; display: block; left: 29px; top: 64px; width: 300px; height: 300px; background: #D47A3F; border: 3px solid #FFFFFF; border-top: 0; box-sizing: border-box"></span>
+    <span style="position: absolute; display: block; left: 29px; top: 164px; width: 300px; height: 3px; background: #FFFFFF"></span>
+    <span style="position: absolute; display: block; left: 8px; top: 57px; width: 342px; height: 8px; background: repeating-linear-gradient(90deg,#F3F2EF 0 2px,#0B0D10 2px 6px); border-top: 2px solid #F3F2EF; border-bottom: 2px solid #F3F2EF; box-sizing: border-box"></span>
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="2">
+      <span class="ln" style="{{l.style}}"></span>
+    </sc-for>
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
+      <span class="{{it.cls}}" style="{{it.style}}">{{it.txt}}</span>
+    </sc-for>
+    <div style="position: absolute; left: 12px; right: 12px; bottom: 10px; background: rgba(11,13,16,.82); border-radius: 14px; padding: 8px 12px; display: flex; gap: 10px; align-items: center">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; color: #FF7A2F; line-height: 1">{{stepN}}/4</span>
+      <span style="flex: 1; font-size: 12px; line-height: 1.3"><strong>{{stepName}}</strong> — {{stepNote}}</span>
+    </div>
+  </section>
+
+  <div style="display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1">
+      <span style="display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 50px; font-weight: 800; line-height: .95">{{clock}}</span>
+      <span style="font-size: 12px; font-weight: 700; color: #A1A7B3">Série {{set}}/3 · Rep {{rep}}/10</span>
+    </div>
+    <button onClick="{{addRep}}" aria-label="Contar repetição" style="width: 56px; height: 56px; border-radius: 18px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800">+1</button>
+    <button onClick="{{toggle}}" aria-label="{{toggleLabel}}" style="width: 64px; height: 64px; border-radius: 32px; border: 0; background: #FF7A2F; color: #0B0D10; display: flex; align-items: center; justify-content: center">
+      <sc-if value="{{running}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg></sc-if>
+      <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+    </button>
+    <button aria-label="Próximo exercício" style="width: 56px; height: 56px; border-radius: 18px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l9 7-9 7z"></path><path d="M18 5v14"></path></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 8px; align-items: center; background: #15181D; border: 1px solid #262B33; border-radius: 14px; padding: 8px 12px">
+    <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">A SEGUIR</span>
+    <span style="flex: 1; font-size: 13px; font-weight: 700">Manchete em W</span>
+    <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; color: #A1A7B3">8'</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.items = [
+      { id: 'tec', type: 'coach', x: 168, y: 28, txt: 'T' },
+      { id: 'cart', type: 'cart', x: 214, y: 28 },
+      { id: 'ball', type: 'ball', x: 188, y: 40 },
+      { id: 'hoop', type: 'hoop', x: 302, y: 28 },
+      { id: 'rec', type: 'pa', x: 90, y: 300, txt: 'R' },
+      { id: 'lev', type: 'pa', x: 282, y: 332, txt: 'L' },
+      { id: 'atk', type: 'pa', x: 44, y: 262, txt: 'A' },
+      { id: 'c1', type: 'cone', x: 58, y: 218 },
+      { id: 'c2', type: 'cone', x: 74, y: 178 },
+      { id: 'h1', type: 'hurdle', x: 120, y: 398 },
+      { id: 'h2', type: 'hurdle', x: 168, y: 398 },
+      { id: 'lad', type: 'ladder', x: 276, y: 398 }
+    ];
+    this.paths = [
+      { step: 1, kind: 'ball', item: 'ball', to: { x: 92, y: 284 } },
+      { step: 1, kind: 'run', item: 'lev', to: { x: 238, y: 106 } },
+      { step: 2, kind: 'ball', item: 'ball', to: { x: 230, y: 90 } },
+      { step: 3, kind: 'ball', item: 'ball', to: { x: 92, y: 78 } },
+      { step: 3, kind: 'run', item: 'atk', to: { x: 92, y: 108 } },
+      { step: 4, kind: 'ball', item: 'ball', to: { x: 300, y: 26 } },
+      { step: 4, kind: 'run', item: 'rec', to: { x: 142, y: 220 } }
+    ];
+    this.state = { cur: 0, left: 312, running: true, set: 2, rep: 6 };
+  }
+  componentDidMount() {
+    this.anim = setInterval(() => { if (this.state.running) this.setState({ cur: (this.state.cur + 1) % 5 }); }, 1300);
+    this.clock = setInterval(() => { if (this.state.running && this.state.left > 0) this.setState({ left: this.state.left - 1 }); }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.anim); clearInterval(this.clock); }
+  posAt(id, step) {
+    const it = this.items.find((i) => i.id === id);
+    let p = { x: it.x, y: it.y };
+    this.paths.forEach((q) => { if (q.item === id && q.step <= step) p = q.to; });
+    return p;
+  }
+  renderVals() {
+    const s = this.state;
+    const cls = { cone: 'it-cone', hurdle: 'it-hurdle', ladder: 'it-ladder', hoop: 'it-hoop', ball: 'it-ball', cart: 'it-cart', pa: 'it-pa', coach: 'it-coach' };
+    const items = this.items.map((it) => { const p = this.posAt(it.id, s.cur); return { cls: 'it ' + cls[it.type], txt: it.txt || '', style: 'left: ' + p.x + 'px; top: ' + p.y + 'px' }; });
+    const lines = this.paths.filter((q) => q.step === s.cur).map((q) => {
+      const a = this.posAt(q.item, q.step - 1); const b = q.to;
+      const len = Math.hypot(b.x - a.x, b.y - a.y); const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      return { style: 'left: ' + a.x + 'px; top: ' + a.y + 'px; width: ' + len + 'px; transform: rotate(' + ang + 'deg); ' + (q.kind === 'ball' ? 'height: 0; border-top: 2px dashed rgba(255,255,255,.8)' : 'height: 3px; border-radius: 2px; background: rgba(255,122,47,.85)') };
+    });
+    const names = ['Posição inicial', 'Saque', 'Recepção', 'Levantamento', 'Ataque'];
+    const notes = ['atacante atrás dos cones', 'técnico saca na zona 5', 'passe na mão do levantador', 'bola alta na entrada + passada', 'diagonal no alvo, receptor cobre'];
+    const mm = String(Math.floor(s.left / 60)).padStart(2, '0'); const ss = String(s.left % 60).padStart(2, '0');
+    return {
+      items, lines,
+      stepN: Math.max(1, s.cur), stepName: names[s.cur], stepNote: notes[s.cur],
+      clock: mm + ':' + ss, set: s.set, rep: s.rep,
+      running: s.running, paused: !s.running,
+      toggleLabel: s.running ? 'Pausar' : 'Continuar',
+      toggle: () => this.setState({ running: !s.running }),
+      addRep: () => this.setState(s.rep >= 10 ? { rep: 1, set: Math.min(3, s.set + 1) } : { rep: s.rep + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

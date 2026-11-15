@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rotação v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+.pl{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-50%);transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1)}
+.tr{position:absolute;display:block;height:0;transform-origin:0 50%;border-top:2px dashed rgba(255,255,255,.55);transition:opacity .4s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <header style="display: flex; align-items: center; gap: 8px">
+      <a href="Inicio-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">TIME LARANJA · 6x6 + LÍBERO</p>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Rotação R{{rot}}</h1>
+      </div>
+      <span style="{{overlap.style}}">{{overlap.text}}</span>
+    </header>
+
+    <div style="display: flex; gap: 6px">
+      <div role="group" aria-label="Sistema" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{systems}}" as="m" hint-placeholder-count="3">
+          <button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.label}}</button>
+        </sc-for>
+      </div>
+      <div role="group" aria-label="Fase" style="flex: 1; display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{phases}}" as="m" hint-placeholder-count="2">
+          <button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <section aria-label="Quadra" style="position: relative; width: 358px; height: 358px; flex-shrink: 0; border-radius: 22px; background: #1E3D6E; overflow: hidden">
+      <span style="position: absolute; display: block; left: 14px; top: 14px; width: 330px; height: 330px; background: #D47A3F; border: 3px solid #FFFFFF; border-top: 0; box-sizing: border-box"></span>
+      <span style="position: absolute; display: block; left: 0; top: 8px; width: 358px; height: 8px; background: repeating-linear-gradient(90deg,#F3F2EF 0 2px,#0B0D10 2px 6px); border-top: 2px solid #F3F2EF; border-bottom: 2px solid #F3F2EF; box-sizing: border-box"></span>
+      <span style="position: absolute; display: block; left: 14px; top: 124px; width: 330px; height: 3px; background: #FFFFFF"></span>
+      <span aria-hidden="true" style="position: absolute; left: 14px; top: 14px; width: 330px; height: 330px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 2fr; font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 800; color: rgba(255,255,255,.15); text-align: center; align-items: center">
+        <span>4</span><span>3</span><span>2</span><span>5</span><span>6</span><span>1</span>
+      </span>
+      <sc-for list="{{trails}}" as="t" hint-placeholder-count="6">
+        <span class="tr" style="{{t.style}}"></span>
+      </sc-for>
+      <sc-for list="{{players}}" as="p" hint-placeholder-count="6">
+        <span class="pl" style="{{p.box}}">
+          <span style="{{p.dot}}">{{p.role}}</span>
+          <span style="font-size: 11px; font-weight: 700; color: #0B0D10; background: rgba(243,242,239,.92); border-radius: 6px; padding: 1px 6px">{{p.name}}</span>
+        </span>
+      </sc-for>
+    </section>
+
+    <div role="group" aria-label="Rotações" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px">
+      <sc-for list="{{rots}}" as="r" hint-placeholder-count="6">
+        <button onClick="{{r.pick}}" aria-pressed="{{r.on}}" aria-label="{{r.aria}}" style="{{r.style}}">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; line-height: 1">R{{r.n}}</span>
+          <span style="font-size: 11px; font-weight: 700">{{r.pct}}</span>
+          <span style="width: 100%; height: 4px; border-radius: 2px; background: #262B33; display: block; overflow: hidden"><span style="{{r.bar}}"></span></span>
+        </button>
+      </sc-for>
+    </div>
+
+    <section style="{{insight.style}}">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: {{insight.color}}">{{insight.title}}</p>
+      <p style="margin: 3px 0 0; font-size: 13px; color: #D5D8DE">{{insight.text}}</p>
+    </section>
+  </main>
+
+  <nav aria-label="Navegação principal" style="height: 80px; background: #111418; border-top: 1px solid #22262D; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 10px; box-sizing: border-box">
+    <a href="Inicio-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</a>
+    <a href="Pelada-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14c2.5.2 4.5 2.3 4.5 5"></path></svg></span>Pelada</a>
+    <a href="Scout-v2.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #FF7A2F; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: rgba(255,122,47,.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.5 4-2.5 10 2 13.5"></path><path d="M3.6 9.5c4.5 1 9.5-.2 12.6-4.6"></path><path d="M7.5 20c1.4-4.3 5.6-7.6 13.3-6.6"></path></svg></span>Jogo</a>
+    <a href="Treinos-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M8 13h8"></path><path d="M3 21h18"></path></svg></span>Treinos</a>
+    <a href="Stats-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V5"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>Stats</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rot: 4, system: '5-1', phase: 'recepcao' };
+  }
+  seg(list, cur, key, extra) {
+    return list.map((it) => {
+      const on = cur === it.id;
+      return { label: it.t, on, pick: () => this.setState({ [key]: it.id }), style: (extra || '') + 'flex: 1; height: 36px; padding: 0 10px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+    });
+  }
+  renderVals() {
+    const s = this.state;
+    const roster = {
+      '5-1': [['P', 'Bruno'], ['Pt', 'Diego'], ['C', 'Caio'], ['O', 'Rafael'], ['Pt', 'Edu'], ['C', 'Marcos']],
+      '6-2': [['P', 'Bruno'], ['Pt', 'Diego'], ['C', 'Caio'], ['P', 'Gui'], ['Pt', 'Edu'], ['C', 'Marcos']],
+      '4-2': [['P', 'Bruno'], ['Pt', 'Diego'], ['Pt', 'Edu'], ['P', 'Gui'], ['Pt', 'Hugo'], ['C', 'Caio']]
+    }[s.system];
+    const base = { 1: [290, 262], 2: [290, 70], 3: [179, 70], 4: [68, 70], 5: [68, 262], 6: [179, 262] };
+    const recv = { 1: [305, 128], 2: [300, 62], 3: [190, 64], 4: [58, 160], 5: [82, 252], 6: [186, 238] };
+    const colors = { P: '#F3F2EF', O: '#FF7A2F', C: '#4D8DFF', Pt: '#FFC24B', L: '#3DDC84' };
+    const pos = s.phase === 'saque' ? base : recv;
+    const byZone = {};
+    const players = []; const trails = [];
+    roster.forEach((r, i) => {
+      const zone = ((i - (s.rot - 1)) % 6 + 6) % 6 + 1;
+      const isLibero = r[0] === 'C' && (zone === 5 || zone === 6 || zone === 1) && s.system !== '4-2';
+      const role = isLibero ? 'L' : r[0];
+      const name = isLibero ? 'Fábio' : r[1];
+      const xy = pos[zone]; const b = base[zone];
+      byZone[zone] = xy;
+      players.push({
+        role, name,
+        box: 'left: ' + xy[0] + 'px; top: ' + xy[1] + 'px',
+        dot: 'width: 42px; height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; font-family: Inter, sans-serif; font-weight: 800; font-size: 14px; color: #0B0D10; border: 3px solid #0B0D10; box-shadow: 0 3px 8px rgba(0,0,0,.45); background: ' + colors[role]
+      });
+      if (s.phase !== 'saque') {
+        const len = Math.hypot(xy[0] - b[0], xy[1] - b[1]);
+        const ang = Math.atan2(xy[1] - b[1], xy[0] - b[0]) * 180 / Math.PI;
+        trails.push({ style: 'left: ' + b[0] + 'px; top: ' + b[1] + 'px; width: ' + len + 'px; transform: rotate(' + ang + 'deg)' });
+      }
+    });
+    const ok = byZone[4][1] < byZone[5][1] && byZone[3][1] < byZone[6][1] && byZone[2][1] < byZone[1][1]
+      && byZone[4][0] < byZone[3][0] && byZone[3][0] < byZone[2][0] && byZone[5][0] < byZone[6][0] && byZone[6][0] < byZone[1][0];
+    const so = [62, 58, 55, 41, 57, 60];
+    const rots = so.map((v, i) => {
+      const n = i + 1; const on = n === s.rot; const weak = v < 50;
+      return {
+        n, pct: v + '%', on, aria: 'Rotação ' + n + ', side-out ' + v + '%',
+        pick: () => this.setState({ rot: n }),
+        bar: 'display: block; height: 4px; width: ' + v + '%; background: ' + (weak ? '#FF5A5F' : '#3DDC84'),
+        style: 'height: 66px; border-radius: 12px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: ' + (on ? '#0B0D10' : '#F3F2EF') + '; border: 1px solid ' + (on ? '#F3F2EF' : (weak ? '#5C2326' : '#262B33')) + '; background: ' + (on ? '#F3F2EF' : (weak ? '#1F1214' : '#15181D'))
+      };
+    });
+    const weak = so[s.rot - 1] < 50;
+    return {
+      rot: s.rot, players, trails, rots,
+      overlap: {
+        text: ok ? '✓ sem sobreposição' : '! sobreposição',
+        style: 'font-size: 11px; font-weight: 800; border-radius: 8px; padding: 5px 8px; background: ' + (ok ? 'rgba(61,220,132,.14)' : 'rgba(255,90,95,.16)') + '; color: ' + (ok ? '#3DDC84' : '#FF8A8E')
+      },
+      insight: weak ? {
+        title: 'R' + s.rot + ' · ROTAÇÃO MAIS FRACA · ' + so[s.rot - 1] + '% SIDE-OUT',
+        color: '#FF8A8E',
+        text: 'Levantador no fundo e só 2 atacantes na rede. Teste recepção em 3 (líbero + 2 ponteiros) e bola rápida no central.',
+        style: 'background: #1F1214; border: 1px solid #5C2326; border-radius: 18px; padding: 12px 14px'
+      } : {
+        title: 'R' + s.rot + ' · ' + so[s.rot - 1] + '% SIDE-OUT',
+        color: '#3DDC84',
+        text: 'Rotação saudável. As linhas tracejadas mostram o deslocamento do saque para a recepção.',
+        style: 'background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 12px 14px'
+      },
+      systems: this.seg([{ id: '5-1', t: '5-1' }, { id: '6-2', t: '6-2' }, { id: '4-2', t: '4-2' }], s.system, 'system'),
+      phases: this.seg([{ id: 'saque', t: 'Saque' }, { id: 'recepcao', t: 'Recepção' }], s.phase, 'phase')
+    };
+  }
+}
+</script>
+</body>
+</html>
