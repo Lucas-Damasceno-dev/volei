@@ -1,0 +1,757 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/theme.dart';
+import '../../core/rating/rating.dart';
+import '../../ui/widgets.dart';
+import 'fixtures.dart';
+import 'stats_painters.dart';
+import 'stats_provider.dart';
+import 'strings.dart';
+
+/// Tela pública de estatísticas e desempenho do jogador.
+///
+/// Reproduz fielmente o protótipo `docs/design/v2/Stats-v2.dc.html`:
+/// - Cabeçalho com camisa, nome, jogos/vitórias e ELO dinâmico
+/// - Atalho para histórico de confrontos
+/// - Seletor de período (Último jogo, Mês, Temporada) com alvos ≥ 44 px
+/// - KPIs analíticos de ataque, pontos, recepção e erros de saque
+/// - Perfil técnico em gráfico de radar (scout × manual) via [CustomPainter]
+/// - Mapa de zonas de ataque na quadra adversária com calor dinâmico
+/// - Curva de evolução de eficiência de ataque nos últimos 8 jogos
+/// - Card de recomendação de treino técnico com foco na menor nota de scout
+class StatsScreen extends ConsumerWidget {
+  const StatsScreen({super.key, this.onTapConfrontos, this.onTapTreinos});
+
+  /// Callback opcional ao tocar no banner de confrontos.
+  final VoidCallback? onTapConfrontos;
+
+  /// Callback opcional ao tocar na sugestão de treino.
+  final VoidCallback? onTapTreinos;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(statsProvider);
+    final notifier = ref.read(statsProvider.notifier);
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        children: [
+          _Header(profile: state.playerProfile),
+          const SizedBox(height: 10),
+          _ConfrontosBanner(onTap: onTapConfrontos),
+          const SizedBox(height: 10),
+          _PeriodSelector(
+            selectedPeriod: state.selectedPeriod,
+            onChanged: notifier.selectPeriod,
+          ),
+          const SizedBox(height: 10),
+          _KpisRow(kpis: state.kpis),
+          const SizedBox(height: 10),
+          _MiddleSection(
+            manualRatings: state.manualRatings,
+            scoutRatings: state.scoutRatings,
+            attackZones: state.attackZones,
+          ),
+          const SizedBox(height: 10),
+          _AttackEfficiencyCard(
+            efficiencyPoints: state.efficiencyPoints,
+            latestPercentage: state.latestEfficiencyPercentage,
+          ),
+          const SizedBox(height: 10),
+          _TrainingSuggestionBanner(
+            suggestion: state.trainingSuggestion,
+            onTap: onTapTreinos,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.profile});
+
+  final StatsPlayerProfile profile;
+
+  static String _formatElo(int elo) {
+    return elo.toString().replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Row(
+      children: [
+        // Número da camisa
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: colors.teamA,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '${profile.number}',
+            style: TextStyle(
+              fontFamily: displayFont,
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              color: colors.onTeam,
+              height: 1.0,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        // Nome e resumo de jogos
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                profile.name.toUpperCase(),
+                style: TextStyle(
+                  fontFamily: displayFont,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  height: 1.0,
+                  color: colors.text,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                profile.subtitle,
+                style: TextStyle(fontSize: 12, color: colors.muted),
+              ),
+            ],
+          ),
+        ),
+        // Bloco ELO
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              'ELO',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+                color: colors.muted,
+              ),
+            ),
+            Text(
+              _formatElo(profile.elo),
+              style: TextStyle(
+                fontFamily: displayFont,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                height: 1.0,
+                color: colors.text,
+              ),
+            ),
+            Text(
+              '▲ ${profile.eloDelta}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: colors.success,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ConfrontosBanner extends StatelessWidget {
+  const _ConfrontosBanner({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colors.line, width: colors.borderWidth),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  StatsStrings.confrontosBanner,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: colors.text,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, size: 18, color: colors.text),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PeriodSelector extends StatelessWidget {
+  const _PeriodSelector({
+    required this.selectedPeriod,
+    required this.onChanged,
+  });
+
+  final StatsPeriod selectedPeriod;
+  final ValueChanged<StatsPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: StatsStrings.periodGroupLabel,
+      child: VSegmented<StatsPeriod>(
+        options: [for (final p in StatsPeriod.values) (p, p.label)],
+        value: selectedPeriod,
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+class _KpisRow extends StatelessWidget {
+  const _KpisRow({required this.kpis});
+
+  final List<KpiData> kpis;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Row(
+      children: [
+        for (int i = 0; i < kpis.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: colors.line,
+                  width: colors.borderWidth,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    kpis[i].label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: colors.muted,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      kpis[i].value,
+                      style: TextStyle(
+                        fontFamily: displayFont,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        height: 1.0,
+                        color: colors.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    kpis[i].delta,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: kpis[i].isPositive
+                          ? colors.success
+                          : colors.danger,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _MiddleSection extends StatelessWidget {
+  const _MiddleSection({
+    required this.manualRatings,
+    required this.scoutRatings,
+    required this.attackZones,
+  });
+
+  final Map<Skill, double> manualRatings;
+  final Map<Skill, double> scoutRatings;
+  final List<AttackZoneData> attackZones;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _TechnicalProfileCard(
+            manualRatings: manualRatings,
+            scoutRatings: scoutRatings,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: _WhereAttacksCard(attackZones: attackZones)),
+      ],
+    );
+  }
+}
+
+class _TechnicalProfileCard extends StatelessWidget {
+  const _TechnicalProfileCard({
+    required this.manualRatings,
+    required this.scoutRatings,
+  });
+
+  final Map<Skill, double> manualRatings;
+  final Map<Skill, double> scoutRatings;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.line, width: colors.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            StatsStrings.technicalProfile,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+              color: colors.muted,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Semantics(
+            label: StatsStrings.radarSemantics,
+            child: SizedBox(
+              height: 150,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: 180,
+                  height: 174,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: RadarChartPainter(
+                            colors: colors,
+                            manualRatings: manualRatings,
+                            scoutRatings: scoutRatings,
+                          ),
+                        ),
+                      ),
+                      _RadarLabel(skill: Skill.serve, x: 90, y: 10),
+                      _RadarLabel(skill: Skill.reception, x: 158, y: 44),
+                      _RadarLabel(skill: Skill.set, x: 158, y: 142),
+                      _RadarLabel(skill: Skill.attack, x: 90, y: 172),
+                      _RadarLabel(skill: Skill.block, x: 22, y: 142),
+                      _RadarLabel(skill: Skill.dig, x: 22, y: 44),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              children: [
+                Container(width: 10, height: 3, color: colors.teamA),
+                const SizedBox(width: 4),
+                Text(
+                  StatsStrings.scoutLegend,
+                  style: TextStyle(fontSize: 10, color: colors.muted),
+                ),
+                const SizedBox(width: 10),
+                CustomPaint(
+                  size: const Size(10, 2),
+                  painter: DashedLinePainter(color: colors.muted),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  StatsStrings.manualLegend,
+                  style: TextStyle(fontSize: 10, color: colors.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RadarLabel extends StatelessWidget {
+  const _RadarLabel({required this.skill, required this.x, required this.y});
+
+  final Skill skill;
+  final double x;
+  final double y;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: x,
+      top: y,
+      child: FractionalTranslation(
+        translation: const Offset(-0.5, -0.5),
+        child: Text(
+          StatsStrings.skillShort(skill),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: context.colors.text.withValues(alpha: 0.9),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WhereAttacksCard extends StatelessWidget {
+  const _WhereAttacksCard({required this.attackZones});
+
+  final List<AttackZoneData> attackZones;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    // Separar em duas linhas de 3 zonas: frente (4, 3, 2) e fundo (5, 6, 1)
+    final frontRow = attackZones
+        .where((z) => [4, 3, 2].contains(z.zone))
+        .toList();
+    final backRow = attackZones
+        .where((z) => [5, 6, 1].contains(z.zone))
+        .toList();
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.line, width: colors.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            StatsStrings.whereAttacks,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+              color: colors.muted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Semantics(
+            label: StatsStrings.attackMapSemantics,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: colors.freeZone,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                children: [
+                  // Faixa listrada de rede
+                  SizedBox(
+                    height: 4,
+                    width: double.infinity,
+                    child: CustomPaint(
+                      painter: NetStripPainter(colors: colors),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  // Linha da frente (zonas 4, 3, 2)
+                  Row(
+                    children: [
+                      for (int i = 0; i < frontRow.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 3),
+                        Expanded(child: _ZoneTile(zone: frontRow[i])),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  // Linha do fundo (zonas 5, 6, 1)
+                  Row(
+                    children: [
+                      for (int i = 0; i < backRow.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 3),
+                        Expanded(child: _ZoneTile(zone: backRow[i])),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            StatsStrings.attackZoneInsight,
+            style: TextStyle(fontSize: 11, color: colors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ZoneTile extends StatelessWidget {
+  const _ZoneTile({required this.zone});
+
+  final AttackZoneData zone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final alpha = (0.18 + zone.intensity * 0.82).clamp(0.0, 1.0);
+    final tileColor = colors.teamA.withValues(alpha: alpha);
+    final textColor = zone.intensity > 0.6 ? colors.onTeam : colors.text;
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 46),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      decoration: BoxDecoration(
+        color: tileColor,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${zone.percentage}%',
+              style: TextStyle(
+                fontFamily: displayFont,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                height: 1.0,
+                color: textColor,
+              ),
+            ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'z${zone.zone}',
+              style: TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+                color: textColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttackEfficiencyCard extends StatelessWidget {
+  const _AttackEfficiencyCard({
+    required this.efficiencyPoints,
+    required this.latestPercentage,
+  });
+
+  final List<Offset> efficiencyPoints;
+  final int latestPercentage;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.line, width: colors.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  StatsStrings.attackEfficiency8Games,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                    color: colors.muted,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$latestPercentage%',
+                style: TextStyle(
+                  fontFamily: displayFont,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: colors.teamA,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Semantics(
+            label: StatsStrings.attackEfficiencySemantics,
+            child: SizedBox(
+              height: 70,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: AttackEfficiencyPainter(
+                  colors: colors,
+                  points: efficiencyPoints,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrainingSuggestionBanner extends StatelessWidget {
+  const _TrainingSuggestionBanner({required this.suggestion, this.onTap});
+
+  final TrainingSuggestion suggestion;
+  final VoidCallback? onTap;
+
+  static String _formatRating(double r) {
+    return r.toStringAsFixed(1).replaceAll('.', ',');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Material(
+      color: colors.teamB.withValues(alpha: 0.12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: colors.teamB.withValues(alpha: 0.35),
+          width: colors.borderWidth,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colors.text.withValues(alpha: 0.9),
+                      fontFamily: bodyFont,
+                    ),
+                    children: [
+                      TextSpan(
+                        text:
+                            '${StatsStrings.skillFull(suggestion.skill)} ${_formatRating(suggestion.scoutRating)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: colors.text,
+                        ),
+                      ),
+                      TextSpan(
+                        text:
+                            ' (manual ${_formatRating(suggestion.manualRating)}) → ${StatsStrings.trainingSuggestedPrefix} ',
+                      ),
+                      TextSpan(
+                        text: suggestion.suggestedDrill,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: colors.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Icon(Icons.chevron_right, size: 20, color: colors.teamB),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
