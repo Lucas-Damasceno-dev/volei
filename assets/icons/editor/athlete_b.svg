@@ -2,5 +2,6 @@
   <ellipse cx="25" cy="27" rx="16" ry="10" fill="#000000" opacity="0.3"/>
   <rect x="9" y="21" width="30" height="14" rx="7" fill="#4D8DFF" stroke="#0B0D10" stroke-width="2"/>
   <circle cx="24" cy="25" r="7" fill="#15181D" stroke="#0B0D10" stroke-width="2"/>
-  <path d="M 21 16 L 24 12 L 27 16" fill="none" stroke="#4D8DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 20.5 16.5 L 24 12 L 27.5 16.5" fill="none" stroke="#0B0D10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 20.5 16.5 L 24 12 L 27.5 16.5" fill="none" stroke="#F3F2EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
