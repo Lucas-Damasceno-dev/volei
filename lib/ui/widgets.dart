@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../app/theme.dart';
 
@@ -119,8 +120,11 @@ class UnderConstruction extends StatelessWidget {
     required this.message,
     this.illustration = 'assets/illustrations/empty_court.svg',
     this.kicker,
+    this.links = const [],
   });
 
+  /// Atalhos (rótulo, rota) para telas já prontas desta área.
+  final List<(String, String)> links;
   final String title;
   final String message;
   final String illustration;
