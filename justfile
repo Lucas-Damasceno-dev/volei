@@ -34,3 +34,7 @@ run:
 # gera APK release (requer devShell android)
 apk:
     nix develop .#android -c flutter build apk --release
+
+# valida os SVGs de assets/ (compatíveis com flutter_svg)
+svg-gate:
+    python3 tool/svg_gate.py assets 35
