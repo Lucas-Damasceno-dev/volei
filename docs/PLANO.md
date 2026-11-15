@@ -54,7 +54,8 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 
 **F2 — Partida e scout:** placar com rotação automática no side-out · scout rápido/completo · desfazer · stats (eficiência por fundamento/jogador/rotação, side-out %, break %) · Elo + recomendações de rebalanceamento · histórico/evolução com gráficos (fl_chart).
 
-**F3 — Treinos:** biblioteca de drills (fundamento, nível, duração, diagrama 2D) · planejador de sessão com timer · presença · sugestão de drills a partir das piores stats.
+**F3 — Treinos:** biblioteca de drills (fundamento, nível, duração, miniatura do diagrama) · planejador de sessão com timer · presença · sugestão de drills a partir das piores stats.
+**Editor de exercício** (CustomPainter + gestos): quadra (meia/inteira) com itens arrastáveis — cone, barreira, escada, alvo, bola, carrinho, atleta A/B, técnico; ferramentas Item/Mover/Corrida/Bola/Apagar; exercício = sequência de **passos**, cada passo com deslocamentos de atletas e trajetória da bola; reprodução animada (tela de execução usa o mesmo modelo). Modelo: `Drill { items[], steps[{name, note, moves[{itemId, kind: run|ball, to}]}] }` serializado em JSON.
 
 **F4 — Simulações e sync:** prancheta tática animada (keyframes de posições) · simulador de partida Monte Carlo (prob. de side-out/break por rotação a partir das stats) · login + sync Supabase · scout multi-dispositivo.
 
