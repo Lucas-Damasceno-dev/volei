@@ -1,0 +1,37 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Vôlei",
+  "@appTitle": {
+    "description": "Título do aplicativo"
+  },
+  "navHome": "Início",
+  "@navHome": {
+    "description": "Navegação para Início"
+  },
+  "navPickup": "Pelada",
+  "@navPickup": {
+    "description": "Navegação para Pelada"
+  },
+  "navGame": "Jogo",
+  "@navGame": {
+    "description": "Navegação para Jogo"
+  },
+  "navTraining": "Treinos",
+  "@navTraining": {
+    "description": "Navegação para Treinos"
+  },
+  "navStats": "Stats",
+  "@navStats": {
+    "description": "Navegação para Stats"
+  },
+  "confirmedPlayers": "{count} confirmados",
+  "@confirmedPlayers": {
+    "description": "Contagem de jogadores confirmados",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  }
+}

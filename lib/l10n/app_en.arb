@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "appTitle": "Volleyball",
+  "navHome": "Home",
+  "navPickup": "Pickup",
+  "navGame": "Game",
+  "navTraining": "Training",
+  "navStats": "Stats",
+  "confirmedPlayers": "{count} confirmed"
+}
