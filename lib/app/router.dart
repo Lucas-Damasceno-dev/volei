@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/confrontos/confrontos_screen.dart';
 import '../features/draw/draw_screen.dart';
+import '../features/drill_editor/drill_editor_screen.dart';
+import '../features/drill_player/drill_player_screen.dart';
 import '../features/feedback/feedback_screen.dart';
+import '../features/match_admin/match_admin_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/player_screen.dart';
 import '../features/queue/queue_screen.dart';
 import '../features/rotation/rotation_screen.dart';
 import '../features/rules/rules_screen.dart';
+import '../features/scout/scout_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/solo/solo_screen.dart';
+import '../features/stats/stats_screen.dart';
+import '../features/training/training_screen.dart';
 import '../features/turma/turma_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/widgets.dart';
@@ -114,37 +122,128 @@ GoRouter buildRouter() => GoRouter(
           '/jogo',
           (l) => l.navGame,
           'team_draw',
-          links: const [('Rotação', '/jogo/rotacao')],
+          links: const [
+            ('Scout ao vivo', '/jogo/scout'),
+            ('Gerenciar partida', '/jogo/partida'),
+            ('Rotação', '/jogo/rotacao'),
+          ],
           routes: [
             GoRoute(
               path: 'rotacao',
               builder: (_, _) =>
                   const Scaffold(body: SafeArea(child: RotationScreen())),
             ),
-          ],
-        ),
-        _branch(
-          '/treinos',
-          (l) => l.navTraining,
-          'empty_court',
-          links: const [('Regras', '/treinos/regras')],
-          routes: [
             GoRoute(
-              path: 'regras',
+              path: 'partida',
               builder: (context, _) => Scaffold(
                 body: SafeArea(
-                  child: RulesScreen(
-                    onBack: () => context.canPop()
-                        ? context.pop()
-                        : context.go('/treinos'),
+                  child: MatchAdminScreen(
+                    onBack: () => context.go('/jogo'),
+                    onEndMatch: (_) => context.go('/jogo'),
                   ),
                 ),
               ),
             ),
           ],
         ),
-        _branch('/stats', (l) => l.navStats, 'empty_stats'),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/treinos',
+              builder: (context, _) => Scaffold(
+                body: SafeArea(
+                  child: TrainingScreen(
+                    onSolo: () => context.go('/treinos/solo'),
+                    onNewDrill: () => context.go('/treinos/editor'),
+                    onStart: () => context.go('/treinos/execucao'),
+                  ),
+                ),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'regras',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: RulesScreen(onBack: () => context.go('/treinos')),
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'editor',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: DrillEditorScreen(
+                        onBack: () => context.go('/treinos'),
+                        onSave: () => context.go('/treinos'),
+                      ),
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'execucao',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: DrillPlayerScreen(
+                        onClose: () => context.go('/treinos'),
+                      ),
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'solo',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: SoloScreen(
+                        onBack: () => context.go('/treinos'),
+                        onStartSession: () => context.go('/treinos/execucao'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/stats',
+              builder: (context, _) => Scaffold(
+                body: SafeArea(
+                  child: StatsScreen(
+                    onTapConfrontos: () => context.go('/stats/confrontos'),
+                    onTapTreinos: () => context.go('/treinos'),
+                  ),
+                ),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'confrontos',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: ConfrontosScreen(
+                        onBack: () => context.go('/stats'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ],
+    ),
+    GoRoute(
+      path: '/jogo/scout',
+      builder: (context, _) => Scaffold(
+        body: SafeArea(
+          child: ScoutScreen(
+            onExit: () => context.go('/jogo'),
+            onRotation: () => context.go('/jogo/rotacao'),
+            onManage: () => context.go('/jogo/partida'),
+          ),
+        ),
+      ),
     ),
     GoRoute(
       path: '/onboarding',
