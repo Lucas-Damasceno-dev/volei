@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Regras do vôlei</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+input::placeholder{color:#8A909B}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <header style="display: flex; align-items: center; gap: 8px">
+      <a href="Inicio-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">BASEADO NAS REGRAS OFICIAIS FIVB</p>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1.05; text-transform: uppercase">Regras</h1>
+      </div>
+      <div role="group" aria-label="Modalidade" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+          <button onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </header>
+
+    <label style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-radius: 14px; border: 1px solid #262B33; background: #15181D">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A7B3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Buscar regra</span>
+      <input type="search" onInput="{{search}}" placeholder="Ex.: líbero pode sacar? bola na linha?" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #F3F2EF; font: 500 14px Inter, sans-serif">
+    </label>
+
+    <sc-if value="{{showQuiz}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Quiz do dia" style="position: relative; overflow: hidden; border-radius: 22px; background: #FF7A2F; color: #0B0D10; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <div aria-hidden="true" style="position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border: 3px solid rgba(11,13,16,.14); border-radius: 4px; transform: rotate(18deg)"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; position: relative">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.4px">QUIZ DO DIA · {{qn}}/{{qt}}</span>
+          <span style="font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 7px; background: #0B0D10; color: #F3F2EF">{{score}} acertos</span>
+        </div>
+        <p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; line-height: 1.05; position: relative">{{quiz.q}}</p>
+        <div style="display: flex; flex-direction: column; gap: 6px; position: relative">
+          <sc-for list="{{quiz.opts}}" as="o" hint-placeholder-count="3">
+            <button onClick="{{o.pick}}" aria-pressed="{{o.chosen}}" style="{{o.style}}">{{o.text}}<span style="font-weight: 800">{{o.mark}}</span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #0B0D10; color: #F3F2EF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; position: relative">
+            <p style="margin: 0; font-size: 13px; line-height: 1.4">{{quiz.why}}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <span style="font-size: 11px; font-weight: 800; color: #FFB089">{{quiz.ref}}</span>
+              <button onClick="{{nextQ}}" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 13px">Próxima →</button>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">{{listTitle}}</h2>
+        <span style="font-size: 11px; color: #A1A7B3">{{readCount}} lidas</span>
+      </div>
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="6">
+        <div style="{{r.box}}">
+          <button onClick="{{r.toggle}}" aria-expanded="{{r.open}}" style="width: 100%; min-height: 60px; border: 0; background: transparent; color: #F3F2EF; display: flex; align-items: center; gap: 12px; padding: 8px 10px; text-align: left">
+            <span style="{{r.badge}}"><span style="font-size: 9px; font-weight: 800; letter-spacing: .8px">{{r.lab}}</span><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; line-height: .9">{{r.n}}</span></span>
+            <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 800">{{r.title}}</span><span style="display: block; font-size: 12px; color: #A1A7B3">{{r.hook}}</span></span>
+            <sc-if value="{{r.read}}" hint-placeholder-val="{{ false }}"><span aria-label="lida" style="color: #3DDC84; font-weight: 800">✓</span></sc-if>
+          </button>
+          <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 12px 12px 72px; display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{r.points}}" as="p" hint-placeholder-count="3">
+                <p style="margin: 0; font-size: 13px; line-height: 1.4; display: flex; gap: 8px"><span style="{{r.dot}}"></span><span>{{p}}</span></p>
+              </sc-for>
+              <div style="background: #1D2128; border-radius: 12px; padding: 8px 10px">
+                <p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #FFC24B">NA PRÁTICA</p>
+                <p style="margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: #E3E5E9">{{r.practice}}</p>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; font-size: 13px; color: #A1A7B3">Nada encontrado. Tente “saque”, “rede”, “líbero”…</p>
+      </sc-if>
+    </section>
+
+    <p style="margin: 0; font-size: 11px; line-height: 1.5; color: #A1A7B3">Resumos em linguagem simples, escritos pelo app. Em caso de dúvida vale o texto oficial da FIVB (e da CBV no Brasil); o app abre o documento oficial atualizado.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.data = {
+      quadra: [
+        { n: 6, c: '#FF7A2F', title: 'Pontuação', hook: 'Rally point, sets de 25, tie-break de 15', points: ['Todo rali vale ponto, não importa quem sacou.', 'Set termina em 25 com 2 de vantagem; sem teto (26–24, 30–28…).', 'Partida em melhor de 5; o 5º set vai a 15, também com 2 de vantagem.'], practice: 'Placar 24–24 não é fim: o jogo segue até alguém abrir 2.', k: 'ponto set tie-break placar 25 15 vantagem' },
+        { n: 7, c: '#4D8DFF', title: 'Rotação e posições', hook: 'Quem fica onde na hora do saque', points: ['No saque, cada jogador está na sua zona: frente à frente do seu par do fundo, e na ordem certa com os vizinhos da mesma linha.', 'Ao recuperar o saque, o time gira uma posição no sentido horário.', 'Fora de posição no saque ou ordem errada = ponto para o adversário.'], practice: 'Depois do saque, todos podem ir para qualquer lugar: a regra vale só no instante do contato do saque.', k: 'rotação posição sobreposição sentido horário zona ordem' },
+        { n: 8, c: '#3DDC84', title: 'Bola dentro e fora', hook: 'A linha é da quadra', points: ['A bola é “dentro” se tocar o chão da quadra, incluindo as linhas.', 'É “fora” se cair fora das linhas, tocar a antena, passar por fora das antenas, ou tocar teto/objetos/pessoas fora do jogo.'], practice: 'Pegou um pedacinho da linha? Ponto de quem atacou.', k: 'linha dentro fora antena teto' },
+        { n: 9, c: '#FFC24B', title: 'Toques na bola', hook: '3 toques, sem conduzir', points: ['Cada time tem até 3 toques para devolver (o toque de bloqueio não conta).', 'O mesmo jogador não pode tocar duas vezes seguidas (exceto depois de bloquear).', 'A bola não pode ser segurada nem conduzida; no 1º toque do time, contatos seguidos numa mesma ação são tolerados.'], practice: 'Recepção de manchete que bate nos dois braços em sequência: vale, se foi uma ação só.', k: 'toque três conduzir dois toques segurar carregada' },
+        { n: 11, c: '#C084FC', title: 'Jogador na rede', hook: 'Rede e linha central', points: ['Tocar a rede entre as antenas durante a ação de jogar a bola é falta.', 'Pode pisar na quadra adversária só se parte do pé continuar em contato com a linha central (ou sobre ela).', 'Passar as mãos por cima da rede é permitido no bloqueio, desde que não atrapalhe o adversário antes do ataque dele.'], practice: 'Pé inteiro do outro lado da linha central = invasão.', k: 'rede invasão linha central pé tocar' },
+        { n: 12, c: '#FF7A2F', title: 'Saque', hook: '8 segundos, um lançamento', points: ['Saque em até 8 segundos depois do apito.', 'Atrás da linha de fundo; pisar na linha no momento do contato é falta.', 'Só um lançamento: se a bola cair sem ser tocada, é falta.'], practice: 'Saque viagem pode saltar à vontade, contanto que a impulsão saia de trás da linha.', k: 'saque 8 segundos apito linha de fundo' },
+        { n: 13, c: '#4D8DFF', title: 'Ataque', hook: 'Fundo ataca de trás dos 3 m', points: ['Jogador do fundo só pode atacar acima da rede se saltar de trás da linha de 3 m.', 'Não pode atacar o saque do adversário quando a bola está na zona de frente e acima da rede.'], practice: 'Pipe (ataque do fundo pelo meio): o pé de impulsão tem que estar atrás da linha de 3 m.', k: 'ataque fundo linha 3 m pipe atacar saque' },
+        { n: 14, c: '#3DDC84', title: 'Bloqueio', hook: 'Só quem está na rede', points: ['Só jogadores da linha de frente podem completar um bloqueio.', 'O toque de bloqueio não conta entre os 3 toques do time.', 'É proibido bloquear o saque.'], practice: 'Depois do bloqueio, o mesmo jogador pode dar o próximo toque.', k: 'bloqueio bloquear saque toque' },
+        { n: 15, c: '#FFC24B', title: 'Tempos e substituições', hook: '2 tempos e 6 trocas por set', points: ['Cada time tem até 2 pedidos de tempo de 30 s por set.', 'Até 6 substituições por set; quem sai só volta no lugar de quem o substituiu.'], practice: 'Trocas do líbero não contam nas 6 substituições.', k: 'tempo substituição troca pedido 30' },
+        { n: 19, c: '#C084FC', title: 'Líbero', hook: 'Especialista do fundo', points: ['Usa uniforme de cor diferente e só joga no fundo.', 'Não saca, não bloqueia e não ataca com a bola acima da rede.', 'Se levantar de toque por cima dentro da zona de frente, o ataque não pode ser acima da rede.'], practice: 'Quando o central vai para a zona 1 ele saca; o líbero entra no lugar dele depois que o time perde o saque.', k: 'líbero libero sacar uniforme fundo' }
+      ],
+      praia: [
+        { n: 1, c: '#FF7A2F', title: 'Pontuação', hook: 'Sets de 21, tie-break de 15', points: ['Melhor de 3 sets: os dois primeiros a 21, o 3º a 15, sempre com 2 de vantagem.'], practice: 'Cada set acaba mais rápido que na quadra, então cada erro pesa mais.', k: 'ponto set 21 15' },
+        { n: 2, c: '#4D8DFF', title: 'Ordem de saque', hook: 'Sem rotação de posições', points: ['Não há posições fixas, mas a ordem de saque se mantém durante o set.'], practice: 'O parceiro pode ficar onde quiser na hora do saque.', k: 'ordem saque rotação' },
+        { n: 3, c: '#FFC24B', title: 'Toques', hook: 'Bloqueio conta como toque', points: ['O toque de bloqueio conta como um dos 3 toques do time.', 'Largada com a ponta dos dedos (“largadinha”) é falta.'], practice: 'Bloqueou? Sobram só 2 toques para devolver.', k: 'toque bloqueio largada dedos' },
+        { n: 4, c: '#3DDC84', title: 'Troca de lado', hook: 'A cada 7 pontos', points: ['As duplas trocam de lado a cada 7 pontos somados (a cada 5 no 3º set).'], practice: 'Vento e sol mudam a cada troca: ajuste o saque.', k: 'troca lado 7 5 vento' }
+      ]
+    };
+    this.quiz = [
+      { q: 'A bola tocou só a linha. Dentro ou fora?', opts: ['Dentro', 'Fora', 'Repete o ponto'], a: 0, why: 'As linhas fazem parte da quadra: qualquer contato com a linha é bola dentro.', ref: 'Regra 8 · Bola dentro e fora' },
+      { q: 'O líbero pode sacar?', opts: ['Sim', 'Não', 'Só no tie-break'], a: 1, why: 'Pelas regras FIVB o líbero não saca, não bloqueia e não ataca acima da rede. Algumas ligas nacionais têm exceções.', ref: 'Regra 19 · Líbero' },
+      { q: 'Na quadra, o toque de bloqueio conta como um dos 3 toques?', opts: ['Sim', 'Não'], a: 1, why: 'Na quadra não conta: depois do bloqueio o time ainda tem 3 toques. Na praia conta!', ref: 'Regra 14 · Bloqueio' },
+      { q: 'Quantas substituições cada time pode fazer por set?', opts: ['3', '6', 'Ilimitadas'], a: 1, why: 'São até 6 por set. As entradas e saídas do líbero não entram nessa conta.', ref: 'Regra 15 · Interrupções' }
+    ];
+    this.state = { kind: 'quadra', query: '', open: 'quadra7', read: ['quadra6', 'quadra7'], qi: 0, chosen: null, score: 0 };
+  }
+  renderVals() {
+    const s = this.state;
+    const kinds = [{ id: 'quadra', t: 'Quadra' }, { id: 'praia', t: 'Praia' }].map((k) => {
+      const on = s.kind === k.id;
+      return { label: k.t, on, pick: () => this.setState({ kind: k.id, open: null }), style: 'height: 40px; padding: 0 12px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+    });
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const q = norm(s.query.trim());
+    const list = this.data[s.kind].filter((r) => !q || q.split(/\s+/).every((w) => norm(r.title + ' ' + r.hook + ' ' + r.k + ' ' + r.points.join(' ')).indexOf(w) >= 0));
+    const key = (r) => s.kind + r.n;
+    const rules = list.map((r) => {
+      const open = s.open === key(r);
+      const read = s.read.indexOf(key(r)) >= 0;
+      return {
+        n: r.n, lab: s.kind === 'quadra' ? 'REGRA' : 'PRAIA', title: r.title, hook: r.hook, points: r.points, practice: r.practice, open, read,
+        toggle: () => this.setState({ open: open ? null : key(r), read: s.read.indexOf(key(r)) >= 0 ? s.read : s.read.concat([key(r)]) }),
+        box: 'border-radius: 16px; border: 1px solid ' + (open ? r.c : '#262B33') + '; background: #15181D; overflow: hidden',
+        badge: 'width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #0B0D10; background: ' + r.c,
+        dot: 'width: 6px; height: 6px; border-radius: 3px; margin-top: 7px; flex-shrink: 0; background: ' + r.c
+      };
+    });
+    const Q = this.quiz[s.qi];
+    const answered = s.chosen !== null;
+    const opts = Q.opts.map((t, i) => {
+      const right = i === Q.a; const chosen = s.chosen === i;
+      let bg = 'rgba(11,13,16,.10)'; let fg = '#0B0D10'; let mark = '';
+      if (answered && right) { bg = '#0B0D10'; fg = '#3DDC84'; mark = '✓ certo'; }
+      else if (answered && chosen) { bg = 'rgba(11,13,16,.28)'; fg = '#0B0D10'; mark = '✗'; }
+      return {
+        text: t, chosen, mark,
+        pick: () => { if (!answered) this.setState({ chosen: i, score: s.score + (right ? 1 : 0) }); },
+        style: 'min-height: 48px; border-radius: 12px; border: 2px solid #0B0D10; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; background: ' + bg + '; color: ' + fg
+      };
+    });
+    const readCount = s.read.filter((r) => r.indexOf(s.kind) === 0).length;
+    return {
+      kinds, rules,
+      empty: rules.length === 0,
+      listTitle: q ? 'RESULTADOS' : (s.kind === 'quadra' ? 'CAPÍTULOS · QUADRA 6x6' : 'CAPÍTULOS · PRAIA 2x2'),
+      readCount: readCount + '/' + this.data[s.kind].length,
+      showQuiz: !q,
+      quiz: { q: Q.q, why: Q.why, ref: Q.ref, opts },
+      answered,
+      qn: s.qi + 1, qt: this.quiz.length, score: s.score,
+      nextQ: () => this.setState({ qi: (s.qi + 1) % this.quiz.length, chosen: null }),
+      search: (e) => this.setState({ query: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

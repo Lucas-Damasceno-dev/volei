@@ -100,11 +100,19 @@ button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
       </div>
     </sc-if>
 
-    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
-      <button onClick="{{ourPoint}}" style="height: 60px; border-radius: 14px; border: 0; background: {{c.ok}}; color: {{c.onOk}}; font-weight: 800; font-size: 13px; line-height: 1.15">PONTO<br>NOSSO</button>
-      <button onClick="{{oppError}}" class="th" style="height: 60px; border-radius: 14px; border: 2px solid {{c.ok}}; background: transparent; color: {{c.text}}; font-weight: 800; font-size: 13px; line-height: 1.15">ERRO<br>DELES</button>
-      <button onClick="{{oppPoint}}" style="height: 60px; border-radius: 14px; border: 0; background: {{c.B}}; color: {{c.onA}}; font-weight: 800; font-size: 13px; line-height: 1.15">PONTO<br>DELES</button>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px">
+      <button onClick="{{ourPoint}}" style="height: 60px; border-radius: 14px; border: 0; background: {{c.ok}}; color: {{c.onOk}}; font-weight: 800; font-size: 12px; line-height: 1.15">PONTO<br>NOSSO</button>
+      <button onClick="{{oppError}}" class="th" style="height: 60px; border-radius: 14px; border: 2px solid {{c.ok}}; background: transparent; color: {{c.text}}; font-weight: 800; font-size: 12px; line-height: 1.15">ERRO<br>DELES</button>
+      <button onClick="{{ourError}}" class="th" style="height: 60px; border-radius: 14px; border: 2px solid {{c.B}}; background: transparent; color: {{c.text}}; font-weight: 800; font-size: 12px; line-height: 1.15">ERRO<br>NOSSO</button>
+      <button onClick="{{oppPoint}}" style="height: 60px; border-radius: 14px; border: 0; background: {{c.B}}; color: {{c.onA}}; font-weight: 800; font-size: 12px; line-height: 1.15">PONTO<br>DELES</button>
     </div>
+    <sc-if value="{{errorOpen}}" hint-placeholder-val="{{ false }}">
+      <div role="group" aria-label="Tipo de erro nosso" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <sc-for list="{{errorTypes}}" as="e" hint-placeholder-count="7">
+          <button onClick="{{e.pick}}" class="th" style="height: 44px; padding: 0 10px; border-radius: 10px; border: {{c.bw}} solid {{c.line}}; background: {{c.surf}}; color: {{c.text}}; font-size: 12px; font-weight: 700">{{e.label}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
 
     <section aria-label="Últimos ralis" class="th" style="background: {{c.surf}}; border: {{c.bw}} solid {{c.line}}; border-radius: 14px; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px">
       <div style="display: flex; justify-content: space-between; align-items: center">
@@ -194,6 +202,13 @@ class Component extends DCLogic {
       toggleSun: () => this.setState({ sun: !s.sun }),
       ourPoint: () => this.endRally('A', s.mode === 'quick' ? 'ponto ' + who : 'ponto'),
       oppError: () => this.endRally('A', 'erro do Azul'),
+      // erro nosso: ponto do adversário, mas a estatística sabe que foi entregue (e por quem/qual tipo)
+      ourError: () => this.setState({ errorOpen: !s.errorOpen }),
+      errorOpen: !!s.errorOpen,
+      errorTypes: ['Rede', 'Invasão', 'Saque fora', 'Ataque fora', 'Dois toques', 'Condução', 'Rotação'].map((label) => ({
+        label,
+        pick: () => { this.setState({ errorOpen: false }); this.endRally('B', 'erro nosso: ' + label.toLowerCase() + ' (' + who + ')'); }
+      })),
       oppPoint: () => this.endRally('B', s.mode === 'quick' ? '' : 'ponto Azul'),
       undo: () => { if (s.hist.length) { const h = s.hist[s.hist.length - 1]; this.setState(Object.assign({}, h, { hist: s.hist.slice(0, -1) })); } }
     };
