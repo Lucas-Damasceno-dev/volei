@@ -2,9 +2,12 @@
   "@@locale": "en",
   "appTitle": "Volleyball",
   "navHome": "Home",
-  "navPickup": "Pickup",
+  "navGroup": "Group",
   "navGame": "Game",
   "navTraining": "Training",
   "navStats": "Stats",
-  "confirmedPlayers": "{count} confirmed"
+  "confirmedPlayers": "{count} confirmed",
+  "sunMode": "Sun mode",
+  "underConstruction": "Under construction",
+  "underConstructionBody": "This screen is being built in the next wave. The design lives in docs/design/v2."
 }

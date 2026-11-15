@@ -1,9 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:volei/app/theme.dart';
+import 'package:volei/app/theme_mode.dart';
 import 'package:volei/main.dart';
 
+Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MainApp(locale: Locale('pt')),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
 void main() {
-  testWidgets('app inicia', (tester) async {
-    await tester.pumpWidget(const MainApp());
+  testWidgets('app inicia na aba Início com a navegação inferior', (
+    tester,
+  ) async {
+    await pumpApp(tester);
     expect(find.byType(MainApp), findsOneWidget);
+    for (final label in ['Início', 'Turma', 'Jogo', 'Treinos', 'Stats']) {
+      expect(find.text(label), findsWidgets);
+    }
+    expect(find.text('INÍCIO'), findsOneWidget);
+  });
+
+  testWidgets('tocar numa aba troca a tela', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Turma'));
+    await tester.pumpAndSettle();
+    expect(find.text('TURMA'), findsOneWidget);
+    await tester.tap(find.text('Stats'));
+    await tester.pumpAndSettle();
+    expect(find.text('STATS'), findsOneWidget);
+  });
+
+  testWidgets('Modo Sol troca os tokens de cor', (tester) async {
+    final container = await pumpApp(tester);
+    BuildContext ctx() => tester.element(find.text('INÍCIO'));
+    expect(ctx().colors.bg, VoleiColors.night.bg);
+    container.read(themePrefProvider.notifier).toggleSun();
+    await tester.pumpAndSettle();
+    expect(ctx().colors.bg, VoleiColors.sun.bg);
+    expect(ctx().colors.borderWidth, 2);
   });
 }

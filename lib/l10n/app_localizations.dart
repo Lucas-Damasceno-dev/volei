@@ -113,8 +113,8 @@ abstract class AppLocalizations {
   /// Navegação para Pelada
   ///
   /// In pt, this message translates to:
-  /// **'Pelada'**
-  String get navPickup;
+  /// **'Turma'**
+  String get navGroup;
 
   /// Navegação para Jogo
   ///
@@ -139,6 +139,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} confirmados'**
   String confirmedPlayers(int count);
+
+  /// Alternar para o tema claro de alto contraste
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo Sol'**
+  String get sunMode;
+
+  /// Título de tela ainda não implementada
+  ///
+  /// In pt, this message translates to:
+  /// **'Em construção'**
+  String get underConstruction;
+
+  /// Texto de tela ainda não implementada
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta tela está sendo construída na próxima onda. O design está em docs/design/v2.'**
+  String get underConstructionBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,5 @@
 name: volei
-description: "App de vôlei: times, rotação, scout, estatísticas e treinos."
+description: "App de vôlei: turma, times, rotação, scout, estatísticas e treinos."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -11,6 +11,9 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_svg: ^2.4.0
+  go_router: ^18.1.4
   intl: any
 
 dev_dependencies:
@@ -21,3 +24,32 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  assets:
+    - assets/illustrations/
+    - assets/icons/app/
+    - assets/icons/editor/
+    - assets/icons/skills/
+    - assets/badges/
+
+  fonts:
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/BarlowCondensed-ExtraBold.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-800.ttf
+          weight: 800

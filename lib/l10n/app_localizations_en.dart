@@ -16,7 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navPickup => 'Pickup';
+  String get navGroup => 'Group';
 
   @override
   String get navGame => 'Game';
@@ -31,4 +31,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmedPlayers(int count) {
     return '$count confirmed';
   }
+
+  @override
+  String get sunMode => 'Sun mode';
+
+  @override
+  String get underConstruction => 'Under construction';
+
+  @override
+  String get underConstructionBody =>
+      'This screen is being built in the next wave. The design lives in docs/design/v2.';
 }

@@ -8,8 +8,8 @@
   "@navHome": {
     "description": "Navegação para Início"
   },
-  "navPickup": "Pelada",
-  "@navPickup": {
+  "navGroup": "Turma",
+  "@navGroup": {
     "description": "Navegação para Pelada"
   },
   "navGame": "Jogo",
@@ -33,5 +33,17 @@
         "example": "14"
       }
     }
+  },
+  "sunMode": "Modo Sol",
+  "@sunMode": {
+    "description": "Alternar para o tema claro de alto contraste"
+  },
+  "underConstruction": "Em construção",
+  "@underConstruction": {
+    "description": "Título de tela ainda não implementada"
+  },
+  "underConstructionBody": "Esta tela está sendo construída na próxima onda. O design está em docs/design/v2.",
+  "@underConstructionBody": {
+    "description": "Texto de tela ainda não implementada"
   }
 }
