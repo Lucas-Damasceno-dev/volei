@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
+import 'package:volei/features/queue/strings.dart';
 import 'package:volei/main.dart';
 
 Future<ProviderContainer> pumpApp(WidgetTester tester) async {
@@ -48,5 +49,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(ctx().colors.bg, VoleiColors.sun.bg);
     expect(ctx().colors.borderWidth, 2);
+  });
+
+  testWidgets('na aba Turma, toca em Fila da pelada e abre a QueueScreen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Turma'));
+    await tester.pumpAndSettle();
+    expect(find.text('TURMA'), findsOneWidget);
+
+    final link = find.text('Fila da pelada');
+    await tester.scrollUntilVisible(link, 200);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.text(QueueStrings.kicker), findsOneWidget);
   });
 }

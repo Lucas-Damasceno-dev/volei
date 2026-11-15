@@ -149,6 +149,19 @@ class UnderConstruction extends StatelessWidget {
             message,
             style: t.bodyLarge?.copyWith(color: context.colors.muted),
           ),
+          if (links.isNotEmpty) const SizedBox(height: 24),
+          for (int i = 0; i < links.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            VCard(
+              onTap: () => context.go(links[i].$2),
+              child: Row(
+                children: [
+                  Expanded(child: Text(links[i].$1, style: t.titleMedium)),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
