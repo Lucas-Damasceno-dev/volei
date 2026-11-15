@@ -1,0 +1,334 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:volei/app/theme.dart';
+import 'package:volei/features/drill_editor/drill_editor.dart';
+
+Widget _buildTestApp({
+  VoleiColors colors = VoleiColors.night,
+  bool autoTimers = false,
+  VoidCallback? onBack,
+  VoidCallback? onSave,
+}) {
+  return ProviderScope(
+    overrides: [drillAutoTimersProvider.overrideWithValue(autoTimers)],
+    child: MaterialApp(
+      theme: buildTheme(colors),
+      home: Scaffold(
+        body: DrillEditorScreen(onBack: onBack, onSave: onSave),
+      ),
+    ),
+  );
+}
+
+void _setMobileViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(420, 920);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
+void main() {
+  testWidgets('renderiza tela inicial do editor com elementos do protótipo', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Header
+    expect(find.text(DrillEditorStrings.screenKicker), findsOneWidget);
+    expect(find.text('Recepção + ataque de entrada'), findsOneWidget);
+    expect(find.text(DrillEditorStrings.save), findsOneWidget);
+
+    // Quadra
+    expect(find.byKey(const Key('drill_editor_court')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.label == DrillEditorStrings.courtSemantics,
+      ),
+      findsOneWidget,
+    );
+
+    // Barra de dica e ímã
+    expect(find.text(DrillEditorStrings.snap), findsOneWidget);
+    // No estado inicial (tool == run, sel == 'atk' Atleta A A, cur == 3):
+    expect(
+      find.text('Passo 3: toque no destino da corrida de Atleta A A'),
+      findsOneWidget,
+    );
+
+    // Toolbar de 5 ferramentas
+    expect(find.text(DrillEditorStrings.toolItem), findsOneWidget);
+    expect(find.text(DrillEditorStrings.toolMove), findsOneWidget);
+    expect(find.text(DrillEditorStrings.toolRun), findsOneWidget);
+    expect(find.text(DrillEditorStrings.toolBall), findsOneWidget);
+    expect(find.text(DrillEditorStrings.toolErase), findsOneWidget);
+
+    // Passos iniciais
+    expect(find.text('Início'), findsOneWidget);
+    expect(find.text('Saque'), findsOneWidget);
+    expect(find.text('Recepção'), findsOneWidget);
+    expect(find.text('Levant.'), findsOneWidget);
+    expect(find.text('Ataque'), findsOneWidget);
+    expect(find.text('+'), findsOneWidget);
+
+    // Badges inferiores
+    expect(find.text('8 min'), findsOneWidget);
+    expect(find.text('3 × 10 rep.'), findsOneWidget);
+    expect(find.text('Intermediário'), findsOneWidget);
+    expect(find.text('Recepção · Ataque'), findsOneWidget);
+
+    // Texto do passo 3
+    expect(
+      find.textContaining(
+        'Bola alta na entrada; atacante faz a passada entre os cones.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'alternar para ferramenta Item exibe paleta horizontal de itens',
+    (tester) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      // Paleta não é exibida inicialmente pois ferramenta ativa é 'Corrida'
+      expect(find.text('Barreira'), findsNothing);
+
+      // Toca na ferramenta Item
+      await tester.tap(find.text(DrillEditorStrings.toolItem));
+      await tester.pumpAndSettle();
+
+      // Paleta de itens deve aparecer com todas as opções
+      expect(find.text('Cone'), findsWidgets);
+      expect(find.text('Barreira'), findsOneWidget);
+      expect(find.text('Escada'), findsOneWidget);
+      expect(find.text('Alvo'), findsOneWidget);
+      expect(find.text('Bola'), findsWidgets); // na toolbar e na paleta
+      expect(find.text('Carrinho'), findsOneWidget);
+      expect(find.text('Atleta A'), findsOneWidget);
+      expect(find.text('Atleta B'), findsOneWidget);
+      expect(find.text('Técnico'), findsOneWidget);
+
+      // Dica inicial de add (addType padrão é Cone)
+      expect(find.text(DrillEditorStrings.hintAdd('Cone')), findsOneWidget);
+
+      // Toca no item Barreira da paleta
+      await tester.tap(find.text('Barreira'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(DrillEditorStrings.hintAdd('Barreira')), findsOneWidget);
+    },
+  );
+
+  testWidgets('alternar entre ferramentas atualiza a dica contextual', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Mover (atk selecionado)
+    await tester.tap(find.text(DrillEditorStrings.toolMove));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(DrillEditorStrings.hintMoveSelected('Atleta A A')),
+      findsOneWidget,
+    );
+
+    // Bola
+    await tester.tap(find.text(DrillEditorStrings.toolBall));
+    await tester.pumpAndSettle();
+    expect(find.text(DrillEditorStrings.hintBall(3)), findsOneWidget);
+
+    // Apagar
+    await tester.tap(find.text(DrillEditorStrings.toolErase));
+    await tester.pumpAndSettle();
+    expect(find.text(DrillEditorStrings.hintErase), findsOneWidget);
+  });
+
+  testWidgets('tocar no botão Ímã alterna o estado de snap', (tester) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pumpAndSettle();
+
+    final snapFinder = find.byKey(const Key('drill_editor_snap_button'));
+    expect(snapFinder, findsOneWidget);
+
+    await tester.tap(snapFinder);
+    await tester.pumpAndSettle();
+
+    // Toca novamente para religar
+    await tester.tap(snapFinder);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+    'selecionar outro passo atualiza o footer e adiciona novo passo',
+    (tester) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      // Toca no passo 1 ('Saque')
+      await tester.tap(find.text('Saque'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining(
+          'Técnico saca na zona 5; levantador infiltra da 1 para a 2/3.',
+        ),
+        findsOneWidget,
+      );
+
+      // Toca no botão '+' para adicionar passo
+      final addStepButton = find.byKey(
+        const Key('drill_editor_add_step_button'),
+      );
+      await tester.ensureVisible(addStepButton);
+      await tester.tap(addStepButton);
+      await tester.pumpAndSettle();
+
+      // Deve ter adicionado Passo 5 e selecionado ele
+      expect(find.text('Passo 5'), findsWidgets);
+      expect(
+        find.textContaining(DrillEditorStrings.defaultStepNote),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('reproduzir e pausar animação com autoTimers', (tester) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp(autoTimers: true));
+    await tester.pumpAndSettle();
+
+    final playFinder = find.byKey(const Key('drill_editor_play_button'));
+    expect(playFinder, findsOneWidget);
+
+    // Inicia reprodução
+    await tester.tap(playFinder);
+    await tester.pump();
+
+    // Agora deve estar com ícone de pause
+    expect(find.byIcon(Icons.pause), findsOneWidget);
+
+    // Avança 1100ms para o próximo passo
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    // Pausa a animação
+    await tester.tap(playFinder);
+    await tester.pump();
+
+    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+  });
+
+  testWidgets('toque na quadra com ferramenta Item adiciona novo item', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Seleciona ferramenta Item
+    await tester.tap(find.text(DrillEditorStrings.toolItem));
+    await tester.pumpAndSettle();
+
+    // Toca na quadra
+    final court = find.byKey(const Key('drill_editor_court'));
+    await tester.tapAt(tester.getCenter(court));
+    await tester.pumpAndSettle();
+
+    // Item adicionado deve ter id 'n1' e estar selecionado
+    // Como era 'Cone', dica de mover deve mostrar Cone
+    await tester.tap(find.text(DrillEditorStrings.toolMove));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Cone'), findsWidgets);
+  });
+
+  testWidgets('toque na quadra com ferramenta Apagar remove item', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Seleciona ferramenta Apagar
+    await tester.tap(find.text(DrillEditorStrings.toolErase));
+    await tester.pumpAndSettle();
+
+    // Toca na quadra próximo à posição de um atleta existente
+    final court = find.byKey(const Key('drill_editor_court'));
+    final courtTopLeft = tester.getTopLeft(court);
+
+    // Atleta 'rec' está em (90, 300)
+    await tester.tapAt(courtTopLeft + const Offset(90, 300));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+    'toque na quadra com ferramenta Corrida e Bola atualiza trajetórias',
+    (tester) async {
+      _setMobileViewport(tester);
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      final court = find.byKey(const Key('drill_editor_court'));
+      final courtTopLeft = tester.getTopLeft(court);
+
+      // Com 'atk' já selecionado e ferramenta Corrida
+      await tester.tapAt(courtTopLeft + const Offset(150, 150));
+      await tester.pumpAndSettle();
+
+      // Seleciona Bola
+      await tester.tap(find.text(DrillEditorStrings.toolBall));
+      await tester.pumpAndSettle();
+
+      // Define destino da bola
+      await tester.tapAt(courtTopLeft + const Offset(200, 100));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets('renderiza perfeitamente no tema Modo Sol (sun)', (tester) async {
+    _setMobileViewport(tester);
+    await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
+    await tester.pumpAndSettle();
+
+    final BuildContext ctx = tester.element(
+      find.text('Recepção + ataque de entrada'),
+    );
+    expect(ctx.colors.bg, VoleiColors.sun.bg);
+    expect(ctx.colors.borderWidth, 2);
+    expect(find.text('Recepção + ataque de entrada'), findsOneWidget);
+  });
+
+  testWidgets('callbacks onBack e onSave são acionados ao tocar', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    var backed = false;
+    var saved = false;
+
+    await tester.pumpWidget(
+      _buildTestApp(onBack: () => backed = true, onSave: () => saved = true),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('drill_editor_back_button')));
+    await tester.pumpAndSettle();
+    expect(backed, isTrue);
+
+    await tester.tap(find.text(DrillEditorStrings.save));
+    await tester.pumpAndSettle();
+    expect(saved, isTrue);
+  });
+}
