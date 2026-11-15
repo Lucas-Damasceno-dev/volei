@@ -56,6 +56,22 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 - Configurável: nº de vitórias para descanso (padrão 2), pontos por jogo, limite de tempo.
 - Anti-hegemonia (Elo) atua na **formação dos times da fila**, não desmonta quem está em quadra.
 
+## Pelada social
+- **Turma**: grupo com admin(s), convite por link/QR, pelada **recorrente** (ex.: toda quinta 19h30) que abre a lista X horas antes.
+- **Presença com vagas**: limite de vagas, **lista de espera com promoção automática** quando alguém desiste, prioridade mensalista > avulso,
+  **check-in por QR** no ginásio (presença real ≠ confirmação), lembrete push, cancelamento (chuva/quadra) com aviso a todos.
+- **Confiabilidade**: índice de quem confirma e falta ("furão"), visível só para admins; pode virar critério de prioridade.
+- **Financeiro**: rateio por pessoa, mensalistas × diaristas, quem pagou, QR **Pix** (copia-e-cola), caixa da turma (bola, rede) com prestação de contas.
+- **Sorteio transparente**: animação do sorteio ao vivo + seed visível ("ninguém armou"); modo alternativo **capitães escolhem** (draft alternado com timer).
+- **Compartilhar no WhatsApp**: card (imagem) do sorteio, da fila e do resultado; texto pronto da lista de presença.
+- **MVP e reconhecimento**: votação de MVP pós-jogo, **ranking da temporada**, **conquistas** (sequências, "muralha", 100% presença),
+  **resenha semanal** automática (quem mais venceu, maior sequência, MVP) para postar no grupo.
+- **Química de duplas**: % de vitórias juntos; o sorteio pode separar "panelinhas" (opção).
+- **Avaliação entre pares** (anônima, moderada): calibra as notas manuais e reduz o viés do admin.
+- **Mural da turma**: resultados, fotos, recordes, aniversários; enquete de data/horário.
+- Dependência: link de presença, check-in, Pix compartilhado e mural exigem **nuvem** (Supabase). Offline (F1/F2): turma local,
+  recorrência, presença marcada pelo admin, rateio, sorteio transparente, cards de compartilhamento, MVP/ranking/conquistas.
+
 ## Placar — correções e interrupções
 - **Desfazer** (último evento) sempre visível no placar.
 - **Histórico do set**: lista de ralis; qualquer rali pode ser **removido ou editado** (quem pontuou, autor, fundamento);
@@ -76,15 +92,16 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 ## Fases
 **F0 — Fundação (infra):** ✅ flake, justfile/gate, i18n. Falta: tema Night + Sol, drift, navegação, CI.
 
-**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · sorteio equilibrado · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
+**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · **turma + pelada recorrente + presença com vagas/espera (local)** · sorteio equilibrado **transparente** (+ modo capitães) · cards de compartilhamento (WhatsApp) · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
 
-**F2 — Partida e scout:** log de eventos · placar com rotação automática no side-out · scout rápido + **scout em fluxo de rali** (próximo fundamento sugerido; 2 toques por ação; botões diretos ponto/erro adversário) · histórico editável, ajuste, pausa, substituição, encerramento · stats (eficiência, side-out %, break %; radar por posição) · Elo + rebalanceamento · wakelock + sons.
+**F2 — Partida e scout:** log de eventos · placar com rotação automática no side-out · scout rápido + **scout em fluxo de rali** (próximo fundamento sugerido; 2 toques por ação; botões diretos ponto/erro adversário) · histórico editável, ajuste, pausa, substituição, encerramento · stats (eficiência, side-out %, break %; radar por posição) · Elo + rebalanceamento · wakelock + sons · botão **erro nosso** com tipo (rede, invasão, saque/ataque fora, dois toques, condução, rotação) · **MVP, ranking da temporada, conquistas, resenha semanal, química de duplas** · **rateio/financeiro** (local).
 
 **F3 — Treinos:** biblioteca de drills **pré-instalada** (≥ 30 exercícios) · planejador de sessão com timer e avisos sonoros · presença · sugestão de drills a partir das piores stats.
 **Editor de exercício** (CustomPainter + gestos, `InteractiveViewer` p/ zoom/pan): quadra (meia/inteira) com itens — cone, barreira, escada, alvo, bola, carrinho, atleta A/B, técnico; ferramentas Item/Mover/Corrida/Bola/Apagar; **ímã** (grade de 0,5 m), alvo de toque ≥ 48dp; exercício = **passos**, cada um com movimentos de atletas e da bola (bola em **arco**, com altura), **atraso** relativo no passo, **orientação** do atleta e **filas de rodízio**; reprodução animada; exportar PNG/PDF; melhor em tablet/horizontal.
 Modelo: `Drill { items[], steps[{name, note, moves[{itemId, kind: run|ball, to, delayMs, apex?, facing?}]}], rotations[] }` em JSON.
 
-**F4 — Simulações e sync:** prancheta tática animada · simulador Monte Carlo **com intervalo de confiança** e aviso de amostra pequena · login + sync Supabase · scout multi-dispositivo.
+**F4 — Simulações e sync:** prancheta tática animada · simulador Monte Carlo **com intervalo de confiança** e aviso de amostra pequena · login + sync Supabase · scout multi-dispositivo · **turma online**: convite e presença por link, check-in QR, lembretes push, Pix compartilhado, mural, avaliação entre pares.
+**Regras** (tela de consulta, transversal — pode entrar já na F1): capítulos FIVB quadra + praia em linguagem própria, busca, quiz, link para o texto oficial; **conferir os resumos com o texto oficial antes de publicar**.
 
 **F5 — 3D:** demonstrações 3D (glTF + flutter_scene/model_viewer) de aquecimento, alongamento e gestos.
 
