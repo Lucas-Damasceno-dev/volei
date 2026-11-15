@@ -15,7 +15,7 @@ Objetivo: portfólio + uso próprio. PT-BR + EN desde o início.
 | Scout | Dois níveis: rápido (ponto/erro por jogador) e completo (rali como sequência de toques, qualidade `# + ! - =`) |
 | Pelada | Fila **"quem ganha fica"** + **regra das 2 vitórias** (ver abaixo) |
 | Placar | **Log de eventos** — tudo é desfazível/editável; pausa, substituição e encerramento com opções |
-| Tema | **Night** (escuro, padrão) + **Modo Sol** (claro de alto contraste), alternável no placar |
+| Tema | **Night** (escuro, padrão) + **Modo Sol** (claro de alto contraste) + **Automático** (sensor de luz); atalho no placar |
 | Toque | Alvos ≥ **48dp**; wakelock em jogo/treino; avisos sonoros/vibração |
 | 3D | Adiado (fase 5). Antes: diagramas 2D animados |
 | i18n | ARB (`flutter_localizations`), pt-BR + en |
@@ -26,7 +26,8 @@ Objetivo: portfólio + uso próprio. PT-BR + EN desde o início.
 lib/
   core/        # domínio PURO em Dart, sem Flutter — regras, rotação, rating, fila, simulação
   data/        # drift (tabelas, DAOs), repositórios, sync Supabase
-  features/    # players, teams, queue, match, scout, stats, training, drill_editor, simulator
+  features/    # onboarding, turma, players, draw, queue, match, scout, rotation, stats, confrontos,
+               # training, solo, drill_editor, rules, feedback, settings, notifications, simulator
   l10n/        # app_pt.arb, app_en.arb
 test/core/     # testes unitários do domínio (alvo principal de delegação)
 ```
@@ -45,6 +46,8 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 - `RuleSet` (preset ou custom: jogadores em quadra, sets, pontos/set, tie-break, rotação, líbero, substituições/set, posições exigidas)
 - `Match` → `Set` → `Rally` → `Touch` (jogador, fundamento, qualidade, zona opcional) — tudo derivado do log de eventos
 - `Lineup` + `RotationState` (posições 1..N, sistema 5-1/6-2/4-2, líbero; formação de recepção **por rotação**)
+- `Turma` → `Recurrence` (dia/hora/local/vagas/abertura) → `Occurrence` (data) → `Attendance` (confirmado/espera/cancelado; fixo × avulso × convidado)
+- `Drill` (editor de exercício) e `SoloSession` (treino sozinho) · `Feedback` (texto/imagens/áudio, status)
 
 ## Regras da pelada — fila "quem ganha fica" + regra das 2 vitórias
 - Normal: vencedor fica, perdedor vai para o fim da fila, entra o primeiro da fila.
@@ -99,9 +102,9 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 4. **Anti-hegemonia**: ver regra da fila; sugere trocas na formação dos próximos times.
 
 ## Fases
-**F0 — Fundação (infra):** ✅ flake, justfile/gate, i18n. Falta: tema Night + Sol, drift, navegação, CI.
+**F0 — Fundação (infra):** ✅ flake, justfile/gate (`just gate`, `just gate-mod <m>`, `just svg-gate`), i18n, assets SVG. Falta: tema Night/Sol, fontes empacotadas (Barlow Condensed + Inter, OFL), drift, navegação, CI.
 
-**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · **turma + pelada recorrente + presença com vagas/espera (no aparelho do admin)** · sorteio equilibrado **transparente** + **capitães/levantadores escolhem** · cards de compartilhamento (WhatsApp) · onboarding · perfil/convidado · configurações e privacidade · notificações · estados vazios/offline · tela de **Regras** · **Feedback** (fila local; envio quando a nuvem chegar na F2) · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
+**F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · **turma + pelada recorrente + presença com vagas/espera (no aparelho do admin)** · sorteio equilibrado **transparente** + **capitães/levantadores escolhem** · cards de compartilhamento (WhatsApp) · onboarding · perfil/convidado · configurações e privacidade · notificações · estados vazios/offline · tela de **Regras** (capítulos FIVB quadra + praia, busca, quiz, link oficial) · **Feedback** (fila local; envio quando a nuvem chegar na F2) · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
 
 **F2 — Partida e scout:** log de eventos · placar com rotação automática no side-out · scout rápido + **scout em fluxo de rali** (próximo fundamento sugerido; 2 toques por ação; botões diretos ponto/erro adversário) · histórico editável, ajuste, pausa, substituição, encerramento · stats (eficiência, side-out %, break %; radar por posição) · Elo + rebalanceamento · wakelock + sons · botão **erro nosso** com tipo (rede, invasão, saque/ataque fora, dois toques, condução, rotação) · **MVP, ranking da temporada, conquistas, química de duplas, histórico de confrontos** · **login + presença online** (Supabase mínimo: cada jogador confirma no próprio celular; resto do sync fica na F4).
 
@@ -111,9 +114,21 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 Modelo: `Drill { items[], steps[{name, note, moves[{itemId, kind: run|ball, to, delayMs, apex?, facing?}]}], rotations[] }` em JSON.
 
 **F4 — Simulações e sync:** prancheta tática animada · simulador Monte Carlo **com intervalo de confiança** e aviso de amostra pequena · login + sync Supabase · scout multi-dispositivo · turma online completa: convite por link, lembretes push, sync de partidas e treinos.
-**Regras** (F1): capítulos FIVB quadra + praia em linguagem própria, busca, quiz, link para o texto oficial; **conferir os resumos com o texto oficial antes de publicar**.
 
 **F5 — 3D:** demonstrações 3D (glTF + flutter_scene/model_viewer) de aquecimento, alongamento e gestos.
+
+## Ondas de desenvolvimento (agy-delegate)
+Cada onda: Claude escreve assinaturas + **testes** (protegidos) → até 3 workers em paralelo, escopos disjuntos,
+gate `just gate-mod <módulo>` → revisão do diff → `apply` → `just gate` completo no repo → commit.
+
+| Onda | Conteúdo | Quem |
+|---|---|---|
+| **1 · núcleo de regras** | `core/queue` (fila + regra das N vitórias) · `core/rotation` (rotação, líbero, sobreposição 7.4) · `core/match` (placar por log: sets, tie-break, saque, side-out, desfazer/remover/corrigir/ajustar) | 3 workers |
+| **2 · núcleo social** | `core/draw` (sorteio por código + ordem em cobra dos capitães) · `core/turma` (recorrência, vagas, espera com promoção) · `core/rating` (nota manual ⊕ scout, Elo) | 3 workers |
+| **3 · base do app** | tema Night/Sol, tokens, fontes, go_router + navegação inferior, componentes (chips, segmentado, cartões, quadra) | Claude |
+| **4 · telas F1** | turma, montar times, fila, rotação, regras, onboarding, jogador, configurações, feedback (local) — seguindo `docs/design/v2` | workers por tela |
+| **5 · persistência** | drift (tabelas, DAOs, log de eventos), estados offline | workers |
+| **6+ · F2 em diante** | scout por rali, gerenciar partida, stats, confrontos, presença online (Supabase) | ondas seguintes |
 
 ## Revisão externa
 `docs/review/agy-review.md` (agy, 15/11/2026). Aceito: fila, 4-2, líbero no saque, scout por rali, alvos 48dp,
@@ -130,4 +145,6 @@ adjacentes + frente/fundo), "contraste reprova WCAG" (7,5:1 e 6,6:1), "cortar o 
 
 ## Pendências
 - Nome final do app.
+- Conferir os resumos da tela de Regras com o texto oficial FIVB/CBV antes de publicar.
+- Ícone do app: aumentar a bola dentro da área segura.
 - `agy-hub-daemon` não sobe no login (habilitar no home-manager).

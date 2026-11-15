@@ -38,3 +38,9 @@ apk:
 # valida os SVGs de assets/ (compatíveis com flutter_svg)
 svg-gate:
     python3 tool/svg_gate.py assets 35
+
+# gate de um módulo do domínio: format + analyze + testes só de test/core/<mod>
+gate-mod mod:
+    {{dart}} format --output=none --set-exit-if-changed lib test
+    {{flutter}} analyze
+    {{flutter}} test test/core/{{mod}}
