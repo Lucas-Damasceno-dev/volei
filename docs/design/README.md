@@ -12,3 +12,7 @@ v2.1 · "Night Court" (dark-first + Modo Sol no placar):
 Tokens: fundo #0B0D10 · superfície #15181D · borda #262B33 · texto #F3F2EF · secundário #A1A7B3 ·
 time A #FF7A2F · time B #4D8DFF · sucesso #3DDC84 · alerta #FFC24B · erro #FF5A5F ·
 fontes Barlow Condensed (display/números) + Inter (texto).
+10. `Turma-v2` — turma recorrente (lista abre sozinha, vagas, espera com promoção automática, datas canceláveis)
+11. `Escolha-v2` — montar times: sorteio ao vivo com código verificável / capitães (levantadores) escolhem em cobra com timer
+
+Navegação: a aba "Pelada" virou **Turma** (Turma → Montar times → Fila → Jogo).

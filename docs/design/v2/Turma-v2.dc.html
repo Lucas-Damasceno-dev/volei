@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Turma</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+@keyframes promo{0%{background:rgba(61,220,132,.35)}100%{background:transparent}}
+.promo{animation:promo 1.6s ease-out}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden">
+  <main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <header style="display: flex; align-items: center; gap: 10px">
+      <span style="width: 48px; height: 48px; border-radius: 16px; background: #FF7A2F; color: #0B0D10; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center">VQ</span>
+      <div style="flex: 1">
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.05; text-transform: uppercase">Vôlei de Quinta</h1>
+        <p style="margin: 2px 0 0; font-size: 12px; color: #A1A7B3">22 membros · 9 mensalistas · você é admin</p>
+      </div>
+      <button aria-label="Configurações da turma" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </button>
+    </header>
+
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 12px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px">
+      <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">QUANDO</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">Toda quinta · 19:30–21:30</p></div>
+      <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">ONDE</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">Ginásio [LOCAL]</p></div>
+      <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">LISTA ABRE</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">48 h antes (ter 19:30)</p></div>
+      <div><p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">VAGAS</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">18 + espera automática</p></div>
+      <p style="grid-column: 1 / -1; margin: 0; font-size: 12px; color: #A1A7B3">Mensalistas têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.</p>
+    </section>
+
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start">
+        <div>
+          <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #3DDC84">LISTA ABERTA</p>
+          <p style="margin: 2px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; line-height: 1">QUI 19 NOV</p>
+        </div>
+        <div style="text-align: right">
+          <p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; line-height: 1">{{count}}<span style="font-size: 18px; color: #A1A7B3">/18</span></p>
+          <p style="margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #A1A7B3">{{waitCount}} na espera</p>
+        </div>
+      </div>
+      <div style="height: 8px; border-radius: 4px; background: #262B33; overflow: hidden"><div style="{{fill}}"></div></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button onClick="{{toggleMe}}" style="{{meStyle}}">{{meLabel}}</button>
+        <a href="Escolha-v2.dc.html" style="height: 48px; border-radius: 14px; border: 1px solid #262B33; background: #1D2128; color: #F3F2EF; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">Montar times</a>
+      </div>
+    </section>
+
+    <section style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">CONFIRMADOS</h2>
+        <span style="font-size: 11px; color: #A1A7B3">toque em alguém para simular desistência</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{going}}" as="p" hint-placeholder-count="14">
+          <button onClick="{{p.drop}}" aria-label="{{p.aria}}" class="{{p.cls}}" style="{{p.style}}">{{p.name}}<sc-if value="{{p.monthly}}" hint-placeholder-val="{{ false }}"><span style="font-size: 9px; font-weight: 800; color: #FFC24B">M</span></sc-if></button>
+        </sc-for>
+      </div>
+      <h2 style="margin: 4px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">LISTA DE ESPERA · SOBE SOZINHA QUANDO ABRE VAGA</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{waiting}}" as="p" hint-placeholder-count="2">
+          <span style="height: 36px; padding: 0 10px; border-radius: 10px; border: 1px dashed #4A505B; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #D5D8DE"><span style="font-family: 'Barlow Condensed', sans-serif; color: #A1A7B3">{{p.pos}}º</span>{{p.name}}</span>
+        </sc-for>
+        <sc-if value="{{noWait}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #A1A7B3">Ninguém na espera</span></sc-if>
+      </div>
+      <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; font-size: 12px; font-weight: 700; color: #3DDC84">{{note}}</p>
+      </sc-if>
+      <h2 style="margin: 6px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">PRÓXIMAS DATAS</h2>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{dates}}" as="d" hint-placeholder-count="4">
+          <button onClick="{{d.toggle}}" aria-pressed="{{d.off}}" style="{{d.style}}"><span style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; line-height: 1">{{d.day}}</span><span style="font-size: 10px; font-weight: 700">{{d.status}}</span></button>
+        </sc-for>
+      </div>
+    </section>
+    <div style="height: 6px"></div>
+  </main>
+
+  <nav aria-label="Navegação principal" style="height: 80px; background: #111418; border-top: 1px solid #22262D; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 6px 10px; box-sizing: border-box">
+    <a href="Inicio-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Início</a>
+    <a href="Turma-v2.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #FF7A2F; font-size: 11px; font-weight: 700">
+      <span style="width: 52px; height: 30px; border-radius: 15px; background: rgba(255,122,47,.16); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 14c2.5.2 4.5 2.3 4.5 5"></path></svg></span>Turma</a>
+    <a href="Scout-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.5 4-2.5 10 2 13.5"></path><path d="M3.6 9.5c4.5 1 9.5-.2 12.6-4.6"></path><path d="M7.5 20c1.4-4.3 5.6-7.6 13.3-6.6"></path></svg></span>Jogo</a>
+    <a href="Treinos-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 16H5z"></path><path d="M8 13h8"></path><path d="M3 21h18"></path></svg></span>Treinos</a>
+    <a href="Stats-v2.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #A1A7B3; font-size: 11px; font-weight: 500">
+      <span style="width: 52px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"></path><path d="M10 20V5"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>Stats</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.monthly = ['Bruno', 'Rafael', 'Caio', 'Gui', 'Ícaro', 'Fábio', 'Hugo', 'João', 'Léo'];
+    this.state = {
+      me: false,
+      going: ['Bruno', 'Rafael', 'Caio', 'Gui', 'Ícaro', 'Fábio', 'Hugo', 'João', 'Léo', 'Diego', 'Edu', 'Kauã', 'Marcos', 'Tiago', 'Vini', 'Pedro', 'Ana', 'Rui'],
+      waiting: ['Bia', 'Davi'],
+      promoted: null, note: '',
+      off: [false, false, true, false]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const going = s.going.concat(s.me ? ['Você'] : []);
+    const cap = 18;
+    const drop = (name) => () => {
+      const g = s.going.filter((n) => n !== name);
+      const w = s.waiting.slice();
+      let promoted = null;
+      if (g.length + (s.me ? 1 : 0) < cap && w.length) { promoted = w.shift(); g.push(promoted); }
+      this.setState({ going: g, waiting: w, promoted, note: name + ' desistiu' + (promoted ? ' → ' + promoted + ' saiu da espera e foi avisado' : '') });
+    };
+    const full = going.length >= cap;
+    const toggleMe = () => {
+      if (s.me) { const w = s.waiting.slice(); const g = s.going.slice(); let note = 'Você saiu da lista'; if (w.length) { const p = w.shift(); g.push(p); note += ' → ' + p + ' subiu da espera'; } this.setState({ me: false, going: g, waiting: w, note, promoted: null }); }
+      else if (full) this.setState({ waiting: s.waiting.concat(['Você']), note: 'Lista cheia: você entrou na espera' });
+      else this.setState({ me: true, note: '' });
+    };
+    const inWait = s.waiting.indexOf('Você') >= 0;
+    const dates = [['26/11', 'Feriado?'], ['03/12', ''], ['10/12', ''], ['17/12', '']].map((d, i) => {
+      const off = s.off[i];
+      return {
+        day: d[0], off, status: off ? 'cancelada' : (i === 0 ? 'abre ter' : 'agendada'),
+        toggle: () => { const o = s.off.slice(); o[i] = !o[i]; this.setState({ off: o }); },
+        style: 'flex: 1; height: 56px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid ' + (off ? '#5C2326' : '#262B33') + '; background: ' + (off ? '#1F1214' : '#15181D') + '; color: ' + (off ? '#FF8A8E' : '#F3F2EF') + '; text-decoration: ' + (off ? 'line-through' : 'none')
+      };
+    });
+    return {
+      count: going.length,
+      waitCount: s.waiting.length,
+      fill: 'height: 8px; background: #3DDC84; width: ' + Math.min(100, going.length / cap * 100) + '%',
+      meLabel: s.me ? 'Vou ✓ (toque p/ sair)' : (inWait ? 'Na espera' : (full ? 'Entrar na espera' : 'Confirmar presença')),
+      meStyle: 'height: 48px; border-radius: 14px; border: 0; font-weight: 800; font-size: 14px; background: ' + (s.me ? '#3DDC84' : '#FF7A2F') + '; color: #0B0D10',
+      toggleMe,
+      going: going.map((n) => ({
+        name: n, monthly: this.monthly.indexOf(n) >= 0, aria: n === 'Você' ? 'Você' : 'Simular desistência de ' + n,
+        drop: n === 'Você' ? toggleMe : drop(n),
+        cls: n === s.promoted ? 'promo' : '',
+        style: 'height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid ' + (n === 'Você' ? '#3DDC84' : '#262B33') + '; background: #15181D; color: #F3F2EF; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px'
+      })),
+      waiting: s.waiting.map((n, i) => ({ name: n, pos: i + 1 })),
+      noWait: s.waiting.length === 0,
+      hasNote: !!s.note, note: s.note,
+      dates
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Montar times</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F3F2EF;text-decoration:none}a:hover{color:#FF7A2F}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .3s ease-out}
+.tbar{transition:width 1s linear}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; font-family: Inter, system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; overflow: hidden; padding: 16px 16px 14px; gap: 10px">
+  <header style="display: flex; align-items: center; gap: 8px">
+    <a href="Pelada-v2.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-left: -10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1">
+      <p style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">QUI 19 NOV · 12 PRESENTES · 6x6</p>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase">Montar times</h1>
+    </div>
+    <button onClick="{{reset}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; font-size: 13px; font-weight: 700">Recomeçar</button>
+  </header>
+
+  <div role="group" aria-label="Como montar" style="display: flex; gap: 3px; background: #15181D; border: 1px solid #262B33; padding: 3px; border-radius: 12px">
+    <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+      <button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.label}}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{isDraw}}" hint-placeholder-val="{{ false }}">
+    <section style="background: #15181D; border: 1px solid #262B33; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div>
+          <p style="margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #A1A7B3">CÓDIGO DO SORTEIO</p>
+          <p style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: 2px; line-height: 1">{{seedLabel}}</p>
+        </div>
+        <button onClick="{{newSeed}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #262B33; background: #1D2128; color: #F3F2EF; font-size: 12px; font-weight: 700">Novo código</button>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #A1A7B3; line-height: 1.4">Com o mesmo código e a mesma lista de presentes, qualquer pessoa refaz o sorteio e chega ao mesmo resultado. Ninguém “arma” os times.</p>
+      <button onClick="{{runDraw}}" style="height: 52px; border-radius: 14px; border: 0; background: #FF7A2F; color: #0B0D10; font-weight: 800; font-size: 15px; letter-spacing: .3px">{{drawLabel}}</button>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{isDraft}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <button onClick="{{toggleSetters}}" aria-pressed="{{settersCaptains}}" style="{{captainChip}}">Capitães: {{captainsText}}</button>
+        <span style="height: 32px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; background: #1D2128; font-size: 12px; font-weight: 700">Ordem em cobra · 20 s</span>
+      </div>
+      <section style="{{turn.box}}">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 13px; font-weight: 800">{{turn.text}}</span>
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">{{turn.clock}}</span>
+        </div>
+        <div style="height: 6px; border-radius: 3px; background: rgba(11,13,16,.25); overflow: hidden"><div class="tbar" style="{{turn.bar}}"></div></div>
+        <span style="font-size: 11px; font-weight: 700; opacity: .85">{{turn.order}}</span>
+      </section>
+    </div>
+  </sc-if>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{teams}}" as="t" hint-placeholder-count="2">
+      <div style="{{t.box}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px 4px">
+          <span style="{{t.titleStyle}}">{{t.name}}</span>
+          <span style="font-size: 11px; font-weight: 700; color: #A1A7B3">{{t.count}}/6 · {{t.force}}</span>
+        </div>
+        <sc-for list="{{t.players}}" as="p" hint-placeholder-count="6">
+          <div class="pop" style="height: 30px; display: flex; align-items: center; gap: 6px; font-size: 13px">
+            <span style="{{p.dot}}"></span>
+            <span style="flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+            <span style="font-size: 10px; font-weight: 800; color: #A1A7B3">{{p.pos}}</span>
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800">{{p.r}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px"><div style="{{balance.bar}}"></div><div style="flex: 1; background: #4D8DFF"></div></div>
+    <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #A1A7B3"><span>{{balance.a}}%</span><span>equilíbrio previsto</span><span>{{balance.b}}%</span></div>
+  </div>
+
+  <sc-if value="{{isDraft}}" hint-placeholder-val="{{ true }}">
+    <section style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: #A1A7B3">{{poolTitle}}</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{pool}}" as="p" hint-placeholder-count="10">
+          <button onClick="{{p.pick}}" style="height: 52px; border-radius: 12px; border: 1px solid #262B33; background: #15181D; color: #F3F2EF; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 10px; gap: 1px">
+            <span style="font-size: 13px; font-weight: 800">{{p.name}}</span>
+            <span style="font-size: 11px; color: #A1A7B3">{{p.posName}} · {{p.r}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <a href="Fila-v2.dc.html" style="height: 52px; border-radius: 14px; background: #F3F2EF; color: #0B0D10; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; margin-top: auto">CONFIRMAR TIMES</a>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.P = [
+      ['Bruno', 'P', 4.1], ['Gui', 'P', 3.7], ['Rafael', 'O', 4.3], ['Hugo', 'O', 3.9], ['Caio', 'C', 3.8], ['Ícaro', 'C', 4.0],
+      ['Diego', 'Pt', 3.6], ['João', 'Pt', 3.8], ['Edu', 'Pt', 3.4], ['Kauã', 'Pt', 3.5], ['Fábio', 'L', 3.9], ['Léo', 'L', 3.7]
+    ];
+    this.order = ['A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B'];
+    this.state = this.fresh('draft', 0x4f2a91c3);
+  }
+  fresh(mode, seed) {
+    return { mode, seed, setters: true, A: ['Bruno'], B: ['Gui'], turn: 0, left: 20, drawn: 0, drawing: false };
+  }
+  componentDidMount() {
+    this.t = setInterval(() => {
+      const s = this.state;
+      if (s.mode === 'draft' && s.turn < this.order.length) {
+        if (s.left <= 1) this.autoPick(); else this.setState({ left: s.left - 1 });
+      }
+      if (s.mode === 'draw' && s.drawing) {
+        if (s.drawn >= 12) this.setState({ drawing: false }); else this.setState({ drawn: s.drawn + 1 });
+      }
+    }, 1000);
+    this.fast = setInterval(() => { const s = this.state; if (s.mode === 'draw' && s.drawing && s.drawn < 12) this.setState({ drawn: s.drawn + 1 }); }, 350);
+  }
+  componentWillUnmount() { clearInterval(this.t); clearInterval(this.fast); }
+  by(name) { return this.P.find((p) => p[0] === name); }
+  remaining() { const s = this.state; return this.P.filter((p) => s.A.indexOf(p[0]) < 0 && s.B.indexOf(p[0]) < 0); }
+  pick(name) {
+    const s = this.state; if (s.turn >= this.order.length) return;
+    const k = this.order[s.turn];
+    this.setState({ [k]: s[k].concat([name]), turn: s.turn + 1, left: 20 });
+  }
+  autoPick() { const r = this.remaining().slice().sort((x, y) => y[2] - x[2]); if (r.length) this.pick(r[0][0]); }
+  // sorteio determinístico: ordena por nota e, em cada par, o código decide quem vai para cada time
+  drawTeams(seed) {
+    let x = seed >>> 0; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+    const sorted = this.P.slice().sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : 1));
+    const seq = [];
+    for (let i = 0; i < sorted.length; i += 2) {
+      const flip = rnd() < 0.5; const even = (i / 2) % 2 === 0;
+      const first = flip ? sorted[i] : sorted[i + 1]; const second = flip ? sorted[i + 1] : sorted[i];
+      seq.push([even ? 'A' : 'B', first[0]]); seq.push([even ? 'B' : 'A', second[0]]);
+    }
+    return seq;
+  }
+  renderVals() {
+    const s = this.state;
+    const names = { P: 'Levantador', O: 'Oposto', C: 'Central', Pt: 'Ponteiro', L: 'Líbero' };
+    let A = s.A; let B = s.B;
+    if (s.mode === 'draw') {
+      const seq = this.drawTeams(s.seed).slice(0, s.drawn);
+      A = seq.filter((q) => q[0] === 'A').map((q) => q[1]); B = seq.filter((q) => q[0] === 'B').map((q) => q[1]);
+    }
+    const sum = (xs) => xs.reduce((acc, n) => acc + this.by(n)[2], 0);
+    const color = { A: '#FF7A2F', B: '#4D8DFF' };
+    const team = (k, xs, label) => ({
+      name: label, count: xs.length, force: sum(xs).toFixed(1).replace('.', ','),
+      titleStyle: 'font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: ' + color[k],
+      box: 'min-height: 214px; border-radius: 16px; padding: 10px; background: #15181D; border: 1px solid ' + ((s.mode === 'draft' && this.order[s.turn] === k) ? color[k] : '#262B33'),
+      players: xs.map((n) => { const p = this.by(n); return { name: n, pos: p[1], r: p[2].toFixed(1).replace('.', ','), dot: 'width: 8px; height: 8px; border-radius: 4px; background: ' + color[k] }; })
+    });
+    const sA = sum(A); const sB = sum(B);
+    const pa = (A.length && B.length) ? Math.round(100 / (1 + Math.pow(10, (sB - sA) * 0.9))) : 50;
+    const done = s.mode === 'draft' ? s.turn >= this.order.length : s.drawn >= 12;
+    const k = this.order[s.turn];
+    const cap = k === 'A' ? s.A[0] : s.B[0];
+    const modes = [{ id: 'draw', t: 'Sorteio ao vivo' }, { id: 'draft', t: 'Capitães escolhem' }].map((m) => {
+      const on = s.mode === m.id;
+      return { label: m.t, on, pick: () => this.setState(this.fresh(m.id, s.seed)), style: 'flex: 1; height: 44px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 700; background: ' + (on ? '#F3F2EF' : 'transparent') + '; color: ' + (on ? '#0B0D10' : '#A1A7B3') };
+    });
+    const hex = (s.seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    const nextOrder = this.order.slice(s.turn, s.turn + 5).map((t) => (t === 'A' ? 'L' : 'A')).join(' · ');
+    return {
+      modes, done,
+      isDraw: s.mode === 'draw', isDraft: s.mode === 'draft',
+      teams: [team('A', A, 'LARANJA'), team('B', B, 'AZUL')],
+      balance: { a: pa, b: 100 - pa, bar: 'width: ' + pa + '%; background: #FF7A2F' },
+      seedLabel: hex.slice(0, 4) + '-' + hex.slice(4),
+      drawLabel: s.drawing ? 'SORTEANDO…' : (s.drawn >= 12 ? 'SORTEAR DE NOVO (MESMO CÓDIGO)' : 'SORTEAR AO VIVO'),
+      runDraw: () => this.setState({ drawn: 0, drawing: true }),
+      newSeed: () => this.setState({ seed: (Math.random() * 4294967296) >>> 0, drawn: 0, drawing: false }),
+      settersCaptains: s.setters,
+      captainsText: s.setters ? 'levantadores (Bruno × Gui)' : 'escolhidos à mão',
+      captainChip: 'height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid ' + (s.setters ? '#FF7A2F' : '#262B33') + '; background: ' + (s.setters ? 'rgba(255,122,47,.14)' : '#1D2128') + '; color: ' + (s.setters ? '#FFB089' : '#F3F2EF'),
+      toggleSetters: () => this.setState({ setters: !s.setters }),
+      turn: done ? { text: 'Times completos', clock: '✓', bar: 'width: 100%; height: 6px; background: #0B0D10', order: 'Confira o equilíbrio e confirme', box: 'border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: #3DDC84; color: #0B0D10' } : {
+        text: 'Vez de ' + cap.toUpperCase() + ' (' + (k === 'A' ? 'Laranja' : 'Azul') + ')',
+        clock: '0:' + String(s.left).padStart(2, '0'),
+        bar: 'height: 6px; background: #0B0D10; width: ' + (s.left / 20 * 100) + '%',
+        order: 'Próximas: ' + nextOrder + ' · se o tempo acabar, o app escolhe a maior nota',
+        box: 'border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; color: #0B0D10; background: ' + color[k]
+      },
+      poolTitle: 'DISPONÍVEIS · ' + this.remaining().length,
+      pool: this.remaining().map((p) => ({ name: p[0], posName: names[p[1]], r: p[2].toFixed(1).replace('.', ','), pick: () => this.pick(p[0]) })),
+      reset: () => this.setState(this.fresh(s.mode, s.seed))
+    };
+  }
+}
+</script>
+</body>
+</html>
