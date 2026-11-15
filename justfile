@@ -44,3 +44,9 @@ gate-mod mod:
     {{dart}} format --output=none --set-exit-if-changed lib test
     {{flutter}} analyze
     {{flutter}} test test/core/{{mod}}
+
+# gate de uma tela: format + analyze + testes de test/features/<f>
+gate-feature f:
+    {{dart}} format --output=none --set-exit-if-changed lib test
+    {{flutter}} analyze
+    {{flutter}} test test/features/{{f}}
