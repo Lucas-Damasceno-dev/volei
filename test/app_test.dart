@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
+import 'package:volei/features/draw/strings.dart';
 import 'package:volei/features/queue/strings.dart';
+import 'package:volei/features/rotation/strings.dart';
 import 'package:volei/main.dart';
 
 Future<ProviderContainer> pumpApp(WidgetTester tester) async {
@@ -65,5 +67,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(QueueStrings.kicker), findsOneWidget);
+  });
+
+  testWidgets('na aba Turma, toca em Montar times e abre a DrawScreen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Turma'));
+    await tester.pumpAndSettle();
+    expect(find.text('TURMA'), findsOneWidget);
+
+    final link = find.text('Montar times');
+    await tester.scrollUntilVisible(link, 200);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.text(DrawStrings.title), findsOneWidget);
+  });
+
+  testWidgets('na aba Jogo, toca em Rotação e abre a RotationScreen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Jogo'));
+    await tester.pumpAndSettle();
+    expect(find.text('JOGO'), findsOneWidget);
+
+    final link = find.text('Rotação');
+    await tester.scrollUntilVisible(link, 200);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.text(RotationStrings.semSobreposicao), findsOneWidget);
   });
 }

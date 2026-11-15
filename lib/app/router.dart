@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/draw/draw_screen.dart';
 import '../features/queue/queue_screen.dart';
+import '../features/rotation/rotation_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/widgets.dart';
 import 'shell.dart';
@@ -21,8 +23,16 @@ GoRouter buildRouter() => GoRouter(
           '/turma',
           (l) => l.navGroup,
           'waitlist',
-          links: const [('Fila da pelada', '/turma/fila')],
+          links: const [
+            ('Montar times', '/turma/montar-times'),
+            ('Fila da pelada', '/turma/fila'),
+          ],
           routes: [
+            GoRoute(
+              path: 'montar-times',
+              builder: (_, _) =>
+                  const Scaffold(body: SafeArea(child: DrawScreen())),
+            ),
             GoRoute(
               path: 'fila',
               builder: (_, _) =>
@@ -30,7 +40,19 @@ GoRouter buildRouter() => GoRouter(
             ),
           ],
         ),
-        _branch('/jogo', (l) => l.navGame, 'team_draw'),
+        _branch(
+          '/jogo',
+          (l) => l.navGame,
+          'team_draw',
+          links: const [('Rotação', '/jogo/rotacao')],
+          routes: [
+            GoRoute(
+              path: 'rotacao',
+              builder: (_, _) =>
+                  const Scaffold(body: SafeArea(child: RotationScreen())),
+            ),
+          ],
+        ),
         _branch('/treinos', (l) => l.navTraining, 'empty_court'),
         _branch('/stats', (l) => l.navStats, 'empty_stats'),
       ],
