@@ -17,14 +17,53 @@ import '../../l10n/l10n.dart';
 /// - Ferramentas Item, Mover, Corrida, Bola e Apagar com ímã (grade 0,5 m).
 /// - Suporte aos modos Night e Sol através de `context.colors`.
 /// - Alvos de toque com altura/largura ≥ 44 px.
-class DrillEditorScreen extends ConsumerWidget {
-  const DrillEditorScreen({super.key, this.onBack, this.onSave});
+class DrillEditorScreen extends ConsumerStatefulWidget {
+  const DrillEditorScreen({super.key, this.drillId, this.onBack, this.onSave});
 
+  /// Identificador opcional do exercício para carregar do banco drift.
+  final String? drillId;
   final VoidCallback? onBack;
   final VoidCallback? onSave;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DrillEditorScreen> createState() => _DrillEditorScreenState();
+}
+
+class _DrillEditorScreenState extends ConsumerState<DrillEditorScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.drillId != null) {
+      Future.microtask(() {
+        if (mounted) {
+          try {
+            ref
+                .read(drillEditorControllerProvider.notifier)
+                .loadDrill(widget.drillId!);
+          } catch (_) {}
+        }
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DrillEditorScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.drillId != null && widget.drillId != oldWidget.drillId) {
+      Future.microtask(() {
+        if (mounted) {
+          try {
+            ref
+                .read(drillEditorControllerProvider.notifier)
+                .loadDrill(widget.drillId!);
+          } catch (_) {}
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(drillEditorControllerProvider);
     final notifier = ref.read(drillEditorControllerProvider.notifier);
 
@@ -37,13 +76,26 @@ class DrillEditorScreen extends ConsumerWidget {
             _Header(
               title: state.drill.title,
               onBack:
-                  onBack ??
+                  widget.onBack ??
                   () {
                     if (Navigator.canPop(context)) {
                       Navigator.pop(context);
                     }
                   },
-              onSave: onSave,
+              onSave: () async {
+                try {
+                  await notifier.saveDrill();
+                } catch (_) {}
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(context.l10n.drillEditorSavedSuccess),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+                widget.onSave?.call();
+              },
             ),
             const SizedBox(height: 10),
             _CourtViewer(state: state, notifier: notifier),

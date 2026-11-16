@@ -12,7 +12,7 @@ class TrainingState {
     required this.currentTab,
     required this.activeFilter,
     required this.blocks,
-    required this.people,
+    this.people = const [],
     required this.suggestionAdded,
   });
 

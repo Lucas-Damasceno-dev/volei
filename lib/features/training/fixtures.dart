@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../drill_editor/drill_model.dart';
 
 /// Bloco cronometrado de uma sessão de treino.
 @immutable
@@ -75,6 +76,7 @@ class DrillLineMark extends DrillMark {
 @immutable
 class DrillFixture {
   const DrillFixture({
+    this.id,
     required this.name,
     required this.min,
     required this.tag,
@@ -82,6 +84,7 @@ class DrillFixture {
     required this.marks,
   });
 
+  final String? id;
   final String name;
   final int min;
   final String tag;
@@ -93,22 +96,59 @@ class DrillFixture {
 @immutable
 class AttendancePerson {
   const AttendancePerson({
+    this.id,
     required this.name,
     required this.frequency,
     required this.isPresent,
   });
 
+  final String? id;
   final String name;
   final int frequency;
   final bool isPresent;
 
-  AttendancePerson copyWith({String? name, int? frequency, bool? isPresent}) {
+  AttendancePerson copyWith({
+    String? id,
+    String? name,
+    int? frequency,
+    bool? isPresent,
+  }) {
     return AttendancePerson(
+      id: id ?? this.id,
       name: name ?? this.name,
       frequency: frequency ?? this.frequency,
       isPresent: isPresent ?? this.isPresent,
     );
   }
+}
+
+/// Converte um [Drill] salvo em banco para [DrillFixture] para renderização no card.
+DrillFixture drillToFixture(Drill drill) {
+  final numMatch = RegExp(r'\d+').firstMatch(drill.duration);
+  final min = numMatch != null ? int.tryParse(numMatch.group(0)!) ?? 8 : 8;
+  final tag = drill.focus.split(RegExp(r'[\s·,]+')).firstOrNull ?? 'Treino';
+
+  final marks = <DrillMark>[];
+  for (final it in drill.items) {
+    final mx = (it.x / 358.0) * 140.0 + 10;
+    final my = (it.y / 430.0) * 75.0 + 10;
+    if (it.type == 'cone') {
+      marks.add(DrillConeMark(mx, my));
+    } else {
+      marks.add(
+        DrillDotMark(mx, my, (c) => it.type == 'pb' ? c.teamB : c.teamA),
+      );
+    }
+  }
+
+  return DrillFixture(
+    id: drill.id,
+    name: drill.title,
+    min: min,
+    tag: tag,
+    tagColorSelector: (c) => c.teamA,
+    marks: marks,
+  );
 }
 
 // Helpers de cor para selectors
@@ -242,16 +282,4 @@ const defaultDrills = [
       DrillLineMark(120, 84, 90, -150, dashed: true),
     ],
   ),
-];
-
-/// Lista inicial de chamada da próxima sessão.
-const defaultAttendancePeople = [
-  AttendancePerson(name: 'Rafael', frequency: 92, isPresent: true),
-  AttendancePerson(name: 'Bruno', frequency: 100, isPresent: true),
-  AttendancePerson(name: 'Caio', frequency: 85, isPresent: true),
-  AttendancePerson(name: 'Diego', frequency: 62, isPresent: false),
-  AttendancePerson(name: 'Edu', frequency: 77, isPresent: true),
-  AttendancePerson(name: 'Fábio', frequency: 100, isPresent: true),
-  AttendancePerson(name: 'Marcos', frequency: 69, isPresent: true),
-  AttendancePerson(name: 'Gui', frequency: 88, isPresent: true),
 ];

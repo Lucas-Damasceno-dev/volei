@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
+import '../drill_editor/drill_model.dart';
 import 'drill_court_view.dart';
 import 'drill_player_controller.dart';
 import 'drill_player_state.dart';
@@ -16,8 +17,20 @@ import 'drill_player_state.dart';
 /// - Cronômetro digital, contador de séries e repetições
 /// - Controles de execução (Play/Pause, +1 Repetição, Próximo exercício)
 /// - Card do próximo exercício ("A SEGUIR")
-class DrillPlayerScreen extends ConsumerWidget {
-  const DrillPlayerScreen({super.key, this.onClose, this.onNextDrill});
+class DrillPlayerScreen extends ConsumerStatefulWidget {
+  const DrillPlayerScreen({
+    super.key,
+    this.drillId,
+    this.drill,
+    this.onClose,
+    this.onNextDrill,
+  });
+
+  /// Identificador opcional do exercício para carregar do banco drift.
+  final String? drillId;
+
+  /// Objeto de exercício pré-carregado opcional.
+  final Drill? drill;
 
   /// Callback acionado ao tocar no botão de encerrar treino (X).
   final VoidCallback? onClose;
@@ -26,7 +39,56 @@ class DrillPlayerScreen extends ConsumerWidget {
   final VoidCallback? onNextDrill;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DrillPlayerScreen> createState() => _DrillPlayerScreenState();
+}
+
+class _DrillPlayerScreenState extends ConsumerState<DrillPlayerScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.drill != null) {
+      Future.microtask(() {
+        if (mounted) {
+          ref
+              .read(drillPlayerControllerProvider.notifier)
+              .setDrill(widget.drill!);
+        }
+      });
+    } else if (widget.drillId != null) {
+      Future.microtask(() {
+        if (mounted) {
+          ref
+              .read(drillPlayerControllerProvider.notifier)
+              .loadDrill(widget.drillId!);
+        }
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DrillPlayerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.drill != null && widget.drill != oldWidget.drill) {
+      Future.microtask(() {
+        if (mounted) {
+          ref
+              .read(drillPlayerControllerProvider.notifier)
+              .setDrill(widget.drill!);
+        }
+      });
+    } else if (widget.drillId != null && widget.drillId != oldWidget.drillId) {
+      Future.microtask(() {
+        if (mounted) {
+          ref
+              .read(drillPlayerControllerProvider.notifier)
+              .loadDrill(widget.drillId!);
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(drillPlayerControllerProvider);
     final notifier = ref.read(drillPlayerControllerProvider.notifier);
     final colors = context.colors;
@@ -94,7 +156,7 @@ class DrillPlayerScreen extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap:
-                  onClose ??
+                  widget.onClose ??
                   () {
                     if (Navigator.canPop(context)) {
                       Navigator.pop(context);
@@ -357,7 +419,7 @@ class DrillPlayerScreen extends ConsumerWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: onNextDrill ?? notifier.stepAnimation,
+              onTap: widget.onNextDrill ?? notifier.stepAnimation,
               child: SizedBox(
                 width: 56,
                 height: 56,

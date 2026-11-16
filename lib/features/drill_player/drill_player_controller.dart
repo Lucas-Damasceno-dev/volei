@@ -3,8 +3,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../drill_editor/drill_model.dart';
+import '../../data/providers.dart';
+import '../drill_editor/drill_editor.dart';
 import 'drill_player_state.dart';
+import 'fixtures.dart';
 
 /// Provider que controla se os timers automáticos (animação e relógio) devem rodar.
 /// Em testes de widget, sobreponha para false para controle determinístico.
@@ -83,6 +85,19 @@ class DrillPlayerNotifier extends Notifier<DrillPlayerState> {
         .clamp(0, math.max(0, state.drill.steps.length - 1))
         .toInt();
     state = state.copyWith(currentStep: clamped);
+  }
+
+  /// Carrega um exercício do banco de dados drift ou das fixtures padrão.
+  Future<void> loadDrill(String drillId) async {
+    final repo = ref.read(drillRepositoryProvider);
+    final dbDrill = await repo.getDrill(drillId);
+    if (dbDrill != null) {
+      setDrill(dbDrill);
+      return;
+    }
+    if (drillId == defaultPlayerDrill.id || drillId == defaultDrill.id) {
+      setDrill(defaultPlayerDrill);
+    }
   }
 
   /// Configura um novo exercício e reinicia para o passo inicial.

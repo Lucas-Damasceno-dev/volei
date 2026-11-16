@@ -2,11 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../data/session.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
-import '../../l10n/l10n.dart';
 import 'training_controller.dart';
 import 'training_state.dart';
 
@@ -61,9 +64,15 @@ class TrainingScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             switch (state.currentTab) {
               TrainingTab.session => _buildSessionTab(context, state, notifier),
-              TrainingTab.library => _buildLibraryTab(context, state, notifier),
+              TrainingTab.library => _buildLibraryTab(
+                context,
+                ref,
+                state,
+                notifier,
+              ),
               TrainingTab.attendance => _buildAttendanceTab(
                 context,
+                ref,
                 state,
                 notifier,
               ),
@@ -474,10 +483,13 @@ class TrainingScreen extends ConsumerWidget {
 
   Widget _buildLibraryTab(
     BuildContext context,
+    WidgetRef ref,
     TrainingState state,
     TrainingNotifier notifier,
   ) {
-    final drills = state.filteredDrills;
+    final c = context.colors;
+    final myDrillsAsync = ref.watch(myDrillsProvider);
+    final catalogDrills = state.filteredDrills;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -500,12 +512,75 @@ class TrainingScreen extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        // Grid de Drills em 2 colunas
+        const SizedBox(height: 16),
+
+        // Seção Meus Exercícios
+        SectionLabel(context.l10n.trainingMyDrillsSection),
+        const SizedBox(height: 8),
+        myDrillsAsync.when(
+          data: (myDrills) {
+            final filteredMyDrills = state.activeFilter == 'Todos'
+                ? myDrills
+                : myDrills
+                      .where((d) => d.focus.contains(state.activeFilter))
+                      .toList();
+
+            if (myDrills.isEmpty) {
+              return _buildMyDrillsEmptyState(context);
+            }
+
+            if (filteredMyDrills.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'Nenhum exercício encontrado com o filtro selecionado.',
+                  style: TextStyle(fontSize: 13, color: c.muted),
+                ),
+              );
+            }
+
+            final fixtures = filteredMyDrills.map(drillToFixture).toList();
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: fixtures.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 0.82,
+              ),
+              itemBuilder: (context, index) {
+                final drill = fixtures[index];
+                return _buildDrillCard(context, drill);
+              },
+            );
+          },
+          loading: () => const Center(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          ),
+          error: (err, _) => Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(err.toString(), style: TextStyle(color: c.warning)),
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // Seção Catálogo
+        SectionLabel(context.l10n.trainingCatalogSection),
+        const SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: drills.length,
+          itemCount: catalogDrills.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 8,
@@ -513,11 +588,85 @@ class TrainingScreen extends ConsumerWidget {
             childAspectRatio: 0.82,
           ),
           itemBuilder: (context, index) {
-            final drill = drills[index];
+            final drill = catalogDrills[index];
             return _buildDrillCard(context, drill);
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildMyDrillsEmptyState(BuildContext context) {
+    final c = context.colors;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.sports_volleyball, size: 22, color: c.teamA),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.l10n.trainingMyDrillsEmptyTitle,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: c.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.trainingMyDrillsEmptyMessage,
+            style: TextStyle(fontSize: 13, color: c.muted, height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: c.teamA.withValues(alpha: 0.15),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: c.teamA.withValues(alpha: 0.4),
+                width: c.borderWidth,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onNewDrill ?? () => context.go('/treinos/editor'),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, size: 18, color: c.teamA),
+                    const SizedBox(width: 6),
+                    Text(
+                      context.l10n.trainingMyDrillsEmptyAction,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        color: c.teamA,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -659,30 +808,211 @@ class TrainingScreen extends ConsumerWidget {
 
   Widget _buildAttendanceTab(
     BuildContext context,
+    WidgetRef ref,
     TrainingState state,
     TrainingNotifier notifier,
   ) {
     final c = context.colors;
+    final turmaAsync = ref.watch(currentTurmaProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            context.l10n.trainingAttendanceKicker,
-            style: TextStyle(fontSize: 12, color: c.muted),
+    return turmaAsync.when(
+      data: (turma) {
+        if (turma == null) {
+          return _buildNoTurmaNotice(context);
+        }
+
+        final playersAsync = ref.watch(playersProvider);
+        final attendanceAsync = ref.watch(trainingAttendanceProvider);
+
+        final players = playersAsync.value ?? [];
+        final attendance = attendanceAsync.value ?? [];
+
+        if (players.isEmpty && state.people.isNotEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  context.l10n.trainingAttendanceKicker,
+                  style: TextStyle(fontSize: 12, color: c.muted),
+                ),
+              ),
+              for (int i = 0; i < state.people.length; i++) ...[
+                if (i > 0) const SizedBox(height: 6),
+                _buildAttendanceRow(
+                  context,
+                  person: state.people[i],
+                  onToggle: () => notifier.toggleAttendance(i),
+                ),
+              ],
+            ],
+          );
+        }
+
+        if (players.isEmpty) {
+          return _buildNoPlayersNotice(context);
+        }
+
+        final people = players.map((p) {
+          final isPresent = attendance.any(
+            (a) =>
+                a.playerId == p.id &&
+                (a.status.toLowerCase() == 'confirmed' ||
+                    a.status.toLowerCase() == 'confirmado'),
+          );
+          final freq = p.jogos > 0 ? (p.jogos * 10).clamp(0, 100) : 100;
+          final displayName = p.apelido.isNotEmpty ? p.apelido : p.nome;
+          return (
+            person: AttendancePerson(
+              id: p.id,
+              name: displayName,
+              frequency: freq,
+              isPresent: isPresent,
+            ),
+            playerId: p.id,
+            isPresent: isPresent,
+          );
+        }).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                context.l10n.trainingAttendanceKicker,
+                style: TextStyle(fontSize: 12, color: c.muted),
+              ),
+            ),
+            for (int i = 0; i < people.length; i++) ...[
+              if (i > 0) const SizedBox(height: 6),
+              _buildAttendanceRow(
+                context,
+                person: people[i].person,
+                onToggle: () => notifier.togglePlayerAttendance(
+                  turmaId: turma.id,
+                  playerId: people[i].playerId,
+                  isPresent: people[i].isPresent,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
         ),
-        for (int i = 0; i < state.people.length; i++) ...[
-          if (i > 0) const SizedBox(height: 6),
-          _buildAttendanceRow(
-            context,
-            person: state.people[i],
-            onToggle: () => notifier.toggleAttendance(i),
+      ),
+      error: (err, _) => Padding(
+        padding: const EdgeInsets.all(8),
+        child: Text(err.toString(), style: TextStyle(color: c.warning)),
+      ),
+    );
+  }
+
+  Widget _buildNoTurmaNotice(BuildContext context) {
+    final c = context.colors;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.group_off_outlined, size: 24, color: c.teamB),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.l10n.trainingNoTurmaNoticeTitle,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: c.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.trainingNoTurmaNoticeMessage,
+            style: TextStyle(fontSize: 13, color: c.muted, height: 1.4),
+          ),
+          const SizedBox(height: 14),
+          Material(
+            color: c.teamA,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => context.go(AppRoutes.turmaSetup),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, size: 18, color: c.onTeam),
+                    const SizedBox(width: 6),
+                    Text(
+                      context.l10n.trainingNoTurmaNoticeAction,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        color: c.onTeam,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
-      ],
+      ),
+    );
+  }
+
+  Widget _buildNoPlayersNotice(BuildContext context) {
+    final c = context.colors;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.trainingNoPlayersNoticeTitle,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.trainingNoPlayersNoticeMessage,
+            style: TextStyle(fontSize: 13, color: c.muted),
+          ),
+        ],
+      ),
     );
   }
 

@@ -2103,4 +2103,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scoutDefaultTeamB => 'Team B';
+
+  @override
+  String get trainingMyDrillsSection => 'MY DRILLS';
+
+  @override
+  String get trainingCatalogSection => 'CATALOG';
+
+  @override
+  String get trainingMyDrillsEmptyTitle => 'No drills created yet';
+
+  @override
+  String get trainingMyDrillsEmptyMessage =>
+      'Create your own tactical drills in the drill editor.';
+
+  @override
+  String get trainingMyDrillsEmptyAction => '+ Create drill';
+
+  @override
+  String get trainingNoTurmaNoticeTitle => 'No active group';
+
+  @override
+  String get trainingNoTurmaNoticeMessage =>
+      'Create a group to manage attendance for training sessions.';
+
+  @override
+  String get trainingNoTurmaNoticeAction => 'Set up group';
+
+  @override
+  String get trainingNoPlayersNoticeTitle => 'No players registered';
+
+  @override
+  String get trainingNoPlayersNoticeMessage =>
+      'Register players in the group to take attendance.';
+
+  @override
+  String get drillEditorSavedSuccess => 'Drill saved successfully';
 }

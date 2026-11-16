@@ -2,25 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/drill_repository.dart';
+import 'package:volei/features/drill_editor/drill_editor.dart';
 import 'package:volei/features/drill_player/drill_player.dart';
 
+import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 
 Widget _buildTestApp({
+  AppDatabase? db,
+  String? drillId,
+  Drill? drill,
   VoleiColors colors = VoleiColors.night,
   bool autoTimers = false,
   VoidCallback? onClose,
   VoidCallback? onNextDrill,
 }) {
   return ProviderScope(
-    overrides: [drillPlayerAutoTimersProvider.overrideWithValue(autoTimers)],
+    overrides: [
+      if (db != null) dbOverride(db),
+      drillPlayerAutoTimersProvider.overrideWithValue(autoTimers),
+    ],
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
       supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
-        body: DrillPlayerScreen(onClose: onClose, onNextDrill: onNextDrill),
+        body: DrillPlayerScreen(
+          drillId: drillId,
+          drill: drill,
+          onClose: onClose,
+          onNextDrill: onNextDrill,
+        ),
       ),
     ),
   );
@@ -264,5 +279,31 @@ void main() {
     );
     expect(nextSize.width, greaterThanOrEqualTo(44.0));
     expect(nextSize.height, greaterThanOrEqualTo(44.0));
+  });
+
+  testWidgets('executa drill do banco drift quando drillId é fornecido', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    final repo = DrillRepository(db);
+    const customDrill = Drill(
+      id: 'player-drill-db',
+      title: 'Drill do Banco',
+      steps: [
+        DrillStep(name: 'Passo DB 1', note: 'Nota DB 1'),
+        DrillStep(name: 'Passo DB 2', note: 'Nota DB 2'),
+      ],
+    );
+    await repo.saveDrill(customDrill);
+
+    await tester.pumpWidget(_buildTestApp(db: db, drillId: 'player-drill-db'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DRILL DO BANCO'), findsOneWidget);
+    expect(find.textContaining('Passo DB 1'), findsOneWidget);
+    expect(find.textContaining('Nota DB 1'), findsOneWidget);
   });
 }

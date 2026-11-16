@@ -1,26 +1,38 @@
+import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/drill_repository.dart';
 import 'package:volei/features/drill_editor/drill_editor.dart';
 
 Widget _buildTestApp({
+  AppDatabase? db,
+  String? drillId,
   VoleiColors colors = VoleiColors.night,
   bool autoTimers = false,
   VoidCallback? onBack,
   VoidCallback? onSave,
 }) {
   return ProviderScope(
-    overrides: [drillAutoTimersProvider.overrideWithValue(autoTimers)],
+    overrides: [
+      if (db != null) dbOverride(db),
+      drillAutoTimersProvider.overrideWithValue(autoTimers),
+    ],
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
       supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
-        body: DrillEditorScreen(onBack: onBack, onSave: onSave),
+        body: DrillEditorScreen(
+          drillId: drillId,
+          onBack: onBack,
+          onSave: onSave,
+        ),
       ),
     ),
   );
@@ -320,11 +332,17 @@ void main() {
     tester,
   ) async {
     _setMobileViewport(tester);
+    final db = memoryDb();
+    addTearDown(db.close);
     var backed = false;
     var saved = false;
 
     await tester.pumpWidget(
-      _buildTestApp(onBack: () => backed = true, onSave: () => saved = true),
+      _buildTestApp(
+        db: db,
+        onBack: () => backed = true,
+        onSave: () => saved = true,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -335,5 +353,72 @@ void main() {
     await tester.tap(find.text(ptL10n.drillEditorSave));
     await tester.pumpAndSettle();
     expect(saved, isTrue);
+  });
+
+  testWidgets(
+    'salvar drill grava no DrillRepository e persiste no banco drift',
+    (tester) async {
+      _setMobileViewport(tester);
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(ptL10n.drillEditorSave));
+      await tester.pumpAndSettle();
+
+      final repo = DrillRepository(db);
+      final allDrills = await repo.getAllDrills();
+      expect(allDrills, isNotEmpty);
+      expect(allDrills.first.title, 'Recepção + ataque de entrada');
+    },
+  );
+
+  testWidgets('abrir com drillId carrega exercício salvo do DrillRepository', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    final repo = DrillRepository(db);
+    const customDrill = Drill(
+      id: 'drill-custom-1',
+      title: 'Exercício Customizado Drift',
+      duration: '15 min',
+      reps: '4 × 8 rep.',
+    );
+    await repo.saveDrill(customDrill);
+
+    await tester.pumpWidget(_buildTestApp(db: db, drillId: 'drill-custom-1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Exercício Customizado Drift'), findsOneWidget);
+    expect(find.text('15 min'), findsOneWidget);
+    expect(find.text('4 × 8 rep.'), findsOneWidget);
+  });
+
+  testWidgets('recriar ProviderScope com o mesmo db mantém dados gravados', (
+    tester,
+  ) async {
+    _setMobileViewport(tester);
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    // 1. Abre editor e salva
+    await tester.pumpWidget(_buildTestApp(db: db));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ptL10n.drillEditorSave));
+    await tester.pumpAndSettle();
+
+    final repo = DrillRepository(db);
+    final saved = (await repo.getAllDrills()).first;
+
+    // 2. Recria ProviderScope com o mesmo banco e o drillId gravado
+    await tester.pumpWidget(_buildTestApp(db: db, drillId: saved.id));
+    await tester.pumpAndSettle();
+
+    expect(find.text(saved.title), findsOneWidget);
   });
 }

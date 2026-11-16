@@ -2901,5 +2901,49 @@
   "scoutDefaultTeamB": "Time B",
   "@scoutDefaultTeamB": {
     "description": "Nome padrão da equipe B caso não haja sorteio ou nome configurado"
+  },
+  "trainingMyDrillsSection": "MEUS EXERCÍCIOS",
+  "@trainingMyDrillsSection": {
+    "description": "Título da seção de exercícios personalizados criados pelo usuário"
+  },
+  "trainingCatalogSection": "CATÁLOGO",
+  "@trainingCatalogSection": {
+    "description": "Título da seção de exercícios do catálogo padrão"
+  },
+  "trainingMyDrillsEmptyTitle": "Nenhum exercício criado",
+  "@trainingMyDrillsEmptyTitle": {
+    "description": "Título do estado vazio de exercícios personalizados"
+  },
+  "trainingMyDrillsEmptyMessage": "Crie suas próprias pranchetas táticas no editor de exercícios.",
+  "@trainingMyDrillsEmptyMessage": {
+    "description": "Mensagem do estado vazio de exercícios personalizados"
+  },
+  "trainingMyDrillsEmptyAction": "+ Criar exercício",
+  "@trainingMyDrillsEmptyAction": {
+    "description": "Ação para criar um novo exercício no editor"
+  },
+  "trainingNoTurmaNoticeTitle": "Nenhuma turma ativa",
+  "@trainingNoTurmaNoticeTitle": {
+    "description": "Título do aviso quando não há turma cadastrada"
+  },
+  "trainingNoTurmaNoticeMessage": "Crie uma turma para gerenciar a chamada de presença nos treinos.",
+  "@trainingNoTurmaNoticeMessage": {
+    "description": "Mensagem do aviso quando não há turma cadastrada"
+  },
+  "trainingNoTurmaNoticeAction": "Configurar turma",
+  "@trainingNoTurmaNoticeAction": {
+    "description": "Botão para abrir configuração de nova turma"
+  },
+  "trainingNoPlayersNoticeTitle": "Nenhum jogador cadastrado",
+  "@trainingNoPlayersNoticeTitle": {
+    "description": "Título do aviso quando a turma não tem jogadores"
+  },
+  "trainingNoPlayersNoticeMessage": "Cadastre jogadores na turma para realizar a chamada de presença.",
+  "@trainingNoPlayersNoticeMessage": {
+    "description": "Mensagem do aviso quando a turma não tem jogadores"
+  },
+  "drillEditorSavedSuccess": "Exercício salvo com sucesso",
+  "@drillEditorSavedSuccess": {
+    "description": "Feedback de sucesso ao salvar exercício no editor"
   }
 }
