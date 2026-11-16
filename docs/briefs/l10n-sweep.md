@@ -9,6 +9,11 @@
    (`lib/features/scout/fixtures.dart`) e use 6 vagas genéricas numeradas ("Jogador 1".."Jogador 6",
    via ARB, com `name` vindo do l10n na tela).
 
+3. Textos ARB com dado fixo embutido: ex. `trainingAttendanceKicker` = "Chamada · terça 17 · toque para
+   marcar" — a data vem da ocorrência real: vire placeholder ICU (`{date}` formatado com `intl` no locale).
+   Procure outras chaves com datas, placares, nomes ou números fixos que deveriam vir do banco
+   (`rg -n '[0-9]{1,2}' lib/l10n/app_pt.arb` e revise à mão) e corrija as que forem dado do usuário.
+
 ## Contexto
 - Flutter 3.47 + Riverpod 3. ARB: `lib/l10n/app_pt.arb` (template) e `app_en.arb`; regenerar com
   `.toolchain/bin/flutter gen-l10n`; extensão `context.l10n` em `lib/l10n/l10n.dart`.

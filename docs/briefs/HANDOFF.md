@@ -6,12 +6,8 @@ Contrato commitado em `cfa9629` (AppRoutes, session.dart, test/helpers/db.dart, 
 ## Estado dos workers (`agy-delegate list`)
 | id | telas | estado ao sair |
 |---|---|---|
-| volei-db-a | turma, draw | ready (gate verde) |
-| volei-db-b | turma_setup (nova), onboarding, home, router | ready |
-| volei-db-e | stats, confrontos, player | ready — conferir se `confrontos` foi feito |
-| volei-db-f | feedback, settings | ready |
-| volei-db-c | training, drill_editor, drill_player | revise 2/2 rodando (gate travava: pumpAndSettle) |
-| volei-db-d | scout, match_admin | ready (gate verde) |
+| volei-db-a..f (exceto c) | — | APLICADOS em 2e7ced1 |
+| volei-db-c | treinos | em branch wip/db-c; fix rodando como volei-db-c-fix (base wip/db-c) |
 
 ## Como retomar
 1. Revisar diff de cada `ready` (`agy-delegate diff <id> --stat`; checar asserções removidas).

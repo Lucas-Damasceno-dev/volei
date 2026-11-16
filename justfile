@@ -1,5 +1,6 @@
 # Usa o Flutter fixado pelo flake (.toolchain) quando existir; senão o do PATH.
 export LD_LIBRARY_PATH := env_var_or_default("LD_LIBRARY_PATH", "") + (if path_exists(justfile_directory() / ".sqlite/lib") == "true" { ":" + justfile_directory() / ".sqlite/lib" } else { "" })
+export FLUTTER_ROOT := env_var_or_default("FLUTTER_ROOT", if path_exists(justfile_directory() / ".toolchain") == "true" { "" + (justfile_directory() / ".toolchain") } else { "" })
 flutter := if path_exists(".toolchain/bin/flutter") == "true" { ".toolchain/bin/flutter" } else { "flutter" }
 dart := if path_exists(".toolchain/bin/dart") == "true" { ".toolchain/bin/dart" } else { "dart" }
 
@@ -18,6 +19,10 @@ deps:
 # gera código (drift, freezed, json_serializable)
 gen:
     {{flutter}} pub run build_runner build --delete-conflicting-outputs
+
+# gera os ícones do app para Android
+icon:
+    {{dart}} run flutter_launcher_icons
 
 # formata o código
 fmt:
