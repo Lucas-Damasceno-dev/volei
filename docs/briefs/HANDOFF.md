@@ -11,7 +11,7 @@ Contrato commitado em `cfa9629` (AppRoutes, session.dart, test/helpers/db.dart, 
 | volei-db-e | stats, confrontos, player | ready — conferir se `confrontos` foi feito |
 | volei-db-f | feedback, settings | ready |
 | volei-db-c | training, drill_editor, drill_player | revise 2/2 rodando (gate travava: pumpAndSettle) |
-| volei-db-d | scout, match_admin | gate rodando; testes do scout travavam |
+| volei-db-d | scout, match_admin | ready (gate verde) |
 
 ## Como retomar
 1. Revisar diff de cada `ready` (`agy-delegate diff <id> --stat`; checar asserções removidas).
