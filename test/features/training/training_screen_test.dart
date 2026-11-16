@@ -199,10 +199,12 @@ void main() {
     testWidgets('alternar para aba Biblioteca exibe filtros e drills', (
       tester,
     ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
       DrillFixture? tappedDrill;
 
       await tester.pumpWidget(
-        _buildTestApp(onDrillTap: (drill) => tappedDrill = drill),
+        _buildTestApp(db: db, onDrillTap: (drill) => tappedDrill = drill),
       );
       await tester.pumpAndSettle();
 
@@ -235,6 +237,9 @@ void main() {
       await tester.tap(find.text('Passada de ataque 3 passos'));
       await tester.pumpAndSettle();
       expect(tappedDrill?.name, 'Passada de ataque 3 passos');
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
     });
 
     testWidgets(
@@ -274,6 +279,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('✓'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(Duration.zero);
       },
     );
 
@@ -295,6 +303,9 @@ void main() {
       await tester.tap(find.text(ptL10n.trainingTabAttendance));
       await tester.pumpAndSettle();
       expect(find.text('Rafael'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
     });
 
     testWidgets(
@@ -311,6 +322,9 @@ void main() {
 
         expect(find.text(ptL10n.trainingNoTurmaNoticeTitle), findsOneWidget);
         expect(find.text(ptL10n.trainingNoTurmaNoticeAction), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(Duration.zero);
       },
     );
 
@@ -330,6 +344,9 @@ void main() {
         expect(find.text(ptL10n.trainingMyDrillsEmptyTitle), findsOneWidget);
         expect(find.text(ptL10n.trainingMyDrillsEmptyAction), findsOneWidget);
         expect(find.text(ptL10n.trainingCatalogSection), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(Duration.zero);
       },
     );
 
@@ -356,6 +373,9 @@ void main() {
 
         expect(find.text('Defesa Rápida 4x4'), findsOneWidget);
         expect(find.text('12 min'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(Duration.zero);
       },
     );
 
@@ -396,6 +416,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('✓'), findsOneWidget);
 
+        // Desmonta o widget antes de recriar
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(Duration.zero);
+
         // 2. Recria ProviderScope com o mesmo banco
         await tester.pumpWidget(_buildTestApp(db: db));
         await tester.pumpAndSettle();
@@ -404,6 +428,9 @@ void main() {
 
         // Carlos continua presente
         expect(find.text('✓'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(Duration.zero);
       },
     );
   });
