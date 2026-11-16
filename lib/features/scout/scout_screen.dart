@@ -313,7 +313,9 @@ class _ScoreHeader extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            l10n.scoutTeamA,
+                            state.teamAName.isNotEmpty
+                                ? state.teamAName
+                                : l10n.scoutTeamA,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -418,7 +420,9 @@ class _ScoreHeader extends StatelessWidget {
                             const SizedBox(width: 6),
                           ],
                           Text(
-                            l10n.scoutTeamB,
+                            state.teamBName.isNotEmpty
+                                ? state.teamBName
+                                : l10n.scoutTeamB,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,

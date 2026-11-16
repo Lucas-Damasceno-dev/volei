@@ -1,63 +1,36 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/turma/turma.dart';
-import 'fixtures.dart';
+import '../../data/database/app_database.dart';
 
-/// Estado imutável da tela de Turma.
+/// Estado imutável da tela de Turma, derivado do banco Drift.
 @immutable
 class TurmaState {
   const TurmaState({
+    required this.turma,
+    required this.occurrence,
     required this.recurrence,
     required this.roster,
     required this.occurrenceDate,
     required this.upcomingDates,
     required this.cancelledDates,
-    this.currentUserId = defaultCurrentUserId,
+    required this.currentUserId,
+    this.playerMap = const {},
+    this.totalMembros = 0,
     this.promotedPlayer,
     this.note,
   });
 
-  /// Cria o estado inicial a partir dos fixtures padrão.
-  factory TurmaState.initial({
-    Recurrence recurrence = defaultTurmaRecurrence,
-    Roster? roster,
-    DateTime? occurrenceDate,
-    List<DateTime>? upcomingDates,
-    Set<DateTime>? cancelledDates,
-    String currentUserId = defaultCurrentUserId,
-    String? note,
-  }) {
-    final refDate = occurrenceDate ?? defaultOccurrenceDate;
-    final initialCancelled = cancelledDates ?? defaultCancelledDates;
-
-    // Próximas 4 datas geradas via regra pura de core/turma.
-    final dates =
-        upcomingDates ??
-        nextOccurrences(
-          recurrence,
-          from: DateTime(refDate.year, refDate.month, refDate.day + 1),
-          count: 4,
-          cancelled: const {},
-        );
-
-    return TurmaState(
-      recurrence: recurrence,
-      roster: roster ?? createInitialRoster(capacity: recurrence.capacity),
-      occurrenceDate: refDate,
-      upcomingDates: List.unmodifiable(dates),
-      cancelledDates: Set.unmodifiable(initialCancelled),
-      currentUserId: currentUserId,
-      promotedPlayer: null,
-      note: note,
-    );
-  }
-
+  final TurmaEntry turma;
+  final OccurrenceEntry occurrence;
   final Recurrence recurrence;
   final Roster roster;
   final DateTime occurrenceDate;
   final List<DateTime> upcomingDates;
   final Set<DateTime> cancelledDates;
   final String currentUserId;
+  final Map<String, PlayerEntry> playerMap;
+  final int totalMembros;
   final String? promotedPlayer;
   final String? note;
 
@@ -71,6 +44,16 @@ class TurmaState {
 
   double get fillRatio =>
       capacity > 0 ? (count / capacity).clamp(0.0, 1.0) : 0.0;
+
+  String playerName(String id) => playerMap[id]?.nome ?? id;
+
+  bool isPlayerFixed(String id) {
+    final player = playerMap[id];
+    if (player != null) {
+      return !player.convidado;
+    }
+    return roster.fixedMembers.contains(id);
+  }
 
   String get meLabel {
     if (isMeConfirmed) {
@@ -89,22 +72,30 @@ class TurmaState {
   );
 
   TurmaState copyWith({
+    TurmaEntry? turma,
+    OccurrenceEntry? occurrence,
     Recurrence? recurrence,
     Roster? roster,
     DateTime? occurrenceDate,
     List<DateTime>? upcomingDates,
     Set<DateTime>? cancelledDates,
     String? currentUserId,
+    Map<String, PlayerEntry>? playerMap,
+    int? totalMembros,
     String? Function()? promotedPlayer,
     String? Function()? note,
   }) {
     return TurmaState(
+      turma: turma ?? this.turma,
+      occurrence: occurrence ?? this.occurrence,
       recurrence: recurrence ?? this.recurrence,
       roster: roster ?? this.roster,
       occurrenceDate: occurrenceDate ?? this.occurrenceDate,
       upcomingDates: upcomingDates ?? this.upcomingDates,
       cancelledDates: cancelledDates ?? this.cancelledDates,
       currentUserId: currentUserId ?? this.currentUserId,
+      playerMap: playerMap ?? this.playerMap,
+      totalMembros: totalMembros ?? this.totalMembros,
       promotedPlayer: promotedPlayer != null
           ? promotedPlayer()
           : this.promotedPlayer,

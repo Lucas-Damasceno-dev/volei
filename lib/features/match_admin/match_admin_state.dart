@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/match/match.dart';
+import 'fixtures.dart';
 
 /// Painéis secundários que podem ser abertos na tela.
 enum MatchAdminPanel { none, substitution, adjustment, end }
@@ -92,6 +93,9 @@ class MatchAdminMemento {
 @immutable
 class MatchAdminState {
   const MatchAdminState({
+    this.matchId,
+    this.teamHome = 'LARANJA',
+    this.teamAway = 'AZUL',
     required this.coreLog,
     required this.items,
     required this.onCourt,
@@ -108,6 +112,38 @@ class MatchAdminState {
     required this.nextSeq,
     this.undoStack = const [],
   });
+
+  factory MatchAdminState.empty() {
+    return const MatchAdminState(
+      matchId: null,
+      teamHome: 'LARANJA',
+      teamAway: 'AZUL',
+      coreLog: [],
+      items: [],
+      onCourt: defaultOnCourt,
+      bench: defaultBench,
+      subsCount: 0,
+      selectedSubOut: 0,
+      selectedSubIn: 0,
+      panel: MatchAdminPanel.none,
+      paused: false,
+      endedStatus: null,
+      openItemId: null,
+      scoreHome: 0,
+      scoreAway: 0,
+      nextSeq: 1,
+      undoStack: [],
+    );
+  }
+
+  /// ID da partida ativa no banco drift, ou null se não houver partida em andamento.
+  final String? matchId;
+
+  /// Nome do time mandante (casa / laranja).
+  final String teamHome;
+
+  /// Nome do time visitante (fora / azul).
+  final String teamAway;
 
   /// Log do core domain (`lib/core/match/match.dart`).
   final List<MatchEvent> coreLog;
@@ -162,6 +198,10 @@ class MatchAdminState {
   int get subsRemaining => 6 - subsCount;
 
   MatchAdminState copyWith({
+    String? matchId,
+    bool clearMatchId = false,
+    String? teamHome,
+    String? teamAway,
     List<MatchEvent>? coreLog,
     List<MatchHistoryItem>? items,
     List<String>? onCourt,
@@ -181,6 +221,9 @@ class MatchAdminState {
     List<MatchAdminMemento>? undoStack,
   }) {
     return MatchAdminState(
+      matchId: clearMatchId ? null : (matchId ?? this.matchId),
+      teamHome: teamHome ?? this.teamHome,
+      teamAway: teamAway ?? this.teamAway,
       coreLog: coreLog ?? this.coreLog,
       items: items ?? this.items,
       onCourt: onCourt ?? this.onCourt,

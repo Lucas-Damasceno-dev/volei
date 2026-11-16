@@ -1,113 +1,414 @@
+import 'dart:math' as math;
+
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/turma/turma.dart';
+import '../../data/database/app_database.dart';
+import '../../data/providers.dart';
+import '../../data/repositories/turma_repository.dart';
+import '../../data/session.dart';
 import 'turma_state.dart';
 
-/// Gerenciador de estado em memória para a tela de Turma.
-class TurmaNotifier extends Notifier<TurmaState> {
+/// Notifier para mensagem informativa efêmera após ações na tela.
+class TurmaNoteNotifier extends Notifier<String?> {
   @override
-  TurmaState build() {
-    return TurmaState.initial();
-  }
+  String? build() => null;
 
-  /// Alterna a presença do usuário logado:
-  /// - Se confirmado: desiste e promove da espera (se houver).
-  /// - Se na espera: sai da espera.
-  /// - Se fora: confirma presença (vai para confirmados se houver vaga, ou entra na espera se cheio).
-  void toggleMe() {
+  void setNote(String? note) => state = note;
+}
+
+final turmaNoteProvider = NotifierProvider<TurmaNoteNotifier, String?>(
+  TurmaNoteNotifier.new,
+);
+
+/// Provider reativo das ocorrências de uma turma.
+final turmaOccurrencesProvider =
+    StreamProvider.family<List<OccurrenceEntry>, String>((ref, turmaId) {
+      return ref.watch(turmaRepositoryProvider).watchOccurrences(turmaId);
+    });
+
+/// Provider reativo da lista de presença de uma ocorrência.
+final occurrenceAttendanceProvider =
+    StreamProvider.family<List<AttendanceEntry>, String>((ref, occurrenceId) {
+      return ref
+          .watch(attendanceRepositoryProvider)
+          .watchAttendance(occurrenceId);
+    });
+
+/// Provider reativo que agrega Turma, Ocorrência e Presença a partir do banco Drift.
+final turmaProvider = Provider<AsyncValue<TurmaState?>>((ref) {
+  final turmaAsync = ref.watch(currentTurmaProvider);
+  return turmaAsync.when(
+    loading: () => const AsyncValue.loading(),
+    error: (e, st) => AsyncValue.error(e, st),
+    data: (turma) {
+      if (turma == null) {
+        return const AsyncValue.data(null);
+      }
+
+      final playersAsync = ref.watch(playersProvider);
+      final occurrencesAsync = ref.watch(turmaOccurrencesProvider(turma.id));
+
+      if (playersAsync.isLoading || occurrencesAsync.isLoading) {
+        return const AsyncValue.loading();
+      }
+      if (playersAsync.hasError) {
+        return AsyncValue.error(playersAsync.error!, playersAsync.stackTrace!);
+      }
+      if (occurrencesAsync.hasError) {
+        return AsyncValue.error(
+          occurrencesAsync.error!,
+          occurrencesAsync.stackTrace!,
+        );
+      }
+
+      final players = playersAsync.value ?? [];
+      final occurrences = occurrencesAsync.value ?? [];
+      final recurrence = TurmaRepository.toRecurrence(turma);
+      final now = DateTime.now();
+
+      // Encontra a ocorrência ativa atual
+      OccurrenceEntry? currentOccurrence;
+      final activeUpcoming = occurrences
+          .where(
+            (o) =>
+                !o.cancelada &&
+                o.data.isAfter(now.subtract(const Duration(hours: 4))),
+          )
+          .toList();
+
+      if (activeUpcoming.isNotEmpty) {
+        currentOccurrence = activeUpcoming.first;
+      } else if (occurrences.isNotEmpty) {
+        final future = occurrences
+            .where(
+              (o) => o.data.isAfter(now.subtract(const Duration(hours: 4))),
+            )
+            .toList();
+        currentOccurrence = future.isNotEmpty ? future.first : occurrences.last;
+      }
+
+      // Se não existir ocorrência no banco, cria pela Recurrence
+      if (currentOccurrence == null) {
+        final nextDates = nextOccurrences(recurrence, from: now, count: 1);
+        if (nextDates.isNotEmpty) {
+          final nextDate = nextDates.first;
+          final repo = ref.read(turmaRepositoryProvider);
+          Future.microtask(() async {
+            final occ = OccurrencesCompanion.insert(
+              id: DateTime.now().microsecondsSinceEpoch.toString(),
+              turmaId: turma.id,
+              data: nextDate,
+              cancelada: const Value(false),
+            );
+            await repo.createOccurrence(occ);
+          });
+        }
+        return const AsyncValue.loading();
+      }
+
+      final attendanceAsync = ref.watch(
+        occurrenceAttendanceProvider(currentOccurrence.id),
+      );
+      if (attendanceAsync.isLoading) {
+        return const AsyncValue.loading();
+      }
+      if (attendanceAsync.hasError) {
+        return AsyncValue.error(
+          attendanceAsync.error!,
+          attendanceAsync.stackTrace!,
+        );
+      }
+
+      final attendanceList = attendanceAsync.value ?? [];
+      final confirmed = attendanceList
+          .where(
+            (a) =>
+                a.status.toLowerCase() == 'confirmed' ||
+                a.status.toLowerCase() == 'confirmado',
+          )
+          .map((a) => a.playerId)
+          .toList();
+      final waiting = attendanceList
+          .where(
+            (a) =>
+                a.status.toLowerCase() != 'confirmed' &&
+                a.status.toLowerCase() != 'confirmado',
+          )
+          .map((a) => a.playerId)
+          .toList();
+
+      final playerMap = {for (final p in players) p.id: p};
+
+      // O usuário atual é o jogador "Você" cadastrado ou o primeiro jogador até existir login (F2)
+      final currentVoce = players
+          .where(
+            (p) =>
+                p.nome.toLowerCase() == 'você' ||
+                p.id == 'p_voce' ||
+                p.id == 'Você',
+          )
+          .toList();
+      final currentUserId = currentVoce.isNotEmpty
+          ? currentVoce.first.id
+          : (players.isNotEmpty ? players.first.id : 'Você');
+
+      final fixedMembers = players
+          .where((p) => !p.convidado && p.id != currentUserId)
+          .map((p) => p.id)
+          .toSet();
+
+      final roster = Roster(
+        capacity: turma.capacity,
+        confirmed: List.unmodifiable(confirmed),
+        waiting: List.unmodifiable(waiting),
+        fixedMembers: fixedMembers,
+        reserveActive: true,
+      );
+
+      final cancelledDates = occurrences
+          .where((o) => o.cancelada)
+          .map((o) => o.data)
+          .toSet();
+
+      final upcomingDates = nextOccurrences(
+        recurrence,
+        from: DateTime(
+          currentOccurrence.data.year,
+          currentOccurrence.data.month,
+          currentOccurrence.data.day + 1,
+        ),
+        count: 4,
+        cancelled: const {},
+      );
+
+      final note = ref.watch(turmaNoteProvider);
+
+      return AsyncValue.data(
+        TurmaState(
+          turma: turma,
+          occurrence: currentOccurrence,
+          recurrence: recurrence,
+          roster: roster,
+          occurrenceDate: currentOccurrence.data,
+          upcomingDates: List.unmodifiable(upcomingDates),
+          cancelledDates: Set.unmodifiable(cancelledDates),
+          currentUserId: currentUserId,
+          playerMap: Map.unmodifiable(playerMap),
+          totalMembros: players.length,
+          note: note,
+        ),
+      );
+    },
+  );
+});
+
+/// Controlador de ações de escrita para a tela de Turma.
+class TurmaController {
+  TurmaController(this.ref);
+  final Ref ref;
+
+  Future<void> toggleMe() async {
+    final state = ref.read(turmaProvider).value;
+    if (state == null) return;
+    final attRepo = ref.read(attendanceRepositoryProvider);
     final uid = state.currentUserId;
+    if (uid.isEmpty) return;
+
     if (state.isMeConfirmed) {
       final change = withdraw(state.roster, uid);
+      await attRepo.removeAttendance(
+        occurrenceId: state.occurrence.id,
+        playerId: uid,
+      );
+      final currentAttendances = await attRepo.getAttendance(
+        state.occurrence.id,
+      );
+      final attMap = {for (final a in currentAttendances) a.playerId: a};
+      for (final promotedId in change.promoted) {
+        final existing = attMap[promotedId];
+        if (existing != null) {
+          await attRepo.setAttendance(
+            AttendanceCompanion(
+              id: Value(existing.id),
+              occurrenceId: Value(state.occurrence.id),
+              playerId: Value(promotedId),
+              status: const Value('confirmed'),
+              ordem: Value(existing.ordem),
+            ),
+          );
+        }
+      }
       final promoted = change.promoted.firstOrNull;
-      state = state.copyWith(
-        roster: change.roster,
-        promotedPlayer: () => null,
-        note: () => promoted != null
-            ? 'Você saiu da lista → $promoted subiu da espera'
-            : 'Você saiu da lista',
-      );
+      final promotedName = promoted != null ? state.playerName(promoted) : null;
+      ref
+          .read(turmaNoteProvider.notifier)
+          .setNote(
+            promotedName != null
+                ? 'Você saiu da lista → $promotedName subiu da espera'
+                : 'Você saiu da lista',
+          );
     } else if (state.isMeWaiting) {
-      final change = withdraw(state.roster, uid);
-      state = state.copyWith(
-        roster: change.roster,
-        promotedPlayer: () => null,
-        note: () => 'Você saiu da espera',
+      await attRepo.removeAttendance(
+        occurrenceId: state.occurrence.id,
+        playerId: uid,
       );
+      ref.read(turmaNoteProvider.notifier).setNote('Você saiu da espera');
     } else {
-      final nextRoster = confirmPresence(state.roster, uid);
-      final inWait = nextRoster.waiting.contains(uid);
-      state = state.copyWith(
-        roster: nextRoster,
-        promotedPlayer: () => null,
-        note: () => inWait ? 'Lista cheia: você entrou na espera' : '',
+      final inWait = state.roster.isFull;
+      final currentAttendances = await attRepo.getAttendance(
+        state.occurrence.id,
       );
+      final nextOrder = currentAttendances.isEmpty
+          ? 1
+          : currentAttendances.map((a) => a.ordem).reduce(math.max) + 1;
+      await attRepo.setAttendance(
+        AttendanceCompanion.insert(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          occurrenceId: state.occurrence.id,
+          playerId: uid,
+          status: inWait ? 'waiting' : 'confirmed',
+          ordem: nextOrder,
+        ),
+      );
+      ref
+          .read(turmaNoteProvider.notifier)
+          .setNote(inWait ? 'Lista cheia: você entrou na espera' : '');
     }
   }
 
-  /// Simula a desistência de um jogador da lista (ou sai se for o próprio usuário).
-  /// Promove o próximo da fila de espera automaticamente se houver vaga.
-  void dropPlayer(String name) {
-    if (name == state.currentUserId) {
-      toggleMe();
+  Future<void> dropPlayer(String nameOrId) async {
+    final state = ref.read(turmaProvider).value;
+    if (state == null) return;
+    String playerId = nameOrId;
+    for (final entry in state.playerMap.entries) {
+      if (entry.value.nome == nameOrId || entry.key == nameOrId) {
+        playerId = entry.key;
+        break;
+      }
+    }
+    if (playerId == state.currentUserId) {
+      await toggleMe();
       return;
     }
-    final change = withdraw(state.roster, name);
-    final promoted = change.promoted.firstOrNull;
-    state = state.copyWith(
-      roster: change.roster,
-      promotedPlayer: () => promoted,
-      note: () => promoted != null
-          ? '$name desistiu → $promoted saiu da espera e foi avisado'
-          : '$name desistiu',
+
+    final attRepo = ref.read(attendanceRepositoryProvider);
+    final change = withdraw(state.roster, playerId);
+    await attRepo.removeAttendance(
+      occurrenceId: state.occurrence.id,
+      playerId: playerId,
     );
-  }
 
-  /// Alterna o cancelamento de uma data futura da pelada.
-  void toggleDateCancellation(DateTime date) {
-    final updated = Set<DateTime>.from(state.cancelledDates);
-    final existing = updated
-        .where(
-          (c) =>
-              c.year == date.year && c.month == date.month && c.day == date.day,
-        )
-        .toList();
-
-    if (existing.isNotEmpty) {
-      updated.removeWhere(
-        (c) =>
-            c.year == date.year && c.month == date.month && c.day == date.day,
-      );
-    } else {
-      updated.add(date);
+    final currentAttendances = await attRepo.getAttendance(state.occurrence.id);
+    final attMap = {for (final a in currentAttendances) a.playerId: a};
+    for (final promotedId in change.promoted) {
+      final existing = attMap[promotedId];
+      if (existing != null) {
+        await attRepo.setAttendance(
+          AttendanceCompanion(
+            id: Value(existing.id),
+            occurrenceId: Value(state.occurrence.id),
+            playerId: Value(promotedId),
+            status: const Value('confirmed'),
+            ordem: Value(existing.ordem),
+          ),
+        );
+      }
     }
 
-    state = state.copyWith(cancelledDates: Set.unmodifiable(updated));
+    final droppedName = state.playerName(playerId);
+    final promoted = change.promoted.firstOrNull;
+    final promotedName = promoted != null ? state.playerName(promoted) : null;
+    ref
+        .read(turmaNoteProvider.notifier)
+        .setNote(
+          promotedName != null
+              ? '$droppedName desistiu → $promotedName saiu da espera e foi avisado'
+              : '$droppedName desistiu',
+        );
   }
 
-  /// Adiciona um convidado à lista via regra de domínio [confirmPresence].
-  void addGuest([String? name]) {
+  Future<void> addGuest([String? name]) async {
+    final state = ref.read(turmaProvider).value;
+    if (state == null) return;
+    final playerRepo = ref.read(playerRepositoryProvider);
+    final attRepo = ref.read(attendanceRepositoryProvider);
+    final guestId = DateTime.now().microsecondsSinceEpoch.toString();
     final guestName = name ?? 'Convidado ${state.roster.confirmed.length + 1}';
-    final nextRoster = confirmPresence(state.roster, guestName);
-    final inWait = nextRoster.waiting.contains(guestName);
-    state = state.copyWith(
-      roster: nextRoster,
-      note: () => inWait
-          ? 'Lista cheia: $guestName entrou na espera'
-          : '$guestName confirmado na pelada',
+
+    await playerRepo.createPlayer(
+      PlayersCompanion.insert(
+        id: guestId,
+        nome: guestName,
+        posicao: 'outside',
+        mao: 'destro',
+        convidado: const Value(true),
+      ),
     );
+
+    final inWait = state.roster.isFull;
+    final currentAttendances = await attRepo.getAttendance(state.occurrence.id);
+    final nextOrder = currentAttendances.isEmpty
+        ? 1
+        : currentAttendances.map((a) => a.ordem).reduce(math.max) + 1;
+
+    await attRepo.setAttendance(
+      AttendanceCompanion.insert(
+        id: '${state.occurrence.id}_$guestId',
+        occurrenceId: state.occurrence.id,
+        playerId: guestId,
+        status: inWait ? 'waiting' : 'confirmed',
+        ordem: nextOrder,
+      ),
+    );
+
+    ref
+        .read(turmaNoteProvider.notifier)
+        .setNote(
+          inWait
+              ? 'Lista cheia: $guestName entrou na espera'
+              : '$guestName confirmado na pelada',
+        );
   }
 
-  /// Reinicia a tela para o estado inicial padrão.
+  Future<void> toggleDateCancellation(DateTime date) async {
+    final state = ref.read(turmaProvider).value;
+    if (state == null) return;
+    final turmaRepo = ref.read(turmaRepositoryProvider);
+    final occurrences = await turmaRepo.getOccurrences(state.turma.id);
+    final existing = occurrences
+        .where(
+          (o) =>
+              o.data.year == date.year &&
+              o.data.month == date.month &&
+              o.data.day == date.day,
+        )
+        .firstOrNull;
+
+    if (existing != null) {
+      await turmaRepo.setOccurrenceCancelled(existing.id, !existing.cancelada);
+    } else {
+      await turmaRepo.createOccurrence(
+        OccurrencesCompanion.insert(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          turmaId: state.turma.id,
+          data: date,
+          cancelada: const Value(true),
+        ),
+      );
+    }
+  }
+
   void reset() {
-    state = TurmaState.initial(
-      recurrence: state.recurrence,
-      occurrenceDate: state.occurrenceDate,
-      currentUserId: state.currentUserId,
-    );
+    ref.read(turmaNoteProvider.notifier).setNote(null);
   }
 }
 
-/// Provider do estado da turma.
-final turmaProvider = NotifierProvider<TurmaNotifier, TurmaState>(
-  TurmaNotifier.new,
-);
+/// Provider do controlador de ações da turma.
+final turmaControllerProvider = Provider<TurmaController>((ref) {
+  return TurmaController(ref);
+});
+
+typedef TurmaNotifier = TurmaController;
+final turmaNotifierProvider = turmaControllerProvider;

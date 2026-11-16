@@ -4,11 +4,103 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/draw/draw.dart';
+import '../../data/database/app_database.dart';
+import '../../data/providers.dart';
+import '../../data/repositories/player_repository.dart';
+import '../../data/session.dart';
 import 'draw_state.dart';
 import 'fixtures.dart';
 
+PlayerPosition _parsePlayerPosition(String pos) {
+  final p = pos.toLowerCase().trim();
+  if (p == 'p' || p == 'setter' || p == 'levantador') {
+    return PlayerPosition.setter;
+  }
+  if (p == 'o' || p == 'opposite' || p == 'oposto') {
+    return PlayerPosition.opposite;
+  }
+  if (p == 'c' || p == 'middle' || p == 'central') {
+    return PlayerPosition.middle;
+  }
+  if (p == 'l' || p == 'libero' || p == 'líbero') {
+    return PlayerPosition.libero;
+  }
+  return PlayerPosition.outside;
+}
+
+double _calculatePlayerRating(PlayerEntry p) {
+  final ratings = PlayerRepository.parseRatings(p.notas);
+  if (ratings.isNotEmpty) {
+    final sum = ratings.values.fold(0, (a, b) => a + b);
+    return double.parse((sum / ratings.length).toStringAsFixed(1));
+  }
+  return double.parse(((p.elo / 400).clamp(1.0, 5.0)).toStringAsFixed(1));
+}
+
+DrawPlayerInfo _toDrawPlayerInfo(PlayerEntry p) {
+  return DrawPlayerInfo(
+    id: p.id,
+    name: p.apelido.isNotEmpty ? p.apelido : p.nome,
+    position: _parsePlayerPosition(p.posicao),
+    rating: _calculatePlayerRating(p),
+  );
+}
+
+/// Provider reativo que carrega os jogadores para o sorteio:
+/// - Usa os jogadores confirmados da ocorrência atual
+/// - Ou todos de playersProvider se não houver presença
+final drawPlayersProvider = StreamProvider<List<DrawPlayerInfo>>((ref) async* {
+  final turmaAsync = ref.watch(currentTurmaProvider);
+  final playersAsync = ref.watch(playersProvider);
+
+  final players = playersAsync.value ?? [];
+  final turma = turmaAsync.value;
+
+  if (turma != null) {
+    final occurrences = await ref
+        .watch(turmaRepositoryProvider)
+        .getOccurrences(turma.id);
+    final now = DateTime.now();
+    final active = occurrences
+        .where(
+          (o) =>
+              !o.cancelada &&
+              o.data.isAfter(now.subtract(const Duration(hours: 4))),
+        )
+        .toList();
+    final currentOcc = active.isNotEmpty
+        ? active.first
+        : (occurrences.isNotEmpty ? occurrences.first : null);
+
+    if (currentOcc != null) {
+      final attendances = await ref
+          .watch(attendanceRepositoryProvider)
+          .getAttendance(currentOcc.id);
+      final confirmedIds = attendances
+          .where(
+            (a) =>
+                a.status.toLowerCase() == 'confirmed' ||
+                a.status.toLowerCase() == 'confirmado',
+          )
+          .map((a) => a.playerId)
+          .toSet();
+
+      if (confirmedIds.isNotEmpty) {
+        final confirmedPlayers = players
+            .where((p) => confirmedIds.contains(p.id))
+            .toList();
+        if (confirmedPlayers.isNotEmpty) {
+          yield confirmedPlayers.map(_toDrawPlayerInfo).toList();
+          return;
+        }
+      }
+    }
+  }
+
+  yield players.map(_toDrawPlayerInfo).toList();
+});
+
 /// Provider que controla se os timers periódicos rodam automaticamente.
-/// Em testes de widget sem avanço de tempo fakeAsync, pode ser sobreposto para false.
 final drawAutoTimersProvider = Provider<bool>((ref) => true);
 
 /// Notifier que gerencia o estado da tela de sorteio e escolha de times.
@@ -21,7 +113,13 @@ class DrawNotifier extends Notifier<DrawState> {
     ref.onDispose(_cancelTimers);
 
     final autoTimers = ref.watch(drawAutoTimersProvider);
-    final initial = DrawState.initial(initialMode: DrawMode.liveDraw);
+    final playersAsync = ref.watch(drawPlayersProvider);
+    final players = playersAsync.value ?? [];
+
+    final initial = DrawState.initial(
+      initialMode: DrawMode.liveDraw,
+      players: players,
+    );
 
     if (autoTimers && initial.mode == DrawMode.captains && !initial.isDone) {
       _startDraftTimer();
@@ -83,7 +181,7 @@ class DrawNotifier extends Notifier<DrawState> {
     );
 
     final seq = <(String team, String playerId)>[];
-    final team0 = drawRes.teams[0];
+    final team0 = drawRes.teams.isNotEmpty ? drawRes.teams[0] : <String>[];
     final team1 = drawRes.teams.length > 1 ? drawRes.teams[1] : <String>[];
     final maxLen = math.max(team0.length, team1.length);
     for (var i = 0; i < maxLen; i++) {
@@ -139,12 +237,12 @@ class DrawNotifier extends Notifier<DrawState> {
       final setters = state.allPlayers.where((p) => p.isSetter).toList();
       final capA = next && setters.isNotEmpty
           ? setters[0].id
-          : state.allPlayers[0].id;
+          : (state.allPlayers.isNotEmpty ? state.allPlayers[0].id : '');
       final capB = next && setters.length > 1
           ? setters[1].id
           : (state.allPlayers.length > 1
                 ? state.allPlayers[1].id
-                : state.allPlayers[0].id);
+                : (state.allPlayers.isNotEmpty ? state.allPlayers[0].id : ''));
 
       state = state.copyWith(
         settersAsCaptains: next,

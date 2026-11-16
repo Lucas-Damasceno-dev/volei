@@ -9,6 +9,7 @@ import 'package:volei/features/onboarding/onboarding.dart';
 Widget _buildTestApp({
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onDone,
+  ValueChanged<OnboardingUseMode>? onDoneWithMode,
   VoidCallback? onBack,
 }) {
   return ProviderScope(
@@ -18,7 +19,11 @@ Widget _buildTestApp({
       supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
-        body: OnboardingScreen(onDone: onDone, onBack: onBack),
+        body: OnboardingScreen(
+          onDone: onDone,
+          onDoneWithMode: onDoneWithMode,
+          onBack: onBack,
+        ),
       ),
     ),
   );
@@ -189,6 +194,34 @@ void main() {
 
     expect(doneCalled, isTrue);
   });
+
+  testWidgets(
+    'tocar em TUDO PRONTO dispara callback onDoneWithMode com o modo selecionado',
+    (tester) async {
+      OnboardingUseMode? capturedMode;
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          onDoneWithMode: (mode) {
+            capturedMode = mode;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Passo 0 -> 1 -> 2
+      await tester.tap(find.text(ptL10n.onboardingBtnStart));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ptL10n.onboardingBtnContinue));
+      await tester.pumpAndSettle();
+
+      // Toca em TUDO PRONTO
+      await tester.tap(find.text(ptL10n.onboardingBtnDone));
+      await tester.pumpAndSettle();
+
+      expect(capturedMode, equals(OnboardingUseMode.create));
+    },
+  );
 
   testWidgets('renderiza perfeitamente no Modo Sol (VoleiColors.sun)', (
     tester,

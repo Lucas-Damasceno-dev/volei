@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
 import 'draw_controller.dart';
 import 'draw_state.dart';
 import 'fixtures.dart';
-import '../../l10n/l10n.dart';
 
 /// Tela pública de sorteio e escolha de times.
 ///
@@ -22,57 +23,84 @@ class DrawScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(drawControllerProvider);
-    final notifier = ref.read(drawControllerProvider.notifier);
+    final playersAsync = ref.watch(drawPlayersProvider);
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(
-              onBack:
-                  onBack ??
-                  () {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                  },
-              onRestart: notifier.restart,
-            ),
-            const SizedBox(height: 10),
-            VSegmented<DrawMode>(
-              options: [
-                (DrawMode.liveDraw, context.l10n.drawModeLiveDraw),
-                (DrawMode.captains, context.l10n.drawModeCaptains),
-              ],
-              value: state.mode,
-              onChanged: notifier.switchMode,
-            ),
-            const SizedBox(height: 10),
-            if (state.mode == DrawMode.liveDraw)
-              _LiveDrawCard(state: state, notifier: notifier)
-            else
-              _CaptainsSection(state: state, notifier: notifier),
-            const SizedBox(height: 10),
-            _TeamsGrid(state: state),
-            const SizedBox(height: 10),
-            _BalanceBar(state: state),
-            if (state.mode == DrawMode.captains && !state.isDone) ...[
-              const SizedBox(height: 12),
-              _AvailablePlayersPool(
-                players: state.availablePlayers,
-                onPick: notifier.pickPlayer,
+    return playersAsync.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, st) => Scaffold(body: Center(child: Text('Erro: $e'))),
+      data: (players) {
+        if (players.length < 4) {
+          return Scaffold(
+            body: SafeArea(
+              child: UnderConstruction(
+                kicker: context.l10n.drawTitle,
+                title: context.l10n.drawEmptyTitle,
+                message: context.l10n.drawEmptyMessage,
+                illustration: 'assets/illustrations/team_draw.svg',
+                links: [
+                  (context.l10n.drawEmptyCreateLink, AppRoutes.turmaSetup),
+                ],
               ),
-            ],
-            if (state.isDone) ...[
-              const SizedBox(height: 16),
-              _ConfirmButton(onConfirm: onConfirm),
-            ],
-          ],
-        ),
-      ),
+            ),
+          );
+        }
+
+        final state = ref.watch(drawControllerProvider);
+        final notifier = ref.read(drawControllerProvider.notifier);
+
+        return Scaffold(
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Header(
+                    onBack:
+                        onBack ??
+                        () {
+                          if (Navigator.canPop(context)) {
+                            Navigator.pop(context);
+                          }
+                        },
+                    onRestart: notifier.restart,
+                  ),
+                  const SizedBox(height: 10),
+                  VSegmented<DrawMode>(
+                    options: [
+                      (DrawMode.liveDraw, context.l10n.drawModeLiveDraw),
+                      (DrawMode.captains, context.l10n.drawModeCaptains),
+                    ],
+                    value: state.mode,
+                    onChanged: notifier.switchMode,
+                  ),
+                  const SizedBox(height: 10),
+                  if (state.mode == DrawMode.liveDraw)
+                    _LiveDrawCard(state: state, notifier: notifier)
+                  else
+                    _CaptainsSection(state: state, notifier: notifier),
+                  const SizedBox(height: 10),
+                  _TeamsGrid(state: state),
+                  const SizedBox(height: 10),
+                  _BalanceBar(state: state),
+                  if (state.mode == DrawMode.captains && !state.isDone) ...[
+                    const SizedBox(height: 12),
+                    _AvailablePlayersPool(
+                      players: state.availablePlayers,
+                      onPick: notifier.pickPlayer,
+                    ),
+                  ],
+                  if (state.isDone) ...[
+                    const SizedBox(height: 16),
+                    _ConfirmButton(onConfirm: onConfirm),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

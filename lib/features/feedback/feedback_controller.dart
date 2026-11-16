@@ -3,8 +3,15 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/database/app_database.dart';
+import '../../data/providers.dart';
 import 'feedback_state.dart';
 import 'fixtures.dart';
+
+/// Provider reativo com a lista de todos os feedbacks gravados no banco drift.
+final feedbackHistoryProvider = StreamProvider<List<FeedbackEntry>>((ref) {
+  return ref.watch(feedbackRepositoryProvider).watchAllFeedback();
+});
 
 /// Provider que controla se os timers de áudio (gravação/playback) rodam periodicamente.
 /// Em testes de widget sem controle de fakeAsync, pode ser sobreposto para false.
@@ -128,9 +135,12 @@ class FeedbackNotifier extends Notifier<FeedbackState> {
     state = state.copyWith(includeDeviceInfo: !state.includeDeviceInfo);
   }
 
-  /// Envia o feedback, gerando protocolo e adicionando ao topo do histórico.
-  void send() {
+  /// Envia o feedback, gravando no banco drift e atualizando o estado.
+  Future<void> send() async {
     if (!state.canSend) return;
+
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final repo = ref.read(feedbackRepositoryProvider);
 
     final title = state.text.trim().isNotEmpty
         ? state.text.trim()
@@ -138,8 +148,24 @@ class FeedbackNotifier extends Notifier<FeedbackState> {
               ? 'Áudio de ${formatFeedbackTime(state.audioSecs)}'
               : 'Imagem anexada');
 
+    final audioPath = state.hasAudio ? 'audio_${state.audioSecs}s.m4a' : null;
+
+    await repo.submitFeedback(
+      id: id,
+      tipo: state.kind.id,
+      texto: title,
+      images: state.images,
+      audioPath: audioPath,
+      status: 'sent',
+      createdAt: DateTime.now(),
+    );
+
+    final numId =
+        int.tryParse(id) ?? (DateTime.now().microsecondsSinceEpoch % 1000000);
+
     final newItem = FeedbackHistoryItem(
-      id: state.nextId,
+      id: numId,
+      idString: id,
       kind: state.kind,
       title: title,
       when: 'agora',
@@ -150,7 +176,8 @@ class FeedbackNotifier extends Notifier<FeedbackState> {
     _cancelTimer();
     state = state.copyWith(
       sent: true,
-      nextId: state.nextId + 1,
+      lastIdString: id,
+      nextId: numId + 1,
       history: [newItem, ...state.history],
       text: '',
       images: const [],
@@ -165,7 +192,7 @@ class FeedbackNotifier extends Notifier<FeedbackState> {
     _cancelTimer();
     state = state.copyWith(
       sent: false,
-      images: defaultFeedbackImages,
+      images: const [],
       text: '',
       audioState: FeedbackAudioState.idle,
       audioSecs: 0,

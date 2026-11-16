@@ -74,6 +74,7 @@ enum FeedbackStatus {
 class FeedbackHistoryItem {
   const FeedbackHistoryItem({
     required this.id,
+    this.idString,
     required this.kind,
     required this.title,
     required this.when,
@@ -82,14 +83,18 @@ class FeedbackHistoryItem {
   });
 
   final int id;
+  final String? idString;
   final FeedbackKind kind;
   final String title;
   final String when;
   final String att;
   final FeedbackStatus status;
 
+  String get displayId => idString ?? id.toString();
+
   FeedbackHistoryItem copyWith({
     int? id,
+    String? idString,
     FeedbackKind? kind,
     String? title,
     String? when,
@@ -98,6 +103,7 @@ class FeedbackHistoryItem {
   }) {
     return FeedbackHistoryItem(
       id: id ?? this.id,
+      idString: idString ?? this.idString,
       kind: kind ?? this.kind,
       title: title ?? this.title,
       when: when ?? this.when,
@@ -121,30 +127,4 @@ const audioWaveformHeights = <double>[
   19,
   7,
   13,
-];
-
-/// ID inicial do próximo feedback a ser enviado.
-const defaultFeedbackNextId = 1043;
-
-/// Lista inicial de anexos de imagem do protótipo (simula abertura a partir da tela).
-const defaultFeedbackImages = <String>['captura · Scout'];
-
-/// Histórico inicial de envios do protótipo (docs/design/v2/Feedback-v2.dc.html).
-const defaultFeedbackHistory = <FeedbackHistoryItem>[
-  FeedbackHistoryItem(
-    id: 1038,
-    kind: FeedbackKind.idea,
-    title: 'Poder escolher a cor dos times',
-    when: '12 nov',
-    att: 'texto',
-    status: FeedbackStatus.inAnalysis,
-  ),
-  FeedbackHistoryItem(
-    id: 1021,
-    kind: FeedbackKind.bug,
-    title: 'Placar não girou a rotação no side-out',
-    when: '05 nov',
-    att: 'texto + imagem',
-    status: FeedbackStatus.resolved,
-  ),
 ];

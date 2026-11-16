@@ -3,17 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
+import 'package:volei/core/match/match.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/match_event_repository.dart';
+import 'package:volei/data/repositories/match_repository.dart';
 import 'package:volei/features/scout/scout.dart';
 
+import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 
 Widget _buildTestApp({
+  AppDatabase? db,
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onExit,
   VoidCallback? onRotation,
   VoidCallback? onManage,
 }) {
   return ProviderScope(
+    overrides: [if (db != null) dbOverride(db)],
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
@@ -30,35 +37,43 @@ Widget _buildTestApp({
   );
 }
 
+Future<void> _disposeTestApp(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(milliseconds: 10));
+}
+
 void main() {
   testWidgets(
-    'renderiza tela inicial de scout com todos os elementos do protótipo',
+    'renderiza tela inicial de scout com banco vazio e todos os elementos de controle',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(_buildTestApp());
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
       await tester.pumpAndSettle();
 
       // Cabeçalho
       expect(find.byIcon(Icons.close), findsOneWidget);
-      expect(find.textContaining('SET 3 · SETS 1–1 ·'), findsOneWidget);
-      expect(find.text('R3 ›'), findsOneWidget);
+      expect(find.textContaining('SET 1 · SETS 0–0 ·'), findsOneWidget);
+      expect(find.text('R1 ›'), findsOneWidget);
       expect(find.text(ptL10n.scoutSunButton), findsOneWidget);
       expect(find.text(ptL10n.scoutManageButton), findsOneWidget);
 
-      // Placar
+      // Placar inicial limpo (sem dados de demonstração)
       expect(find.text(ptL10n.scoutTeamA), findsOneWidget);
       expect(find.text(ptL10n.scoutTeamB), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('home-score'))).data,
-        '11',
+        '0',
       );
       expect(
         tester.widget<Text>(find.byKey(const Key('away-score'))).data,
-        '9',
+        '0',
       );
       expect(find.text(ptL10n.scoutServingBadge), findsOneWidget);
 
@@ -68,8 +83,6 @@ void main() {
 
       // Rali atual
       expect(find.text(ptL10n.scoutRallyBadge), findsOneWidget);
-      expect(find.text(ptL10n.scoutOppServe), findsOneWidget);
-      expect(find.text('→ Recepção?'), findsOneWidget);
 
       // Fundamentos (6)
       expect(find.text('Saq'), findsOneWidget);
@@ -106,7 +119,89 @@ void main() {
       // Últimos ralis
       expect(find.text(ptL10n.scoutRecentRalliesTitle), findsOneWidget);
       expect(find.text(ptL10n.scoutUndo), findsOneWidget);
-      expect(find.text('11–9'), findsOneWidget);
+
+      await _disposeTestApp(tester);
+    },
+  );
+
+  testWidgets(
+    'carrega dados de partida previamente inserida no banco e projeta placar',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      final matchRepo = MatchRepository(db);
+      final eventRepo = MatchEventRepository(db);
+
+      await matchRepo.createMatch(
+        MatchesCompanion.insert(
+          id: 'partida-1',
+          regras: '{}',
+          times: '{"home": "Time A", "away": "Time B"}',
+          status: 'em_andamento',
+        ),
+      );
+
+      await eventRepo.appendEvents(
+        matchId: 'partida-1',
+        events: const [
+          RallyWon(1, Side.home),
+          RallyWon(2, Side.home),
+          RallyWon(3, Side.away),
+        ],
+      );
+
+      await tester.pumpWidget(_buildTestApp(db: db));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-score'))).data,
+        '2',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('away-score'))).data,
+        '1',
+      );
+      await _disposeTestApp(tester);
+    },
+  );
+
+  testWidgets(
+    'ponto gravado persiste no banco e reaparece ao recriar ProviderScope com mesmo db',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      // 1. Abre com banco vazio
+      await tester.pumpWidget(_buildTestApp(db: db));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-score'))).data,
+        '0',
+      );
+
+      // 2. Grava um ponto
+      await tester.tap(find.text(ptL10n.scoutOurPoint));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-score'))).data,
+        '1',
+      );
+
+      // 3. Recria o ProviderScope com o mesmo db
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(_buildTestApp(db: db));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-score'))).data,
+        '1',
+      );
+      await _disposeTestApp(tester);
     },
   );
 
@@ -116,7 +211,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final container = ProviderContainer();
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    final container = ProviderContainer(overrides: [dbOverride(db)]);
+    addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -139,6 +238,8 @@ void main() {
     await tester.tap(find.text(ptL10n.scoutSunButton));
     await tester.pumpAndSettle();
     expect(container.read(themePrefProvider), ThemePref.night);
+    container.dispose();
+    await _disposeTestApp(tester);
   });
 
   testWidgets('modo Rápido oculta cadeia, fundamentos e qualidades', (
@@ -149,7 +250,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_buildTestApp());
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db: db));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(ptL10n.scoutModeQuick));
@@ -163,6 +267,7 @@ void main() {
     // Jogadores e botões continuam visíveis
     expect(find.text('Bruno'), findsOneWidget);
     expect(find.text(ptL10n.scoutOurPoint), findsOneWidget);
+    await _disposeTestApp(tester);
   });
 
   testWidgets('toque em PONTO NOSSO incrementa placar da casa', (tester) async {
@@ -171,15 +276,19 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_buildTestApp());
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db: db));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
+    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '0');
 
     await tester.tap(find.text(ptL10n.scoutOurPoint));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '12');
+    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '1');
+    await _disposeTestApp(tester);
   });
 
   testWidgets('toque em ERRO NOSSO abre seletor e escolhe tipo de erro', (
@@ -190,7 +299,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_buildTestApp());
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db: db));
     await tester.pumpAndSettle();
 
     expect(find.text('Rede'), findsNothing);
@@ -204,7 +316,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Rede'), findsNothing);
-    expect(find.text('erro nosso: rede (Edu)'), findsOneWidget);
+    expect(find.text('erro nosso: rede (Bruno)'), findsOneWidget);
+    await _disposeTestApp(tester);
   });
 
   testWidgets('botão DESFAZER restaura o placar', (tester) async {
@@ -213,22 +326,26 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_buildTestApp());
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db: db));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
+    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '0');
 
     await tester.tap(find.text(ptL10n.scoutOurPoint));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '12');
+    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '1');
 
     await tester.ensureVisible(find.text(ptL10n.scoutUndo));
     await tester.pumpAndSettle();
     await tester.tap(find.text(ptL10n.scoutUndo));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
+    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '0');
+    await _disposeTestApp(tester);
   });
 
   testWidgets('callbacks opcionais onExit, onRotation e onManage disparam', (
@@ -239,12 +356,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final db = memoryDb();
+    addTearDown(db.close);
+
     var exitCalled = false;
     var rotationCalled = false;
     var manageCalled = false;
 
     await tester.pumpWidget(
       _buildTestApp(
+        db: db,
         onExit: () => exitCalled = true,
         onRotation: () => rotationCalled = true,
         onManage: () => manageCalled = true,
@@ -255,11 +376,12 @@ void main() {
     await tester.tap(find.byIcon(Icons.close));
     expect(exitCalled, isTrue);
 
-    await tester.tap(find.text('R3 ›'));
+    await tester.tap(find.text('R1 ›'));
     expect(rotationCalled, isTrue);
 
     await tester.tap(find.text(ptL10n.scoutManageButton));
     expect(manageCalled, isTrue);
+    await _disposeTestApp(tester);
   });
 
   testWidgets('funciona no Modo Sol (alto contraste)', (tester) async {
@@ -268,11 +390,15 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db: db, colors: VoleiColors.sun));
     await tester.pumpAndSettle();
 
     expect(find.text(ptL10n.scoutTeamA), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
+    expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '0');
+    await _disposeTestApp(tester);
   });
 
   testWidgets('todos os alvos de toque interativos têm dimensão >= 44 px', (
@@ -283,7 +409,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_buildTestApp());
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(db: db));
     await tester.pumpAndSettle();
 
     // Botões do cabeçalho
@@ -333,5 +462,6 @@ void main() {
       tester.getSize(find.widgetWithText(InkWell, ptL10n.scoutOppPoint)).height,
       greaterThanOrEqualTo(44),
     );
+    await _disposeTestApp(tester);
   });
 }

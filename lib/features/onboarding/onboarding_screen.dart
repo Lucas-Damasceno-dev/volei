@@ -43,10 +43,18 @@ String _permWhy(String key, AppLocalizations l10n) => switch (key) {
 };
 
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key, this.onDone, this.onBack});
+  const OnboardingScreen({
+    super.key,
+    this.onDone,
+    this.onDoneWithMode,
+    this.onBack,
+  });
 
   /// Callback acionado quando o usuário conclui o fluxo tocando em 'TUDO PRONTO'.
   final VoidCallback? onDone;
+
+  /// Callback acionado informando o modo de uso selecionado.
+  final ValueChanged<OnboardingUseMode>? onDoneWithMode;
 
   /// Callback opcional de retorno se acionado a partir da primeira etapa.
   final VoidCallback? onBack;
@@ -506,7 +514,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           label: l10n.onboardingBtnDone,
           backgroundColor: c.text,
           textColor: c.bg,
-          onTap: widget.onDone,
+          onTap: () {
+            final mode = ref.read(onboardingControllerProvider).use;
+            widget.onDoneWithMode?.call(mode);
+            widget.onDone?.call();
+          },
         ),
       ],
     );

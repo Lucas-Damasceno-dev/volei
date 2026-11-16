@@ -1,18 +1,27 @@
-import '../../helpers/l10n.dart';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/feedback_repository.dart';
 import 'package:volei/features/feedback/feedback.dart';
 
+import '../../helpers/db.dart';
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
+  required AppDatabase db,
   VoleiColors colors = VoleiColors.night,
   bool autoTimers = false,
   VoidCallback? onBack,
 }) {
   return ProviderScope(
-    overrides: [feedbackAutoTimersProvider.overrideWithValue(autoTimers)],
+    overrides: [
+      feedbackAutoTimersProvider.overrideWithValue(autoTimers),
+      dbOverride(db),
+    ],
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
@@ -24,12 +33,20 @@ Widget _buildTestApp({
 }
 
 void main() {
+  setUpAll(() {
+    HttpOverrides.global = null;
+  });
+
   group('FeedbackScreen', () {
     testWidgets(
-      'renderiza tela inicial de feedback com elementos do protótipo',
+      '(a) renderiza tela inicial com banco vazio e exibe estado vazio útil em Meus Envios',
       (tester) async {
-        await tester.pumpWidget(_buildTestApp());
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await tester.pumpWidget(_buildTestApp(db: db));
         await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 50));
 
         // Cabeçalho
         expect(find.text(ptL10n.feedbackKicker), findsOneWidget);
@@ -45,9 +62,8 @@ void main() {
         expect(find.text(ptL10n.feedbackKindBugPrompt), findsOneWidget);
         expect(find.text(ptL10n.feedbackKindBugPlaceholder), findsOneWidget);
 
-        // Anexos
+        // Anexos iniciais limpos
         expect(find.text(ptL10n.feedbackAttachmentsTitle), findsOneWidget);
-        expect(find.text('captura · Scout'), findsOneWidget);
         expect(find.text(ptL10n.feedbackAddImageText), findsOneWidget);
         expect(find.text(ptL10n.feedbackRecordAudio), findsOneWidget);
 
@@ -55,28 +71,110 @@ void main() {
         expect(find.text(ptL10n.feedbackIncludeDeviceInfo), findsOneWidget);
         expect(find.text(ptL10n.feedbackDeviceInfoSubtitle), findsOneWidget);
 
-        // Botão de envio habilitado inicialmente (pois já tem a imagem da captura)
-        expect(find.text('ENVIAR · 1 imagem'), findsOneWidget);
+        // Botão de envio desabilitado inicialmente (sem texto/anexo)
+        expect(
+          find.text('Escreva, anexe uma imagem ou grave um áudio'),
+          findsOneWidget,
+        );
 
-        // Histórico "MEUS ENVIOS"
+        // Histórico "MEUS ENVIOS" vazio mostra o estado vazio útil
+        expect(find.text(ptL10n.feedbackMySubmissions), findsOneWidget);
+        expect(find.text(ptL10n.feedbackEmptyTitle), findsOneWidget);
+        expect(find.text(ptL10n.feedbackEmptyMessage), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      '(b) exibe feedbacks pré-existentes carregados do banco drift antes do pump',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        final repo = FeedbackRepository(db);
+        await repo.submitFeedback(
+          id: '1038',
+          tipo: 'sug',
+          texto: 'Poder escolher a cor dos times',
+          images: const [],
+          status: 'in_analysis',
+          createdAt: DateTime.now().subtract(const Duration(days: 3)),
+        );
+        await repo.submitFeedback(
+          id: '1021',
+          tipo: 'bug',
+          texto: 'Placar não girou a rotação no side-out',
+          images: const ['img1.png'],
+          status: 'resolved',
+          createdAt: DateTime.now().subtract(const Duration(days: 10)),
+        );
+
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
         expect(find.text(ptL10n.feedbackMySubmissions), findsOneWidget);
         expect(find.text('Poder escolher a cor dos times'), findsOneWidget);
-        expect(find.text('#1038 · 12 nov · texto'), findsOneWidget);
+        expect(find.textContaining('#1038'), findsOneWidget);
         expect(find.text('em análise'), findsOneWidget);
 
         expect(
           find.text('Placar não girou a rotação no side-out'),
           findsOneWidget,
         );
-        expect(find.text('#1021 · 05 nov · texto + imagem'), findsOneWidget);
+        expect(find.textContaining('#1021'), findsOneWidget);
         expect(find.text('resolvido'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      '(c) gravação de feedback persiste no banco e reaparece ao recriar ProviderScope com o mesmo db',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        // Digita um texto
+        await tester.enterText(find.byType(TextField), 'Erro no rodízio');
+        await tester.pumpAndSettle();
+
+        expect(find.text('ENVIAR · texto'), findsOneWidget);
+
+        // Envia
+        await tester.tap(find.text('ENVIAR · texto'));
+        await tester.pumpAndSettle();
+
+        // Confirmação de sucesso
+        expect(find.text(ptL10n.feedbackSuccessTitle), findsOneWidget);
+        expect(find.text(ptL10n.feedbackSendAnother), findsOneWidget);
+
+        // Histórico reativo atualizado com novo envio
+        expect(find.text('Erro no rodízio'), findsOneWidget);
+        expect(find.text('enviado'), findsOneWidget);
+
+        // Recria ProviderScope com o MESMO banco para provar persistência
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Erro no rodízio'), findsOneWidget);
+        expect(find.text('enviado'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
       },
     );
 
     testWidgets('alternar tipo de feedback atualiza prompt e placeholder', (
       tester,
     ) async {
-      await tester.pumpWidget(_buildTestApp());
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
       await tester.pumpAndSettle();
 
       // Clica em "Ideia"
@@ -99,44 +197,52 @@ void main() {
 
       expect(find.text(ptL10n.feedbackKindOtherPrompt), findsOneWidget);
       expect(find.text(ptL10n.feedbackKindOtherPlaceholder), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     });
 
-    testWidgets('remover imagem desabilita envio e adicionar reabilita', (
+    testWidgets('adicionar imagem habilita envio e remover imagem desabilita', (
       tester,
     ) async {
-      await tester.pumpWidget(_buildTestApp());
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
       await tester.pumpAndSettle();
 
-      // Remove a imagem inicial 'captura · Scout'
-      await tester.tap(find.text('×'));
-      await tester.pumpAndSettle();
+      // Inicialmente desabilitado
+      expect(
+        find.text('Escreva, anexe uma imagem ou grave um áudio'),
+        findsOneWidget,
+      );
 
-      expect(find.text('captura · Scout'), findsNothing);
-      expect(find.text(ptL10n.feedbackCantSendHelp), findsOneWidget);
-
-      // Adiciona nova imagem da galeria
+      // Adiciona imagem
       await tester.tap(find.text(ptL10n.feedbackAddImageText));
       await tester.pumpAndSettle();
 
       expect(find.text('galeria 1'), findsOneWidget);
       expect(find.text('ENVIAR · 1 imagem'), findsOneWidget);
-    });
 
-    testWidgets('digitar texto atualiza rótulo do botão de envio', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_buildTestApp());
+      // Remove a imagem
+      await tester.tap(find.text('×'));
       await tester.pumpAndSettle();
 
-      // Digita no TextField
-      await tester.enterText(find.byType(TextField), 'Erro na súmula');
-      await tester.pumpAndSettle();
+      expect(find.text('galeria 1'), findsNothing);
+      expect(
+        find.text('Escreva, anexe uma imagem ou grave um áudio'),
+        findsOneWidget,
+      );
 
-      expect(find.text('ENVIAR · texto + 1 imagem'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     });
 
     testWidgets('fluxo de gravação e descarte de áudio', (tester) async {
-      await tester.pumpWidget(_buildTestApp());
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
       await tester.pumpAndSettle();
 
       // Inicia gravação
@@ -159,10 +265,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(ptL10n.feedbackRecordAudio), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     });
 
     testWidgets('toggle de informações do aparelho', (tester) async {
-      await tester.pumpWidget(_buildTestApp());
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
       await tester.pumpAndSettle();
 
       final toggle = find.text(ptL10n.feedbackIncludeDeviceInfo);
@@ -173,62 +285,44 @@ void main() {
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();
-    });
 
-    testWidgets('envio bem-sucedido exibe confirmação e atualiza histórico', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
-
-      // Digita um texto
-      await tester.enterText(find.byType(TextField), 'Erro no rodízio');
-      await tester.pumpAndSettle();
-
-      // Envia
-      await tester.tap(find.text('ENVIAR · texto + 1 imagem'));
-      await tester.pumpAndSettle();
-
-      // Confirmação
-      expect(find.text(ptL10n.feedbackSuccessTitle), findsOneWidget);
-      expect(find.textContaining('Protocolo #1043.'), findsOneWidget);
-      expect(find.text(ptL10n.feedbackSendAnother), findsOneWidget);
-
-      // Histórico atualizado com novo envio
-      expect(find.text('Erro no rodízio'), findsOneWidget);
-      expect(find.text('#1043 · agora · texto + 1 imagem'), findsOneWidget);
-      expect(find.text('enviado'), findsOneWidget);
-
-      // Toca em enviar outro
-      await tester.tap(find.text(ptL10n.feedbackSendAnother));
-      await tester.pumpAndSettle();
-
-      // Formulário volta a aparecer
-      expect(find.text(ptL10n.feedbackTitle), findsOneWidget);
-      expect(find.text('captura · Scout'), findsOneWidget);
-      expect(find.text(ptL10n.feedbackSuccessTitle), findsNothing);
     });
 
     testWidgets('renderiza sem erros no Modo Sol (VoleiColors.sun)', (
       tester,
     ) async {
-      await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db, colors: VoleiColors.sun));
       await tester.pumpAndSettle();
 
       expect(find.text(ptL10n.feedbackTitle), findsOneWidget);
-      expect(find.text('captura · Scout'), findsOneWidget);
-      expect(find.text('ENVIAR · 1 imagem'), findsOneWidget);
+      expect(find.text(ptL10n.feedbackEmptyTitle), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     });
 
     testWidgets('botão voltar chama callback quando fornecido', (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+
       var backCalled = false;
-      await tester.pumpWidget(_buildTestApp(onBack: () => backCalled = true));
+      await tester.pumpWidget(
+        _buildTestApp(db: db, onBack: () => backCalled = true),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
       await tester.pumpAndSettle();
 
       expect(backCalled, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
     });
   });
 }

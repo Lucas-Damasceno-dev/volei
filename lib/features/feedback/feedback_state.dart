@@ -21,16 +21,18 @@ class FeedbackState {
     required this.audioPos,
     required this.includeDeviceInfo,
     required this.sent,
-    required this.nextId,
-    required this.history,
+    this.lastIdString,
+    this.nextId,
+    this.history = const [],
   });
 
-  /// Estado inicial padrão conforme o protótipo (docs/design/v2/Feedback-v2.dc.html).
+  /// Estado inicial padrão sem dados mockados.
   factory FeedbackState.initial({
     FeedbackKind kind = FeedbackKind.bug,
-    List<String> images = defaultFeedbackImages,
-    List<FeedbackHistoryItem> history = defaultFeedbackHistory,
-    int nextId = defaultFeedbackNextId,
+    List<String> images = const [],
+    List<FeedbackHistoryItem> history = const [],
+    String? lastIdString,
+    int? nextId,
   }) {
     return FeedbackState(
       kind: kind,
@@ -41,6 +43,7 @@ class FeedbackState {
       audioPos: 0,
       includeDeviceInfo: true,
       sent: false,
+      lastIdString: lastIdString,
       nextId: nextId,
       history: List.unmodifiable(history),
     );
@@ -54,8 +57,16 @@ class FeedbackState {
   final int audioPos;
   final bool includeDeviceInfo;
   final bool sent;
-  final int nextId;
+  final String? lastIdString;
+  final int? nextId;
   final List<FeedbackHistoryItem> history;
+
+  /// Protocolo numérico para o template l10n.
+  int get lastProtocolId =>
+      int.tryParse(lastIdString ?? '') ?? (nextId != null ? nextId! - 1 : 1000);
+
+  /// Protocolo gerado no último envio bem-sucedido.
+  int get lastId => lastProtocolId;
 
   /// Indica se há gravação de áudio pronta ou em reprodução.
   bool get hasAudio => audioState.hasAudio;
@@ -86,9 +97,6 @@ class FeedbackState {
     return 'ENVIAR · $attachmentsSummary';
   }
 
-  /// Protocolo gerado no último envio bem-sucedido.
-  int get lastId => nextId - 1;
-
   FeedbackState copyWith({
     FeedbackKind? kind,
     String? text,
@@ -98,6 +106,7 @@ class FeedbackState {
     int? audioPos,
     bool? includeDeviceInfo,
     bool? sent,
+    String? lastIdString,
     int? nextId,
     List<FeedbackHistoryItem>? history,
   }) {
@@ -110,6 +119,7 @@ class FeedbackState {
       audioPos: audioPos ?? this.audioPos,
       includeDeviceInfo: includeDeviceInfo ?? this.includeDeviceInfo,
       sent: sent ?? this.sent,
+      lastIdString: lastIdString ?? this.lastIdString,
       nextId: nextId ?? this.nextId,
       history: history ?? this.history,
     );

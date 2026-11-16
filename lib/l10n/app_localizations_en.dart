@@ -1856,4 +1856,251 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rotationInsightNormalText =>
       'Healthy rotation. Dashed lines show the transition from serve to receive.';
+
+  @override
+  String get turmaSetupStep1Kicker => 'STEP 1 OF 2 · GROUP';
+
+  @override
+  String get turmaSetupStep1Title => 'Create group';
+
+  @override
+  String get turmaSetupNomeLabel => 'Group name';
+
+  @override
+  String get turmaSetupNomeHint => 'e.g. Tuesday pickup';
+
+  @override
+  String get turmaSetupNomeError => 'Please enter group name';
+
+  @override
+  String get turmaSetupLocalLabel => 'Location (optional)';
+
+  @override
+  String get turmaSetupLocalHint => 'e.g. Park Court';
+
+  @override
+  String get turmaSetupWeekdayLabel => 'Day of week';
+
+  @override
+  String get turmaSetupHourLabel => 'Time';
+
+  @override
+  String get turmaSetupCapacityLabel => 'Capacity';
+
+  @override
+  String get turmaSetupBtnAdvance => 'Continue to players';
+
+  @override
+  String get turmaSetupStep2Kicker => 'STEP 2 OF 2 · PLAYERS';
+
+  @override
+  String get turmaSetupStep2Title => 'Add players';
+
+  @override
+  String get turmaSetupPlayerNomeLabel => 'Player name';
+
+  @override
+  String get turmaSetupPlayerNomeHint => 'e.g. Carlos Silva';
+
+  @override
+  String get turmaSetupPlayerNomeError => 'Please enter player name';
+
+  @override
+  String get turmaSetupPlayerApelidoLabel => 'Nickname (optional)';
+
+  @override
+  String get turmaSetupPlayerApelidoHint => 'e.g. Carlão';
+
+  @override
+  String get turmaSetupPlayerPosLabel => 'Position';
+
+  @override
+  String get turmaSetupPlayerHandLabel => 'Dominant hand';
+
+  @override
+  String get turmaSetupBtnAddPlayer => 'Add player';
+
+  @override
+  String turmaSetupAddedPlayersLabel(int count) {
+    return 'Added players ($count)';
+  }
+
+  @override
+  String get turmaSetupNoPlayersYet => 'No players added yet';
+
+  @override
+  String get turmaSetupBtnFinish => 'Finish';
+
+  @override
+  String get turmaSetupBtnRemove => 'Remove';
+
+  @override
+  String get turmaSetupPosSetter => 'Setter';
+
+  @override
+  String get turmaSetupPosOutside => 'Outside hitter';
+
+  @override
+  String get turmaSetupPosOpposite => 'Opposite';
+
+  @override
+  String get turmaSetupPosMiddle => 'Middle blocker';
+
+  @override
+  String get turmaSetupPosLibero => 'Libero';
+
+  @override
+  String get turmaSetupPosAny => 'Any';
+
+  @override
+  String get turmaSetupHandRight => 'Right-handed';
+
+  @override
+  String get turmaSetupHandLeft => 'Left-handed';
+
+  @override
+  String get homeKicker => 'HOME';
+
+  @override
+  String get homeEmptyTitle => 'Court is empty for now';
+
+  @override
+  String get homeEmptyMessage =>
+      'Create your pickup group or join one with the invite you received.';
+
+  @override
+  String get homeBtnCreateTurma => 'Create group';
+
+  @override
+  String get homeBtnJoinWithInvite => 'Join with invite';
+
+  @override
+  String get homeBtnSoloScout => 'Just keep score now →';
+
+  @override
+  String get homeJoinUnavailableSoon => 'Coming soon';
+
+  @override
+  String get homeChecklistTitle => 'NO MATCHES YET';
+
+  @override
+  String get homeChecklistDesc =>
+      'After the first match, season rankings, head-to-head records and stats radar will appear here.';
+
+  @override
+  String get homeChecklistTurmaCreated => 'Group created ✓';
+
+  @override
+  String homeChecklistPlayersCount(int count) {
+    return '$count players registered ✓';
+  }
+
+  @override
+  String get homeChecklistFirstGame => 'First match ○';
+
+  @override
+  String get homeBtnStartFirstGame => 'Build teams and start';
+
+  @override
+  String get homeQuickLinksTitle => 'SHORTCUTS';
+
+  @override
+  String get homeLinkSettings => 'Configurações';
+
+  @override
+  String get homeLinkProfile => 'Perfil';
+
+  @override
+  String get homeLinkNotifications => 'Notificações';
+
+  @override
+  String get homeLinkFeedback => 'Feedback';
+
+  @override
+  String get homeLinkOnboarding => 'Primeiro uso';
+
+  @override
+  String get turmaEmptyTitle => 'Court is empty for now';
+
+  @override
+  String get turmaEmptyMessage =>
+      'Create your group or join one with an invite link.';
+
+  @override
+  String get turmaEmptyCreateLink => 'Create group';
+
+  @override
+  String get drawEmptyTitle => 'Not enough players';
+
+  @override
+  String get drawEmptyMessage =>
+      'Register or confirm at least 4 players to draw teams.';
+
+  @override
+  String get drawEmptyCreateLink => 'Setup group';
+
+  @override
+  String get statsEmptyTitle => 'No matches yet';
+
+  @override
+  String get statsEmptyMessage =>
+      'After the first match, you will see here: progress, season rankings and head-to-head. With scout, also the skill radar.';
+
+  @override
+  String get statsEmptyAction => 'Pick teams and start';
+
+  @override
+  String get confrontosEmptyTitle => 'No head-to-head yet';
+
+  @override
+  String get confrontosEmptyMessage =>
+      'After the first matches, see team records and chemistry between partners and rivals here.';
+
+  @override
+  String get confrontosEmptyAction => 'Pick teams and start';
+
+  @override
+  String get playerEmptyTitle => 'No players registered';
+
+  @override
+  String get playerEmptyMessage =>
+      'Register team players to view and manage profiles, ratings and positions.';
+
+  @override
+  String get playerEmptyAction => 'Register players';
+
+  @override
+  String get feedbackEmptyTitle => 'NO SUBMISSIONS YET';
+
+  @override
+  String get feedbackEmptyMessage =>
+      'Bugs, ideas, and messages sent will appear here with response status.';
+
+  @override
+  String get settingsClearAllData => 'Delete all data from device';
+
+  @override
+  String get settingsClearAllDataConfirm => 'Tap again to confirm';
+
+  @override
+  String get settingsClearAllDataSuccess => 'All data has been deleted';
+
+  @override
+  String get matchAdminEmptyTitle => 'NO MATCH IN PROGRESS';
+
+  @override
+  String get matchAdminEmptyMessage =>
+      'Start a match in Live Scout to track and manage the score.';
+
+  @override
+  String get matchAdminEmptyGoToScout => 'Go to Live Scout';
+
+  @override
+  String get matchAdminEmptyBackToGame => 'Back to Game';
+
+  @override
+  String get scoutDefaultTeamA => 'Team A';
+
+  @override
+  String get scoutDefaultTeamB => 'Team B';
 }

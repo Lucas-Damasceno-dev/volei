@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/rating/rating.dart';
 import '../../l10n/l10n.dart';
@@ -19,12 +20,16 @@ import 'player_state.dart';
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({
     super.key,
+    this.playerId,
     this.onBack,
     this.onSave,
     this.onInviteToApp,
     this.onPrivacyTap,
     this.onChangePhoto,
   });
+
+  /// ID opcional do jogador a carregar. Se omitido, usa o primeiro cadastrado.
+  final String? playerId;
 
   /// Callback acionado ao tocar no botão de voltar.
   final VoidCallback? onBack;
@@ -55,6 +60,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final initial = ref.read(playerControllerProvider);
     _nameController = TextEditingController(text: initial.name);
     _nicknameController = TextEditingController(text: initial.nickname);
+    if (widget.playerId != null) {
+      Future.microtask(() {
+        if (mounted) {
+          ref.read(activePlayerIdProvider.notifier).set(widget.playerId);
+        }
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant PlayerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.playerId != oldWidget.playerId) {
+      ref.read(activePlayerIdProvider.notifier).set(widget.playerId);
+    }
   }
 
   @override
@@ -66,50 +86,72 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(playerControllerProvider);
-    final notifier = ref.read(playerControllerProvider.notifier);
+    ref.listen<PlayerState>(playerControllerProvider, (prev, next) {
+      if (_nameController.text != next.name) {
+        _nameController.value = _nameController.value.copyWith(
+          text: next.name,
+          selection: TextSelection.collapsed(offset: next.name.length),
+        );
+      }
+      if (_nicknameController.text != next.nickname) {
+        _nicknameController.value = _nicknameController.value.copyWith(
+          text: next.nickname,
+          selection: TextSelection.collapsed(offset: next.nickname.length),
+        );
+      }
+    });
 
-    // Sincroniza controllers caso o estado mude externamente (ex.: reset).
-    if (_nameController.text != state.name) {
-      _nameController.value = _nameController.value.copyWith(
-        text: state.name,
-        selection: TextSelection.collapsed(offset: state.name.length),
-      );
-    }
-    if (_nicknameController.text != state.nickname) {
-      _nicknameController.value = _nicknameController.value.copyWith(
-        text: state.nickname,
-        selection: TextSelection.collapsed(offset: state.nickname.length),
-      );
-    }
+    final playerAsync = ref.watch(activePlayerStreamProvider(widget.playerId));
 
-    return SafeArea(
-      child: Column(
-        children: [
-          _buildHeader(context, state),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildIdentityRow(context, state, notifier),
-                  const SizedBox(height: 14),
-                  _buildTypeSection(context, state, notifier),
-                  const SizedBox(height: 14),
-                  _buildPositionAndHandSection(context, state, notifier),
-                  const SizedBox(height: 14),
-                  _buildSkillsSection(context, state, notifier),
-                  const SizedBox(height: 14),
-                  _buildPrivacyCard(context),
-                  const SizedBox(height: 12),
-                ],
-              ),
+    return playerAsync.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (err, stack) => Scaffold(body: Center(child: Text('Erro: $err'))),
+      data: (entry) {
+        if (entry == null) {
+          return Scaffold(
+            body: UnderConstruction(
+              kicker: context.l10n.playerKickerGuest,
+              title: context.l10n.playerEmptyTitle,
+              message: context.l10n.playerEmptyMessage,
+              illustration: 'assets/illustrations/waitlist.svg',
+              links: [(context.l10n.playerEmptyAction, AppRoutes.turmaSetup)],
             ),
+          );
+        }
+
+        final state = ref.watch(playerControllerProvider);
+        final notifier = ref.read(playerControllerProvider.notifier);
+
+        return SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(context, state),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildIdentityRow(context, state, notifier),
+                      const SizedBox(height: 14),
+                      _buildTypeSection(context, state, notifier),
+                      const SizedBox(height: 14),
+                      _buildPositionAndHandSection(context, state, notifier),
+                      const SizedBox(height: 14),
+                      _buildSkillsSection(context, state, notifier),
+                      const SizedBox(height: 14),
+                      _buildPrivacyCard(context),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
+              ),
+              _buildBottomBar(context, state, notifier),
+            ],
           ),
-          _buildBottomBar(context, state, notifier),
-        ],
-      ),
+        );
+      },
     );
   }
 

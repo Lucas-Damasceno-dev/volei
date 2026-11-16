@@ -6,8 +6,10 @@ import '../features/draw/draw_screen.dart';
 import '../features/drill_editor/drill_editor_screen.dart';
 import '../features/drill_player/drill_player_screen.dart';
 import '../features/feedback/feedback_screen.dart';
+import '../features/home/home_screen.dart';
 import '../features/match_admin/match_admin_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/onboarding/fixtures.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/player_screen.dart';
 import '../features/queue/queue_screen.dart';
@@ -19,8 +21,10 @@ import '../features/solo/solo_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../features/training/training_screen.dart';
 import '../features/turma/turma_screen.dart';
+import '../features/turma_setup/turma_setup_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/widgets.dart';
+import 'routes.dart';
 import 'shell.dart';
 
 /// Rotas do app. Cada aba é um ramo com pilha própria (estado preservado).
@@ -33,55 +37,51 @@ GoRouter buildRouter() => GoRouter(
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(navigationShell: shell),
       branches: [
-        _branch(
-          '/',
-          (l) => l.navHome,
-          'onboarding_hero',
-          links: const [
-            ('Configurações', '/config'),
-            ('Perfil', '/perfil'),
-            ('Notificações', '/notificacoes'),
-            ('Feedback', '/feedback'),
-            ('Primeiro uso', '/onboarding'),
-          ],
+        StatefulShellBranch(
           routes: [
             GoRoute(
-              path: 'perfil',
-              builder: (context, _) => Scaffold(
-                body: SafeArea(
-                  child: PlayerScreen(
-                    onBack: () =>
-                        context.canPop() ? context.pop() : context.go('/'),
-                    onPrivacyTap: () => context.go('/config'),
+              path: '/',
+              builder: (context, _) => const HomeScreen(),
+              routes: [
+                GoRoute(
+                  path: 'perfil',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: PlayerScreen(
+                        onBack: () =>
+                            context.canPop() ? context.pop() : context.go('/'),
+                        onPrivacyTap: () => context.go('/config'),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            GoRoute(
-              path: 'config',
-              builder: (context, _) => Scaffold(
-                body: SafeArea(
-                  child: SettingsScreen(
-                    onBack: () =>
-                        context.canPop() ? context.pop() : context.go('/'),
-                    onProfileTap: () => context.go('/perfil'),
-                    onFeedbackTap: () => context.go('/feedback'),
-                    onRulesTap: () => context.go('/treinos/regras'),
-                    onOnboardingTap: () => context.go('/onboarding'),
+                GoRoute(
+                  path: 'config',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: SettingsScreen(
+                        onBack: () =>
+                            context.canPop() ? context.pop() : context.go('/'),
+                        onProfileTap: () => context.go('/perfil'),
+                        onFeedbackTap: () => context.go('/feedback'),
+                        onRulesTap: () => context.go('/treinos/regras'),
+                        onOnboardingTap: () => context.go('/onboarding'),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            GoRoute(
-              path: 'feedback',
-              builder: (context, _) => Scaffold(
-                body: SafeArea(
-                  child: FeedbackScreen(
-                    onBack: () =>
-                        context.canPop() ? context.pop() : context.go('/'),
+                GoRoute(
+                  path: 'feedback',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: FeedbackScreen(
+                        onBack: () =>
+                            context.canPop() ? context.pop() : context.go('/'),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
@@ -246,10 +246,26 @@ GoRouter buildRouter() => GoRouter(
       ),
     ),
     GoRoute(
+      path: AppRoutes.turmaSetup,
+      builder: (context, _) => TurmaSetupScreen(
+        onDone: () => context.go(AppRoutes.home),
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.home),
+      ),
+    ),
+    GoRoute(
       path: '/onboarding',
       builder: (context, _) => OnboardingScreen(
-        onDone: () => context.go('/'),
-        onBack: () => context.canPop() ? context.pop() : context.go('/'),
+        onDoneWithMode: (mode) {
+          if (mode == OnboardingUseMode.create) {
+            context.go(AppRoutes.turmaSetup);
+          } else {
+            context.go(AppRoutes.home);
+          }
+        },
+        onDone: () => context.go(AppRoutes.home),
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.home),
       ),
     ),
     GoRoute(

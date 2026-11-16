@@ -2579,5 +2579,327 @@
   "rotationInsightNormalText": "Rotação saudável. As linhas tracejadas mostram o deslocamento do saque para a recepção.",
   "@rotationInsightNormalText": {
     "description": "Texto explicativo do insight para rotação normal"
+  },
+  "turmaSetupStep1Kicker": "PASSO 1 DE 2 · TURMA",
+  "@turmaSetupStep1Kicker": {
+    "description": "Kicker da etapa 1 de setup de turma"
+  },
+  "turmaSetupStep1Title": "Criar turma",
+  "@turmaSetupStep1Title": {
+    "description": "Título da etapa 1 de setup de turma"
+  },
+  "turmaSetupNomeLabel": "Nome da turma",
+  "@turmaSetupNomeLabel": {
+    "description": "Rótulo do campo nome da turma"
+  },
+  "turmaSetupNomeHint": "ex. Pelada de Terça",
+  "@turmaSetupNomeHint": {
+    "description": "Dica do campo nome da turma"
+  },
+  "turmaSetupNomeError": "Informe o nome da turma",
+  "@turmaSetupNomeError": {
+    "description": "Erro quando o nome da turma está vazio"
+  },
+  "turmaSetupLocalLabel": "Local (opcional)",
+  "@turmaSetupLocalLabel": {
+    "description": "Rótulo do campo local da pelada"
+  },
+  "turmaSetupLocalHint": "ex. Quadra do Parque",
+  "@turmaSetupLocalHint": {
+    "description": "Dica do campo local da pelada"
+  },
+  "turmaSetupWeekdayLabel": "Dia da semana",
+  "@turmaSetupWeekdayLabel": {
+    "description": "Rótulo do seletor de dia da semana"
+  },
+  "turmaSetupHourLabel": "Horário",
+  "@turmaSetupHourLabel": {
+    "description": "Rótulo do horário da pelada"
+  },
+  "turmaSetupCapacityLabel": "Vagas",
+  "@turmaSetupCapacityLabel": {
+    "description": "Rótulo do campo vagas"
+  },
+  "turmaSetupBtnAdvance": "Avançar para jogadores",
+  "@turmaSetupBtnAdvance": {
+    "description": "Botão para avançar ao passo 2"
+  },
+  "turmaSetupStep2Kicker": "PASSO 2 DE 2 · JOGADORES",
+  "@turmaSetupStep2Kicker": {
+    "description": "Kicker da etapa 2 de cadastro de jogadores"
+  },
+  "turmaSetupStep2Title": "Cadastrar jogadores",
+  "@turmaSetupStep2Title": {
+    "description": "Título da etapa 2 de cadastro de jogadores"
+  },
+  "turmaSetupPlayerNomeLabel": "Nome do jogador",
+  "@turmaSetupPlayerNomeLabel": {
+    "description": "Rótulo do campo nome do jogador"
+  },
+  "turmaSetupPlayerNomeHint": "ex. Carlos Silva",
+  "@turmaSetupPlayerNomeHint": {
+    "description": "Dica do campo nome do jogador"
+  },
+  "turmaSetupPlayerNomeError": "Informe o nome do jogador",
+  "@turmaSetupPlayerNomeError": {
+    "description": "Erro quando o nome do jogador está vazio"
+  },
+  "turmaSetupPlayerApelidoLabel": "Apelido (opcional)",
+  "@turmaSetupPlayerApelidoLabel": {
+    "description": "Rótulo do campo apelido do jogador"
+  },
+  "turmaSetupPlayerApelidoHint": "ex. Carlão",
+  "@turmaSetupPlayerApelidoHint": {
+    "description": "Dica do campo apelido do jogador"
+  },
+  "turmaSetupPlayerPosLabel": "Posição",
+  "@turmaSetupPlayerPosLabel": {
+    "description": "Rótulo do seletor de posição"
+  },
+  "turmaSetupPlayerHandLabel": "Mão dominante",
+  "@turmaSetupPlayerHandLabel": {
+    "description": "Rótulo do seletor de mão dominante"
+  },
+  "turmaSetupBtnAddPlayer": "Adicionar jogador",
+  "@turmaSetupBtnAddPlayer": {
+    "description": "Botão para adicionar jogador à lista"
+  },
+  "turmaSetupAddedPlayersLabel": "Jogadores adicionados ({count})",
+  "@turmaSetupAddedPlayersLabel": {
+    "description": "Título da lista de jogadores adicionados",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "turmaSetupNoPlayersYet": "Nenhum jogador adicionado ainda",
+  "@turmaSetupNoPlayersYet": {
+    "description": "Aviso quando não há jogadores adicionados"
+  },
+  "turmaSetupBtnFinish": "Concluir",
+  "@turmaSetupBtnFinish": {
+    "description": "Botão para concluir setup da turma"
+  },
+  "turmaSetupBtnRemove": "Remover",
+  "@turmaSetupBtnRemove": {
+    "description": "Botão para remover jogador da lista"
+  },
+  "turmaSetupPosSetter": "Levantador",
+  "@turmaSetupPosSetter": {
+    "description": "Posição levantador"
+  },
+  "turmaSetupPosOutside": "Ponteiro",
+  "@turmaSetupPosOutside": {
+    "description": "Posição ponteiro"
+  },
+  "turmaSetupPosOpposite": "Oposto",
+  "@turmaSetupPosOpposite": {
+    "description": "Posição oposto"
+  },
+  "turmaSetupPosMiddle": "Central",
+  "@turmaSetupPosMiddle": {
+    "description": "Posição central"
+  },
+  "turmaSetupPosLibero": "Líbero",
+  "@turmaSetupPosLibero": {
+    "description": "Posição líbero"
+  },
+  "turmaSetupPosAny": "Qualquer",
+  "@turmaSetupPosAny": {
+    "description": "Posição qualquer"
+  },
+  "turmaSetupHandRight": "Destro",
+  "@turmaSetupHandRight": {
+    "description": "Mão destra"
+  },
+  "turmaSetupHandLeft": "Canhoto",
+  "@turmaSetupHandLeft": {
+    "description": "Mão canhota"
+  },
+  "homeKicker": "INÍCIO",
+  "@homeKicker": {
+    "description": "Kicker da tela inicial"
+  },
+  "homeEmptyTitle": "Quadra vazia por enquanto",
+  "@homeEmptyTitle": {
+    "description": "Título da tela inicial sem turma cadastrada"
+  },
+  "homeEmptyMessage": "Crie a turma da sua pelada ou entre numa com o convite que te mandaram.",
+  "@homeEmptyMessage": {
+    "description": "Mensagem da tela inicial sem turma cadastrada"
+  },
+  "homeBtnCreateTurma": "Criar turma",
+  "@homeBtnCreateTurma": {
+    "description": "Botão para criar turma na tela inicial"
+  },
+  "homeBtnJoinWithInvite": "Entrar com convite",
+  "@homeBtnJoinWithInvite": {
+    "description": "Botão para entrar com convite na tela inicial"
+  },
+  "homeBtnSoloScout": "Só marcar um placar agora →",
+  "@homeBtnSoloScout": {
+    "description": "Botão de atalho para scout na tela inicial"
+  },
+  "homeJoinUnavailableSoon": "Disponível em breve",
+  "@homeJoinUnavailableSoon": {
+    "description": "Aviso de recurso de convite disponível em breve"
+  },
+  "homeChecklistTitle": "AINDA SEM PARTIDAS",
+  "@homeChecklistTitle": {
+    "description": "Título do card de boas-vindas com turma criada"
+  },
+  "homeChecklistDesc": "Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.",
+  "@homeChecklistDesc": {
+    "description": "Descrição do card de boas-vindas com turma criada"
+  },
+  "homeChecklistTurmaCreated": "Turma criada ✓",
+  "@homeChecklistTurmaCreated": {
+    "description": "Item do checklist indicando turma criada"
+  },
+  "homeChecklistPlayersCount": "{count} jogadores cadastrados ✓",
+  "@homeChecklistPlayersCount": {
+    "description": "Item do checklist com contagem de jogadores",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChecklistFirstGame": "Primeiro jogo ○",
+  "@homeChecklistFirstGame": {
+    "description": "Item do checklist indicando primeiro jogo pendente"
+  },
+  "homeBtnStartFirstGame": "Montar times e começar",
+  "@homeBtnStartFirstGame": {
+    "description": "Botão para montar times e começar o primeiro jogo"
+  },
+  "homeQuickLinksTitle": "ATALHOS",
+  "@homeQuickLinksTitle": {
+    "description": "Título da seção de atalhos rápidos"
+  },
+  "homeLinkSettings": "Configurações",
+  "@homeLinkSettings": {
+    "description": "Atalho para configurações"
+  },
+  "homeLinkProfile": "Perfil",
+  "@homeLinkProfile": {
+    "description": "Atalho para perfil"
+  },
+  "homeLinkNotifications": "Notificações",
+  "@homeLinkNotifications": {
+    "description": "Atalho para notificações"
+  },
+  "homeLinkFeedback": "Feedback",
+  "@homeLinkFeedback": {
+    "description": "Atalho para feedback"
+  },
+  "homeLinkOnboarding": "Primeiro uso",
+  "@homeLinkOnboarding": {
+    "description": "Atalho para onboarding"
+  },
+  "turmaEmptyTitle": "Quadra vazia por enquanto",
+  "@turmaEmptyTitle": {
+    "description": "Título do estado vazio da turma"
+  },
+  "turmaEmptyMessage": "Crie a turma da sua pelada ou entre numa com o convite que te mandaram.",
+  "@turmaEmptyMessage": {
+    "description": "Mensagem do estado vazio da turma"
+  },
+  "turmaEmptyCreateLink": "Criar turma",
+  "@turmaEmptyCreateLink": {
+    "description": "Botão de criar turma no estado vazio"
+  },
+  "drawEmptyTitle": "Poucos jogadores",
+  "@drawEmptyTitle": {
+    "description": "Título do estado vazio de sorteio"
+  },
+  "drawEmptyMessage": "Cadastre ou confirme pelo menos 4 jogadores na turma para montar os times.",
+  "@drawEmptyMessage": {
+    "description": "Mensagem do estado vazio de sorteio"
+  },
+  "drawEmptyCreateLink": "Configurar turma",
+  "@drawEmptyCreateLink": {
+    "description": "Botão de configurar turma no estado vazio de sorteio"
+  },
+  "statsEmptyTitle": "Ainda sem partidas",
+  "@statsEmptyTitle": {
+    "description": "Título do estado vazio da tela de estatísticas"
+  },
+  "statsEmptyMessage": "Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.",
+  "@statsEmptyMessage": {
+    "description": "Mensagem do estado vazio da tela de estatísticas"
+  },
+  "statsEmptyAction": "Montar times e começar",
+  "@statsEmptyAction": {
+    "description": "Ação principal no estado vazio de estatísticas"
+  },
+  "confrontosEmptyTitle": "Ainda sem confrontos",
+  "@confrontosEmptyTitle": {
+    "description": "Título do estado vazio de confrontos"
+  },
+  "confrontosEmptyMessage": "Depois dos primeiros jogos, veja aqui o retrospecto entre times e a química entre parceiros e rivais.",
+  "@confrontosEmptyMessage": {
+    "description": "Mensagem do estado vazio de confrontos"
+  },
+  "confrontosEmptyAction": "Montar times e começar",
+  "@confrontosEmptyAction": {
+    "description": "Ação principal no estado vazio de confrontos"
+  },
+  "playerEmptyTitle": "Nenhum jogador cadastrado",
+  "@playerEmptyTitle": {
+    "description": "Título do estado vazio de perfil do jogador"
+  },
+  "playerEmptyMessage": "Cadastre os jogadores da turma para ver e gerenciar perfis, notas e posições.",
+  "@playerEmptyMessage": {
+    "description": "Mensagem do estado vazio de perfil do jogador"
+  },
+  "playerEmptyAction": "Cadastrar jogadores",
+  "@playerEmptyAction": {
+    "description": "Ação principal no estado vazio de jogador"
+  },
+  "feedbackEmptyTitle": "NENHUM ENVIO AINDA",
+  "@feedbackEmptyTitle": {
+    "description": "Título do estado vazio da lista de envios de feedback"
+  },
+  "feedbackEmptyMessage": "Bugs, ideias e mensagens enviadas aparecerão aqui com status de atendimento.",
+  "@feedbackEmptyMessage": {
+    "description": "Mensagem do estado vazio da lista de envios de feedback"
+  },
+  "settingsClearAllData": "Apagar todos os dados do aparelho",
+  "@settingsClearAllData": {
+    "description": "Ação de apagar todas as tabelas e dados salvos no aparelho"
+  },
+  "settingsClearAllDataConfirm": "Toque de novo para confirmar",
+  "@settingsClearAllDataConfirm": {
+    "description": "Confirmação em segundo toque para apagar todos os dados"
+  },
+  "settingsClearAllDataSuccess": "Todos os dados foram apagados",
+  "@settingsClearAllDataSuccess": {
+    "description": "Mensagem de confirmação de que os dados do aparelho foram apagados"
+  },
+  "matchAdminEmptyTitle": "SEM PARTIDA EM ANDAMENTO",
+  "@matchAdminEmptyTitle": {
+    "description": "Título do estado vazio da tela de administração de partida"
+  },
+  "matchAdminEmptyMessage": "Inicie uma partida no Scout ao vivo para acompanhar e gerenciar o placar.",
+  "@matchAdminEmptyMessage": {
+    "description": "Mensagem do estado vazio da tela de administração de partida"
+  },
+  "matchAdminEmptyGoToScout": "Ir para o Scout ao vivo",
+  "@matchAdminEmptyGoToScout": {
+    "description": "Atalho para abrir o scout a partir do estado vazio da partida"
+  },
+  "matchAdminEmptyBackToGame": "Voltar para o Jogo",
+  "@matchAdminEmptyBackToGame": {
+    "description": "Atalho para voltar à tela principal de jogo"
+  },
+  "scoutDefaultTeamA": "Time A",
+  "@scoutDefaultTeamA": {
+    "description": "Nome padrão da equipe A caso não haja sorteio ou nome configurado"
+  },
+  "scoutDefaultTeamB": "Time B",
+  "@scoutDefaultTeamB": {
+    "description": "Nome padrão da equipe B caso não haja sorteio ou nome configurado"
   }
 }

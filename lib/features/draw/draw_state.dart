@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import '../../core/draw/draw.dart';
-import 'fixtures.dart';
 import '../../l10n/l10n.dart';
+import 'fixtures.dart';
 
 /// Modo de formação de times.
 enum DrawMode {
@@ -34,8 +34,29 @@ class DrawState {
   factory DrawState.initial({
     DrawMode initialMode = DrawMode.liveDraw,
     int seed = defaultDrawSeed,
-    List<DrawPlayerInfo> players = defaultTurma,
+    List<DrawPlayerInfo> players = const [],
   }) {
+    if (players.isEmpty) {
+      return DrawState(
+        mode: initialMode,
+        seed: seed,
+        allPlayers: const [],
+        isDrawing: false,
+        drawnCount: 0,
+        settersAsCaptains: true,
+        draftTurn: 0,
+        draftSecondsLeft: 20,
+        draftTeamAPlayerIds: const [],
+        draftTeamBPlayerIds: const [],
+        liveDrawResult: DrawResult(
+          seed: seed,
+          teams: const [[], []],
+          strengths: const [0.0, 0.0],
+        ),
+        liveDrawSequence: const [],
+      );
+    }
+
     final drawRes = drawTeams(
       players.map((p) => p.toDrawPlayer()).toList(),
       seed: seed,
@@ -80,7 +101,7 @@ class DrawState {
 
   static List<(String team, String playerId)> _buildSequence(DrawResult res) {
     final seq = <(String team, String playerId)>[];
-    final team0 = res.teams[0];
+    final team0 = res.teams.isNotEmpty ? res.teams[0] : <String>[];
     final team1 = res.teams.length > 1 ? res.teams[1] : <String>[];
     final maxLen = math.max(team0.length, team1.length);
     for (var i = 0; i < maxLen; i++) {
@@ -116,7 +137,10 @@ class DrawState {
           .take(drawnCount)
           .where((item) => item.$1 == 'A')
           .map((item) => item.$2);
-      return ids.map((id) => playerById(id)!).toList();
+      return ids
+          .map((id) => playerById(id))
+          .whereType<DrawPlayerInfo>()
+          .toList();
     }
     return draftTeamAPlayerIds
         .map((id) => playerById(id))
@@ -131,7 +155,10 @@ class DrawState {
           .take(drawnCount)
           .where((item) => item.$1 == 'B')
           .map((item) => item.$2);
-      return ids.map((id) => playerById(id)!).toList();
+      return ids
+          .map((id) => playerById(id))
+          .whereType<DrawPlayerInfo>()
+          .toList();
     }
     return draftTeamBPlayerIds
         .map((id) => playerById(id))

@@ -3396,6 +3396,474 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Rotação saudável. As linhas tracejadas mostram o deslocamento do saque para a recepção.'**
   String get rotationInsightNormalText;
+
+  /// Kicker da etapa 1 de setup de turma
+  ///
+  /// In pt, this message translates to:
+  /// **'PASSO 1 DE 2 · TURMA'**
+  String get turmaSetupStep1Kicker;
+
+  /// Título da etapa 1 de setup de turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar turma'**
+  String get turmaSetupStep1Title;
+
+  /// Rótulo do campo nome da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da turma'**
+  String get turmaSetupNomeLabel;
+
+  /// Dica do campo nome da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'ex. Pelada de Terça'**
+  String get turmaSetupNomeHint;
+
+  /// Erro quando o nome da turma está vazio
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o nome da turma'**
+  String get turmaSetupNomeError;
+
+  /// Rótulo do campo local da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Local (opcional)'**
+  String get turmaSetupLocalLabel;
+
+  /// Dica do campo local da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'ex. Quadra do Parque'**
+  String get turmaSetupLocalHint;
+
+  /// Rótulo do seletor de dia da semana
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia da semana'**
+  String get turmaSetupWeekdayLabel;
+
+  /// Rótulo do horário da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário'**
+  String get turmaSetupHourLabel;
+
+  /// Rótulo do campo vagas
+  ///
+  /// In pt, this message translates to:
+  /// **'Vagas'**
+  String get turmaSetupCapacityLabel;
+
+  /// Botão para avançar ao passo 2
+  ///
+  /// In pt, this message translates to:
+  /// **'Avançar para jogadores'**
+  String get turmaSetupBtnAdvance;
+
+  /// Kicker da etapa 2 de cadastro de jogadores
+  ///
+  /// In pt, this message translates to:
+  /// **'PASSO 2 DE 2 · JOGADORES'**
+  String get turmaSetupStep2Kicker;
+
+  /// Título da etapa 2 de cadastro de jogadores
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar jogadores'**
+  String get turmaSetupStep2Title;
+
+  /// Rótulo do campo nome do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do jogador'**
+  String get turmaSetupPlayerNomeLabel;
+
+  /// Dica do campo nome do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'ex. Carlos Silva'**
+  String get turmaSetupPlayerNomeHint;
+
+  /// Erro quando o nome do jogador está vazio
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o nome do jogador'**
+  String get turmaSetupPlayerNomeError;
+
+  /// Rótulo do campo apelido do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Apelido (opcional)'**
+  String get turmaSetupPlayerApelidoLabel;
+
+  /// Dica do campo apelido do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'ex. Carlão'**
+  String get turmaSetupPlayerApelidoHint;
+
+  /// Rótulo do seletor de posição
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição'**
+  String get turmaSetupPlayerPosLabel;
+
+  /// Rótulo do seletor de mão dominante
+  ///
+  /// In pt, this message translates to:
+  /// **'Mão dominante'**
+  String get turmaSetupPlayerHandLabel;
+
+  /// Botão para adicionar jogador à lista
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar jogador'**
+  String get turmaSetupBtnAddPlayer;
+
+  /// Título da lista de jogadores adicionados
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogadores adicionados ({count})'**
+  String turmaSetupAddedPlayersLabel(int count);
+
+  /// Aviso quando não há jogadores adicionados
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum jogador adicionado ainda'**
+  String get turmaSetupNoPlayersYet;
+
+  /// Botão para concluir setup da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get turmaSetupBtnFinish;
+
+  /// Botão para remover jogador da lista
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get turmaSetupBtnRemove;
+
+  /// Posição levantador
+  ///
+  /// In pt, this message translates to:
+  /// **'Levantador'**
+  String get turmaSetupPosSetter;
+
+  /// Posição ponteiro
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponteiro'**
+  String get turmaSetupPosOutside;
+
+  /// Posição oposto
+  ///
+  /// In pt, this message translates to:
+  /// **'Oposto'**
+  String get turmaSetupPosOpposite;
+
+  /// Posição central
+  ///
+  /// In pt, this message translates to:
+  /// **'Central'**
+  String get turmaSetupPosMiddle;
+
+  /// Posição líbero
+  ///
+  /// In pt, this message translates to:
+  /// **'Líbero'**
+  String get turmaSetupPosLibero;
+
+  /// Posição qualquer
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer'**
+  String get turmaSetupPosAny;
+
+  /// Mão destra
+  ///
+  /// In pt, this message translates to:
+  /// **'Destro'**
+  String get turmaSetupHandRight;
+
+  /// Mão canhota
+  ///
+  /// In pt, this message translates to:
+  /// **'Canhoto'**
+  String get turmaSetupHandLeft;
+
+  /// Kicker da tela inicial
+  ///
+  /// In pt, this message translates to:
+  /// **'INÍCIO'**
+  String get homeKicker;
+
+  /// Título da tela inicial sem turma cadastrada
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadra vazia por enquanto'**
+  String get homeEmptyTitle;
+
+  /// Mensagem da tela inicial sem turma cadastrada
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie a turma da sua pelada ou entre numa com o convite que te mandaram.'**
+  String get homeEmptyMessage;
+
+  /// Botão para criar turma na tela inicial
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar turma'**
+  String get homeBtnCreateTurma;
+
+  /// Botão para entrar com convite na tela inicial
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar com convite'**
+  String get homeBtnJoinWithInvite;
+
+  /// Botão de atalho para scout na tela inicial
+  ///
+  /// In pt, this message translates to:
+  /// **'Só marcar um placar agora →'**
+  String get homeBtnSoloScout;
+
+  /// Aviso de recurso de convite disponível em breve
+  ///
+  /// In pt, this message translates to:
+  /// **'Disponível em breve'**
+  String get homeJoinUnavailableSoon;
+
+  /// Título do card de boas-vindas com turma criada
+  ///
+  /// In pt, this message translates to:
+  /// **'AINDA SEM PARTIDAS'**
+  String get homeChecklistTitle;
+
+  /// Descrição do card de boas-vindas com turma criada
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.'**
+  String get homeChecklistDesc;
+
+  /// Item do checklist indicando turma criada
+  ///
+  /// In pt, this message translates to:
+  /// **'Turma criada ✓'**
+  String get homeChecklistTurmaCreated;
+
+  /// Item do checklist com contagem de jogadores
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} jogadores cadastrados ✓'**
+  String homeChecklistPlayersCount(int count);
+
+  /// Item do checklist indicando primeiro jogo pendente
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiro jogo ○'**
+  String get homeChecklistFirstGame;
+
+  /// Botão para montar times e começar o primeiro jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar times e começar'**
+  String get homeBtnStartFirstGame;
+
+  /// Título da seção de atalhos rápidos
+  ///
+  /// In pt, this message translates to:
+  /// **'ATALHOS'**
+  String get homeQuickLinksTitle;
+
+  /// Atalho para configurações
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get homeLinkSettings;
+
+  /// Atalho para perfil
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil'**
+  String get homeLinkProfile;
+
+  /// Atalho para notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações'**
+  String get homeLinkNotifications;
+
+  /// Atalho para feedback
+  ///
+  /// In pt, this message translates to:
+  /// **'Feedback'**
+  String get homeLinkFeedback;
+
+  /// Atalho para onboarding
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiro uso'**
+  String get homeLinkOnboarding;
+
+  /// Título do estado vazio da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadra vazia por enquanto'**
+  String get turmaEmptyTitle;
+
+  /// Mensagem do estado vazio da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie a turma da sua pelada ou entre numa com o convite que te mandaram.'**
+  String get turmaEmptyMessage;
+
+  /// Botão de criar turma no estado vazio
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar turma'**
+  String get turmaEmptyCreateLink;
+
+  /// Título do estado vazio de sorteio
+  ///
+  /// In pt, this message translates to:
+  /// **'Poucos jogadores'**
+  String get drawEmptyTitle;
+
+  /// Mensagem do estado vazio de sorteio
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre ou confirme pelo menos 4 jogadores na turma para montar os times.'**
+  String get drawEmptyMessage;
+
+  /// Botão de configurar turma no estado vazio de sorteio
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurar turma'**
+  String get drawEmptyCreateLink;
+
+  /// Título do estado vazio da tela de estatísticas
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem partidas'**
+  String get statsEmptyTitle;
+
+  /// Mensagem do estado vazio da tela de estatísticas
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.'**
+  String get statsEmptyMessage;
+
+  /// Ação principal no estado vazio de estatísticas
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar times e começar'**
+  String get statsEmptyAction;
+
+  /// Título do estado vazio de confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda sem confrontos'**
+  String get confrontosEmptyTitle;
+
+  /// Mensagem do estado vazio de confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois dos primeiros jogos, veja aqui o retrospecto entre times e a química entre parceiros e rivais.'**
+  String get confrontosEmptyMessage;
+
+  /// Ação principal no estado vazio de confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar times e começar'**
+  String get confrontosEmptyAction;
+
+  /// Título do estado vazio de perfil do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum jogador cadastrado'**
+  String get playerEmptyTitle;
+
+  /// Mensagem do estado vazio de perfil do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre os jogadores da turma para ver e gerenciar perfis, notas e posições.'**
+  String get playerEmptyMessage;
+
+  /// Ação principal no estado vazio de jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar jogadores'**
+  String get playerEmptyAction;
+
+  /// Título do estado vazio da lista de envios de feedback
+  ///
+  /// In pt, this message translates to:
+  /// **'NENHUM ENVIO AINDA'**
+  String get feedbackEmptyTitle;
+
+  /// Mensagem do estado vazio da lista de envios de feedback
+  ///
+  /// In pt, this message translates to:
+  /// **'Bugs, ideias e mensagens enviadas aparecerão aqui com status de atendimento.'**
+  String get feedbackEmptyMessage;
+
+  /// Ação de apagar todas as tabelas e dados salvos no aparelho
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar todos os dados do aparelho'**
+  String get settingsClearAllData;
+
+  /// Confirmação em segundo toque para apagar todos os dados
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque de novo para confirmar'**
+  String get settingsClearAllDataConfirm;
+
+  /// Mensagem de confirmação de que os dados do aparelho foram apagados
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os dados foram apagados'**
+  String get settingsClearAllDataSuccess;
+
+  /// Título do estado vazio da tela de administração de partida
+  ///
+  /// In pt, this message translates to:
+  /// **'SEM PARTIDA EM ANDAMENTO'**
+  String get matchAdminEmptyTitle;
+
+  /// Mensagem do estado vazio da tela de administração de partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Inicie uma partida no Scout ao vivo para acompanhar e gerenciar o placar.'**
+  String get matchAdminEmptyMessage;
+
+  /// Atalho para abrir o scout a partir do estado vazio da partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para o Scout ao vivo'**
+  String get matchAdminEmptyGoToScout;
+
+  /// Atalho para voltar à tela principal de jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar para o Jogo'**
+  String get matchAdminEmptyBackToGame;
+
+  /// Nome padrão da equipe A caso não haja sorteio ou nome configurado
+  ///
+  /// In pt, this message translates to:
+  /// **'Time A'**
+  String get scoutDefaultTeamA;
+
+  /// Nome padrão da equipe B caso não haja sorteio ou nome configurado
+  ///
+  /// In pt, this message translates to:
+  /// **'Time B'**
+  String get scoutDefaultTeamB;
 }
 
 class _AppLocalizationsDelegate

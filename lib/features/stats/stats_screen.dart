@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/rating/rating.dart';
 import '../../ui/widgets.dart';
@@ -31,6 +32,23 @@ class StatsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final matchesAsync = ref.watch(allMatchesStreamProvider);
+    if (matchesAsync.isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final endedMatches = ref.watch(endedMatchesProvider);
+    if (endedMatches.isEmpty) {
+      return Scaffold(
+        body: UnderConstruction(
+          title: context.l10n.statsEmptyTitle,
+          message: context.l10n.statsEmptyMessage,
+          illustration: 'assets/illustrations/empty_stats.svg',
+          links: [(context.l10n.statsEmptyAction, AppRoutes.game)],
+        ),
+      );
+    }
+
     final state = ref.watch(statsProvider);
     final notifier = ref.read(statsProvider.notifier);
 

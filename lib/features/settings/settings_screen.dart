@@ -29,6 +29,7 @@ class SettingsScreen extends ConsumerWidget {
     this.onOnboardingTap,
     this.onExportData,
     this.onDeleteAccount,
+    this.onClearAllData,
     this.userProfile = defaultUserProfile,
   });
 
@@ -39,6 +40,7 @@ class SettingsScreen extends ConsumerWidget {
   final VoidCallback? onOnboardingTap;
   final VoidCallback? onExportData;
   final VoidCallback? onDeleteAccount;
+  final VoidCallback? onClearAllData;
   final UserProfileFixture userProfile;
 
   @override
@@ -735,6 +737,49 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(fontSize: 12, color: c.muted),
                       ),
                     ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          button: true,
+          child: Material(
+            color: state.isConfirmingClearData
+                ? c.danger.withValues(alpha: 0.20)
+                : c.danger.withValues(alpha: 0.12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: c.danger, width: c.borderWidth),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () async {
+                if (state.isConfirmingClearData) {
+                  onClearAllData?.call();
+                  await notifier.clearAllData();
+                } else {
+                  notifier.requestClearData();
+                }
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      state.isConfirmingClearData
+                          ? l10n.settingsClearAllDataConfirm
+                          : l10n.settingsClearAllData,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: c.danger,
+                      ),
+                    ),
                   ),
                 ),
               ),

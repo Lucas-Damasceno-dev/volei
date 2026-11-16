@@ -1,17 +1,206 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/match/match.dart';
+import '../../data/database/app_database.dart';
+import '../../data/providers.dart';
+import '../../data/session.dart';
 import '../../l10n/l10n.dart';
+import 'fixtures.dart';
 import 'scout_state.dart';
 
 AppLocalizations _loc([AppLocalizations? l10n]) =>
     l10n ?? lookupAppLocalizations(const Locale('pt'));
 
-/// Gerenciador de estado em memória para a tela de Scout.
+/// Provider da partida atualmente em andamento ou pausada no banco SQLite Drift.
+final activeMatchProvider = StreamProvider<MatchEntry?>((ref) {
+  return ref.watch(matchRepositoryProvider).watchAllMatches().map((matches) {
+    for (final m in matches) {
+      final s = m.status.toLowerCase();
+      if (s == 'em_andamento' ||
+          s == 'ativa' ||
+          s == 'active' ||
+          s == 'pausada') {
+        return m;
+      }
+    }
+    return null;
+  });
+});
+
+/// Stream dos eventos de rali de uma partida específica em ordem crescente de seq.
+final matchEventsStreamProvider =
+    StreamProvider.family<List<MatchEvent>, String>((ref, matchId) {
+      return ref.watch(matchEventRepositoryProvider).watchEvents(matchId);
+    });
+
+/// Gerenciador de estado para a tela de Scout conectado ao banco Drift.
 class ScoutNotifier extends Notifier<ScoutState> {
   @override
-  ScoutState build() => ScoutState.initial();
+  ScoutState build() {
+    final activeMatchAsync = ref.watch(activeMatchProvider);
+    final activeMatch = activeMatchAsync.value;
+
+    final playersAsync = ref.watch(playersProvider);
+    final players = playersAsync.value ?? const [];
+    final roster = _buildRoster(players);
+
+    final previous = stateOrNull;
+
+    if (activeMatch == null) {
+      if (previous != null && previous.matchId == null) {
+        return previous.copyWith(roster: roster);
+      }
+      return ScoutState.initial(roster: roster);
+    }
+
+    final eventsAsync = ref.watch(matchEventsStreamProvider(activeMatch.id));
+    final events = eventsAsync.value ?? const [];
+
+    return _buildStateFromMatch(
+      activeMatch,
+      events,
+      roster,
+      previous: previous,
+    );
+  }
+
+  static List<ScoutPlayer> _buildRoster(List<PlayerEntry> players) {
+    if (players.isEmpty) return defaultScoutRoster;
+
+    final roster = <ScoutPlayer>[];
+    for (var i = 0; i < players.length && i < 6; i++) {
+      final p = players[i];
+      final name = p.apelido.isNotEmpty ? p.apelido : p.nome;
+      final role = _mapPositionToRole(p.posicao);
+      roster.add(ScoutPlayer(number: '${i + 1}', name: name, role: role));
+    }
+    if (roster.length < 6) {
+      for (var i = roster.length; i < 6; i++) {
+        roster.add(defaultScoutRoster[i]);
+      }
+    }
+    return roster;
+  }
+
+  static String _mapPositionToRole(String posicao) {
+    final pos = posicao.toLowerCase();
+    if (pos.contains('setter') || pos.contains('levantador') || pos == 'p') {
+      return 'P';
+    }
+    if (pos.contains('outside') || pos.contains('ponteiro') || pos == 'pt') {
+      return 'Pt';
+    }
+    if (pos.contains('middle') || pos.contains('central') || pos == 'c') {
+      return 'C';
+    }
+    if (pos.contains('opposite') || pos.contains('oposto') || pos == 'o') {
+      return 'O';
+    }
+    if (pos.contains('libero') || pos.contains('líbero') || pos == 'l') {
+      return 'L';
+    }
+    return 'Pt';
+  }
+
+  ScoutState _buildStateFromMatch(
+    MatchEntry match,
+    List<MatchEvent> events,
+    List<ScoutPlayer> roster, {
+    ScoutState? previous,
+  }) {
+    String teamA = '';
+    String teamB = '';
+    try {
+      if (match.times.isNotEmpty) {
+        final Map<String, dynamic> parsed =
+            jsonDecode(match.times) as Map<String, dynamic>;
+        teamA = parsed['home'] as String? ?? '';
+        teamB = parsed['away'] as String? ?? '';
+      }
+    } catch (_) {}
+
+    final score = projectMatch(events);
+
+    final mom = <String>[];
+    for (final e in events) {
+      if (e is RallyWon) {
+        mom.add(e.winner == Side.home ? 'A' : 'B');
+      }
+    }
+    final trimmedMom = mom.length > 10 ? mom.sublist(mom.length - 10) : mom;
+    final rallyLog = _reconstructRallyLog(events);
+
+    final serveA = score.serving == Side.home;
+    final nextFund = serveA ? ScoutSkill.saque : ScoutSkill.recepcao;
+
+    if (previous != null && previous.matchId == match.id) {
+      return previous.copyWith(
+        roster: roster,
+        matchEvents: events,
+        matchScore: score,
+        momentum: trimmedMom,
+        rallyLog: previous.rallyLog.isNotEmpty ? previous.rallyLog : rallyLog,
+        teamAName: teamA.isNotEmpty ? teamA : previous.teamAName,
+        teamBName: teamB.isNotEmpty ? teamB : previous.teamBName,
+      );
+    }
+
+    final setterIdx = roster.indexWhere((p) => p.isSetter);
+    return ScoutState(
+      mode: previous?.mode ?? ScoutMode.full,
+      roster: List.unmodifiable(roster),
+      selectedPlayerIndex: setterIdx != -1 ? setterIdx : 0,
+      selectedSkill: nextFund,
+      rallyTouches: const [],
+      momentum: List.unmodifiable(trimmedMom),
+      rallyLog: List.unmodifiable(rallyLog),
+      matchEvents: List.unmodifiable(events),
+      matchScore: score,
+      errorMenuOpen: false,
+      history: const [],
+      matchId: match.id,
+      teamAName: teamA,
+      teamBName: teamB,
+    );
+  }
+
+  static List<ScoutRallyLogEntry> _reconstructRallyLog(
+    List<MatchEvent> events,
+  ) {
+    final rallies = <ScoutRallyLogEntry>[];
+    var scoreHome = 0;
+    var scoreAway = 0;
+    for (final event in events) {
+      if (event is RallyWon) {
+        if (event.winner == Side.home) {
+          scoreHome++;
+        } else {
+          scoreAway++;
+        }
+        final winnerCode = event.winner == Side.home ? 'A' : 'B';
+        final text = event.winner == Side.home ? 'Ponto Laranja' : 'Ponto Azul';
+        rallies.insert(
+          0,
+          ScoutRallyLogEntry(
+            winner: winnerCode,
+            text: text,
+            score: '$scoreHome–$scoreAway',
+          ),
+        );
+      } else if (event is ScoreAdjusted) {
+        if (event.side == Side.home) {
+          scoreHome = (scoreHome + event.delta).clamp(0, 999);
+        } else {
+          scoreAway = (scoreAway + event.delta).clamp(0, 999);
+        }
+      }
+    }
+    return rallies.take(3).toList();
+  }
 
   /// Alterna entre os modos Rápido e Rali completo.
   void setMode(ScoutMode mode) {
@@ -124,20 +313,58 @@ class ScoutNotifier extends Notifier<ScoutState> {
     _endRally(winner: Side.away, why: why, l10n: loc);
   }
 
-  /// Finaliza o rali, atualiza o placar e adiciona ao log visual.
-  void _endRally({
+  /// Finaliza o rali, persiste o evento no Drift e atualiza o estado visual.
+  Future<void> _endRally({
     required Side winner,
     required String why,
     ScoutTouch? extra,
     AppLocalizations? l10n,
-  }) {
+  }) async {
     final loc = _loc(l10n);
     final snapshot = state.toSnapshot();
+
+    var currentMatchId = state.matchId;
+    if (currentMatchId == null) {
+      final active = ref.read(activeMatchProvider).value;
+      if (active != null) {
+        currentMatchId = active.id;
+      } else {
+        currentMatchId = DateTime.now().microsecondsSinceEpoch.toString();
+        final teamA = state.teamAName.isNotEmpty
+            ? state.teamAName
+            : loc.scoutTeamA;
+        final teamB = state.teamBName.isNotEmpty
+            ? state.teamBName
+            : loc.scoutTeamB;
+        await ref
+            .read(matchRepositoryProvider)
+            .createMatch(
+              MatchesCompanion.insert(
+                id: currentMatchId,
+                regras: jsonEncode(const {
+                  'setsToWin': 3,
+                  'pointsPerSet': 25,
+                  'tieBreakPoints': 15,
+                  'minLead': 2,
+                }),
+                times: jsonEncode({'home': teamA, 'away': teamB}),
+                status: 'em_andamento',
+                createdAt: Value(DateTime.now()),
+              ),
+            );
+      }
+    }
 
     final nextSeq = state.matchEvents.isEmpty
         ? 1
         : state.matchEvents.last.seq + 1;
-    final newMatchEvents = [...state.matchEvents, RallyWon(nextSeq, winner)];
+    final event = RallyWon(nextSeq, winner);
+
+    await ref
+        .read(matchEventRepositoryProvider)
+        .appendEvent(matchId: currentMatchId, event: event);
+
+    final newMatchEvents = [...state.matchEvents, event];
     final newScore = projectMatch(newMatchEvents);
 
     final touches = extra != null
@@ -179,6 +406,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
         : newHistory;
 
     state = state.copyWith(
+      matchId: currentMatchId,
       matchEvents: newMatchEvents,
       matchScore: newScore,
       rallyTouches: const [],
@@ -190,35 +418,52 @@ class ScoutNotifier extends Notifier<ScoutState> {
     );
   }
 
-  /// Desfaz o último rali ou toque através de [UndoLast] e restauração de estado.
-  void undo() {
-    if (state.history.isEmpty) return;
+  /// Desfaz o último rali ou toque através de [UndoLast] persistido no banco Drift.
+  Future<void> undo() async {
+    if (state.history.isEmpty && state.matchEvents.isEmpty) return;
 
-    final snapshot = state.history.last;
-    final trimmedHistory = state.history.sublist(0, state.history.length - 1);
+    final snapshot = state.history.isNotEmpty ? state.history.last : null;
+    final trimmedHistory = state.history.isNotEmpty
+        ? state.history.sublist(0, state.history.length - 1)
+        : const <ScoutUiSnapshot>[];
 
     final nextSeq = state.matchEvents.isEmpty
         ? 1
         : state.matchEvents.last.seq + 1;
-    final newMatchEvents = [...state.matchEvents, UndoLast(nextSeq)];
+    final event = UndoLast(nextSeq);
+
+    if (state.matchId != null) {
+      await ref
+          .read(matchEventRepositoryProvider)
+          .appendEvent(matchId: state.matchId!, event: event);
+    }
+
+    final newMatchEvents = [...state.matchEvents, event];
     final newScore = projectMatch(newMatchEvents);
 
     state = state.copyWith(
       matchEvents: newMatchEvents,
       matchScore: newScore,
-      selectedPlayerIndex: snapshot.selectedPlayerIndex,
-      selectedSkill: snapshot.selectedSkill,
-      rallyTouches: snapshot.rallyTouches,
-      momentum: snapshot.momentum,
-      rallyLog: snapshot.rallyLog,
+      selectedPlayerIndex:
+          snapshot?.selectedPlayerIndex ?? state.selectedPlayerIndex,
+      selectedSkill: snapshot?.selectedSkill ?? state.selectedSkill,
+      rallyTouches: snapshot?.rallyTouches ?? const [],
+      momentum:
+          snapshot?.momentum ??
+          (state.momentum.isNotEmpty
+              ? state.momentum.sublist(0, state.momentum.length - 1)
+              : const []),
+      rallyLog:
+          snapshot?.rallyLog ??
+          (state.rallyLog.isNotEmpty ? state.rallyLog.sublist(1) : const []),
       errorMenuOpen: false,
       history: trimmedHistory,
     );
   }
 
-  /// Reinicia o estado do scout para os padrões de fábrica.
+  /// Reinicia o estado do scout para os padrões limpos.
   void reset() {
-    state = ScoutState.initial();
+    state = ScoutState.initial(roster: state.roster);
   }
 }
 

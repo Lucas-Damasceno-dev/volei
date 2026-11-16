@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/providers.dart';
 import 'settings_state.dart';
 
 /// Gerenciador de estado local em memória para a tela de configurações.
@@ -91,6 +92,32 @@ class SettingsNotifier extends Notifier<SettingsState> {
   /// Marca os dados como exportados.
   void exportData() {
     state = state.copyWith(isExported: true);
+  }
+
+  /// Abre confirmação de primeiro toque para apagar todos os dados do aparelho.
+  void requestClearData() {
+    state = state.copyWith(isConfirmingClearData: true);
+  }
+
+  /// Cancela a confirmação de exclusão dos dados do aparelho.
+  void cancelClearData() {
+    state = state.copyWith(isConfirmingClearData: false);
+  }
+
+  /// Apaga todas as tabelas salvas no SQLite Drift através do databaseProvider.
+  Future<void> clearAllData() async {
+    final db = ref.read(databaseProvider);
+    await db.transaction(() async {
+      await db.delete(db.attendance).go();
+      await db.delete(db.occurrences).go();
+      await db.delete(db.matchEvents).go();
+      await db.delete(db.matches).go();
+      await db.delete(db.players).go();
+      await db.delete(db.turmas).go();
+      await db.delete(db.drills).go();
+      await db.delete(db.feedbacks).go();
+    });
+    state = state.copyWith(isConfirmingClearData: false, isDataCleared: true);
   }
 
   /// Abre diálogo/caixa de confirmação de exclusão.

@@ -26,6 +26,8 @@ class SettingsState {
     this.eloVisibility = EloVisibility.all,
     this.isExported = false,
     this.isConfirmingDelete = false,
+    this.isConfirmingClearData = false,
+    this.isDataCleared = false,
   });
 
   final LanguagePref language;
@@ -41,6 +43,8 @@ class SettingsState {
   final EloVisibility eloVisibility;
   final bool isExported;
   final bool isConfirmingDelete;
+  final bool isConfirmingClearData;
+  final bool isDataCleared;
 
   SettingsState copyWith({
     LanguagePref? language,
@@ -56,6 +60,8 @@ class SettingsState {
     EloVisibility? eloVisibility,
     bool? isExported,
     bool? isConfirmingDelete,
+    bool? isConfirmingClearData,
+    bool? isDataCleared,
   }) {
     return SettingsState(
       language: language ?? this.language,
@@ -71,6 +77,9 @@ class SettingsState {
       eloVisibility: eloVisibility ?? this.eloVisibility,
       isExported: isExported ?? this.isExported,
       isConfirmingDelete: isConfirmingDelete ?? this.isConfirmingDelete,
+      isConfirmingClearData:
+          isConfirmingClearData ?? this.isConfirmingClearData,
+      isDataCleared: isDataCleared ?? this.isDataCleared,
     );
   }
 }

@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/feedback_repository.dart';
+import 'package:volei/data/repositories/player_repository.dart';
 import 'package:volei/features/settings/settings.dart';
 
+import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 
 Widget _buildTestApp({
+  AppDatabase? db,
   VoleiColors colors = VoleiColors.night,
   ProviderContainer? container,
   VoidCallback? onBack,
@@ -17,6 +22,7 @@ Widget _buildTestApp({
   VoidCallback? onOnboardingTap,
   VoidCallback? onExportData,
   VoidCallback? onDeleteAccount,
+  VoidCallback? onClearAllData,
   Widget? home,
 }) {
   final child = MaterialApp(
@@ -35,6 +41,7 @@ Widget _buildTestApp({
             onOnboardingTap: onOnboardingTap,
             onExportData: onExportData,
             onDeleteAccount: onDeleteAccount,
+            onClearAllData: onClearAllData,
           ),
         ),
   );
@@ -42,7 +49,10 @@ Widget _buildTestApp({
   if (container != null) {
     return UncontrolledProviderScope(container: container, child: child);
   }
-  return ProviderScope(child: child);
+  return ProviderScope(
+    overrides: [if (db != null) dbOverride(db)],
+    child: child,
+  );
 }
 
 void _setLargeTestViewport(WidgetTester tester) {
@@ -429,6 +439,68 @@ void main() {
 
       expect(deleteCalled, isTrue);
     });
+
+    testWidgets(
+      'apagar todos os dados do aparelho: confirmação em 2 toques sem modal apaga drift',
+      (tester) async {
+        _setLargeTestViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        // Popula banco com jogador e feedback
+        final playerRepo = PlayerRepository(db);
+        await playerRepo.createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-1',
+            nome: 'Lucas',
+            posicao: 'Ponteiro',
+            mao: 'D',
+          ),
+        );
+
+        final feedbackRepo = FeedbackRepository(db);
+        await feedbackRepo.submitFeedback(
+          id: 'fb-test',
+          tipo: 'bug',
+          texto: 'Erro temporário',
+        );
+
+        expect((await playerRepo.getAllPlayers()).length, equals(1));
+        expect((await feedbackRepo.getAllFeedback()).length, equals(1));
+
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        // 1. Estado inicial do botão
+        expect(find.text(ptL10n.settingsClearAllData), findsOneWidget);
+        expect(find.text(ptL10n.settingsClearAllDataConfirm), findsNothing);
+
+        // 2. Primeiro toque: botão vira confirmação em 2 toques (sem dialog modal)
+        await tester.tap(find.text(ptL10n.settingsClearAllData));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.settingsClearAllDataConfirm), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+
+        // 3. Segundo toque: executa limpeza de todas as tabelas
+        await tester.tap(find.text(ptL10n.settingsClearAllDataConfirm));
+        await tester.pumpAndSettle();
+
+        // Verifica que todas as tabelas foram zeradas
+        expect(await playerRepo.getAllPlayers(), isEmpty);
+        expect(await feedbackRepo.getAllFeedback(), isEmpty);
+
+        // Botão volta ao texto inicial
+        expect(find.text(ptL10n.settingsClearAllData), findsOneWidget);
+
+        // Recria ProviderScope com o mesmo banco para provar persistência da limpeza
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(await playerRepo.getAllPlayers(), isEmpty);
+        expect(await feedbackRepo.getAllFeedback(), isEmpty);
+      },
+    );
 
     testWidgets(
       'navegação: dispara callbacks de perfil, voltar e links de ajuda',

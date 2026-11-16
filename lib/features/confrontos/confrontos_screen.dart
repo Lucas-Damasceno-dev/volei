@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
+import '../stats/stats_provider.dart';
 import 'confrontos_provider.dart';
 import 'confrontos_state.dart';
 import 'fixtures.dart';
-import '../../l10n/l10n.dart';
 
 /// Tela pública de confrontos diretos e química de jogadores.
 ///
@@ -23,6 +25,24 @@ class ConfrontosScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final matchesAsync = ref.watch(allMatchesStreamProvider);
+    if (matchesAsync.isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final endedMatches = ref.watch(endedMatchesProvider);
+    if (endedMatches.isEmpty) {
+      return Scaffold(
+        body: UnderConstruction(
+          kicker: context.l10n.confrontosKicker,
+          title: context.l10n.confrontosEmptyTitle,
+          message: context.l10n.confrontosEmptyMessage,
+          illustration: 'assets/illustrations/empty_stats.svg',
+          links: [(context.l10n.confrontosEmptyAction, AppRoutes.game)],
+        ),
+      );
+    }
+
     final state = ref.watch(confrontosProvider);
     final notifier = ref.read(confrontosProvider.notifier);
 

@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/theme.dart';
+import '../../data/database/app_database.dart';
+import '../../l10n/l10n.dart';
 import 'feedback_controller.dart';
 import 'feedback_state.dart';
 import 'fixtures.dart';
-import '../../l10n/l10n.dart';
 
 /// Tela pública de feedback e ajuda do app de vôlei.
 ///
@@ -905,11 +909,122 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     );
   }
 
+  FeedbackKind _kindFromId(String tipo) {
+    for (final k in FeedbackKind.values) {
+      if (k.id == tipo || k.name == tipo) return k;
+    }
+    return FeedbackKind.other;
+  }
+
+  FeedbackStatus _statusFromString(String status) {
+    if (status == 'resolved') return FeedbackStatus.resolved;
+    if (status == 'in_analysis') return FeedbackStatus.inAnalysis;
+    return FeedbackStatus.sent;
+  }
+
+  String _formatDate(DateTime? dt) {
+    if (dt == null) return 'agora';
+    final now = DateTime.now();
+    final diff = now.difference(dt);
+    if (diff.inMinutes < 2) return 'agora';
+    final months = [
+      'jan',
+      'fev',
+      'mar',
+      'abr',
+      'mai',
+      'jun',
+      'jul',
+      'ago',
+      'set',
+      'out',
+      'nov',
+      'dez',
+    ];
+    final day = dt.day.toString().padLeft(2, '0');
+    final mon = months[dt.month - 1];
+    return '$day $mon';
+  }
+
+  FeedbackHistoryItem feedbackEntryToHistoryItem(FeedbackEntry entry) {
+    final kind = _kindFromId(entry.tipo);
+    final status = _statusFromString(entry.status);
+
+    String att = 'texto';
+    try {
+      final decoded = jsonDecode(entry.anexos);
+      if (decoded is Map<String, dynamic>) {
+        final imgs = decoded['images'] as List?;
+        final audio = decoded['audio'];
+        final parts = <String>['texto'];
+        if (imgs != null && imgs.isNotEmpty) {
+          parts.add(imgs.length == 1 ? '1 imagem' : '${imgs.length} imagens');
+        }
+        if (audio != null) {
+          parts.add('áudio');
+        }
+        att = parts.join(' + ');
+      }
+    } catch (_) {
+      att = 'texto';
+    }
+
+    final numId = int.tryParse(entry.id) ?? (entry.id.hashCode.abs() % 100000);
+
+    return FeedbackHistoryItem(
+      id: numId,
+      idString: entry.id,
+      kind: kind,
+      title: entry.texto,
+      when: _formatDate(entry.createdAt),
+      att: att,
+      status: status,
+    );
+  }
+
+  Widget _buildEmptyHistory(VoleiColors c, AppLocalizations l10n) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 96,
+            child: SvgPicture.asset('assets/illustrations/empty_court.svg'),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.feedbackEmptyTitle,
+            style: TextStyle(
+              fontFamily: displayFont,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.feedbackEmptyMessage,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: c.muted),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHistorySection(
     FeedbackState state,
     VoleiColors c,
     AppLocalizations l10n,
   ) {
+    final historyAsync = ref.watch(feedbackHistoryProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -923,12 +1038,42 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        ...state.history.map((item) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _buildHistoryCard(item, c, l10n),
-          );
-        }),
+        historyAsync.when(
+          loading: () => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator.adaptive(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(c.muted),
+                ),
+              ),
+            ),
+          ),
+          error: (err, _) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'Erro ao carregar envios: $err',
+              style: TextStyle(fontSize: 12, color: c.danger),
+            ),
+          ),
+          data: (entries) {
+            if (entries.isEmpty) {
+              return _buildEmptyHistory(c, l10n);
+            }
+            return Column(
+              children: entries.map((entry) {
+                final item = feedbackEntryToHistoryItem(entry);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _buildHistoryCard(item, c, l10n),
+                );
+              }).toList(),
+            );
+          },
+        ),
       ],
     );
   }
@@ -994,7 +1139,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '#${item.id} · ${item.when} · ${item.att}',
+                  '#${item.displayId} · ${item.when} · ${item.att}',
                   style: TextStyle(fontSize: 11, color: c.muted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -1,11 +1,44 @@
-import '../../helpers/l10n.dart';
-
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/data/data.dart';
 import 'package:volei/features/confrontos/confrontos.dart';
 import 'package:volei/ui/widgets.dart';
+
+import '../../helpers/db.dart';
+import '../../helpers/l10n.dart';
+
+late AppDatabase currentConfrontosDb;
+
+Future<void> seedConfrontosData(AppDatabase db) async {
+  await db
+      .into(db.players)
+      .insert(
+        PlayersCompanion.insert(
+          id: 'p-rafael',
+          nome: 'Rafael',
+          apelido: const Value('Rafael'),
+          posicao: 'opposite',
+          mao: 'right',
+          convidado: const Value(false),
+          notas: const Value('{}'),
+          elo: const Value(1284.0),
+          jogos: const Value(23),
+        ),
+      );
+  await db
+      .into(db.matches)
+      .insert(
+        MatchesCompanion.insert(
+          id: 'm-1',
+          regras: '{}',
+          times: '{"home": ["p-rafael"], "away": []}',
+          status: 'finalizada',
+        ),
+      );
+}
 
 void _setMobileViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(420, 920);
@@ -19,8 +52,13 @@ void _setMobileViewport(WidgetTester tester) {
 Widget createTestApp({
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onBack,
+  AppDatabase? db,
 }) {
-  return ProviderScope(
+  final targetDb = db ?? currentConfrontosDb;
+  final container = ProviderContainer(overrides: [dbOverride(targetDb)]);
+  addTearDown(container.dispose);
+  return UncontrolledProviderScope(
+    container: container,
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
@@ -32,6 +70,15 @@ Widget createTestApp({
 }
 
 void main() {
+  setUp(() async {
+    currentConfrontosDb = memoryDb();
+    await seedConfrontosData(currentConfrontosDb);
+  });
+
+  tearDown(() async {
+    await currentConfrontosDb.close();
+  });
+
   group('ConfrontosScreen - Widget Tests', () {
     testWidgets('renderiza estado inicial fiel ao protótipo no tema Night', (
       tester,
@@ -228,11 +275,58 @@ void main() {
 
       expect(backPressed, isTrue);
     });
+
+    testWidgets(
+      'com banco vazio (sem partidas) exibe estado vazio AINDA SEM CONFRONTOS',
+      (tester) async {
+        _setMobileViewport(tester);
+        final emptyDb = memoryDb();
+        addTearDown(emptyDb.close);
+
+        await tester.pumpWidget(createTestApp(db: emptyDb));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(UnderConstruction), findsOneWidget);
+        expect(
+          find.text(ptL10n.confrontosEmptyTitle.toUpperCase()),
+          findsOneWidget,
+        );
+        expect(find.text(ptL10n.confrontosEmptyMessage), findsOneWidget);
+        expect(find.text(ptL10n.confrontosEmptyAction), findsOneWidget);
+        expect(find.text(ptL10n.confrontosCuriosity), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'dados recarregam corretamente ao recriar ProviderScope com o mesmo banco',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+        await seedConfrontosData(db);
+
+        // Primeiro ProviderScope
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.confrontosTitle), findsOneWidget);
+        expect(find.text(ptL10n.confrontosCuriosity), findsOneWidget);
+
+        // Recria ProviderScope com o mesmo banco
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.confrontosTitle), findsOneWidget);
+        expect(find.text(ptL10n.confrontosCuriosity), findsOneWidget);
+      },
+    );
   });
 
   group('ConfrontosNotifier - Unit Tests', () {
     test('estado inicial corresponde aos padrões de fixtures', () {
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [dbOverride(currentConfrontosDb)],
+      );
       addTearDown(container.dispose);
 
       final state = container.read(confrontosProvider);
@@ -244,7 +338,9 @@ void main() {
     });
 
     test('selectTab altera a aba entre Times e Com e contra', () {
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [dbOverride(currentConfrontosDb)],
+      );
       addTearDown(container.dispose);
 
       final notifier = container.read(confrontosProvider.notifier);
@@ -263,7 +359,9 @@ void main() {
     });
 
     test('selectPlayer atualiza o jogador e perfil ativo', () {
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [dbOverride(currentConfrontosDb)],
+      );
       addTearDown(container.dispose);
 
       final notifier = container.read(confrontosProvider.notifier);

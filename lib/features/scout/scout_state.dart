@@ -142,28 +142,37 @@ class ScoutState {
     required this.matchScore,
     required this.errorMenuOpen,
     required this.history,
+    this.matchId,
+    this.teamAName = '',
+    this.teamBName = '',
   });
 
-  /// Cria o estado inicial a partir do protótipo `Scout-v2.dc.html`.
+  /// Cria o estado inicial com partida vazia (0–0, set 1).
   factory ScoutState.initial({
     List<ScoutPlayer> roster = defaultScoutRoster,
     ScoutMode initialMode = ScoutMode.full,
+    String? matchId,
+    String? teamAName,
+    String? teamBName,
   }) {
-    final initialEvents = buildInitialMatchEvents();
-    final score = projectMatch(initialEvents);
+    final score = projectMatch(const []);
+    final setterIdx = roster.indexWhere((p) => p.isSetter);
 
     return ScoutState(
       mode: initialMode,
       roster: List.unmodifiable(roster),
-      selectedPlayerIndex: 4, // 'Edu' (Pt) no protótipo
-      selectedSkill: ScoutSkill.recepcao,
+      selectedPlayerIndex: setterIdx != -1 ? setterIdx : 0,
+      selectedSkill: ScoutSkill.saque,
       rallyTouches: const [],
-      momentum: List.unmodifiable(defaultInitialMomentum),
-      rallyLog: List.unmodifiable(defaultInitialRallyLog),
-      matchEvents: List.unmodifiable(initialEvents),
+      momentum: const [],
+      rallyLog: const [],
+      matchEvents: const [],
       matchScore: score,
       errorMenuOpen: false,
       history: const [],
+      matchId: matchId,
+      teamAName: teamAName ?? '',
+      teamBName: teamBName ?? '',
     );
   }
 
@@ -178,6 +187,9 @@ class ScoutState {
   final MatchScore matchScore;
   final bool errorMenuOpen;
   final List<ScoutUiSnapshot> history;
+  final String? matchId;
+  final String teamAName;
+  final String teamBName;
 
   bool get isFullMode => mode == ScoutMode.full;
   bool get isQuickMode => mode == ScoutMode.quick;
@@ -217,6 +229,10 @@ class ScoutState {
     MatchScore? matchScore,
     bool? errorMenuOpen,
     List<ScoutUiSnapshot>? history,
+    String? matchId,
+    bool clearMatchId = false,
+    String? teamAName,
+    String? teamBName,
   }) {
     return ScoutState(
       mode: mode ?? this.mode,
@@ -230,6 +246,9 @@ class ScoutState {
       matchScore: matchScore ?? this.matchScore,
       errorMenuOpen: errorMenuOpen ?? this.errorMenuOpen,
       history: history ?? this.history,
+      matchId: clearMatchId ? null : (matchId ?? this.matchId),
+      teamAName: teamAName ?? this.teamAName,
+      teamBName: teamBName ?? this.teamBName,
     );
   }
 }

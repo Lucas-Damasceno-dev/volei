@@ -1,8 +1,10 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
+import 'package:volei/data/data.dart';
 import 'package:volei/features/confrontos/confrontos_screen.dart';
 import 'package:volei/features/drill_editor/drill_editor_screen.dart';
 import 'package:volei/features/drill_player/drill_player_controller.dart';
@@ -18,9 +20,43 @@ import 'package:volei/main.dart';
 import 'helpers/db.dart';
 import 'helpers/l10n.dart';
 
-Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+Future<void> _seedBlockEData(AppDatabase db) async {
+  await db
+      .into(db.players)
+      .insert(
+        PlayersCompanion.insert(
+          id: 'p-rafael',
+          nome: 'Rafael',
+          apelido: const Value('Rafael'),
+          posicao: 'opposite',
+          mao: 'right',
+          convidado: const Value(false),
+          notas: const Value('{}'),
+          elo: const Value(1284.0),
+          jogos: const Value(23),
+        ),
+      );
+  await db
+      .into(db.matches)
+      .insert(
+        MatchesCompanion.insert(
+          id: 'm-1',
+          regras: '{}',
+          times: '{"home": ["p-rafael"], "away": []}',
+          status: 'finalizada',
+        ),
+      );
+}
+
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  Future<void> Function(AppDatabase db)? seed,
+}) async {
   final db = memoryDb();
   addTearDown(db.close);
+  if (seed != null) {
+    await seed(db);
+  }
   final container = ProviderContainer(
     overrides: [
       drillPlayerAutoTimersProvider.overrideWithValue(false),
@@ -115,7 +151,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(ptL10n.turmaName.toUpperCase()), findsOneWidget);
+    expect(find.text(ptL10n.turmaEmptyTitle.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('na aba Jogo, toca em Rotação e abre a RotationScreen', (
@@ -160,6 +196,28 @@ void main() {
     },
   );
 
+  testWidgets('na aba Início, toca em Criar turma e abre a TurmaSetupScreen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.text('INÍCIO'), findsOneWidget);
+
+    final btnCreate = find.text(ptL10n.homeBtnCreateTurma);
+    await tester.scrollUntilVisible(
+      btnCreate,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(btnCreate);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(ptL10n.turmaSetupStep1Title.toUpperCase()),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('na aba Início, toca em Configurações e abre a SettingsScreen', (
     tester,
   ) async {
@@ -177,11 +235,13 @@ void main() {
   testWidgets('na aba Início, toca em Perfil e abre a PlayerScreen', (
     tester,
   ) async {
-    await pumpApp(tester);
+    await pumpApp(tester, seed: _seedBlockEData);
     expect(find.text('INÍCIO'), findsOneWidget);
 
     final link = find.text('Perfil');
     await tester.scrollUntilVisible(link, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.pumpAndSettle();
     await tester.tap(link);
     await tester.pumpAndSettle();
 
@@ -196,6 +256,8 @@ void main() {
 
       final link = find.text('Notificações');
       await tester.scrollUntilVisible(link, 200);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+      await tester.pumpAndSettle();
       await tester.tap(link);
       await tester.pumpAndSettle();
 
@@ -211,6 +273,8 @@ void main() {
 
     final link = find.text('Feedback');
     await tester.scrollUntilVisible(link, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.pumpAndSettle();
     await tester.tap(link);
     await tester.pumpAndSettle();
 
@@ -225,6 +289,8 @@ void main() {
 
     final link = find.text('Primeiro uso');
     await tester.scrollUntilVisible(link, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.pumpAndSettle();
     await tester.tap(link);
     await tester.pumpAndSettle();
 
@@ -234,7 +300,17 @@ void main() {
   testWidgets('em TurmaScreen, tocar em Montar times abre a DrawScreen', (
     tester,
   ) async {
-    await pumpApp(tester);
+    final container = await pumpApp(tester);
+    await container
+        .read(turmaRepositoryProvider)
+        .createTurma(
+          TurmasCompanion.insert(
+            id: 't1',
+            nome: ptL10n.turmaName,
+            weekday: 4,
+            hour: 19,
+          ),
+        );
     await tester.tap(find.text('Turma'));
     await tester.pumpAndSettle();
 
@@ -313,7 +389,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ScoutScreen), findsOneWidget);
-      await tester.tap(find.text('R3 ›'));
+      await tester.tap(find.text('R1 ›'));
       await tester.pumpAndSettle();
 
       expect(find.byType(RotationScreen), findsOneWidget);
@@ -368,7 +444,7 @@ void main() {
   testWidgets(
     'na aba Stats, toca no banner de confrontos e abre ConfrontosScreen',
     (tester) async {
-      await pumpApp(tester);
+      await pumpApp(tester, seed: _seedBlockEData);
       await tester.tap(find.text('Stats'));
       await tester.pumpAndSettle();
       expect(find.byType(StatsScreen), findsOneWidget);
@@ -390,9 +466,20 @@ void main() {
   );
 
   testWidgets(
-    'na aba Stats, toca no card de treino sugerido e abre a TrainingScreen',
+    'na aba Stats sem partidas, exibe estado vazio AINDA SEM PARTIDAS',
     (tester) async {
       await pumpApp(tester);
+      await tester.tap(find.text('Stats'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatsScreen), findsOneWidget);
+      expect(find.text(ptL10n.statsEmptyTitle.toUpperCase()), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'na aba Stats, toca no card de treino sugerido e abre a TrainingScreen',
+    (tester) async {
+      await pumpApp(tester, seed: _seedBlockEData);
       await tester.tap(find.text('Stats'));
       await tester.pumpAndSettle();
       expect(find.byType(StatsScreen), findsOneWidget);

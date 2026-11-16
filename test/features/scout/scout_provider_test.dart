@@ -1,44 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:volei/core/match/match.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/match_event_repository.dart';
+import 'package:volei/data/repositories/match_repository.dart';
 import 'package:volei/features/scout/scout.dart';
+
+import '../../helpers/db.dart';
 
 void main() {
   group('ScoutNotifier', () {
+    late AppDatabase db;
     late ProviderContainer container;
 
     setUp(() {
-      container = ProviderContainer();
+      db = memoryDb();
+      container = ProviderContainer(overrides: [dbOverride(db)]);
     });
 
-    tearDown(() {
+    tearDown(() async {
       container.dispose();
+      await db.close();
     });
 
-    test(
-      'estado inicial corresponde fielmente ao protótipo Scout-v2.dc.html',
-      () {
-        final state = container.read(scoutProvider);
+    test('estado inicial quando banco está vazio (placar 0-0, set 1, sem eventos fake)', () {
+      final state = container.read(scoutProvider);
 
-        expect(state.currentSetNumber, 3);
-        expect(state.setsHome, 1);
-        expect(state.setsAway, 1);
-        expect(state.rotationHome, 3);
-        expect(state.homeScore, 11);
-        expect(state.awayScore, 9);
-        expect(state.serveA, isFalse);
-        expect(state.serveB, isTrue);
+      expect(state.currentSetNumber, 1);
+      expect(state.setsHome, 0);
+      expect(state.setsAway, 0);
+      expect(state.rotationHome, 1);
+      expect(state.homeScore, 0);
+      expect(state.awayScore, 0);
+      expect(state.serveA, isTrue);
 
-        expect(state.mode, ScoutMode.full);
-        expect(state.selectedPlayerIndex, 4);
-        expect(state.selectedPlayer.name, 'Edu');
-        expect(state.selectedSkill, ScoutSkill.recepcao);
-        expect(state.rallyTouches, isEmpty);
-        expect(state.momentum.length, 10);
-        expect(state.momentum.last, 'B');
-        expect(state.rallyLog.length, 3);
-        expect(state.errorMenuOpen, isFalse);
-      },
-    );
+      expect(state.mode, ScoutMode.full);
+      expect(state.selectedSkill, ScoutSkill.saque);
+      expect(state.rallyTouches, isEmpty);
+      expect(state.momentum, isEmpty);
+      expect(state.rallyLog, isEmpty);
+      expect(state.matchEvents, isEmpty);
+      expect(state.errorMenuOpen, isFalse);
+    });
 
     test('alterna entre modo Rápido e Rali completo', () {
       final notifier = container.read(scoutProvider.notifier);
@@ -63,7 +66,8 @@ void main() {
     test('toque regular continua o rali e direciona para o levantador', () {
       final notifier = container.read(scoutProvider.notifier);
 
-      // Inicia com Edu (Pt) na Recepção
+      notifier.selectSkill(ScoutSkill.recepcao);
+      notifier.selectPlayer(4); // Edu (Pt)
       expect(container.read(scoutProvider).selectedPlayer.name, 'Edu');
       expect(container.read(scoutProvider).selectedSkill, ScoutSkill.recepcao);
 
@@ -79,18 +83,23 @@ void main() {
       expect(state.selectedPlayer.isSetter, isTrue);
     });
 
-    test('ponto direto (#) em ataque encerra o rali com vitória do Time A', () {
+    test('ponto direto (#) em ataque encerra o rali com vitória do Time A e grava no banco Drift', () async {
       final notifier = container.read(scoutProvider.notifier);
 
       // Simula: Recepção Edu -> Levantamento Bruno -> Ataque Rafael com ponto (#)
+      notifier.selectSkill(ScoutSkill.recepcao);
+      notifier.selectPlayer(4); // Edu
       notifier.recordTouch(ScoutQuality.good); // Rec + Edu
       notifier.recordTouch(ScoutQuality.point); // Lev # Bruno -> vai pra Ataque
       notifier.selectPlayer(3); // Rafael (Oposto)
       notifier.recordTouch(ScoutQuality.point); // Ata # Rafael
 
+      // Aguarda persistência assíncrona
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
       final state = container.read(scoutProvider);
-      expect(state.homeScore, 12);
-      expect(state.awayScore, 9);
+      expect(state.homeScore, 1);
+      expect(state.awayScore, 0);
       expect(state.serveA, isTrue);
       expect(state.selectedSkill, ScoutSkill.saque);
       expect(state.rallyTouches, isEmpty);
@@ -100,78 +109,147 @@ void main() {
         contains('Rec + Edu → Lev # Bruno → Ata # Rafael · ponto'),
       );
       expect(state.momentum.last, 'A');
-    });
 
-    test('toque de erro (=) encerra o rali com ponto do adversário (B)', () {
-      final notifier = container.read(scoutProvider.notifier);
+      // Verifica criação no Drift
+      final match = await db.select(db.matches).getSingleOrNull();
+      expect(match, isNotNull);
+      expect(match!.status, equals('em_andamento'));
 
-      notifier.recordTouch(ScoutQuality.error); // Rec = Edu
-
-      final state = container.read(scoutProvider);
-      expect(state.homeScore, 11);
-      expect(state.awayScore, 10);
-      expect(state.serveA, isFalse);
-      expect(state.rallyTouches, isEmpty);
-      expect(state.rallyLog.first.winner, 'B');
-      expect(state.rallyLog.first.text, 'Rec = Edu · erro');
-      expect(state.momentum.last, 'B');
-    });
-
-    test('botões diretos de encerramento de rali', () {
-      final notifier = container.read(scoutProvider.notifier);
-
-      // PONTO NOSSO
-      notifier.recordOurPoint();
-      var state = container.read(scoutProvider);
-      expect(state.homeScore, 12);
-      expect(state.awayScore, 9);
-      expect(state.serveA, isTrue);
-
-      // PONTO DELES
-      notifier.recordOppPoint();
-      state = container.read(scoutProvider);
-      expect(state.homeScore, 12);
-      expect(state.awayScore, 10);
-      expect(state.serveA, isFalse);
-
-      // ERRO DELES
-      notifier.recordOppError();
-      state = container.read(scoutProvider);
-      expect(state.homeScore, 13);
-      expect(state.awayScore, 10);
-      expect(state.rallyLog.first.text, 'erro do Azul');
-
-      // ERRO NOSSO com tipo
-      notifier.toggleErrorMenu();
-      expect(container.read(scoutProvider).errorMenuOpen, isTrue);
-
-      notifier.recordOurError('Rede');
-      state = container.read(scoutProvider);
-      expect(state.errorMenuOpen, isFalse);
-      expect(state.homeScore, 13);
-      expect(state.awayScore, 11);
-      expect(state.rallyLog.first.text, 'erro nosso: rede (Edu)');
+      final events = await db.select(db.matchEvents).get();
+      expect(events.length, 1);
+      expect(events.first.tipo, 'rally_won');
     });
 
     test(
-      'desfazer (UndoLast) reverte o placar e restaura o snapshot anterior',
-      () {
+      'toque de erro (=) encerra o rali com ponto do adversário (B)',
+      () async {
         final notifier = container.read(scoutProvider.notifier);
 
-        final initialScore = (
-          container.read(scoutProvider).homeScore,
-          container.read(scoutProvider).awayScore,
-        );
-        expect(initialScore, (11, 9));
+        notifier.selectSkill(ScoutSkill.recepcao);
+        notifier.selectPlayer(4);
+        notifier.recordTouch(ScoutQuality.error); // Rec = Edu
 
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        final state = container.read(scoutProvider);
+        expect(state.homeScore, 0);
+        expect(state.awayScore, 1);
+        expect(state.serveA, isFalse);
+        expect(state.rallyTouches, isEmpty);
+        expect(state.rallyLog.first.winner, 'B');
+        expect(state.rallyLog.first.text, 'Rec = Edu · erro');
+        expect(state.momentum.last, 'B');
+      },
+    );
+
+    test(
+      'botões diretos de encerramento de rali gravam e atualizam placar',
+      () async {
+        final notifier = container.read(scoutProvider.notifier);
+
+        // PONTO NOSSO
         notifier.recordOurPoint();
-        expect(container.read(scoutProvider).homeScore, 12);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        var state = container.read(scoutProvider);
+        expect(state.homeScore, 1);
+        expect(state.awayScore, 0);
+        expect(state.serveA, isTrue);
 
-        notifier.undo();
-        final revertedState = container.read(scoutProvider);
-        expect(revertedState.homeScore, 11);
-        expect(revertedState.awayScore, 9);
-        expect(revertedState.rallyLog, defaultInitialRallyLog);
+        // PONTO DELES
+        notifier.recordOppPoint();
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        state = container.read(scoutProvider);
+        expect(state.homeScore, 1);
+        expect(state.awayScore, 1);
+        expect(state.serveA, isFalse);
+
+        // ERRO DELES
+        notifier.recordOppError();
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        state = container.read(scoutProvider);
+        expect(state.homeScore, 2);
+        expect(state.awayScore, 1);
+        expect(state.rallyLog.first.text, 'erro do Azul');
+
+        // ERRO NOSSO com tipo
+        notifier.toggleErrorMenu();
+        expect(container.read(scoutProvider).errorMenuOpen, isTrue);
+
+        notifier.selectPlayer(4);
+        notifier.recordOurError('Rede');
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        state = container.read(scoutProvider);
+        expect(state.errorMenuOpen, isFalse);
+        expect(state.homeScore, 2);
+        expect(state.awayScore, 2);
+        expect(state.rallyLog.first.text, 'erro nosso: rede (Edu)');
+      },
+    );
+
+    test('desfazer (UndoLast) reverte o placar e grava evento de desfazer no banco', () async {
+      final notifier = container.read(scoutProvider.notifier);
+
+      notifier.recordOurPoint();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(container.read(scoutProvider).homeScore, 1);
+
+      await notifier.undo();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      final revertedState = container.read(scoutProvider);
+      expect(revertedState.homeScore, 0);
+      expect(revertedState.awayScore, 0);
+
+      final events = await db.select(db.matchEvents).get();
+      expect(events.length, 2);
+      expect(events.last.tipo, 'undo_last');
+    });
+
+    test(
+      'carrega partida em andamento e eventos pré-existentes do banco Drift',
+      () async {
+        final matchRepo = MatchRepository(db);
+        final eventRepo = MatchEventRepository(db);
+
+        await matchRepo.createMatch(
+          MatchesCompanion.insert(
+            id: 'pre-match',
+            regras: '{}',
+            times: '{"home": "Time 1", "away": "Time 2"}',
+            status: 'em_andamento',
+          ),
+        );
+
+        await eventRepo.appendEvents(
+          matchId: 'pre-match',
+          events: const [
+            RallyWon(1, Side.home),
+            RallyWon(2, Side.home),
+            RallyWon(3, Side.away),
+          ],
+        );
+
+        final newContainer = ProviderContainer(overrides: [dbOverride(db)]);
+        addTearDown(newContainer.dispose);
+
+        final sub1 = newContainer.listen(activeMatchProvider, (_, _) {});
+        addTearDown(sub1.close);
+        final sub2 = newContainer.listen(
+          matchEventsStreamProvider('pre-match'),
+          (_, _) {},
+        );
+        addTearDown(sub2.close);
+        final sub3 = newContainer.listen(scoutProvider, (_, _) {});
+        addTearDown(sub3.close);
+
+        await newContainer.read(activeMatchProvider.future);
+        await newContainer.read(matchEventsStreamProvider('pre-match').future);
+
+        final state = newContainer.read(scoutProvider);
+        expect(state.homeScore, 2);
+        expect(state.awayScore, 1);
+        expect(state.matchEvents.length, 3);
+        expect(state.teamAName, 'Time 1');
+        expect(state.teamBName, 'Time 2');
       },
     );
   });

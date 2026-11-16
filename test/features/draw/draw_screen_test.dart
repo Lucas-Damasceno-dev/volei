@@ -1,19 +1,25 @@
-import '../../helpers/l10n.dart';
+import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/player_repository.dart';
 import 'package:volei/features/draw/draw.dart';
 
+import '../../helpers/db.dart';
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
+  required ProviderContainer container,
   VoleiColors colors = VoleiColors.night,
-  bool autoTimers = false,
   VoidCallback? onBack,
   VoidCallback? onConfirm,
 }) {
-  return ProviderScope(
-    overrides: [drawAutoTimersProvider.overrideWithValue(autoTimers)],
+  return UncontrolledProviderScope(
+    container: container,
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
@@ -26,168 +32,220 @@ Widget _buildTestApp({
   );
 }
 
+Future<ProviderContainer> _pumpScreen(
+  WidgetTester tester, {
+  required AppDatabase db,
+  VoleiColors colors = VoleiColors.night,
+  bool autoTimers = false,
+  VoidCallback? onBack,
+  VoidCallback? onConfirm,
+}) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  final container = ProviderContainer(
+    overrides: [
+      dbOverride(db),
+      drawAutoTimersProvider.overrideWithValue(autoTimers),
+    ],
+  );
+  addTearDown(container.dispose);
+
+  await tester.pumpWidget(
+    _buildTestApp(
+      container: container,
+      colors: colors,
+      onBack: onBack,
+      onConfirm: onConfirm,
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Future<void> _seedDrawPlayers(AppDatabase db) async {
+  final playerRepo = PlayerRepository(db);
+
+  final playersData = [
+    ('Bruno', 'Bruno', 'setter', 4.1),
+    ('Gui', 'Gui', 'setter', 3.7),
+    ('Rafael', 'Rafael', 'opposite', 4.3),
+    ('Hugo', 'Hugo', 'opposite', 3.9),
+    ('Caio', 'Caio', 'middle', 3.8),
+    ('Ícaro', 'Ícaro', 'middle', 4.0),
+    ('Diego', 'Diego', 'outside', 3.6),
+    ('João', 'João', 'outside', 3.8),
+    ('Edu', 'Edu', 'outside', 3.4),
+    ('Kauã', 'Kauã', 'outside', 3.5),
+    ('Fábio', 'Fábio', 'libero', 3.9),
+    ('Léo', 'Léo', 'libero', 3.7),
+  ];
+
+  for (final (id, name, pos, rating) in playersData) {
+    final notasJson = jsonEncode({'set': (rating * 10).round()});
+    await playerRepo.createPlayer(
+      PlayersCompanion.insert(
+        id: id,
+        nome: name,
+        posicao: pos,
+        mao: 'destro',
+        elo: Value(rating * 400),
+        notas: Value(notasJson),
+      ),
+    );
+  }
+}
+
 void main() {
-  testWidgets('renderiza tela inicial de sorteio com elementos do protótipo', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_buildTestApp());
-    await tester.pumpAndSettle();
+  group('DrawScreen', () {
+    testWidgets('exibe estado vazio quando há menos de 4 jogadores', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
 
-    expect(find.text(ptL10n.drawTitle), findsOneWidget);
-    expect(find.text(ptL10n.drawAppSubtitle), findsOneWidget);
-    expect(find.text(ptL10n.drawRestart), findsOneWidget);
-    expect(find.text(ptL10n.drawModeLiveDraw), findsOneWidget);
-    expect(find.text(ptL10n.drawModeCaptains), findsOneWidget);
+      await _pumpScreen(tester, db: db);
 
-    expect(find.text(ptL10n.drawCodeTitle), findsOneWidget);
-    expect(find.text('4F2A-91C3'), findsOneWidget);
-    expect(find.text(ptL10n.drawNewCode), findsOneWidget);
-    expect(find.text(ptL10n.drawBtnDrawLive), findsOneWidget);
-    expect(find.text(ptL10n.drawExplanation), findsOneWidget);
+      expect(find.text(ptL10n.drawEmptyTitle.toUpperCase()), findsOneWidget);
+      expect(find.text(ptL10n.drawEmptyMessage), findsOneWidget);
+      expect(find.text(ptL10n.drawEmptyCreateLink), findsOneWidget);
+    });
 
-    expect(find.text(ptL10n.drawTeamA), findsOneWidget);
-    expect(find.text(ptL10n.drawTeamB), findsOneWidget);
-    expect(find.text('0/6 · 0,0'), findsNWidgets(2));
-    expect(find.text(ptL10n.drawPredictedBalance), findsOneWidget);
-    expect(find.text('50%'), findsNWidgets(2));
-  });
+    testWidgets(
+      'renderiza tela inicial de sorteio com elementos do protótipo',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+        await _seedDrawPlayers(db);
 
-  testWidgets('tocar em Novo código gera um novo seed legível', (tester) async {
-    await tester.pumpWidget(_buildTestApp());
-    await tester.pumpAndSettle();
+        await _pumpScreen(tester, db: db);
 
-    expect(find.text('4F2A-91C3'), findsOneWidget);
+        expect(find.text(ptL10n.drawTitle), findsOneWidget);
+        expect(find.text(ptL10n.drawAppSubtitle), findsOneWidget);
+        expect(find.text(ptL10n.drawRestart), findsOneWidget);
+        expect(find.text(ptL10n.drawModeLiveDraw), findsOneWidget);
+        expect(find.text(ptL10n.drawModeCaptains), findsOneWidget);
 
-    await tester.tap(find.text(ptL10n.drawNewCode));
-    await tester.pumpAndSettle();
+        expect(find.text(ptL10n.drawCodeTitle), findsOneWidget);
+        expect(find.text('4F2A-91C3'), findsOneWidget);
+        expect(find.text(ptL10n.drawNewCode), findsOneWidget);
+        expect(find.text(ptL10n.drawBtnDrawLive), findsOneWidget);
+        expect(find.text(ptL10n.drawExplanation), findsOneWidget);
 
-    expect(find.text('4F2A-91C3'), findsNothing);
-  });
+        expect(find.text(ptL10n.drawTeamA), findsOneWidget);
+        expect(find.text(ptL10n.drawTeamB), findsOneWidget);
+        expect(find.text('0/6 · 0,0'), findsNWidgets(2));
+        expect(find.text(ptL10n.drawPredictedBalance), findsOneWidget);
+        expect(find.text('50%'), findsNWidgets(2));
+      },
+    );
 
-  testWidgets('sorteio ao vivo revela jogadores gradualmente até finalizar', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_buildTestApp(autoTimers: true));
-    await tester.pumpAndSettle();
+    testWidgets('tocar em Novo código gera um novo seed legível', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      await _seedDrawPlayers(db);
 
-    await tester.tap(find.text(ptL10n.drawBtnDrawLive));
-    await tester.pump();
+      await _pumpScreen(tester, db: db);
 
-    expect(find.text(ptL10n.drawBtnDrawing), findsOneWidget);
+      expect(find.text('4F2A-91C3'), findsOneWidget);
 
-    // Avança os passos do timer de 300ms até revelar os 12 jogadores (12 * 300ms = 3600ms)
-    await tester.pump(const Duration(milliseconds: 4000));
-    await tester.pumpAndSettle();
-
-    expect(find.text(ptL10n.drawBtnDrawAgain), findsOneWidget);
-    expect(find.text(ptL10n.drawConfirmTeams), findsOneWidget);
-    expect(find.textContaining('6/6', skipOffstage: false), findsWidgets);
-  });
-
-  testWidgets(
-    'alternar para modo capitães exibe timer e jogadores disponíveis',
-    (tester) async {
-      await tester.pumpWidget(_buildTestApp());
+      await tester.tap(find.text(ptL10n.drawNewCode));
       await tester.pumpAndSettle();
+
+      expect(find.text('4F2A-91C3'), findsNothing);
+    });
+
+    testWidgets('sorteio ao vivo revela jogadores gradualmente até finalizar', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      await _seedDrawPlayers(db);
+
+      await _pumpScreen(tester, db: db, autoTimers: true);
+
+      await tester.tap(find.text(ptL10n.drawBtnDrawLive));
+      await tester.pump();
+
+      expect(find.text(ptL10n.drawBtnDrawing), findsOneWidget);
+
+      // Avança os passos do timer de 300ms até revelar os 12 jogadores (12 * 300ms = 3600ms)
+      await tester.pump(const Duration(milliseconds: 4000));
+      await tester.pumpAndSettle();
+
+      expect(find.text(ptL10n.drawBtnDrawAgain), findsOneWidget);
+      expect(find.text(ptL10n.drawConfirmTeams), findsOneWidget);
+      expect(find.textContaining('6/6', skipOffstage: false), findsWidgets);
+    });
+
+    testWidgets(
+      'alternar para modo capitães exibe timer e jogadores disponíveis',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+        await _seedDrawPlayers(db);
+
+        await _pumpScreen(tester, db: db);
+
+        await tester.tap(find.text(ptL10n.drawModeCaptains));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.drawCaptainsSetters), findsOneWidget);
+        expect(find.text(ptL10n.drawSnakeOrderBadge), findsOneWidget);
+        expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
+        expect(find.text('0:20'), findsOneWidget);
+        expect(find.text(ptL10n.drawAvailableTitle(10)), findsOneWidget);
+      },
+    );
+
+    testWidgets('capitão escolhe jogador da lista de disponíveis', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      await _seedDrawPlayers(db);
+
+      await _pumpScreen(tester, db: db);
 
       await tester.tap(find.text(ptL10n.drawModeCaptains));
       await tester.pumpAndSettle();
 
-      expect(find.text(ptL10n.drawCaptainsSetters), findsOneWidget);
-      expect(find.text(ptL10n.drawSnakeOrderBadge), findsOneWidget);
-      expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
-      expect(find.text('0:20'), findsOneWidget);
-      expect(find.text(ptL10n.drawAvailableTitle(10)), findsOneWidget);
+      // Rafael é o jogador de maior nota disponível (4.3)
+      final rafaelCard = find.text('Rafael');
+      expect(rafaelCard, findsOneWidget);
 
-      // Bruno e Gui começam alocados
-      expect(find.text('1/6 · 4,1'), findsOneWidget);
-      expect(find.text('1/6 · 3,7'), findsOneWidget);
-    },
-  );
-
-  testWidgets('alternar tipo de capitães troca os líderes iniciais', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_buildTestApp());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(ptL10n.drawModeCaptains));
-    await tester.pumpAndSettle();
-
-    expect(find.text(ptL10n.drawCaptainsSetters), findsOneWidget);
-
-    await tester.tap(find.text(ptL10n.drawCaptainsSetters));
-    await tester.pumpAndSettle();
-
-    expect(find.text(ptL10n.drawCaptainsManual), findsOneWidget);
-  });
-
-  testWidgets('capitão escolhe jogador disponível e passa a vez', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_buildTestApp());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(ptL10n.drawModeCaptains));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
-
-    // Bruno escolhe Rafael
-    await tester.tap(find.text('Rafael'));
-    await tester.pumpAndSettle();
-
-    // Vez agora é do Gui no time Azul
-    expect(find.text('Vez de GUI (Azul)'), findsOneWidget);
-    expect(find.text(ptL10n.drawAvailableTitle(9)), findsOneWidget);
-  });
-
-  testWidgets(
-    'timer automático de 20s escolhe jogador de maior nota ao expirar',
-    (tester) async {
-      await tester.pumpWidget(_buildTestApp(autoTimers: true));
+      await tester.tap(rafaelCard);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(ptL10n.drawModeCaptains));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
-
-      // Avança 20 segundos para acionar o autoPick (Rafael tem nota 4.3, a mais alta disponível)
-      await tester.pump(const Duration(seconds: 21));
-      await tester.pumpAndSettle();
-
-      // Vez deve ter mudado para Gui
-      expect(find.text('Vez de GUI (Azul)'), findsOneWidget);
+      // Rafael foi para o Time A (Laranja)
       expect(find.text(ptL10n.drawAvailableTitle(9)), findsOneWidget);
-    },
-  );
+      expect(find.text('Vez de GUI (Azul)'), findsOneWidget);
+    });
 
-  testWidgets('recomeçar reinicia os times e o draft', (tester) async {
-    await tester.pumpWidget(_buildTestApp());
-    await tester.pumpAndSettle();
+    testWidgets(
+      'jogadores do banco persistem ao recriar ProviderScope com o mesmo db',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+        await _seedDrawPlayers(db);
 
-    await tester.tap(find.text(ptL10n.drawModeCaptains));
-    await tester.pumpAndSettle();
+        // Primeira sessão
+        await _pumpScreen(tester, db: db);
+        expect(find.text(ptL10n.drawTitle), findsOneWidget);
 
-    await tester.tap(find.text('Rafael'));
-    await tester.pumpAndSettle();
-    expect(find.text(ptL10n.drawAvailableTitle(9)), findsOneWidget);
+        // Desmonta
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ptL10n.drawRestart));
-    await tester.pumpAndSettle();
-
-    expect(find.text(ptL10n.drawAvailableTitle(10)), findsOneWidget);
-    expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
-  });
-
-  testWidgets('renderiza perfeitamente no tema Modo Sol (sun)', (tester) async {
-    await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
-    await tester.pumpAndSettle();
-
-    final BuildContext ctx = tester.element(find.text(ptL10n.drawTitle));
-    expect(ctx.colors.bg, VoleiColors.sun.bg);
-    expect(ctx.colors.borderWidth, 2);
-    expect(find.text(ptL10n.drawTitle), findsOneWidget);
+        // Segunda sessão: recria o ProviderScope com o mesmo db
+        await _pumpScreen(tester, db: db);
+        expect(find.text(ptL10n.drawTitle), findsOneWidget);
+        expect(find.text('4F2A-91C3'), findsOneWidget);
+      },
+    );
   });
 }

@@ -25,7 +25,7 @@ enum PlayerPosition {
 
   static PlayerPosition fromCode(String code) {
     return PlayerPosition.values.firstWhere(
-      (p) => p.code == code,
+      (p) => p.code == code || p.name == code,
       orElse: () => PlayerPosition.any,
     );
   }
@@ -43,7 +43,7 @@ enum DominantHand {
 
   static DominantHand fromCode(String code) {
     return DominantHand.values.firstWhere(
-      (h) => h.code == code,
+      (h) => h.code == code || h.name == code,
       orElse: () => DominantHand.right,
     );
   }

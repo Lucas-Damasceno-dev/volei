@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/match/match.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/widgets.dart';
 import 'match_admin_controller.dart';
 import 'match_admin_state.dart';
 
@@ -30,6 +33,36 @@ class MatchAdminScreen extends ConsumerWidget {
     final state = ref.watch(matchAdminProvider);
     final controller = ref.read(matchAdminProvider.notifier);
     final c = context.colors;
+    final l10n = context.l10n;
+
+    if (state.matchId == null) {
+      return Scaffold(
+        backgroundColor: c.bg,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(context, state),
+                Expanded(
+                  child: UnderConstruction(
+                    kicker: l10n.matchAdminKicker,
+                    title: l10n.matchAdminEmptyTitle,
+                    message: l10n.matchAdminEmptyMessage,
+                    illustration: 'assets/illustrations/empty_court.svg',
+                    links: [
+                      (l10n.matchAdminEmptyGoToScout, '/jogo/scout'),
+                      (l10n.matchAdminEmptyBackToGame, '/jogo'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -192,7 +225,9 @@ class MatchAdminScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.matchAdminTeamHome,
+                  state.teamHome.isNotEmpty
+                      ? state.teamHome
+                      : l10n.matchAdminTeamHome,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -228,7 +263,9 @@ class MatchAdminScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.matchAdminTeamAway,
+                  state.teamAway.isNotEmpty
+                      ? state.teamAway
+                      : l10n.matchAdminTeamAway,
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: 11,
@@ -697,7 +734,11 @@ class MatchAdminScreen extends ConsumerWidget {
             titleColor: c.success,
             onTap: () {
               controller.endMatch(l10n.matchAdminStatusEnded);
-              onEndMatch?.call(l10n.matchAdminStatusEnded);
+              if (onEndMatch != null) {
+                onEndMatch!(l10n.matchAdminStatusEnded);
+              } else {
+                context.go(AppRoutes.game);
+              }
             },
           ),
           const SizedBox(height: 6),
@@ -708,7 +749,11 @@ class MatchAdminScreen extends ConsumerWidget {
             titleColor: c.warning,
             onTap: () {
               controller.endMatch(l10n.matchAdminStatusSaved);
-              onEndMatch?.call(l10n.matchAdminStatusSaved);
+              if (onEndMatch != null) {
+                onEndMatch!(l10n.matchAdminStatusSaved);
+              } else {
+                context.go(AppRoutes.game);
+              }
             },
           ),
           const SizedBox(height: 6),
@@ -719,7 +764,11 @@ class MatchAdminScreen extends ConsumerWidget {
             titleColor: c.danger,
             onTap: () {
               controller.endMatch(l10n.matchAdminStatusVoid);
-              onEndMatch?.call(l10n.matchAdminStatusVoid);
+              if (onEndMatch != null) {
+                onEndMatch!(l10n.matchAdminStatusVoid);
+              } else {
+                context.go(AppRoutes.game);
+              }
             },
           ),
         ],
@@ -840,7 +889,13 @@ class MatchAdminScreen extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final item = reversedItems[index];
                   final isOpen = state.openItemId == item.id;
-                  return _buildHistoryRow(context, item, isOpen, controller);
+                  return _buildHistoryRow(
+                    context,
+                    item,
+                    isOpen,
+                    controller,
+                    state,
+                  );
                 },
               ),
             ),
@@ -856,6 +911,7 @@ class MatchAdminScreen extends ConsumerWidget {
     MatchHistoryItem item,
     bool isOpen,
     MatchAdminNotifier controller,
+    MatchAdminState state,
   ) {
     final c = context.colors;
     final l10n = context.l10n;
@@ -868,7 +924,7 @@ class MatchAdminScreen extends ConsumerWidget {
     };
 
     final isPoint = item.kind == MatchHistoryItemKind.point;
-    final otherTeam = item.side == Side.home ? 'Azul' : 'Laranja';
+    final otherTeam = item.side == Side.home ? state.teamAway : state.teamHome;
 
     return Column(
       children: [

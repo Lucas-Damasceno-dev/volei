@@ -1,21 +1,57 @@
-import '../../helpers/l10n.dart';
-
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/core/rating/rating.dart';
+import 'package:volei/data/data.dart';
 import 'package:volei/features/player/player.dart';
+import 'package:volei/ui/widgets.dart';
+
+import '../../helpers/db.dart';
+import '../../helpers/l10n.dart';
+
+Future<void> seedEduardo(AppDatabase db) async {
+  await db
+      .into(db.players)
+      .insert(
+        PlayersCompanion.insert(
+          id: 'p-edu',
+          nome: 'Eduardo',
+          apelido: const Value('Edu'),
+          posicao: 'outsideHitter',
+          mao: 'right',
+          convidado: const Value(true),
+          notas: Value(
+            PlayerRepository.encodeRatings(const {
+              Skill.serve: 3,
+              Skill.reception: 4,
+              Skill.set: 2,
+              Skill.attack: 3,
+              Skill.block: 2,
+              Skill.dig: 4,
+            }),
+          ),
+          elo: const Value(1200.0),
+          jogos: const Value(0),
+        ),
+      );
+}
+
+late AppDatabase currentTestDb;
 
 Widget createPlayerTestApp({
   VoleiColors colors = VoleiColors.night,
   ProviderContainer? container,
+  AppDatabase? db,
+  String? playerId,
   VoidCallback? onBack,
   VoidCallback? onSave,
   VoidCallback? onInviteToApp,
   VoidCallback? onPrivacyTap,
   VoidCallback? onChangePhoto,
 }) {
+  final targetDb = db ?? currentTestDb;
   final app = MaterialApp(
     locale: testLocale,
     localizationsDelegates: testDelegates,
@@ -23,6 +59,7 @@ Widget createPlayerTestApp({
     theme: buildTheme(colors),
     home: Scaffold(
       body: PlayerScreen(
+        playerId: playerId,
         onBack: onBack,
         onSave: onSave,
         onInviteToApp: onInviteToApp,
@@ -32,10 +69,11 @@ Widget createPlayerTestApp({
     ),
   );
 
-  if (container != null) {
-    return UncontrolledProviderScope(container: container, child: app);
+  final c = container ?? ProviderContainer(overrides: [dbOverride(targetDb)]);
+  if (container == null) {
+    addTearDown(c.dispose);
   }
-  return ProviderScope(child: app);
+  return UncontrolledProviderScope(container: c, child: app);
 }
 
 void _setMobileViewport(WidgetTester tester) {
@@ -48,6 +86,15 @@ void _setMobileViewport(WidgetTester tester) {
 }
 
 void main() {
+  setUp(() async {
+    currentTestDb = memoryDb();
+    await seedEduardo(currentTestDb);
+  });
+
+  tearDown(() async {
+    await currentTestDb.close();
+  });
+
   group('PlayerScreen', () {
     testWidgets('renderiza estado inicial fiel ao protótipo Jogador-v2', (
       tester,
@@ -164,7 +211,9 @@ void main() {
 
     testWidgets('selecionar posição preferida e mão dominante', (tester) async {
       _setMobileViewport(tester);
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [dbOverride(currentTestDb)],
+      );
       addTearDown(container.dispose);
 
       await tester.pumpWidget(createPlayerTestApp(container: container));
@@ -193,7 +242,9 @@ void main() {
 
     testWidgets('alterar nota de fundamento atualiza o estado', (tester) async {
       _setMobileViewport(tester);
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [dbOverride(currentTestDb)],
+      );
       addTearDown(container.dispose);
 
       await tester.pumpWidget(createPlayerTestApp(container: container));
@@ -296,5 +347,68 @@ void main() {
       expect(find.text(ptL10n.playerSave), findsOneWidget);
       expect(find.text(ptL10n.playerGuestNotice), findsOneWidget);
     });
+
+    testWidgets('com banco vazio exibe estado vazio com link para turmaSetup', (
+      tester,
+    ) async {
+      _setMobileViewport(tester);
+      final emptyDb = memoryDb();
+      addTearDown(emptyDb.close);
+
+      await tester.pumpWidget(createPlayerTestApp(db: emptyDb));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(UnderConstruction), findsOneWidget);
+      expect(find.text(ptL10n.playerEmptyTitle.toUpperCase()), findsOneWidget);
+      expect(find.text(ptL10n.playerEmptyAction), findsOneWidget);
+    });
+
+    testWidgets(
+      'gravação de notas e posição persiste no banco e recarrega em novo ProviderScope',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+        await seedEduardo(db);
+
+        // 1. Abre no primeiro ProviderScope
+        await tester.pumpWidget(createPlayerTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        // 2. Altera a posição para Levantador
+        final setterFinder = find.text(ptL10n.playerPositionSetter);
+        await tester.ensureVisible(setterFinder);
+        await tester.tap(setterFinder);
+        await tester.pumpAndSettle();
+
+        // 3. Altera a nota de Saque para 5
+        final saqueDot5 = find.byKey(const ValueKey('skill_serve_5'));
+        await tester.ensureVisible(saqueDot5);
+        await tester.tap(saqueDot5);
+        await tester.pumpAndSettle();
+
+        // 4. Clica em salvar
+        final saveBtn = find.text(ptL10n.playerSave);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
+        expect(find.text(ptL10n.playerSaved), findsOneWidget);
+
+        // 5. Recria o ProviderScope com o MESMO banco
+        await tester.pumpWidget(Container());
+        await tester.pumpAndSettle();
+
+        await tester.pumpWidget(createPlayerTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        // 6. Confirma que os dados persistidos continuam na tela
+        expect(find.text('EDU'), findsOneWidget);
+        // O jogador no banco agora tem posição setter e saque 5
+        final playerInDb = await PlayerRepository(db).getPlayer('p-edu');
+        expect(playerInDb, isNotNull);
+        expect(playerInDb!.posicao, equals(PlayerPosition.setter.name));
+        final ratings = PlayerRepository.parseRatings(playerInDb.notas);
+        expect(ratings[Skill.serve], equals(5));
+      },
+    );
   });
 }
