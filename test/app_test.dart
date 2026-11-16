@@ -15,11 +15,17 @@ import 'package:volei/features/stats/stats_screen.dart';
 import 'package:volei/features/training/training_screen.dart';
 import 'package:volei/main.dart';
 
+import 'helpers/db.dart';
 import 'helpers/l10n.dart';
 
 Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+  final db = memoryDb();
+  addTearDown(db.close);
   final container = ProviderContainer(
-    overrides: [drillPlayerAutoTimersProvider.overrideWithValue(false)],
+    overrides: [
+      drillPlayerAutoTimersProvider.overrideWithValue(false),
+      dbOverride(db),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(

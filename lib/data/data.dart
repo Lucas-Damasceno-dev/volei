@@ -10,3 +10,4 @@ export 'repositories/match_event_repository.dart';
 export 'repositories/match_repository.dart';
 export 'repositories/player_repository.dart';
 export 'repositories/turma_repository.dart';
+export 'session.dart';
