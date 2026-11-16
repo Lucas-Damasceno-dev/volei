@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
@@ -21,25 +22,15 @@ String _meButtonLabel(TurmaState state, AppLocalizations l10n) {
   }
 }
 
-String _weekdayLabel(int weekday) {
-  switch (weekday) {
-    case DateTime.monday:
-      return 'segunda';
-    case DateTime.tuesday:
-      return 'terça';
-    case DateTime.wednesday:
-      return 'quarta';
-    case DateTime.thursday:
-      return 'quinta';
-    case DateTime.friday:
-      return 'sexta';
-    case DateTime.saturday:
-      return 'sábado';
-    case DateTime.sunday:
-      return 'domingo';
-    default:
-      return 'quinta';
-  }
+String _weekdayLabel(BuildContext context, int weekday) {
+  final now = DateTime.now();
+  final daysDiff = (weekday - now.weekday) % 7;
+  final sampleDate = now.add(Duration(days: daysDiff));
+  final locale = Localizations.localeOf(context).toString();
+  return DateFormat(
+    'EEEE',
+    locale,
+  ).format(sampleDate).replaceAll('-feira', '').toLowerCase();
 }
 
 String _pad(int n) => n.toString().padLeft(2, '0');
@@ -86,7 +77,9 @@ class TurmaScreen extends ConsumerWidget {
     return asyncState.when(
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Erro: $e'))),
+      error: (e, st) => Scaffold(
+        body: Center(child: Text(context.l10n.turmaErrorLoading(e.toString()))),
+      ),
       data: (state) {
         if (state == null) {
           return Scaffold(
@@ -117,9 +110,9 @@ class TurmaScreen extends ConsumerWidget {
                 _buildConfirmedSection(context, ref, state),
                 const SizedBox(height: 10),
                 _buildWaitingSection(context, ref, state),
-                if (state.note != null && state.note!.isNotEmpty) ...[
+                if (state.note != null) ...[
                   const SizedBox(height: 6),
-                  _buildNote(context, state.note!),
+                  _buildNote(context, state.note!.localized(context.l10n)),
                 ],
                 const SizedBox(height: 10),
                 _buildNextDatesSection(context, ref, state),
@@ -189,7 +182,7 @@ class TurmaScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '$totalMembers membros · $fixosCount fixos · você é admin',
+                context.l10n.turmaHeaderSubtitle(totalMembers, fixosCount),
                 style: TextStyle(fontSize: 12, color: c.muted),
               ),
             ],
@@ -222,17 +215,23 @@ class TurmaScreen extends ConsumerWidget {
 
   Widget _buildInfoCard(BuildContext context, TurmaState state) {
     final c = context.colors;
-    final weekdayStr = _weekdayLabel(state.turma.weekday);
+    final weekdayStr = _weekdayLabel(context, state.turma.weekday);
     final startHour = _pad(state.turma.hour);
     final startMin = _pad(state.turma.minute);
     final endHour = _pad(state.turma.hour + 2);
-    final quandoVal =
-        'Toda $weekdayStr · $startHour:$startMin–$endHour:$startMin';
+    final quandoVal = context.l10n.turmaInfoQuandoVal(
+      weekdayStr,
+      '$startHour:$startMin',
+      '$endHour:$startMin',
+    );
     final ondeVal = state.turma.local?.isNotEmpty == true
         ? state.turma.local!
-        : 'Ginásio [LOCAL]';
-    final openVal = '${state.turma.openHoursBefore} h antes (ter 19:30)';
-    final vagasVal = '${state.turma.capacity} + espera automática';
+        : context.l10n.turmaInfoOndeVal;
+    final openVal = context.l10n.turmaInfoListaAbreVal(
+      state.turma.openHoursBefore,
+      'ter 19:30',
+    );
+    final vagasVal = context.l10n.turmaInfoVagasVal(state.turma.capacity);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -285,7 +284,9 @@ class TurmaScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Membros fixos têm vaga garantida até ${state.turma.fixedPriorityHours} h antes; depois disso a vaga vai para a espera.',
+            context.l10n.turmaInfoFixedPriorityNote(
+              state.turma.fixedPriorityHours,
+            ),
             style: TextStyle(fontSize: 12, color: c.muted),
           ),
         ],
@@ -327,7 +328,7 @@ class TurmaScreen extends ConsumerWidget {
   ) {
     final c = context.colors;
     final occDateStr = _formatOccurrenceDate(state.occurrenceDate);
-    final waitText = '${state.waitCount} na espera';
+    final waitText = context.l10n.turmaWaitingCountText(state.waitCount);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -780,8 +781,10 @@ class TurmaScreen extends ConsumerWidget {
               date: state.upcomingDates[i],
               isCancelled: state.isDateCancelled(state.upcomingDates[i]),
               statusLabel: state.isDateCancelled(state.upcomingDates[i])
-                  ? 'cancelada'
-                  : (i == 0 ? 'abre ter' : 'agendada'),
+                  ? context.l10n.turmaStatusCancelled
+                  : (i == 0
+                        ? context.l10n.turmaStatusOpensTuesday
+                        : context.l10n.turmaStatusScheduled),
             ),
           ],
         ],

@@ -471,9 +471,17 @@
   "@turmaAvatarInitials": {
     "description": "Iniciais do avatar da turma"
   },
-  "turmaHeaderSubtitle": "22 membros · 9 fixos · você é admin",
+  "turmaHeaderSubtitle": "{totalMembers} membros · {fixosCount} fixos · você é admin",
   "@turmaHeaderSubtitle": {
-    "description": "Subtítulo do cabeçalho da turma"
+    "description": "Subtítulo do cabeçalho da turma",
+    "placeholders": {
+      "totalMembers": {
+        "type": "int"
+      },
+      "fixosCount": {
+        "type": "int"
+      }
+    }
   },
   "turmaSettingsAria": "Configurações da turma",
   "@turmaSettingsAria": {
@@ -483,9 +491,20 @@
   "@turmaInfoQuandoLabel": {
     "description": "Rótulo da informação Quando"
   },
-  "turmaInfoQuandoVal": "Toda quinta · 19:30–21:30",
+  "turmaInfoQuandoVal": "Toda {weekday} · {startTime}–{endTime}",
   "@turmaInfoQuandoVal": {
-    "description": "Valor da informação Quando"
+    "description": "Valor da informação Quando",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
   },
   "turmaInfoOndeLabel": "ONDE",
   "@turmaInfoOndeLabel": {
@@ -499,21 +518,39 @@
   "@turmaInfoListaAbreLabel": {
     "description": "Rótulo da informação Lista Abre"
   },
-  "turmaInfoListaAbreVal": "48 h antes (ter 19:30)",
+  "turmaInfoListaAbreVal": "{hours} h antes ({detail})",
   "@turmaInfoListaAbreVal": {
-    "description": "Valor da informação Lista Abre"
+    "description": "Valor da informação Lista Abre",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
   },
   "turmaInfoVagasLabel": "VAGAS",
   "@turmaInfoVagasLabel": {
     "description": "Rótulo da informação Vagas"
   },
-  "turmaInfoVagasVal": "18 + espera automática",
+  "turmaInfoVagasVal": "{capacity} + espera automática",
   "@turmaInfoVagasVal": {
-    "description": "Valor da informação Vagas"
+    "description": "Valor da informação Vagas",
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
   },
-  "turmaInfoFixedPriorityNote": "Membros fixos têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.",
+  "turmaInfoFixedPriorityNote": "Membros fixos têm vaga garantida até {hours} h antes; depois disso a vaga vai para a espera.",
   "@turmaInfoFixedPriorityNote": {
-    "description": "Nota explicativa sobre prioridade de membros fixos"
+    "description": "Nota explicativa sobre prioridade de membros fixos",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
   },
   "turmaStatusOpen": "LISTA ABERTA",
   "@turmaStatusOpen": {
@@ -3145,5 +3182,107 @@
         "type": "int"
       }
     }
+  },
+  "turmaNoteGuestConfirmed": "{guestName} confirmado na pelada",
+  "@turmaNoteGuestConfirmed": {
+    "description": "Aviso de confirmação de presença de convidado",
+    "placeholders": {
+      "guestName": {
+        "type": "String"
+      }
+    }
+  },
+  "turmaNoteGuestEnteredWaiting": "Lista cheia: {guestName} entrou na espera",
+  "@turmaNoteGuestEnteredWaiting": {
+    "description": "Aviso de convidado inserido na lista de espera",
+    "placeholders": {
+      "guestName": {
+        "type": "String"
+      }
+    }
+  },
+  "turmaErrorLoading": "Erro: {error}",
+  "@turmaErrorLoading": {
+    "description": "Mensagem de erro ao carregar os dados da turma",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeErrorLoadingData": "Erro ao carregar dados: {error}",
+  "@homeErrorLoadingData": {
+    "description": "Mensagem de erro ao carregar dados na tela inicial",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingHeroAriaLabel": "Ilustração da quadra de vôlei",
+  "@onboardingHeroAriaLabel": {
+    "description": "Texto de acessibilidade para a ilustração principal de boas-vindas"
+  },
+  "scoutPlayerGeneric": "Jogador {number}",
+  "@scoutPlayerGeneric": {
+    "description": "Nome genérico para jogador não cadastrado no scout",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "scoutQualityPoint": "ponto/perf.",
+  "@scoutQualityPoint": {
+    "description": "Rótulo de qualidade ponto/perfeito"
+  },
+  "scoutQualityGood": "bom",
+  "@scoutQualityGood": {
+    "description": "Rótulo de qualidade bom"
+  },
+  "scoutQualityRegular": "regular",
+  "@scoutQualityRegular": {
+    "description": "Rótulo de qualidade regular"
+  },
+  "scoutQualityBad": "ruim",
+  "@scoutQualityBad": {
+    "description": "Rótulo de qualidade ruim"
+  },
+  "scoutQualityError": "erro",
+  "@scoutQualityError": {
+    "description": "Rótulo de qualidade erro"
+  },
+  "scoutQualityAria": "Registrar {label}",
+  "@scoutQualityAria": {
+    "description": "Rótulo de acessibilidade para registrar qualidade",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "routerLinkRecurringTurma": "Turma recorrente",
+  "@routerLinkRecurringTurma": {
+    "description": "Link da branch turma para tela recorrente"
+  },
+  "routerLinkDrawTeams": "Montar times",
+  "@routerLinkDrawTeams": {
+    "description": "Link da branch turma para sorteio de times"
+  },
+  "routerLinkQueue": "Fila da pelada",
+  "@routerLinkQueue": {
+    "description": "Link da branch turma para fila da pelada"
+  },
+  "routerLinkScoutLive": "Scout ao vivo",
+  "@routerLinkScoutLive": {
+    "description": "Link da branch jogo para tela de scout"
+  },
+  "routerLinkManageMatch": "Gerenciar partida",
+  "@routerLinkManageMatch": {
+    "description": "Link da branch jogo para gerenciamento de partida"
+  },
+  "routerLinkRotation": "Rotação",
+  "@routerLinkRotation": {
+    "description": "Link da branch jogo para tela de rotação"
   }
 }

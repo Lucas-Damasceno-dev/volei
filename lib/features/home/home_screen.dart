@@ -99,7 +99,7 @@ class HomeScreen extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'Erro ao carregar dados: $err',
+                    l10n.homeErrorLoadingData(err.toString()),
                     style: TextStyle(color: c.danger),
                   ),
                 ),

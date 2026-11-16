@@ -2,6 +2,58 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/turma/turma.dart';
 import '../../data/database/app_database.dart';
+import '../../l10n/l10n.dart';
+
+/// Notificações temporárias da tela de turma, estruturadas para l10n.
+sealed class TurmaNote {
+  const TurmaNote();
+  String localized(AppLocalizations l10n);
+}
+
+class TurmaNoteYouLeft extends TurmaNote {
+  const TurmaNoteYouLeft([this.promotedName]);
+  final String? promotedName;
+  @override
+  String localized(AppLocalizations l10n) =>
+      l10n.turmaNoteYouLeft(promotedName ?? 'none');
+}
+
+class TurmaNoteYouLeftWaiting extends TurmaNote {
+  const TurmaNoteYouLeftWaiting();
+  @override
+  String localized(AppLocalizations l10n) => l10n.turmaNoteYouLeftWaiting;
+}
+
+class TurmaNoteYouJoinedWaiting extends TurmaNote {
+  const TurmaNoteYouJoinedWaiting();
+  @override
+  String localized(AppLocalizations l10n) => l10n.turmaNoteYouJoinedWaiting;
+}
+
+class TurmaNotePlayerDropped extends TurmaNote {
+  const TurmaNotePlayerDropped(this.name, [this.promotedName]);
+  final String name;
+  final String? promotedName;
+  @override
+  String localized(AppLocalizations l10n) =>
+      l10n.turmaNotePlayerDropped(name, promotedName ?? 'none');
+}
+
+class TurmaNoteGuestConfirmed extends TurmaNote {
+  const TurmaNoteGuestConfirmed(this.guestName);
+  final String guestName;
+  @override
+  String localized(AppLocalizations l10n) =>
+      l10n.turmaNoteGuestConfirmed(guestName);
+}
+
+class TurmaNoteGuestWaiting extends TurmaNote {
+  const TurmaNoteGuestWaiting(this.guestName);
+  final String guestName;
+  @override
+  String localized(AppLocalizations l10n) =>
+      l10n.turmaNoteGuestEnteredWaiting(guestName);
+}
 
 /// Estado imutável da tela de Turma, derivado do banco Drift.
 @immutable
@@ -32,7 +84,7 @@ class TurmaState {
   final Map<String, PlayerEntry> playerMap;
   final int totalMembros;
   final String? promotedPlayer;
-  final String? note;
+  final TurmaNote? note;
 
   bool get isMeConfirmed => roster.confirmed.contains(currentUserId);
   bool get isMeWaiting => roster.waiting.contains(currentUserId);
@@ -55,16 +107,11 @@ class TurmaState {
     return roster.fixedMembers.contains(id);
   }
 
-  String get meLabel {
-    if (isMeConfirmed) {
-      return 'Vou ✓ (toque p/ sair)';
-    } else if (isMeWaiting) {
-      return 'Na espera';
-    } else if (isFull) {
-      return 'Entrar na espera';
-    } else {
-      return 'Confirmar presença';
-    }
+  String meLabel(AppLocalizations l10n) {
+    if (isMeConfirmed) return l10n.turmaBtnVou;
+    if (isMeWaiting) return l10n.turmaBtnInWait;
+    if (isFull) return l10n.turmaBtnJoinWait;
+    return l10n.turmaBtnConfirmPresence;
   }
 
   bool isDateCancelled(DateTime date) => cancelledDates.any(
@@ -83,7 +130,7 @@ class TurmaState {
     Map<String, PlayerEntry>? playerMap,
     int? totalMembros,
     String? Function()? promotedPlayer,
-    String? Function()? note,
+    TurmaNote? Function()? note,
   }) {
     return TurmaState(
       turma: turma ?? this.turma,

@@ -57,7 +57,10 @@ void main() {
       final notifier = container.read(scoutProvider.notifier);
 
       notifier.selectPlayer(0);
-      expect(container.read(scoutProvider).selectedPlayer.name, 'Bruno');
+      expect(
+        container.read(scoutProvider).selectedPlayer.displayName(),
+        'Jogador 1',
+      );
 
       notifier.selectSkill(ScoutSkill.ataque);
       expect(container.read(scoutProvider).selectedSkill, ScoutSkill.ataque);
@@ -67,8 +70,11 @@ void main() {
       final notifier = container.read(scoutProvider.notifier);
 
       notifier.selectSkill(ScoutSkill.recepcao);
-      notifier.selectPlayer(4); // Edu (Pt)
-      expect(container.read(scoutProvider).selectedPlayer.name, 'Edu');
+      notifier.selectPlayer(4); // Jogador 5 (Pt)
+      expect(
+        container.read(scoutProvider).selectedPlayer.displayName(),
+        'Jogador 5',
+      );
       expect(container.read(scoutProvider).selectedSkill, ScoutSkill.recepcao);
 
       // Registra recepção positiva (+)
@@ -76,23 +82,25 @@ void main() {
 
       final state = container.read(scoutProvider);
       expect(state.rallyTouches.length, 1);
-      expect(state.rallyTouches.first.short, 'Rec + Edu');
+      expect(state.rallyTouches.first.short, 'Rec + Jogador 5');
       expect(state.selectedSkill, ScoutSkill.levantamento);
-      // Deve ter selecionado o levantador Bruno automaticamente
-      expect(state.selectedPlayer.name, 'Bruno');
+      // Deve ter selecionado o levantador automaticamente
+      expect(state.selectedPlayer.displayName(), 'Jogador 1');
       expect(state.selectedPlayer.isSetter, isTrue);
     });
 
     test('ponto direto (#) em ataque encerra o rali com vitória do Time A e grava no banco Drift', () async {
       final notifier = container.read(scoutProvider.notifier);
 
-      // Simula: Recepção Edu -> Levantamento Bruno -> Ataque Rafael com ponto (#)
+      // Simula: Recepção Jogador 5 -> Levantamento Jogador 1 -> Ataque Jogador 4 com ponto (#)
       notifier.selectSkill(ScoutSkill.recepcao);
-      notifier.selectPlayer(4); // Edu
-      notifier.recordTouch(ScoutQuality.good); // Rec + Edu
-      notifier.recordTouch(ScoutQuality.point); // Lev # Bruno -> vai pra Ataque
-      notifier.selectPlayer(3); // Rafael (Oposto)
-      notifier.recordTouch(ScoutQuality.point); // Ata # Rafael
+      notifier.selectPlayer(4); // Jogador 5
+      notifier.recordTouch(ScoutQuality.good); // Rec + Jogador 5
+      notifier.recordTouch(
+        ScoutQuality.point,
+      ); // Lev # Jogador 1 -> vai pra Ataque
+      notifier.selectPlayer(3); // Jogador 4
+      notifier.recordTouch(ScoutQuality.point); // Ata # Jogador 4
 
       // Aguarda persistência assíncrona
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -106,7 +114,7 @@ void main() {
       expect(state.rallyLog.first.winner, 'A');
       expect(
         state.rallyLog.first.text,
-        contains('Rec + Edu → Lev # Bruno → Ata # Rafael · ponto'),
+        contains('Rec + Jogador 5 → Lev # Jogador 1 → Ata # Jogador 4 · ponto'),
       );
       expect(state.momentum.last, 'A');
 
@@ -127,7 +135,7 @@ void main() {
 
         notifier.selectSkill(ScoutSkill.recepcao);
         notifier.selectPlayer(4);
-        notifier.recordTouch(ScoutQuality.error); // Rec = Edu
+        notifier.recordTouch(ScoutQuality.error); // Rec = Jogador 5
 
         await Future<void>.delayed(const Duration(milliseconds: 50));
 
@@ -137,7 +145,7 @@ void main() {
         expect(state.serveA, isFalse);
         expect(state.rallyTouches, isEmpty);
         expect(state.rallyLog.first.winner, 'B');
-        expect(state.rallyLog.first.text, 'Rec = Edu · erro');
+        expect(state.rallyLog.first.text, 'Rec = Jogador 5 · erro');
         expect(state.momentum.last, 'B');
       },
     );
@@ -182,7 +190,7 @@ void main() {
         expect(state.errorMenuOpen, isFalse);
         expect(state.homeScore, 2);
         expect(state.awayScore, 2);
-        expect(state.rallyLog.first.text, 'erro nosso: rede (Edu)');
+        expect(state.rallyLog.first.text, 'erro nosso: rede (Jogador 5)');
       },
     );
 

@@ -220,7 +220,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          label: 'Ilustração da quadra de vôlei',
+          label: l10n.onboardingHeroAriaLabel,
           child: Container(
             height: 240,
             decoration: BoxDecoration(

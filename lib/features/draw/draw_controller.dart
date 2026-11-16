@@ -22,7 +22,7 @@ PlayerPosition _parsePlayerPosition(String pos) {
   if (p == 'c' || p == 'middle' || p == 'central') {
     return PlayerPosition.middle;
   }
-  if (p == 'l' || p == 'libero' || p == 'líbero') {
+  if (p == 'l' || p.replaceAll('í', 'i') == 'libero') {
     return PlayerPosition.libero;
   }
   return PlayerPosition.outside;

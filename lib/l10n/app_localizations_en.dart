@@ -384,7 +384,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turmaAvatarInitials => 'VQ';
 
   @override
-  String get turmaHeaderSubtitle => '22 members · 9 regular · you are admin';
+  String turmaHeaderSubtitle(int totalMembers, int fixosCount) {
+    return '$totalMembers members · $fixosCount regulars · you are admin';
+  }
 
   @override
   String get turmaSettingsAria => 'Group settings';
@@ -393,7 +395,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turmaInfoQuandoLabel => 'WHEN';
 
   @override
-  String get turmaInfoQuandoVal => 'Every Thursday · 7:30 PM–9:30 PM';
+  String turmaInfoQuandoVal(String weekday, String startTime, String endTime) {
+    return 'Every $weekday · $startTime–$endTime';
+  }
 
   @override
   String get turmaInfoOndeLabel => 'WHERE';
@@ -405,17 +409,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turmaInfoListaAbreLabel => 'LIST OPENS';
 
   @override
-  String get turmaInfoListaAbreVal => '48 hrs before (Tue 7:30 PM)';
+  String turmaInfoListaAbreVal(int hours, String detail) {
+    return '$hours h before ($detail)';
+  }
 
   @override
   String get turmaInfoVagasLabel => 'SPOTS';
 
   @override
-  String get turmaInfoVagasVal => '18 + automatic waitlist';
+  String turmaInfoVagasVal(int capacity) {
+    return '$capacity + automatic waitlist';
+  }
 
   @override
-  String get turmaInfoFixedPriorityNote =>
-      'Regular members are guaranteed a spot until 24 hrs before; after that, spots go to the waitlist.';
+  String turmaInfoFixedPriorityNote(int hours) {
+    return 'Regular members have guaranteed spots up to $hours h before; after that spots go to waitlist.';
+  }
 
   @override
   String get turmaStatusOpen => 'LIST OPEN';
@@ -2258,4 +2267,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsPlayerSubtitle(String position, int matches, int winRate) {
     return '$position · $matches matches · $winRate% win rate';
   }
+
+  @override
+  String turmaNoteGuestConfirmed(String guestName) {
+    return '$guestName confirmed for scrimmage';
+  }
+
+  @override
+  String turmaNoteGuestEnteredWaiting(String guestName) {
+    return 'List full: $guestName joined the waitlist';
+  }
+
+  @override
+  String turmaErrorLoading(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String homeErrorLoadingData(String error) {
+    return 'Error loading data: $error';
+  }
+
+  @override
+  String get onboardingHeroAriaLabel => 'Volleyball court illustration';
+
+  @override
+  String scoutPlayerGeneric(String number) {
+    return 'Player $number';
+  }
+
+  @override
+  String get scoutQualityPoint => 'point/perf.';
+
+  @override
+  String get scoutQualityGood => 'good';
+
+  @override
+  String get scoutQualityRegular => 'regular';
+
+  @override
+  String get scoutQualityBad => 'poor';
+
+  @override
+  String get scoutQualityError => 'error';
+
+  @override
+  String scoutQualityAria(String label) {
+    return 'Record $label';
+  }
+
+  @override
+  String get routerLinkRecurringTurma => 'Recurring group';
+
+  @override
+  String get routerLinkDrawTeams => 'Draft teams';
+
+  @override
+  String get routerLinkQueue => 'Scrimmage queue';
+
+  @override
+  String get routerLinkScoutLive => 'Live Scout';
+
+  @override
+  String get routerLinkManageMatch => 'Manage match';
+
+  @override
+  String get routerLinkRotation => 'Rotation';
 }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull, Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
@@ -270,15 +271,18 @@ class _TurmaSetupScreenState extends ConsumerState<TurmaSetupScreen> {
     final c = context.colors;
     final theme = Theme.of(context);
 
-    final weekdays = [
-      (DateTime.monday, 'Seg'),
-      (DateTime.tuesday, 'Ter'),
-      (DateTime.wednesday, 'Qua'),
-      (DateTime.thursday, 'Qui'),
-      (DateTime.friday, 'Sex'),
-      (DateTime.saturday, 'Sáb'),
-      (DateTime.sunday, 'Dom'),
-    ];
+    final locale = Localizations.localeOf(context).toString();
+    final now = DateTime.now();
+    final weekdays = List.generate(7, (i) {
+      final wd = i + 1;
+      final diff = (wd - now.weekday) % 7;
+      final date = now.add(Duration(days: diff));
+      final label = DateFormat('E', locale).format(date);
+      final capLabel = label.isNotEmpty
+          ? '${label[0].toUpperCase()}${label.substring(1)}'
+          : label;
+      return (wd, capLabel);
+    });
 
     return Form(
       key: _formKeyTurma,

@@ -247,31 +247,32 @@ void main() {
       // Cabeçalho
       expect(find.text('VQ'), findsOneWidget);
       expect(find.text('VÔLEI DE QUINTA'), findsOneWidget);
-      expect(find.text('22 membros · 9 fixos · você é admin'), findsOneWidget);
+      expect(find.text(ptL10n.turmaHeaderSubtitle(22, 9)), findsOneWidget);
       expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
 
       // Card de Informações e Regras
       expect(find.text('QUANDO'), findsOneWidget);
-      expect(find.text('Toda quinta · 19:30–21:30'), findsOneWidget);
+      expect(
+        find.text(ptL10n.turmaInfoQuandoVal('quinta', '19:30', '21:30')),
+        findsOneWidget,
+      );
       expect(find.text('ONDE'), findsOneWidget);
       expect(find.text('Ginásio [LOCAL]'), findsOneWidget);
       expect(find.text('LISTA ABRE'), findsOneWidget);
-      expect(find.text('48 h antes (ter 19:30)'), findsOneWidget);
-      expect(find.text('VAGAS'), findsOneWidget);
-      expect(find.text('18 + espera automática'), findsOneWidget);
       expect(
-        find.text(
-          'Membros fixos têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.',
-        ),
+        find.text(ptL10n.turmaInfoListaAbreVal(48, 'ter 19:30')),
         findsOneWidget,
       );
+      expect(find.text('VAGAS'), findsOneWidget);
+      expect(find.text(ptL10n.turmaInfoVagasVal(18)), findsOneWidget);
+      expect(find.text(ptL10n.turmaInfoFixedPriorityNote(24)), findsOneWidget);
 
       // Card de Status
       expect(find.text('LISTA ABERTA'), findsOneWidget);
       expect(find.text('QUI 19 NOV'), findsOneWidget);
       expect(find.text('18'), findsWidgets);
       expect(find.text('/18'), findsOneWidget);
-      expect(find.text('2 na espera'), findsOneWidget);
+      expect(find.text(ptL10n.turmaWaitingCountText(2)), findsOneWidget);
 
       // Botões de Ação
       expect(find.text('Entrar na espera'), findsOneWidget);
@@ -320,10 +321,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Na espera'), findsOneWidget);
-      expect(find.text('3 na espera'), findsOneWidget);
+      expect(find.text(ptL10n.turmaWaitingCountText(3)), findsOneWidget);
       expect(find.text('3º'), findsOneWidget);
       expect(find.text('Você'), findsOneWidget);
-      expect(find.text('Lista cheia: você entrou na espera'), findsOneWidget);
+      expect(find.text(ptL10n.turmaNoteYouJoinedWaiting), findsOneWidget);
 
       // Validação no banco Drift
       final attRepo = AttendanceRepository(db);
@@ -353,13 +354,13 @@ void main() {
 
       // Bia foi promovida da espera para confirmados
       expect(find.text('Bia'), findsOneWidget);
-      expect(find.text('1 na espera'), findsOneWidget);
+      expect(find.text(ptL10n.turmaWaitingCountText(1)), findsOneWidget);
       expect(find.text('1º'), findsOneWidget);
       expect(find.text('Davi'), findsOneWidget);
 
       // Nota informativa
       expect(
-        find.text('Rui desistiu → Bia saiu da espera e foi avisado'),
+        find.text(ptL10n.turmaNotePlayerDropped('Rui', 'Bia')),
         findsOneWidget,
       );
 
@@ -405,10 +406,10 @@ void main() {
         // Agora "Você" está confirmado!
         expect(find.text('Vou ✓ (toque p/ sair)'), findsOneWidget);
         expect(
-          find.text('Pedro desistiu → Você saiu da espera e foi avisado'),
+          find.text(ptL10n.turmaNotePlayerDropped('Pedro', 'Você')),
           findsOneWidget,
         );
-        expect(find.text('Ninguém na espera'), findsOneWidget);
+        expect(find.text(ptL10n.turmaEmptyWaiting), findsOneWidget);
       },
     );
 
@@ -426,7 +427,7 @@ void main() {
       await tester.tap(find.text('10/12'));
       await tester.pumpAndSettle();
 
-      expect(find.text('agendada'), findsNWidgets(3));
+      expect(find.text(ptL10n.turmaStatusScheduled), findsNWidgets(3));
     });
 
     testWidgets(

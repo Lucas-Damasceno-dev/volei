@@ -749,8 +749,8 @@ abstract class AppLocalizations {
   /// Subtítulo do cabeçalho da turma
   ///
   /// In pt, this message translates to:
-  /// **'22 membros · 9 fixos · você é admin'**
-  String get turmaHeaderSubtitle;
+  /// **'{totalMembers} membros · {fixosCount} fixos · você é admin'**
+  String turmaHeaderSubtitle(int totalMembers, int fixosCount);
 
   /// Rótulo acessível do botão de configurações da turma
   ///
@@ -767,8 +767,8 @@ abstract class AppLocalizations {
   /// Valor da informação Quando
   ///
   /// In pt, this message translates to:
-  /// **'Toda quinta · 19:30–21:30'**
-  String get turmaInfoQuandoVal;
+  /// **'Toda {weekday} · {startTime}–{endTime}'**
+  String turmaInfoQuandoVal(String weekday, String startTime, String endTime);
 
   /// Rótulo da informação Onde
   ///
@@ -791,8 +791,8 @@ abstract class AppLocalizations {
   /// Valor da informação Lista Abre
   ///
   /// In pt, this message translates to:
-  /// **'48 h antes (ter 19:30)'**
-  String get turmaInfoListaAbreVal;
+  /// **'{hours} h antes ({detail})'**
+  String turmaInfoListaAbreVal(int hours, String detail);
 
   /// Rótulo da informação Vagas
   ///
@@ -803,14 +803,14 @@ abstract class AppLocalizations {
   /// Valor da informação Vagas
   ///
   /// In pt, this message translates to:
-  /// **'18 + espera automática'**
-  String get turmaInfoVagasVal;
+  /// **'{capacity} + espera automática'**
+  String turmaInfoVagasVal(int capacity);
 
   /// Nota explicativa sobre prioridade de membros fixos
   ///
   /// In pt, this message translates to:
-  /// **'Membros fixos têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.'**
-  String get turmaInfoFixedPriorityNote;
+  /// **'Membros fixos têm vaga garantida até {hours} h antes; depois disso a vaga vai para a espera.'**
+  String turmaInfoFixedPriorityNote(int hours);
 
   /// Status da lista de presença quando aberta
   ///
@@ -4116,6 +4116,114 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{position} · {matches} jogos · {winRate}% vitórias'**
   String statsPlayerSubtitle(String position, int matches, int winRate);
+
+  /// Aviso de confirmação de presença de convidado
+  ///
+  /// In pt, this message translates to:
+  /// **'{guestName} confirmado na pelada'**
+  String turmaNoteGuestConfirmed(String guestName);
+
+  /// Aviso de convidado inserido na lista de espera
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista cheia: {guestName} entrou na espera'**
+  String turmaNoteGuestEnteredWaiting(String guestName);
+
+  /// Mensagem de erro ao carregar os dados da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro: {error}'**
+  String turmaErrorLoading(String error);
+
+  /// Mensagem de erro ao carregar dados na tela inicial
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar dados: {error}'**
+  String homeErrorLoadingData(String error);
+
+  /// Texto de acessibilidade para a ilustração principal de boas-vindas
+  ///
+  /// In pt, this message translates to:
+  /// **'Ilustração da quadra de vôlei'**
+  String get onboardingHeroAriaLabel;
+
+  /// Nome genérico para jogador não cadastrado no scout
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogador {number}'**
+  String scoutPlayerGeneric(String number);
+
+  /// Rótulo de qualidade ponto/perfeito
+  ///
+  /// In pt, this message translates to:
+  /// **'ponto/perf.'**
+  String get scoutQualityPoint;
+
+  /// Rótulo de qualidade bom
+  ///
+  /// In pt, this message translates to:
+  /// **'bom'**
+  String get scoutQualityGood;
+
+  /// Rótulo de qualidade regular
+  ///
+  /// In pt, this message translates to:
+  /// **'regular'**
+  String get scoutQualityRegular;
+
+  /// Rótulo de qualidade ruim
+  ///
+  /// In pt, this message translates to:
+  /// **'ruim'**
+  String get scoutQualityBad;
+
+  /// Rótulo de qualidade erro
+  ///
+  /// In pt, this message translates to:
+  /// **'erro'**
+  String get scoutQualityError;
+
+  /// Rótulo de acessibilidade para registrar qualidade
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar {label}'**
+  String scoutQualityAria(String label);
+
+  /// Link da branch turma para tela recorrente
+  ///
+  /// In pt, this message translates to:
+  /// **'Turma recorrente'**
+  String get routerLinkRecurringTurma;
+
+  /// Link da branch turma para sorteio de times
+  ///
+  /// In pt, this message translates to:
+  /// **'Montar times'**
+  String get routerLinkDrawTeams;
+
+  /// Link da branch turma para fila da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Fila da pelada'**
+  String get routerLinkQueue;
+
+  /// Link da branch jogo para tela de scout
+  ///
+  /// In pt, this message translates to:
+  /// **'Scout ao vivo'**
+  String get routerLinkScoutLive;
+
+  /// Link da branch jogo para gerenciamento de partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerenciar partida'**
+  String get routerLinkManageMatch;
+
+  /// Link da branch jogo para tela de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotação'**
+  String get routerLinkRotation;
 }
 
 class _AppLocalizationsDelegate

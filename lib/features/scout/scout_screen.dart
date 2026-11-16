@@ -698,7 +698,7 @@ class _PlayersGrid extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      roster[i].name,
+                      roster[i].displayName(context.l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -817,8 +817,9 @@ class _QualityButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
-      label: quality.ariaLabel,
+      label: quality.ariaLabel(l10n),
       button: true,
       child: Material(
         color: Colors.transparent,
@@ -847,7 +848,7 @@ class _QualityButton extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  quality.label,
+                  quality.localizedLabel(l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

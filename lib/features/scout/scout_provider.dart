@@ -69,7 +69,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
   }
 
   static List<ScoutPlayer> _buildRoster(List<PlayerEntry> players) {
-    if (players.isEmpty) return defaultScoutRoster;
+    if (players.isEmpty) return createGenericScoutRoster();
 
     final roster = <ScoutPlayer>[];
     for (var i = 0; i < players.length && i < 6; i++) {
@@ -80,7 +80,13 @@ class ScoutNotifier extends Notifier<ScoutState> {
     }
     if (roster.length < 6) {
       for (var i = roster.length; i < 6; i++) {
-        roster.add(defaultScoutRoster[i]);
+        roster.add(
+          ScoutPlayer(
+            number: '${i + 1}',
+            name: '',
+            role: i == 0 ? 'P' : (i == 5 ? 'L' : 'Pt'),
+          ),
+        );
       }
     }
     return roster;
@@ -100,7 +106,9 @@ class ScoutNotifier extends Notifier<ScoutState> {
     if (pos.contains('opposite') || pos.contains('oposto') || pos == 'o') {
       return 'O';
     }
-    if (pos.contains('libero') || pos.contains('líbero') || pos == 'l') {
+    if (pos.contains('libero') ||
+        pos.replaceAll('í', 'i').contains('libero') ||
+        pos == 'l') {
       return 'L';
     }
     return 'Pt';
@@ -223,12 +231,13 @@ class ScoutNotifier extends Notifier<ScoutState> {
   void recordTouch(ScoutQuality quality, [AppLocalizations? l10n]) {
     final loc = _loc(l10n);
     final player = state.selectedPlayer;
+    final playerName = player.displayName(loc);
     final short =
-        '${state.selectedSkill.shortCode} ${quality.symbol} ${player.name}';
+        '${state.selectedSkill.shortCode} ${quality.symbol} $playerName';
     final touch = ScoutTouch(
       skill: state.selectedSkill,
       quality: quality,
-      playerName: player.name,
+      playerName: playerName,
       short: short,
     );
 
@@ -280,7 +289,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
   void recordOurPoint([AppLocalizations? l10n]) {
     final loc = _loc(l10n);
     final why = state.isQuickMode
-        ? loc.scoutPointByPlayer(state.selectedPlayer.name)
+        ? loc.scoutPointByPlayer(state.selectedPlayer.displayName(loc))
         : loc.scoutPointDefault;
     _endRally(winner: Side.home, why: why, l10n: loc);
   }
@@ -301,7 +310,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
     final loc = _loc(l10n);
     final why = loc.scoutOurErrorDescription(
       errorType.toLowerCase(),
-      state.selectedPlayer.name,
+      state.selectedPlayer.displayName(loc),
     );
     _endRally(winner: Side.away, why: why, l10n: loc);
   }

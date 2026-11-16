@@ -92,13 +92,19 @@ void main() {
       expect(find.text('Blo'), findsOneWidget);
       expect(find.text('Def'), findsOneWidget);
 
-      // Jogadores (6)
-      expect(find.text('Bruno'), findsOneWidget);
-      expect(find.text('Diego'), findsOneWidget);
-      expect(find.text('Caio'), findsOneWidget);
-      expect(find.text('Rafael'), findsOneWidget);
-      expect(find.text('Edu'), findsOneWidget);
-      expect(find.text('Fábio'), findsOneWidget);
+      // Jogadores (6 vagas genéricas)
+      expect(find.text(ptL10n.scoutPlayerGeneric('1')), findsOneWidget);
+      expect(find.text(ptL10n.scoutPlayerGeneric('2')), findsOneWidget);
+      expect(find.text(ptL10n.scoutPlayerGeneric('3')), findsOneWidget);
+      expect(find.text(ptL10n.scoutPlayerGeneric('4')), findsOneWidget);
+      expect(find.text(ptL10n.scoutPlayerGeneric('5')), findsOneWidget);
+      expect(find.text(ptL10n.scoutPlayerGeneric('6')), findsOneWidget);
+      expect(find.text('Bruno'), findsNothing);
+      expect(find.text('Diego'), findsNothing);
+      expect(find.text('Caio'), findsNothing);
+      expect(find.text('Rafael'), findsNothing);
+      expect(find.text('Edu'), findsNothing);
+      expect(find.text('Fábio'), findsNothing);
 
       // Qualidades (5)
       expect(find.text('#'), findsOneWidget);
@@ -265,7 +271,7 @@ void main() {
     expect(find.text(ptL10n.scoutHelperNote), findsNothing);
 
     // Jogadores e botões continuam visíveis
-    expect(find.text('Bruno'), findsOneWidget);
+    expect(find.text(ptL10n.scoutPlayerGeneric('1')), findsOneWidget);
     expect(find.text(ptL10n.scoutOurPoint), findsOneWidget);
     await _disposeTestApp(tester);
   });
@@ -316,7 +322,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Rede'), findsNothing);
-    expect(find.text('erro nosso: rede (Bruno)'), findsOneWidget);
+    expect(
+      find.text('erro nosso: rede (${ptL10n.scoutPlayerGeneric('1')})'),
+      findsOneWidget,
+    );
     await _disposeTestApp(tester);
   });
 
@@ -441,7 +450,9 @@ void main() {
 
     // Botões de jogadores
     expect(
-      tester.getSize(find.widgetWithText(InkWell, 'Bruno')).height,
+      tester
+          .getSize(find.widgetWithText(InkWell, ptL10n.scoutPlayerGeneric('1')))
+          .height,
       greaterThanOrEqualTo(44),
     );
 
@@ -464,4 +475,25 @@ void main() {
     );
     await _disposeTestApp(tester);
   });
+
+  testWidgets(
+    'scout com banco vazio mostra "Jogador 1" e nenhum dos nomes antigos (Bruno, Diego...)',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
+      await tester.pumpAndSettle();
+
+      expect(find.text(ptL10n.scoutPlayerGeneric('1')), findsOneWidget);
+      expect(find.text('Bruno'), findsNothing);
+      expect(find.text('Diego'), findsNothing);
+      expect(find.text('Caio'), findsNothing);
+      expect(find.text('Rafael'), findsNothing);
+      expect(find.text('Edu'), findsNothing);
+      expect(find.text('Fábio'), findsNothing);
+
+      await _disposeTestApp(tester);
+    },
+  );
 }

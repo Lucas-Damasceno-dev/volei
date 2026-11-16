@@ -24,7 +24,7 @@ enum ScoutMode {
 /// Fundamentos do vôlei acompanhados no modo de rali completo.
 enum ScoutSkill {
   saque('Saque', 'Saq'),
-  recepcao('Recepção', 'Rec'),
+  recepcao('Recepcao', 'Rec'),
   levantamento('Levant.', 'Lev'),
   ataque('Ataque', 'Ata'),
   bloqueio('Bloqueio', 'Blo'),
@@ -71,7 +71,18 @@ enum ScoutQuality {
   final String symbol;
   final String label;
 
-  String get ariaLabel => 'Registrar $label';
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    ScoutQuality.point => l10n.scoutQualityPoint,
+    ScoutQuality.good => l10n.scoutQualityGood,
+    ScoutQuality.regular => l10n.scoutQualityRegular,
+    ScoutQuality.bad => l10n.scoutQualityBad,
+    ScoutQuality.error => l10n.scoutQualityError,
+  };
+
+  String ariaLabel([AppLocalizations? l10n]) => l10n != null
+      ? l10n.scoutQualityAria(localizedLabel(l10n))
+      : 'Registrar $label';
+
   bool get isError => this == ScoutQuality.error;
   bool get isPoint => this == ScoutQuality.point;
 }
@@ -149,18 +160,19 @@ class ScoutState {
 
   /// Cria o estado inicial com partida vazia (0–0, set 1).
   factory ScoutState.initial({
-    List<ScoutPlayer> roster = defaultScoutRoster,
+    List<ScoutPlayer>? roster,
     ScoutMode initialMode = ScoutMode.full,
     String? matchId,
     String? teamAName,
     String? teamBName,
   }) {
+    final effectiveRoster = roster ?? createGenericScoutRoster();
     final score = projectMatch(const []);
-    final setterIdx = roster.indexWhere((p) => p.isSetter);
+    final setterIdx = effectiveRoster.indexWhere((p) => p.isSetter);
 
     return ScoutState(
       mode: initialMode,
-      roster: List.unmodifiable(roster),
+      roster: List.unmodifiable(effectiveRoster),
       selectedPlayerIndex: setterIdx != -1 ? setterIdx : 0,
       selectedSkill: ScoutSkill.saque,
       rallyTouches: const [],

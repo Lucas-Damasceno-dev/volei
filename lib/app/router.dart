@@ -89,10 +89,10 @@ GoRouter buildRouter() => GoRouter(
           '/turma',
           (l) => l.navGroup,
           'waitlist',
-          links: const [
-            ('Turma recorrente', '/turma/turma'),
-            ('Montar times', '/turma/montar-times'),
-            ('Fila da pelada', '/turma/fila'),
+          links: [
+            ((l) => l.routerLinkRecurringTurma, '/turma/turma'),
+            ((l) => l.routerLinkDrawTeams, '/turma/montar-times'),
+            ((l) => l.routerLinkQueue, '/turma/fila'),
           ],
           routes: [
             GoRoute(
@@ -123,9 +123,9 @@ GoRouter buildRouter() => GoRouter(
           (l) => l.navGame,
           'team_draw',
           links: [
-            const ('Scout ao vivo', '/jogo/scout'),
-            const ('Gerenciar partida', '/jogo/partida'),
-            ((AppLocalizations l) => l.rotationNavTitle, '/jogo/rotacao'),
+            ((l) => l.routerLinkScoutLive, '/jogo/scout'),
+            ((l) => l.routerLinkManageMatch, '/jogo/partida'),
+            ((l) => l.routerLinkRotation, '/jogo/rotacao'),
           ],
           routes: [
             GoRoute(
@@ -286,7 +286,7 @@ StatefulShellBranch _branch(
   String path,
   String Function(AppLocalizations) title,
   String illustration, {
-  List<(Object, String)> links = const [],
+  List<(String Function(AppLocalizations), String)> links = const [],
   List<RouteBase> routes = const [],
 }) => StatefulShellBranch(
   routes: [
@@ -295,19 +295,13 @@ StatefulShellBranch _branch(
       routes: routes,
       builder: (context, state) {
         final l10n = AppLocalizations.of(context)!;
-        final resolvedLinks = links.map((e) {
-          final label = e.$1 is String Function(AppLocalizations)
-              ? (e.$1 as String Function(AppLocalizations))(l10n)
-              : e.$1 as String;
-          return (label, e.$2);
-        }).toList();
         return Scaffold(
           body: UnderConstruction(
             kicker: l10n.appTitle,
             title: title(l10n),
             message: l10n.underConstructionBody,
             illustration: 'assets/illustrations/$illustration.svg',
-            links: resolvedLinks,
+            links: links.map((l) => (l.$1(l10n), l.$2)).toList(),
           ),
         );
       },

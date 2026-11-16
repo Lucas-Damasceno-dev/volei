@@ -11,14 +11,14 @@ import '../../data/session.dart';
 import 'turma_state.dart';
 
 /// Notifier para mensagem informativa efêmera após ações na tela.
-class TurmaNoteNotifier extends Notifier<String?> {
+class TurmaNoteNotifier extends Notifier<TurmaNote?> {
   @override
-  String? build() => null;
+  TurmaNote? build() => null;
 
-  void setNote(String? note) => state = note;
+  void setNote(TurmaNote? note) => state = note;
 }
 
-final turmaNoteProvider = NotifierProvider<TurmaNoteNotifier, String?>(
+final turmaNoteProvider = NotifierProvider<TurmaNoteNotifier, TurmaNote?>(
   TurmaNoteNotifier.new,
 );
 
@@ -145,14 +145,14 @@ final turmaProvider = Provider<AsyncValue<TurmaState?>>((ref) {
       final currentVoce = players
           .where(
             (p) =>
-                p.nome.toLowerCase() == 'você' ||
                 p.id == 'p_voce' ||
-                p.id == 'Você',
+                p.nome.toLowerCase().startsWith('voc') ||
+                p.id.toLowerCase().startsWith('voc'),
           )
           .toList();
       final currentUserId = currentVoce.isNotEmpty
           ? currentVoce.first.id
-          : (players.isNotEmpty ? players.first.id : 'Você');
+          : (players.isNotEmpty ? players.first.id : 'p_voce');
 
       final fixedMembers = players
           .where((p) => !p.convidado && p.id != currentUserId)
@@ -244,17 +244,15 @@ class TurmaController {
       final promotedName = promoted != null ? state.playerName(promoted) : null;
       ref
           .read(turmaNoteProvider.notifier)
-          .setNote(
-            promotedName != null
-                ? 'Você saiu da lista → $promotedName subiu da espera'
-                : 'Você saiu da lista',
-          );
+          .setNote(TurmaNoteYouLeft(promotedName));
     } else if (state.isMeWaiting) {
       await attRepo.removeAttendance(
         occurrenceId: state.occurrence.id,
         playerId: uid,
       );
-      ref.read(turmaNoteProvider.notifier).setNote('Você saiu da espera');
+      ref
+          .read(turmaNoteProvider.notifier)
+          .setNote(const TurmaNoteYouLeftWaiting());
     } else {
       final inWait = state.roster.isFull;
       final currentAttendances = await attRepo.getAttendance(
@@ -274,7 +272,7 @@ class TurmaController {
       );
       ref
           .read(turmaNoteProvider.notifier)
-          .setNote(inWait ? 'Lista cheia: você entrou na espera' : '');
+          .setNote(inWait ? const TurmaNoteYouJoinedWaiting() : null);
     }
   }
 
@@ -322,11 +320,7 @@ class TurmaController {
     final promotedName = promoted != null ? state.playerName(promoted) : null;
     ref
         .read(turmaNoteProvider.notifier)
-        .setNote(
-          promotedName != null
-              ? '$droppedName desistiu → $promotedName saiu da espera e foi avisado'
-              : '$droppedName desistiu',
-        );
+        .setNote(TurmaNotePlayerDropped(droppedName, promotedName));
   }
 
   Future<void> addGuest([String? name]) async {
@@ -367,8 +361,8 @@ class TurmaController {
         .read(turmaNoteProvider.notifier)
         .setNote(
           inWait
-              ? 'Lista cheia: $guestName entrou na espera'
-              : '$guestName confirmado na pelada',
+              ? TurmaNoteGuestWaiting(guestName)
+              : TurmaNoteGuestConfirmed(guestName),
         );
   }
 
