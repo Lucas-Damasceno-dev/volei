@@ -1,5 +1,6 @@
 # Toolchain Nix
 .toolchain
+.sqlite
 result
 .direnv/
 

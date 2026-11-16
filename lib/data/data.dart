@@ -1,0 +1,12 @@
+/// Camada de persistência local com Drift e SQLite.
+library;
+
+export 'database/app_database.dart';
+export 'providers.dart';
+export 'repositories/attendance_repository.dart';
+export 'repositories/drill_repository.dart';
+export 'repositories/feedback_repository.dart';
+export 'repositories/match_event_repository.dart';
+export 'repositories/match_repository.dart';
+export 'repositories/player_repository.dart';
+export 'repositories/turma_repository.dart';
