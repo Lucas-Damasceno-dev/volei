@@ -29,16 +29,182 @@ enum Side { home, away }
 
 class MatchRules {
   const MatchRules({
+    this.id,
     this.setsToWin = 3,
     this.pointsPerSet = 25,
     this.tieBreakPoints = 15,
     this.minLead = 2,
+    this.playersPerSide = 6,
+    this.libero = true,
+    this.rotation = true,
+    this.capPoints,
   });
 
+  /// Identificador estável do preset (se derivado de um preset).
+  final String? id;
+
+  /// Quantidade de sets necessários para vencer a partida.
   final int setsToWin;
+
+  /// Pontuação alvo para sets regulares.
   final int pointsPerSet;
+
+  /// Pontuação alvo para o set desempate (tie-break).
   final int tieBreakPoints;
+
+  /// Diferença mínima de pontos necessária para vencer o set.
   final int minLead;
+
+  /// Quantidade de jogadores em quadra por lado.
+  final int playersPerSide;
+
+  /// Indica se a regra permite uso de líbero.
+  final bool libero;
+
+  /// Indica se há rotação de posições a cada side-out.
+  final bool rotation;
+
+  /// Teto opcional de pontos (o set encerra ao atingir o cap mesmo sem minLead).
+  final int? capPoints;
+
+  /// Rótulo-chave estável para identificação/i18n.
+  String? get labelKey => id;
+
+  static const official6x6 = MatchRules(
+    id: 'official6x6',
+    setsToWin: 3,
+    pointsPerSet: 25,
+    tieBreakPoints: 15,
+    minLead: 2,
+    playersPerSide: 6,
+    libero: true,
+    rotation: true,
+  );
+
+  static const pelada25 = MatchRules(
+    id: 'pelada25',
+    setsToWin: 1,
+    pointsPerSet: 25,
+    tieBreakPoints: 15,
+    minLead: 2,
+    playersPerSide: 6,
+    libero: true,
+    rotation: true,
+  );
+
+  static const pelada21 = MatchRules(
+    id: 'pelada21',
+    setsToWin: 1,
+    pointsPerSet: 21,
+    tieBreakPoints: 15,
+    minLead: 2,
+    playersPerSide: 6,
+    libero: true,
+    rotation: true,
+  );
+
+  static const pelada15 = MatchRules(
+    id: 'pelada15',
+    setsToWin: 1,
+    pointsPerSet: 15,
+    tieBreakPoints: 15,
+    minLead: 2,
+    playersPerSide: 6,
+    libero: true,
+    rotation: true,
+    capPoints: 17,
+  );
+
+  static const quarteto4x4 = MatchRules(
+    id: 'quarteto4x4',
+    setsToWin: 1,
+    pointsPerSet: 21,
+    tieBreakPoints: 15,
+    minLead: 2,
+    playersPerSide: 4,
+    libero: false,
+    rotation: true,
+  );
+
+  static const dupla2x2 = MatchRules(
+    id: 'dupla2x2',
+    setsToWin: 2,
+    pointsPerSet: 21,
+    tieBreakPoints: 15,
+    minLead: 2,
+    playersPerSide: 2,
+    libero: false,
+    rotation: false,
+  );
+
+  static const List<MatchRules> presets = [
+    official6x6,
+    pelada25,
+    pelada21,
+    pelada15,
+    quarteto4x4,
+    dupla2x2,
+  ];
+
+  static MatchRules? byId(String id) {
+    for (final preset in presets) {
+      if (preset.id == id) return preset;
+    }
+    return null;
+  }
+
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    'setsToWin': setsToWin,
+    'pointsPerSet': pointsPerSet,
+    'tieBreakPoints': tieBreakPoints,
+    'minLead': minLead,
+    'playersPerSide': playersPerSide,
+    'libero': libero,
+    'rotation': rotation,
+    if (capPoints != null) 'capPoints': capPoints,
+  };
+
+  factory MatchRules.fromJson(Map<String, dynamic> json) {
+    return MatchRules(
+      id: json['id'] as String?,
+      setsToWin: (json['setsToWin'] as num?)?.toInt() ?? 3,
+      pointsPerSet: (json['pointsPerSet'] as num?)?.toInt() ?? 25,
+      tieBreakPoints: (json['tieBreakPoints'] as num?)?.toInt() ?? 15,
+      minLead: (json['minLead'] as num?)?.toInt() ?? 2,
+      playersPerSide: (json['playersPerSide'] as num?)?.toInt() ?? 6,
+      libero: json['libero'] as bool? ?? true,
+      rotation: json['rotation'] as bool? ?? true,
+      capPoints: (json['capPoints'] as num?)?.toInt(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MatchRules &&
+          other.id == id &&
+          other.setsToWin == setsToWin &&
+          other.pointsPerSet == pointsPerSet &&
+          other.tieBreakPoints == tieBreakPoints &&
+          other.minLead == minLead &&
+          other.playersPerSide == playersPerSide &&
+          other.libero == libero &&
+          other.rotation == rotation &&
+          other.capPoints == capPoints;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    setsToWin,
+    pointsPerSet,
+    tieBreakPoints,
+    minLead,
+    playersPerSide,
+    libero,
+    rotation,
+    capPoints,
+  );
 }
 
 /// Evento do log. `seq` é único e crescente dentro da partida.
@@ -192,11 +358,16 @@ MatchScore projectMatch(
   }
 
   int targetPointsForSet(int setNumber) {
-    final decisiveSet = rules.setsToWin * 2 - 1;
-    return setNumber == decisiveSet ? rules.tieBreakPoints : rules.pointsPerSet;
+    final isDecisiveSet =
+        rules.setsToWin > 1 && setNumber == (rules.setsToWin * 2 - 1);
+    return isDecisiveSet ? rules.tieBreakPoints : rules.pointsPerSet;
   }
 
   bool isSetOver(int h, int a, int target) {
+    if (rules.capPoints != null) {
+      if (h >= rules.capPoints! && h > a) return true;
+      if (a >= rules.capPoints! && a > h) return true;
+    }
     if (h >= target && (h - a) >= rules.minLead) return true;
     if (a >= target && (a - h) >= rules.minLead) return true;
     return false;
@@ -237,10 +408,12 @@ MatchScore projectMatch(
 
       if (event.winner != serving) {
         serving = event.winner;
-        if (event.winner == Side.home) {
-          rotationHome = _nextRotation(rotationHome);
-        } else {
-          rotationAway = _nextRotation(rotationAway);
+        if (rules.rotation) {
+          if (event.winner == Side.home) {
+            rotationHome = _nextRotation(rotationHome, rules.playersPerSide);
+          } else {
+            rotationAway = _nextRotation(rotationAway, rules.playersPerSide);
+          }
         }
       }
 
@@ -269,4 +442,5 @@ MatchScore projectMatch(
 
 Side _other(Side side) => side == Side.home ? Side.away : Side.home;
 
-int _nextRotation(int r) => (r % 6) + 1;
+int _nextRotation(int r, [int max = 6]) =>
+    max > 0 ? (r % max) + 1 : (r % 6) + 1;
