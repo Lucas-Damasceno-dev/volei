@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/data/database/app_database.dart';
 import 'package:volei/data/repositories/attendance_repository.dart';
@@ -256,7 +257,14 @@ void main() {
         await tester.tap(find.text(ptL10n.trainingTabAttendance));
         await tester.pumpAndSettle();
 
-        expect(find.text(ptL10n.trainingAttendanceKicker), findsOneWidget);
+        final expectedDate = DateFormat(
+          'EEEE d',
+          'pt',
+        ).format(DateTime.now()).replaceAll('-feira', '');
+        expect(
+          find.text(ptL10n.trainingAttendanceKicker(expectedDate)),
+          findsOneWidget,
+        );
         expect(find.text('Rafael'), findsOneWidget);
         expect(find.text('90%'), findsOneWidget);
         expect(find.text('Diego'), findsOneWidget);

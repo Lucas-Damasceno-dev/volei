@@ -239,13 +239,18 @@ class _PlayerMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     final roleColor = _getRoleColor(c, player.role);
     final onDotColor = roleColor.computeLuminance() > 0.35
         ? const Color(0xFF0B0D10)
         : Colors.white;
 
     return Semantics(
-      label: '${player.name}, ${player.role}, Zona ${player.zone}',
+      label: l10n.rotationPlayerZoneSemantics(
+        player.name,
+        player.role,
+        player.zone,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,

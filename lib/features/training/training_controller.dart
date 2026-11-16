@@ -30,6 +30,19 @@ final trainingAttendanceProvider =
           });
     });
 
+/// Stream reativo com a ocorrência mais recente da turma ativa.
+final trainingLatestOccurrenceProvider =
+    StreamProvider.autoDispose<OccurrenceEntry?>((ref) {
+      final turmaAsync = ref.watch(currentTurmaProvider);
+      final turma = turmaAsync.value;
+      if (turma == null) return Stream.value(null);
+
+      return ref
+          .watch(turmaRepositoryProvider)
+          .watchOccurrences(turma.id)
+          .map((occs) => occs.isEmpty ? null : occs.last);
+    });
+
 /// Notifier que gerencia as interações e o estado da tela de treinos.
 class TrainingNotifier extends Notifier<TrainingState> {
   @override

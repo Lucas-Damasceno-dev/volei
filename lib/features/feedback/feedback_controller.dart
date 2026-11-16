@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
+import '../../l10n/app_localizations.dart';
 import 'feedback_state.dart';
 import 'fixtures.dart';
 
@@ -136,17 +138,18 @@ class FeedbackNotifier extends Notifier<FeedbackState> {
   }
 
   /// Envia o feedback, gravando no banco drift e atualizando o estado.
-  Future<void> send() async {
+  Future<void> send([AppLocalizations? l10n]) async {
     if (!state.canSend) return;
 
+    final loc = l10n ?? lookupAppLocalizations(const Locale('pt'));
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     final repo = ref.read(feedbackRepositoryProvider);
 
     final title = state.text.trim().isNotEmpty
         ? state.text.trim()
         : (state.hasAudio
-              ? 'Áudio de ${formatFeedbackTime(state.audioSecs)}'
-              : 'Imagem anexada');
+              ? loc.feedbackAudioTitle(formatFeedbackTime(state.audioSecs))
+              : loc.feedbackImageAttached);
 
     final audioPath = state.hasAudio ? 'audio_${state.audioSecs}s.m4a' : null;
 
@@ -168,8 +171,8 @@ class FeedbackNotifier extends Notifier<FeedbackState> {
       idString: id,
       kind: state.kind,
       title: title,
-      when: 'agora',
-      att: state.attachmentsSummary,
+      when: loc.feedbackWhenNow,
+      att: state.localizedAttachmentsSummary(loc),
       status: FeedbackStatus.sent,
     );
 

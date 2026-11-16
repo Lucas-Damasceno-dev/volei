@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
@@ -533,7 +534,7 @@ class TrainingScreen extends ConsumerWidget {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'Nenhum exercício encontrado com o filtro selecionado.',
+                  context.l10n.trainingFilterEmpty,
                   style: TextStyle(fontSize: 13, color: c.muted),
                 ),
               );
@@ -770,7 +771,7 @@ class TrainingScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      '${drill.min} min',
+                      context.l10n.trainingDrillMinutes(drill.min),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
@@ -814,6 +815,10 @@ class TrainingScreen extends ConsumerWidget {
   ) {
     final c = context.colors;
     final turmaAsync = ref.watch(currentTurmaProvider);
+    final occurrence = ref.watch(trainingLatestOccurrenceProvider).value;
+    final occDate = occurrence?.data ?? DateTime.now();
+    final locale = Localizations.localeOf(context).toString();
+    final attendanceDateStr = _formatAttendanceDate(occDate, locale);
 
     return turmaAsync.when(
       data: (turma) {
@@ -834,7 +839,7 @@ class TrainingScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  context.l10n.trainingAttendanceKicker,
+                  context.l10n.trainingAttendanceKicker(attendanceDateStr),
                   style: TextStyle(fontSize: 12, color: c.muted),
                 ),
               ),
@@ -881,7 +886,7 @@ class TrainingScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                context.l10n.trainingAttendanceKicker,
+                context.l10n.trainingAttendanceKicker(attendanceDateStr),
                 style: TextStyle(fontSize: 12, color: c.muted),
               ),
             ),
@@ -1016,16 +1021,26 @@ class TrainingScreen extends ConsumerWidget {
     );
   }
 
+  String _formatAttendanceDate(DateTime dt, String locale) {
+    var formatted = DateFormat('EEEE d', locale).format(dt);
+    if (locale.startsWith('pt')) {
+      formatted = formatted.replaceAll('-feira', '');
+    }
+    return formatted;
+  }
+
   Widget _buildAttendanceRow(
     BuildContext context, {
     required AttendancePerson person,
     required VoidCallback onToggle,
   }) {
     final c = context.colors;
+    final semanticsLabel = person.isPresent
+        ? context.l10n.trainingAttendanceSemanticsPresent(person.name)
+        : context.l10n.trainingAttendanceSemanticsAbsent(person.name);
 
     return Semantics(
-      label:
-          '${person.name}, presença: ${person.isPresent ? "presente" : "ausente"}',
+      label: semanticsLabel,
       checked: person.isPresent,
       button: true,
       child: Material(

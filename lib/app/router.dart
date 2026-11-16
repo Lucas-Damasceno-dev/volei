@@ -122,10 +122,10 @@ GoRouter buildRouter() => GoRouter(
           '/jogo',
           (l) => l.navGame,
           'team_draw',
-          links: const [
-            ('Scout ao vivo', '/jogo/scout'),
-            ('Gerenciar partida', '/jogo/partida'),
-            ('Rotação', '/jogo/rotacao'),
+          links: [
+            const ('Scout ao vivo', '/jogo/scout'),
+            const ('Gerenciar partida', '/jogo/partida'),
+            ((AppLocalizations l) => l.rotationNavTitle, '/jogo/rotacao'),
           ],
           routes: [
             GoRoute(
@@ -286,7 +286,7 @@ StatefulShellBranch _branch(
   String path,
   String Function(AppLocalizations) title,
   String illustration, {
-  List<(String, String)> links = const [],
+  List<(Object, String)> links = const [],
   List<RouteBase> routes = const [],
 }) => StatefulShellBranch(
   routes: [
@@ -295,13 +295,19 @@ StatefulShellBranch _branch(
       routes: routes,
       builder: (context, state) {
         final l10n = AppLocalizations.of(context)!;
+        final resolvedLinks = links.map((e) {
+          final label = e.$1 is String Function(AppLocalizations)
+              ? (e.$1 as String Function(AppLocalizations))(l10n)
+              : e.$1 as String;
+          return (label, e.$2);
+        }).toList();
         return Scaffold(
           body: UnderConstruction(
             kicker: l10n.appTitle,
             title: title(l10n),
             message: l10n.underConstructionBody,
             illustration: 'assets/illustrations/$illustration.svg',
-            links: links,
+            links: resolvedLinks,
           ),
         );
       },

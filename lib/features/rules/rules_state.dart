@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'content.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 
 /// Estado imutável da tela de regras.
@@ -68,11 +70,8 @@ class RulesState {
   int get currentKindTotalCount => currentKindChapters.length;
 
   /// Título dinâmico da seção de lista.
-  String get listTitle => isSearchActive
-      ? 'RESULTADOS'
-      : (kind == RulesKind.court
-            ? 'CAPÍTULOS · QUADRA 6x6'
-            : 'CAPÍTULOS · PRAIA 2x2');
+  String get listTitle =>
+      localizedListTitle(lookupAppLocalizations(const Locale('pt')));
 
   String localizedListTitle(AppLocalizations l10n) => isSearchActive
       ? l10n.rulesSearchResultsTitle
@@ -82,7 +81,7 @@ class RulesState {
 
   /// Texto formatado do contador de lidas (ex.: "2/10 lidas").
   String get readCountText =>
-      '$currentKindReadCount/$currentKindTotalCount lidas';
+      localizedReadCountText(lookupAppLocalizations(const Locale('pt')));
 
   String localizedReadCountText(AppLocalizations l10n) =>
       l10n.rulesReadCount(currentKindReadCount, currentKindTotalCount);

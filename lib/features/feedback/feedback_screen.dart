@@ -811,12 +811,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         color: canSend ? c.teamA : c.surface2,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          onTap: canSend ? notifier.send : null,
+          onTap: canSend ? () => notifier.send(l10n) : null,
           borderRadius: BorderRadius.circular(14),
           child: Center(
             child: Text(
               state.canSend
-                  ? "${l10n.feedbackSendPrefix}${state.attachmentsSummary}"
+                  ? "${l10n.feedbackSendPrefix}${state.localizedAttachmentsSummary(l10n)}"
                   : l10n.feedbackCantSendHelp,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
@@ -946,27 +946,35 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     return '$day $mon';
   }
 
-  FeedbackHistoryItem feedbackEntryToHistoryItem(FeedbackEntry entry) {
+  FeedbackHistoryItem feedbackEntryToHistoryItem(
+    FeedbackEntry entry, [
+    AppLocalizations? l10n,
+  ]) {
+    final loc = l10n ?? lookupAppLocalizations(const Locale('pt'));
     final kind = _kindFromId(entry.tipo);
     final status = _statusFromString(entry.status);
 
-    String att = 'texto';
+    String att = loc.feedbackAttachmentText;
     try {
       final decoded = jsonDecode(entry.anexos);
       if (decoded is Map<String, dynamic>) {
         final imgs = decoded['images'] as List?;
         final audio = decoded['audio'];
-        final parts = <String>['texto'];
+        final parts = <String>[loc.feedbackAttachmentText];
         if (imgs != null && imgs.isNotEmpty) {
-          parts.add(imgs.length == 1 ? '1 imagem' : '${imgs.length} imagens');
+          parts.add(
+            imgs.length == 1
+                ? loc.feedbackAttachmentImageSingle
+                : loc.feedbackAttachmentImageMultiple(imgs.length),
+          );
         }
         if (audio != null) {
-          parts.add('áudio');
+          parts.add(loc.feedbackAttachmentAudio);
         }
         att = parts.join(' + ');
       }
     } catch (_) {
-      att = 'texto';
+      att = loc.feedbackAttachmentText;
     }
 
     final numId = int.tryParse(entry.id) ?? (entry.id.hashCode.abs() % 100000);
@@ -1055,7 +1063,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           error: (err, _) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
-              'Erro ao carregar envios: $err',
+              l10n.feedbackErrorLoadingHistory(err.toString()),
               style: TextStyle(fontSize: 12, color: c.danger),
             ),
           ),
@@ -1065,7 +1073,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             }
             return Column(
               children: entries.map((entry) {
-                final item = feedbackEntryToHistoryItem(entry);
+                final item = feedbackEntryToHistoryItem(entry, l10n);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: _buildHistoryCard(item, c, l10n),

@@ -632,8 +632,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trainingFilterAll => 'Todos';
 
   @override
-  String get trainingAttendanceKicker =>
-      'Chamada · terça 17 · toque para marcar';
+  String trainingAttendanceKicker(String date) {
+    return 'Chamada · $date · toque para marcar';
+  }
 
   @override
   String get playerKickerGuest => 'CONVIDADO · VÔLEI DE QUINTA';
@@ -2139,4 +2140,121 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get drillEditorSavedSuccess => 'Exercício salvo com sucesso';
+
+  @override
+  String get trainingFilterEmpty =>
+      'Nenhum exercício encontrado com o filtro selecionado.';
+
+  @override
+  String trainingAttendanceSemanticsPresent(String name) {
+    return '$name, presença: presente';
+  }
+
+  @override
+  String trainingAttendanceSemanticsAbsent(String name) {
+    return '$name, presença: ausente';
+  }
+
+  @override
+  String trainingDrillMinutes(int min) {
+    return '$min min';
+  }
+
+  @override
+  String get drillEditorItemTypeCone => 'Cone';
+
+  @override
+  String get drillEditorItemTypeBarrier => 'Barreira';
+
+  @override
+  String get drillEditorItemTypeLadder => 'Escada';
+
+  @override
+  String get drillEditorItemTypeTarget => 'Alvo';
+
+  @override
+  String get drillEditorItemTypeBall => 'Bola';
+
+  @override
+  String get drillEditorItemTypeCart => 'Carrinho';
+
+  @override
+  String get drillEditorItemTypeAthleteA => 'Atleta A';
+
+  @override
+  String get drillEditorItemTypeAthleteB => 'Atleta B';
+
+  @override
+  String get drillEditorItemTypeCoach => 'Técnico';
+
+  @override
+  String drillEditorStepLabel(int index, String name) {
+    return 'Passo $index: $name';
+  }
+
+  @override
+  String get feedbackAttachmentText => 'texto';
+
+  @override
+  String get feedbackAttachmentImageSingle => '1 imagem';
+
+  @override
+  String feedbackAttachmentImageMultiple(int count) {
+    return '$count imagens';
+  }
+
+  @override
+  String feedbackAttachmentAudioWithDuration(String time) {
+    return 'áudio $time';
+  }
+
+  @override
+  String get feedbackAttachmentAudio => 'áudio';
+
+  @override
+  String get feedbackSendDefaultLabel =>
+      'Escreva, anexe uma imagem ou grave um áudio';
+
+  @override
+  String feedbackErrorLoadingHistory(String error) {
+    return 'Erro ao carregar envios: $error';
+  }
+
+  @override
+  String feedbackAudioTitle(String time) {
+    return 'Áudio de $time';
+  }
+
+  @override
+  String get feedbackImageAttached => 'Imagem anexada';
+
+  @override
+  String get feedbackWhenNow => 'agora';
+
+  @override
+  String playerErrorLoading(String error) {
+    return 'Erro ao carregar dados: $error';
+  }
+
+  @override
+  String get rotationNavTitle => 'Rotação';
+
+  @override
+  String rotationPlayerZoneSemantics(String name, String role, int zone) {
+    return '$name, $role, Zona $zone';
+  }
+
+  @override
+  String get settingsThemeLabel => 'Tema';
+
+  @override
+  String get settingsLanguageLabel => 'Idioma';
+
+  @override
+  String get settingsEloVisibilityLabel => 'Visibilidade do Elo';
+
+  @override
+  String statsPlayerSubtitle(String position, int matches, int winRate) {
+    return '$position · $matches jogos · $winRate% vitórias';
+  }
 }

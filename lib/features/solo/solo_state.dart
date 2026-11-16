@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'fixtures.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 
 /// Estado imutável da tela de treino sozinho (Solo).
@@ -113,14 +114,8 @@ class SoloState {
   }
 
   /// Título contextual da sessão com base no objetivo.
-  String get sessionTitle {
-    return switch (goal) {
-      'salto' => 'Explosão',
-      'fis' => 'Motor ligado',
-      'prev' => 'Ombro e joelho em dia',
-      _ => 'Bola na mão',
-    };
-  }
+  String get sessionTitle =>
+      localizedSessionTitle(lookupAppLocalizations(const Locale('pt')));
 
   String localizedSessionTitle(AppLocalizations l10n) {
     return switch (goal) {

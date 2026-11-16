@@ -162,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('JOGO'), findsOneWidget);
 
-    final link = find.text('Rotação');
+    final link = find.text(ptL10n.rotationNavTitle);
     await tester.scrollUntilVisible(link, 200);
     await tester.tap(link);
     await tester.pumpAndSettle();

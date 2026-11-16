@@ -1187,8 +1187,8 @@ abstract class AppLocalizations {
   /// Instrução para a lista de presença da sessão de treino
   ///
   /// In pt, this message translates to:
-  /// **'Chamada · terça 17 · toque para marcar'**
-  String get trainingAttendanceKicker;
+  /// **'Chamada · {date} · toque para marcar'**
+  String trainingAttendanceKicker(String date);
 
   /// Kicker para jogador convidado
   ///
@@ -3930,6 +3930,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Exercício salvo com sucesso'**
   String get drillEditorSavedSuccess;
+
+  /// Mensagem exibida quando nenhum exercício corresponde ao filtro selecionado
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum exercício encontrado com o filtro selecionado.'**
+  String get trainingFilterEmpty;
+
+  /// Rótulo de acessibilidade para pessoa presente na chamada
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, presença: presente'**
+  String trainingAttendanceSemanticsPresent(String name);
+
+  /// Rótulo de acessibilidade para pessoa ausente na chamada
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, presença: ausente'**
+  String trainingAttendanceSemanticsAbsent(String name);
+
+  /// Duração do exercício em minutos
+  ///
+  /// In pt, this message translates to:
+  /// **'{min} min'**
+  String trainingDrillMinutes(int min);
+
+  /// Tipo de item cone no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Cone'**
+  String get drillEditorItemTypeCone;
+
+  /// Tipo de item barreira no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Barreira'**
+  String get drillEditorItemTypeBarrier;
+
+  /// Tipo de item escada no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Escada'**
+  String get drillEditorItemTypeLadder;
+
+  /// Tipo de item alvo no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Alvo'**
+  String get drillEditorItemTypeTarget;
+
+  /// Tipo de item bola no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Bola'**
+  String get drillEditorItemTypeBall;
+
+  /// Tipo de item carrinho no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Carrinho'**
+  String get drillEditorItemTypeCart;
+
+  /// Tipo de item atleta A no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Atleta A'**
+  String get drillEditorItemTypeAthleteA;
+
+  /// Tipo de item atleta B no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Atleta B'**
+  String get drillEditorItemTypeAthleteB;
+
+  /// Tipo de item técnico no editor de exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnico'**
+  String get drillEditorItemTypeCoach;
+
+  /// Rótulo de acessibilidade do passo
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo {index}: {name}'**
+  String drillEditorStepLabel(int index, String name);
+
+  /// Rótulo do anexo de texto do feedback
+  ///
+  /// In pt, this message translates to:
+  /// **'texto'**
+  String get feedbackAttachmentText;
+
+  /// Rótulo quando há 1 imagem anexada
+  ///
+  /// In pt, this message translates to:
+  /// **'1 imagem'**
+  String get feedbackAttachmentImageSingle;
+
+  /// Rótulo quando há múltiplas imagens anexadas
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} imagens'**
+  String feedbackAttachmentImageMultiple(int count);
+
+  /// Rótulo de áudio com duração no feedback
+  ///
+  /// In pt, this message translates to:
+  /// **'áudio {time}'**
+  String feedbackAttachmentAudioWithDuration(String time);
+
+  /// Rótulo genérico de áudio anexado no histórico
+  ///
+  /// In pt, this message translates to:
+  /// **'áudio'**
+  String get feedbackAttachmentAudio;
+
+  /// Rótulo padrão do botão de envio quando o formulário está vazio
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva, anexe uma imagem ou grave um áudio'**
+  String get feedbackSendDefaultLabel;
+
+  /// Mensagem de erro ao carregar histórico de envios
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar envios: {error}'**
+  String feedbackErrorLoadingHistory(String error);
+
+  /// Título padrão quando feedback contém áudio sem texto
+  ///
+  /// In pt, this message translates to:
+  /// **'Áudio de {time}'**
+  String feedbackAudioTitle(String time);
+
+  /// Título padrão quando feedback contém imagem sem texto
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagem anexada'**
+  String get feedbackImageAttached;
+
+  /// Texto de tempo relativo recém enviado
+  ///
+  /// In pt, this message translates to:
+  /// **'agora'**
+  String get feedbackWhenNow;
+
+  /// Mensagem de erro ao carregar dados do jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar dados: {error}'**
+  String playerErrorLoading(String error);
+
+  /// Título da tela de rotação no menu ou atalhos de navegação
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotação'**
+  String get rotationNavTitle;
+
+  /// Rótulo de acessibilidade da posição do jogador na quadra de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, {role}, Zona {zone}'**
+  String rotationPlayerZoneSemantics(String name, String role, int zone);
+
+  /// Rótulo de acessibilidade para o seletor de tema
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeLabel;
+
+  /// Rótulo de acessibilidade para o seletor de idioma
+  ///
+  /// In pt, this message translates to:
+  /// **'Idioma'**
+  String get settingsLanguageLabel;
+
+  /// Rótulo de acessibilidade para visibilidade do Elo
+  ///
+  /// In pt, this message translates to:
+  /// **'Visibilidade do Elo'**
+  String get settingsEloVisibilityLabel;
+
+  /// Subtítulo do perfil do jogador na tela de estatísticas
+  ///
+  /// In pt, this message translates to:
+  /// **'{position} · {matches} jogos · {winRate}% vitórias'**
+  String statsPlayerSubtitle(String position, int matches, int winRate);
 }
 
 class _AppLocalizationsDelegate

@@ -106,7 +106,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     return playerAsync.when(
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (err, stack) => Scaffold(body: Center(child: Text('Erro: $err'))),
+      error: (err, stack) => Scaffold(
+        body: Center(
+          child: Text(context.l10n.playerErrorLoading(err.toString())),
+        ),
+      ),
       data: (entry) {
         if (entry == null) {
           return Scaffold(

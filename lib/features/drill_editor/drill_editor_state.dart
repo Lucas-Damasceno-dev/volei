@@ -92,40 +92,27 @@ class DrillEditorState {
     return typeInfo.label;
   }
 
-  /// Texto explicativo / dica exibida abaixo da quadra de acordo com a ferramenta ativa.
-  String get currentHint {
-    switch (tool) {
-      case EditorTool.add:
-        return 'Toque na quadra para colocar: ${addType.label}';
-      case EditorTool.move:
-        final it = selectedItem;
-        if (it != null) {
-          return 'Toque na quadra para mover $selectedItemDisplayName (posição inicial)';
-        }
-        return 'Toque num item para selecionar';
-      case EditorTool.run:
-        final it = selectedItem;
-        if (it != null && isAthleteItem(it)) {
-          final stepNum = currentStep == 0 ? 1 : currentStep;
-          return 'Passo $stepNum: toque no destino da corrida de $selectedItemDisplayName';
-        }
-        return 'Toque num atleta para definir a corrida';
-      case EditorTool.ball:
-        final stepNum = currentStep == 0 ? 1 : currentStep;
-        return 'Passo $stepNum: toque onde a bola deve chegar';
-      case EditorTool.erase:
-        return 'Toque num item para apagar (e seus movimentos)';
+  String localizedSelectedItemDisplayName(AppLocalizations l10n) {
+    final it = selectedItem;
+    if (it == null) return '';
+    final typeInfo = DrillItemType.fromId(it.type);
+    final label = typeInfo.localizedLabel(l10n);
+    if (it.txt != null && it.txt!.isNotEmpty) {
+      return '$label ${it.txt}';
     }
+    return label;
   }
 
   String localizedHint(AppLocalizations l10n) {
     switch (tool) {
       case EditorTool.add:
-        return l10n.drillEditorHintAdd(addType.label);
+        return l10n.drillEditorHintAdd(addType.localizedLabel(l10n));
       case EditorTool.move:
         final it = selectedItem;
         if (it != null) {
-          return l10n.drillEditorHintMoveSelected(selectedItemDisplayName);
+          return l10n.drillEditorHintMoveSelected(
+            localizedSelectedItemDisplayName(l10n),
+          );
         }
         return l10n.drillEditorHintMoveNone;
       case EditorTool.run:
@@ -134,7 +121,7 @@ class DrillEditorState {
           final stepNum = currentStep == 0 ? 1 : currentStep;
           return l10n.drillEditorHintRunSelected(
             stepNum,
-            selectedItemDisplayName,
+            localizedSelectedItemDisplayName(l10n),
           );
         }
         return l10n.drillEditorHintRunNone;

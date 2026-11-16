@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'fixtures.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Formata segundos no padrão mm:ss ou m:ss conforme protótipo (ex.: 0:00).
 String formatFeedbackTime(int seconds) {
@@ -75,26 +76,38 @@ class FeedbackState {
   bool get canSend => text.trim().isNotEmpty || images.isNotEmpty || hasAudio;
 
   /// Resumo dos anexos presentes para o rótulo do botão de envio e do histórico.
-  String get attachmentsSummary {
+  String get attachmentsSummary =>
+      localizedAttachmentsSummary(lookupAppLocalizations(const Locale('pt')));
+
+  String localizedAttachmentsSummary(AppLocalizations l10n) {
     final parts = <String>[];
     if (text.trim().isNotEmpty) {
-      parts.add('texto');
+      parts.add(l10n.feedbackAttachmentText);
     }
     if (images.isNotEmpty) {
-      parts.add(images.length == 1 ? '1 imagem' : '${images.length} imagens');
+      parts.add(
+        images.length == 1
+            ? l10n.feedbackAttachmentImageSingle
+            : l10n.feedbackAttachmentImageMultiple(images.length),
+      );
     }
     if (hasAudio) {
-      parts.add('áudio ${formatFeedbackTime(audioSecs)}');
+      parts.add(
+        l10n.feedbackAttachmentAudioWithDuration(formatFeedbackTime(audioSecs)),
+      );
     }
     return parts.join(' + ');
   }
 
   /// Rótulo dinâmico do botão de envio.
-  String get sendButtonLabel {
+  String get sendButtonLabel =>
+      localizedSendButtonLabel(lookupAppLocalizations(const Locale('pt')));
+
+  String localizedSendButtonLabel(AppLocalizations l10n) {
     if (!canSend) {
-      return 'Escreva, anexe uma imagem ou grave um áudio';
+      return l10n.feedbackSendDefaultLabel;
     }
-    return 'ENVIAR · $attachmentsSummary';
+    return '${l10n.feedbackSendPrefix}${localizedAttachmentsSummary(l10n)}';
   }
 
   FeedbackState copyWith({

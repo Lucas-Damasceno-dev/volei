@@ -11,8 +11,8 @@ class DrillCourtPainter extends CustomPainter {
   const DrillCourtPainter({
     required this.colors,
     required this.state,
-    this.opponentSideText = 'LADO ADVERSÁRIO',
-    this.freeZoneStationsText = 'ZONA LIVRE · ESTAÇÕES',
+    this.opponentSideText = '',
+    this.freeZoneStationsText = '',
   });
 
   final VoleiColors colors;

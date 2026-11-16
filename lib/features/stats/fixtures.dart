@@ -1,6 +1,9 @@
 import 'dart:ui';
 
+import 'package:flutter/widgets.dart';
+
 import '../../core/rating/rating.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Períodos de análise de estatísticas.
 enum StatsPeriod {
@@ -35,8 +38,11 @@ class StatsPlayerProfile {
   final int elo;
   final int eloDelta;
 
+  String localizedSubtitle(AppLocalizations l10n) =>
+      l10n.statsPlayerSubtitle(position, matchesPlayed, winRatePercentage);
+
   String get subtitle =>
-      '$position · $matchesPlayed jogos · $winRatePercentage% vitórias';
+      localizedSubtitle(lookupAppLocalizations(const Locale('pt')));
 }
 
 /// Item de KPI numérico com indicador de tendência.

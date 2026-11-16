@@ -806,9 +806,15 @@
   "@trainingFilterAll": {
     "description": "Filtro para exibir todos os exercícios"
   },
-  "trainingAttendanceKicker": "Chamada · terça 17 · toque para marcar",
+  "trainingAttendanceKicker": "Chamada · {date} · toque para marcar",
   "@trainingAttendanceKicker": {
-    "description": "Instrução para a lista de presença da sessão de treino"
+    "description": "Instrução para a lista de presença da sessão de treino",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "terça 17"
+      }
+    }
   },
   "playerKickerGuest": "CONVIDADO · VÔLEI DE QUINTA",
   "@playerKickerGuest": {
@@ -2945,5 +2951,199 @@
   "drillEditorSavedSuccess": "Exercício salvo com sucesso",
   "@drillEditorSavedSuccess": {
     "description": "Feedback de sucesso ao salvar exercício no editor"
+  },
+  "trainingFilterEmpty": "Nenhum exercício encontrado com o filtro selecionado.",
+  "@trainingFilterEmpty": {
+    "description": "Mensagem exibida quando nenhum exercício corresponde ao filtro selecionado"
+  },
+  "trainingAttendanceSemanticsPresent": "{name}, presença: presente",
+  "@trainingAttendanceSemanticsPresent": {
+    "description": "Rótulo de acessibilidade para pessoa presente na chamada",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingAttendanceSemanticsAbsent": "{name}, presença: ausente",
+  "@trainingAttendanceSemanticsAbsent": {
+    "description": "Rótulo de acessibilidade para pessoa ausente na chamada",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingDrillMinutes": "{min} min",
+  "@trainingDrillMinutes": {
+    "description": "Duração do exercício em minutos",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "drillEditorItemTypeCone": "Cone",
+  "@drillEditorItemTypeCone": {
+    "description": "Tipo de item cone no editor de exercício"
+  },
+  "drillEditorItemTypeBarrier": "Barreira",
+  "@drillEditorItemTypeBarrier": {
+    "description": "Tipo de item barreira no editor de exercício"
+  },
+  "drillEditorItemTypeLadder": "Escada",
+  "@drillEditorItemTypeLadder": {
+    "description": "Tipo de item escada no editor de exercício"
+  },
+  "drillEditorItemTypeTarget": "Alvo",
+  "@drillEditorItemTypeTarget": {
+    "description": "Tipo de item alvo no editor de exercício"
+  },
+  "drillEditorItemTypeBall": "Bola",
+  "@drillEditorItemTypeBall": {
+    "description": "Tipo de item bola no editor de exercício"
+  },
+  "drillEditorItemTypeCart": "Carrinho",
+  "@drillEditorItemTypeCart": {
+    "description": "Tipo de item carrinho no editor de exercício"
+  },
+  "drillEditorItemTypeAthleteA": "Atleta A",
+  "@drillEditorItemTypeAthleteA": {
+    "description": "Tipo de item atleta A no editor de exercício"
+  },
+  "drillEditorItemTypeAthleteB": "Atleta B",
+  "@drillEditorItemTypeAthleteB": {
+    "description": "Tipo de item atleta B no editor de exercício"
+  },
+  "drillEditorItemTypeCoach": "Técnico",
+  "@drillEditorItemTypeCoach": {
+    "description": "Tipo de item técnico no editor de exercício"
+  },
+  "drillEditorStepLabel": "Passo {index}: {name}",
+  "@drillEditorStepLabel": {
+    "description": "Rótulo de acessibilidade do passo",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackAttachmentText": "texto",
+  "@feedbackAttachmentText": {
+    "description": "Rótulo do anexo de texto do feedback"
+  },
+  "feedbackAttachmentImageSingle": "1 imagem",
+  "@feedbackAttachmentImageSingle": {
+    "description": "Rótulo quando há 1 imagem anexada"
+  },
+  "feedbackAttachmentImageMultiple": "{count} imagens",
+  "@feedbackAttachmentImageMultiple": {
+    "description": "Rótulo quando há múltiplas imagens anexadas",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackAttachmentAudioWithDuration": "áudio {time}",
+  "@feedbackAttachmentAudioWithDuration": {
+    "description": "Rótulo de áudio com duração no feedback",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackAttachmentAudio": "áudio",
+  "@feedbackAttachmentAudio": {
+    "description": "Rótulo genérico de áudio anexado no histórico"
+  },
+  "feedbackSendDefaultLabel": "Escreva, anexe uma imagem ou grave um áudio",
+  "@feedbackSendDefaultLabel": {
+    "description": "Rótulo padrão do botão de envio quando o formulário está vazio"
+  },
+  "feedbackErrorLoadingHistory": "Erro ao carregar envios: {error}",
+  "@feedbackErrorLoadingHistory": {
+    "description": "Mensagem de erro ao carregar histórico de envios",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackAudioTitle": "Áudio de {time}",
+  "@feedbackAudioTitle": {
+    "description": "Título padrão quando feedback contém áudio sem texto",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackImageAttached": "Imagem anexada",
+  "@feedbackImageAttached": {
+    "description": "Título padrão quando feedback contém imagem sem texto"
+  },
+  "feedbackWhenNow": "agora",
+  "@feedbackWhenNow": {
+    "description": "Texto de tempo relativo recém enviado"
+  },
+  "playerErrorLoading": "Erro ao carregar dados: {error}",
+  "@playerErrorLoading": {
+    "description": "Mensagem de erro ao carregar dados do jogador",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationNavTitle": "Rotação",
+  "@rotationNavTitle": {
+    "description": "Título da tela de rotação no menu ou atalhos de navegação"
+  },
+  "rotationPlayerZoneSemantics": "{name}, {role}, Zona {zone}",
+  "@rotationPlayerZoneSemantics": {
+    "description": "Rótulo de acessibilidade da posição do jogador na quadra de rotação",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsThemeLabel": "Tema",
+  "@settingsThemeLabel": {
+    "description": "Rótulo de acessibilidade para o seletor de tema"
+  },
+  "settingsLanguageLabel": "Idioma",
+  "@settingsLanguageLabel": {
+    "description": "Rótulo de acessibilidade para o seletor de idioma"
+  },
+  "settingsEloVisibilityLabel": "Visibilidade do Elo",
+  "@settingsEloVisibilityLabel": {
+    "description": "Rótulo de acessibilidade para visibilidade do Elo"
+  },
+  "statsPlayerSubtitle": "{position} · {matches} jogos · {winRate}% vitórias",
+  "@statsPlayerSubtitle": {
+    "description": "Subtítulo do perfil do jogador na tela de estatísticas",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "matches": {
+        "type": "int"
+      },
+      "winRate": {
+        "type": "int"
+      }
+    }
   }
 }

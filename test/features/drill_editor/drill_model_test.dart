@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/features/drill_editor/drill_editor.dart';
 
+import '../../helpers/l10n.dart';
+
 void main() {
   group('Drill and related models serialization', () {
     test('DrillPoint serializes and deserializes correctly', () {
@@ -101,6 +103,49 @@ void main() {
       expect(DrillItemType.fromId('pb'), DrillItemType.pb);
       expect(DrillItemType.fromId('coach'), DrillItemType.coach);
       expect(DrillItemType.fromId('unknown'), DrillItemType.cone);
+    });
+
+    test('DrillItemType e Drill localizam textos via ARB', () {
+      expect(
+        DrillItemType.cone.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeCone,
+      );
+      expect(
+        DrillItemType.hurdle.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeBarrier,
+      );
+      expect(
+        DrillItemType.ladder.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeLadder,
+      );
+      expect(
+        DrillItemType.hoop.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeTarget,
+      );
+      expect(
+        DrillItemType.ball.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeBall,
+      );
+      expect(
+        DrillItemType.cart.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeCart,
+      );
+      expect(
+        DrillItemType.pa.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeAthleteA,
+      );
+      expect(
+        DrillItemType.pb.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeAthleteB,
+      );
+      expect(
+        DrillItemType.coach.localizedLabel(ptL10n),
+        ptL10n.drillEditorItemTypeCoach,
+      );
+
+      const customDrill = Drill(title: 'Teste');
+      expect(customDrill.localizedLevel(ptL10n), ptL10n.drillEditorLevel);
+      expect(customDrill.localizedFocus(ptL10n), ptL10n.drillEditorFocus);
     });
   });
 }

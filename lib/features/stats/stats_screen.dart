@@ -144,7 +144,7 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                profile.subtitle,
+                profile.localizedSubtitle(context.l10n),
                 style: TextStyle(fontSize: 12, color: colors.muted),
               ),
             ],

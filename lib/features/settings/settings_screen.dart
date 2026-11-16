@@ -217,7 +217,7 @@ class SettingsScreen extends ConsumerWidget {
         SectionLabel(l10n.settingsAppearanceAndLanguage),
         const SizedBox(height: 8),
         Semantics(
-          label: 'Tema',
+          label: l10n.settingsThemeLabel,
           child: VSegmented<ThemePref>(
             options: [
               (ThemePref.night, l10n.settingsThemeNight),
@@ -234,7 +234,7 @@ class SettingsScreen extends ConsumerWidget {
         Text(themeHint, style: TextStyle(fontSize: 11, color: c.muted)),
         const SizedBox(height: 8),
         Semantics(
-          label: 'Idioma',
+          label: l10n.settingsLanguageLabel,
           child: VSegmented<LanguagePref>(
             options: [
               (LanguagePref.pt, l10n.settingsLangPt),
@@ -598,7 +598,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 6),
         Semantics(
-          label: 'Visibilidade do Elo',
+          label: l10n.settingsEloVisibilityLabel,
           child: VSegmented<EloVisibility>(
             options: [
               (EloVisibility.all, l10n.settingsEloAll),

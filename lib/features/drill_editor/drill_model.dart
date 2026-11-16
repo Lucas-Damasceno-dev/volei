@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Ponto 2D no espaço da quadra do editor (358 × 430 px).
 @immutable
 class DrillPoint {
@@ -197,8 +199,8 @@ class Drill {
     required this.title,
     this.duration = '8 min',
     this.reps = '3 × 10 rep.',
-    this.level = 'Intermediário',
-    this.focus = 'Recepção · Ataque',
+    this.level = 'Intermediario',
+    this.focus = 'Recepcao · Ataque',
     this.items = const [],
     this.steps = const [],
   });
@@ -212,13 +214,23 @@ class Drill {
   final List<DrillItem> items;
   final List<DrillStep> steps;
 
+  String localizedLevel(AppLocalizations l10n) =>
+      level.isEmpty || level.toLowerCase().startsWith('inter')
+      ? l10n.drillEditorLevel
+      : level;
+
+  String localizedFocus(AppLocalizations l10n) =>
+      focus.isEmpty || focus.toLowerCase().contains('recep')
+      ? l10n.drillEditorFocus
+      : focus;
+
   factory Drill.fromJson(Map<String, dynamic> json) => Drill(
     id: (json['id'] as String?) ?? '',
     title: json['title'] as String,
     duration: (json['duration'] as String?) ?? '8 min',
     reps: (json['reps'] as String?) ?? '3 × 10 rep.',
-    level: (json['level'] as String?) ?? 'Intermediário',
-    focus: (json['focus'] as String?) ?? 'Recepção · Ataque',
+    level: (json['level'] as String?) ?? 'Intermediario',
+    focus: (json['focus'] as String?) ?? 'Recepcao · Ataque',
     items:
         (json['items'] as List<dynamic>?)
             ?.map((i) => DrillItem.fromJson(i as Map<String, dynamic>))
@@ -340,7 +352,7 @@ enum DrillItemType {
   ),
   coach(
     id: 'coach',
-    label: 'Técnico',
+    label: 'Tecnico',
     assetPath: 'assets/icons/editor/coach.svg',
     defaultTxt: 'T',
   );
@@ -356,6 +368,18 @@ enum DrillItemType {
   final String label;
   final String assetPath;
   final String? defaultTxt;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    DrillItemType.cone => l10n.drillEditorItemTypeCone,
+    DrillItemType.hurdle => l10n.drillEditorItemTypeBarrier,
+    DrillItemType.ladder => l10n.drillEditorItemTypeLadder,
+    DrillItemType.hoop => l10n.drillEditorItemTypeTarget,
+    DrillItemType.ball => l10n.drillEditorItemTypeBall,
+    DrillItemType.cart => l10n.drillEditorItemTypeCart,
+    DrillItemType.pa => l10n.drillEditorItemTypeAthleteA,
+    DrillItemType.pb => l10n.drillEditorItemTypeAthleteB,
+    DrillItemType.coach => l10n.drillEditorItemTypeCoach,
+  };
 
   static DrillItemType fromId(String id) => DrillItemType.values.firstWhere(
     (e) => e.id == id,

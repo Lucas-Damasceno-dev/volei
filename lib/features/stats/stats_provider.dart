@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/rating/rating.dart';
@@ -5,6 +6,7 @@ import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/player_repository.dart';
 import '../../data/session.dart';
+import '../../l10n/app_localizations.dart';
 import 'fixtures.dart';
 import 'stats_state.dart';
 
@@ -100,14 +102,15 @@ class StatsNotifier extends Notifier<StatsState> {
     );
   }
 
-  static String _positionLabel(String raw) {
+  static String _positionLabel(String raw, [AppLocalizations? l10n]) {
+    final loc = l10n ?? lookupAppLocalizations(const Locale('pt'));
     return switch (raw.toLowerCase()) {
-      'setter' || 'p' => 'Levantador',
-      'opposite' || 'o' => 'Oposto',
-      'middleblocker' || 'c' => 'Central',
-      'outsidehitter' || 'pt' => 'Ponteiro',
-      'libero' || 'l' => 'Líbero',
-      _ => raw.isNotEmpty ? raw : 'Oposto',
+      'setter' || 'p' => loc.playerPositionSetter,
+      'opposite' || 'o' => loc.playerPositionOpposite,
+      'middleblocker' || 'c' => loc.playerPositionMiddle,
+      'outsidehitter' || 'pt' => loc.playerPositionOutside,
+      'libero' || 'l' => loc.playerPositionLibero,
+      _ => raw.isNotEmpty ? raw : loc.playerPositionOpposite,
     };
   }
 

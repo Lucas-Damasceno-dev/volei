@@ -615,8 +615,10 @@ class _PaletteItemButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizedTypeName = type.localizedLabel(context.l10n);
+
     return Semantics(
-      label: type.label,
+      label: localizedTypeName,
       selected: isSelected,
       button: true,
       child: Material(
@@ -651,7 +653,7 @@ class _PaletteItemButton extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  type.label,
+                  localizedTypeName,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -780,7 +782,7 @@ class _StepChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Passo $index: ${step.name}',
+      label: context.l10n.drillEditorStepLabel(index, step.name),
       selected: isCurrent,
       button: true,
       child: Material(
