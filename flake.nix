@@ -12,9 +12,21 @@
       };
       android = pkgs.androidenv.composeAndroidPackages {
         platformVersions = [ "35" "36" ];
-        buildToolsVersions = [ "35.0.0" ];
+        buildToolsVersions = [ "35.0.0" "36.0.0" ];
         includeNDK = true;
+        ndkVersions = [ "28.2.13676358" ];
+        includeCmake = true;
+        cmakeVersions = [ "3.22.1" ];
         includeEmulator = false;
+        extraLicenses = [
+          "android-sdk-preview-license"
+          "android-googletv-license"
+          "android-sdk-arm-dbt-license"
+          "google-gdk-license"
+          "intel-android-extra-license"
+          "intel-android-sysimage-license"
+          "mips-android-sysimage-license"
+        ];
       };
     in {
       # Toolchain leve usada pelo gate (`just toolchain` cria o symlink .toolchain)

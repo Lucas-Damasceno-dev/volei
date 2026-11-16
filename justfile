@@ -33,6 +33,10 @@ gate:
 run:
     nix develop .#android -c flutter run
 
+# gera APK debug em build/app/outputs/flutter-apk/ (requer devShell android)
+apk-debug:
+    nix develop .#android -c flutter build apk --debug
+
 # gera APK release (requer devShell android)
 apk:
     nix develop .#android -c flutter build apk --release
