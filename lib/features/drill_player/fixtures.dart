@@ -1,5 +1,4 @@
 import '../drill_editor/drill_model.dart';
-import 'strings.dart';
 
 /// Exercício padrão reproduzindo fielmente o protótipo Execucao-v2.dc.html.
 const defaultPlayerDrill = Drill(
@@ -68,7 +67,7 @@ const defaultMaxSets = 3;
 const defaultMaxReps = 10;
 const defaultBlockWeights = [15.0, 35.0, 30.0, 10.0];
 const defaultActiveBlockProgress = 0.45;
-const defaultBlockKicker = DrillPlayerStrings.blockProgress;
-const defaultExerciseKicker = DrillPlayerStrings.exerciseCounter;
-const defaultNextTitle = DrillPlayerStrings.nextDrillTitle;
-const defaultNextDuration = DrillPlayerStrings.nextDrillDuration;
+const defaultBlockKicker = 'BLOCO 2/4 · FUNDAMENTOS · 41 MIN RESTANTES';
+const defaultExerciseKicker = 'EXERCÍCIO 2 DE 3';
+const defaultNextTitle = 'Manchete em W';
+const defaultNextDuration = "8'";

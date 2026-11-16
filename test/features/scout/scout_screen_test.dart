@@ -5,6 +5,8 @@ import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
 import 'package:volei/features/scout/scout.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onExit,
@@ -13,6 +15,9 @@ Widget _buildTestApp({
 }) {
   return ProviderScope(
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: ScoutScreen(
@@ -41,12 +46,12 @@ void main() {
       expect(find.byIcon(Icons.close), findsOneWidget);
       expect(find.textContaining('SET 3 · SETS 1–1 ·'), findsOneWidget);
       expect(find.text('R3 ›'), findsOneWidget);
-      expect(find.text(ScoutStrings.sunButton), findsOneWidget);
-      expect(find.text(ScoutStrings.manageButton), findsOneWidget);
+      expect(find.text(ptL10n.scoutSunButton), findsOneWidget);
+      expect(find.text(ptL10n.scoutManageButton), findsOneWidget);
 
       // Placar
-      expect(find.text(ScoutStrings.teamA), findsOneWidget);
-      expect(find.text(ScoutStrings.teamB), findsOneWidget);
+      expect(find.text(ptL10n.scoutTeamA), findsOneWidget);
+      expect(find.text(ptL10n.scoutTeamB), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('home-score'))).data,
         '11',
@@ -55,15 +60,15 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('away-score'))).data,
         '9',
       );
-      expect(find.text(ScoutStrings.servingBadge), findsOneWidget);
+      expect(find.text(ptL10n.scoutServingBadge), findsOneWidget);
 
       // Modos
-      expect(find.text(ScoutStrings.modeQuick), findsOneWidget);
-      expect(find.text(ScoutStrings.modeFull), findsOneWidget);
+      expect(find.text(ptL10n.scoutModeQuick), findsOneWidget);
+      expect(find.text(ptL10n.scoutModeFull), findsOneWidget);
 
       // Rali atual
-      expect(find.text(ScoutStrings.rallyBadge), findsOneWidget);
-      expect(find.text(ScoutStrings.oppServe), findsOneWidget);
+      expect(find.text(ptL10n.scoutRallyBadge), findsOneWidget);
+      expect(find.text(ptL10n.scoutOppServe), findsOneWidget);
       expect(find.text('→ Recepção?'), findsOneWidget);
 
       // Fundamentos (6)
@@ -90,17 +95,17 @@ void main() {
       expect(find.text('='), findsOneWidget);
 
       // Nota explicativa
-      expect(find.text(ScoutStrings.helperNote), findsOneWidget);
+      expect(find.text(ptL10n.scoutHelperNote), findsOneWidget);
 
       // 4 botões de ação
-      expect(find.text(ScoutStrings.ourPoint), findsOneWidget);
-      expect(find.text(ScoutStrings.oppError), findsOneWidget);
-      expect(find.text(ScoutStrings.ourError), findsOneWidget);
-      expect(find.text(ScoutStrings.oppPoint), findsOneWidget);
+      expect(find.text(ptL10n.scoutOurPoint), findsOneWidget);
+      expect(find.text(ptL10n.scoutOppError), findsOneWidget);
+      expect(find.text(ptL10n.scoutOurError), findsOneWidget);
+      expect(find.text(ptL10n.scoutOppPoint), findsOneWidget);
 
       // Últimos ralis
-      expect(find.text(ScoutStrings.recentRalliesTitle), findsOneWidget);
-      expect(find.text(ScoutStrings.undo), findsOneWidget);
+      expect(find.text(ptL10n.scoutRecentRalliesTitle), findsOneWidget);
+      expect(find.text(ptL10n.scoutUndo), findsOneWidget);
       expect(find.text('11–9'), findsOneWidget);
     },
   );
@@ -116,6 +121,9 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: testDelegates,
+          supportedLocales: testSupportedLocales,
           theme: buildTheme(VoleiColors.night),
           home: const Scaffold(body: ScoutScreen()),
         ),
@@ -124,11 +132,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(themePrefProvider), ThemePref.night);
-    await tester.tap(find.text(ScoutStrings.sunButton));
+    await tester.tap(find.text(ptL10n.scoutSunButton));
     await tester.pumpAndSettle();
     expect(container.read(themePrefProvider), ThemePref.sun);
 
-    await tester.tap(find.text(ScoutStrings.sunButton));
+    await tester.tap(find.text(ptL10n.scoutSunButton));
     await tester.pumpAndSettle();
     expect(container.read(themePrefProvider), ThemePref.night);
   });
@@ -144,17 +152,17 @@ void main() {
     await tester.pumpWidget(_buildTestApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ScoutStrings.modeQuick));
+    await tester.tap(find.text(ptL10n.scoutModeQuick));
     await tester.pumpAndSettle();
 
-    expect(find.text(ScoutStrings.rallyBadge), findsNothing);
+    expect(find.text(ptL10n.scoutRallyBadge), findsNothing);
     expect(find.text('Saq'), findsNothing);
     expect(find.text('#'), findsNothing);
-    expect(find.text(ScoutStrings.helperNote), findsNothing);
+    expect(find.text(ptL10n.scoutHelperNote), findsNothing);
 
     // Jogadores e botões continuam visíveis
     expect(find.text('Bruno'), findsOneWidget);
-    expect(find.text(ScoutStrings.ourPoint), findsOneWidget);
+    expect(find.text(ptL10n.scoutOurPoint), findsOneWidget);
   });
 
   testWidgets('toque em PONTO NOSSO incrementa placar da casa', (tester) async {
@@ -168,7 +176,7 @@ void main() {
 
     expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
 
-    await tester.tap(find.text(ScoutStrings.ourPoint));
+    await tester.tap(find.text(ptL10n.scoutOurPoint));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '12');
@@ -186,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Rede'), findsNothing);
-    await tester.tap(find.text(ScoutStrings.ourError));
+    await tester.tap(find.text(ptL10n.scoutOurError));
     await tester.pumpAndSettle();
 
     expect(find.text('Rede'), findsOneWidget);
@@ -210,14 +218,14 @@ void main() {
 
     expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
 
-    await tester.tap(find.text(ScoutStrings.ourPoint));
+    await tester.tap(find.text(ptL10n.scoutOurPoint));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '12');
 
-    await tester.ensureVisible(find.text(ScoutStrings.undo));
+    await tester.ensureVisible(find.text(ptL10n.scoutUndo));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ScoutStrings.undo));
+    await tester.tap(find.text(ptL10n.scoutUndo));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
@@ -250,7 +258,7 @@ void main() {
     await tester.tap(find.text('R3 ›'));
     expect(rotationCalled, isTrue);
 
-    await tester.tap(find.text(ScoutStrings.manageButton));
+    await tester.tap(find.text(ptL10n.scoutManageButton));
     expect(manageCalled, isTrue);
   });
 
@@ -263,7 +271,7 @@ void main() {
     await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
     await tester.pumpAndSettle();
 
-    expect(find.text(ScoutStrings.teamA), findsOneWidget);
+    expect(find.text(ptL10n.scoutTeamA), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const Key('home-score'))).data, '11');
   });
 
@@ -285,13 +293,13 @@ void main() {
     );
     expect(
       tester
-          .getSize(find.widgetWithText(InkWell, ScoutStrings.sunButton))
+          .getSize(find.widgetWithText(InkWell, ptL10n.scoutSunButton))
           .height,
       greaterThanOrEqualTo(44),
     );
     expect(
       tester
-          .getSize(find.widgetWithText(InkWell, ScoutStrings.manageButton))
+          .getSize(find.widgetWithText(InkWell, ptL10n.scoutManageButton))
           .height,
       greaterThanOrEqualTo(44),
     );
@@ -310,27 +318,19 @@ void main() {
 
     // Botões de ação
     expect(
-      tester
-          .getSize(find.widgetWithText(InkWell, ScoutStrings.ourPoint))
-          .height,
+      tester.getSize(find.widgetWithText(InkWell, ptL10n.scoutOurPoint)).height,
       greaterThanOrEqualTo(44),
     );
     expect(
-      tester
-          .getSize(find.widgetWithText(InkWell, ScoutStrings.oppError))
-          .height,
+      tester.getSize(find.widgetWithText(InkWell, ptL10n.scoutOppError)).height,
       greaterThanOrEqualTo(44),
     );
     expect(
-      tester
-          .getSize(find.widgetWithText(InkWell, ScoutStrings.ourError))
-          .height,
+      tester.getSize(find.widgetWithText(InkWell, ptL10n.scoutOurError)).height,
       greaterThanOrEqualTo(44),
     );
     expect(
-      tester
-          .getSize(find.widgetWithText(InkWell, ScoutStrings.oppPoint))
-          .height,
+      tester.getSize(find.widgetWithText(InkWell, ptL10n.scoutOppPoint)).height,
       greaterThanOrEqualTo(44),
     );
   });

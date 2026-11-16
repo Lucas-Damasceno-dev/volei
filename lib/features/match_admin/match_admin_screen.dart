@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/match/match.dart';
+import '../../l10n/l10n.dart';
 import 'match_admin_controller.dart';
 import 'match_admin_state.dart';
-import 'strings.dart';
 
 /// Tela pública de administração e gerenciamento de partida.
 ///
@@ -66,6 +66,7 @@ class MatchAdminScreen extends ConsumerWidget {
   /// Cabeçalho da tela com botão voltar, títulos e badge de status.
   Widget _buildHeader(BuildContext context, MatchAdminState state) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     final (
       badgeText,
@@ -75,13 +76,13 @@ class MatchAdminScreen extends ConsumerWidget {
     ) = switch (state.endedStatus) {
       final status? => (status, c.surface2, c.line, c.text),
       null when state.paused => (
-        MatchAdminStrings.statusPaused,
+        l10n.matchAdminStatusPaused,
         c.warning.withValues(alpha: 0.16),
         c.warning.withValues(alpha: 0.35),
         c.warning,
       ),
       _ => (
-        MatchAdminStrings.statusLive,
+        l10n.matchAdminStatusLive,
         c.success.withValues(alpha: 0.14),
         c.success.withValues(alpha: 0.35),
         c.success,
@@ -92,7 +93,7 @@ class MatchAdminScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Semantics(
-          label: MatchAdminStrings.backLabel,
+          label: l10n.matchAdminBackLabel,
           button: true,
           child: SizedBox(
             width: 44,
@@ -126,7 +127,7 @@ class MatchAdminScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                MatchAdminStrings.kicker,
+                l10n.matchAdminKicker,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -135,7 +136,7 @@ class MatchAdminScreen extends ConsumerWidget {
                 ),
               ),
               Text(
-                MatchAdminStrings.title,
+                l10n.matchAdminTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -170,9 +171,10 @@ class MatchAdminScreen extends ConsumerWidget {
   /// Cartão de placar com pontuação dos dois times e nota de ajustes.
   Widget _buildScoreBoard(BuildContext context, MatchAdminState state) {
     final c = context.colors;
+    final l10n = context.l10n;
     final adjText = state.adjustmentCount > 0
-        ? MatchAdminStrings.adjustmentsCount(state.adjustmentCount)
-        : MatchAdminStrings.noAdjustments;
+        ? l10n.matchAdminAdjustmentsCount(state.adjustmentCount)
+        : l10n.matchAdminNoAdjustments;
 
     return Container(
       decoration: BoxDecoration(
@@ -190,7 +192,7 @@ class MatchAdminScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  MatchAdminStrings.teamHome,
+                  l10n.matchAdminTeamHome,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -226,7 +228,7 @@ class MatchAdminScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  MatchAdminStrings.teamAway,
+                  l10n.matchAdminTeamAway,
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: 11,
@@ -260,18 +262,17 @@ class MatchAdminScreen extends ConsumerWidget {
     MatchAdminState state,
     MatchAdminNotifier controller,
   ) {
+    final l10n = context.l10n;
     return Row(
       children: [
         Expanded(
           child: _buildActionButton(
             context,
             icon: state.paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-            label: state.paused
-                ? MatchAdminStrings.resume
-                : MatchAdminStrings.pause,
+            label: state.paused ? l10n.matchAdminResume : l10n.matchAdminPause,
             isSelected: state.paused,
             isDanger: false,
-            onTap: controller.togglePause,
+            onTap: () => controller.togglePause(l10n),
           ),
         ),
         const SizedBox(width: 6),
@@ -279,7 +280,7 @@ class MatchAdminScreen extends ConsumerWidget {
           child: _buildActionButton(
             context,
             icon: Icons.sync_alt_rounded,
-            label: MatchAdminStrings.substitute,
+            label: l10n.matchAdminSubstitute,
             isSelected: state.panel == MatchAdminPanel.substitution,
             isDanger: false,
             onTap: () => controller.togglePanel(MatchAdminPanel.substitution),
@@ -290,7 +291,7 @@ class MatchAdminScreen extends ConsumerWidget {
           child: _buildActionButton(
             context,
             icon: Icons.exposure_rounded,
-            label: MatchAdminStrings.adjust,
+            label: l10n.matchAdminAdjust,
             isSelected: state.panel == MatchAdminPanel.adjustment,
             isDanger: false,
             onTap: () => controller.togglePanel(MatchAdminPanel.adjustment),
@@ -301,7 +302,7 @@ class MatchAdminScreen extends ConsumerWidget {
           child: _buildActionButton(
             context,
             icon: Icons.flag_rounded,
-            label: MatchAdminStrings.end,
+            label: l10n.matchAdminEnd,
             isSelected: state.panel == MatchAdminPanel.end,
             isDanger: true,
             onTap: () => controller.togglePanel(MatchAdminPanel.end),
@@ -382,6 +383,7 @@ class MatchAdminScreen extends ConsumerWidget {
     MatchAdminNotifier controller,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -397,9 +399,9 @@ class MatchAdminScreen extends ConsumerWidget {
             text: TextSpan(
               style: TextStyle(fontSize: 12, color: c.muted),
               children: [
-                const TextSpan(text: MatchAdminStrings.adjustExplanation),
+                TextSpan(text: l10n.matchAdminAdjustExplanation),
                 TextSpan(
-                  text: MatchAdminStrings.adjustExplanationHighlight,
+                  text: l10n.matchAdminAdjustExplanationHighlight,
                   style: TextStyle(fontWeight: FontWeight.w700, color: c.text),
                 ),
                 const TextSpan(text: '.'),
@@ -422,11 +424,12 @@ class MatchAdminScreen extends ConsumerWidget {
                       _buildAdjustStepperButton(
                         context,
                         label: '−',
-                        semanticsLabel: MatchAdminStrings.adjustMinusHome,
-                        onTap: () => controller.adjustScore(Side.home, -1),
+                        semanticsLabel: l10n.matchAdminAdjustMinusHome,
+                        onTap: () =>
+                            controller.adjustScore(Side.home, -1, l10n),
                       ),
                       Text(
-                        MatchAdminStrings.teamHomeShort,
+                        l10n.matchAdminTeamHomeShort,
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           color: c.teamA,
@@ -435,8 +438,8 @@ class MatchAdminScreen extends ConsumerWidget {
                       _buildAdjustStepperButton(
                         context,
                         label: '+',
-                        semanticsLabel: MatchAdminStrings.adjustPlusHome,
-                        onTap: () => controller.adjustScore(Side.home, 1),
+                        semanticsLabel: l10n.matchAdminAdjustPlusHome,
+                        onTap: () => controller.adjustScore(Side.home, 1, l10n),
                       ),
                     ],
                   ),
@@ -456,11 +459,12 @@ class MatchAdminScreen extends ConsumerWidget {
                       _buildAdjustStepperButton(
                         context,
                         label: '−',
-                        semanticsLabel: MatchAdminStrings.adjustMinusAway,
-                        onTap: () => controller.adjustScore(Side.away, -1),
+                        semanticsLabel: l10n.matchAdminAdjustMinusAway,
+                        onTap: () =>
+                            controller.adjustScore(Side.away, -1, l10n),
                       ),
                       Text(
-                        MatchAdminStrings.teamAwayShort,
+                        l10n.matchAdminTeamAwayShort,
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           color: c.teamB,
@@ -469,8 +473,8 @@ class MatchAdminScreen extends ConsumerWidget {
                       _buildAdjustStepperButton(
                         context,
                         label: '+',
-                        semanticsLabel: MatchAdminStrings.adjustPlusAway,
-                        onTap: () => controller.adjustScore(Side.away, 1),
+                        semanticsLabel: l10n.matchAdminAdjustPlusAway,
+                        onTap: () => controller.adjustScore(Side.away, 1, l10n),
                       ),
                     ],
                   ),
@@ -528,6 +532,7 @@ class MatchAdminScreen extends ConsumerWidget {
     MatchAdminNotifier controller,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -540,7 +545,7 @@ class MatchAdminScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            MatchAdminStrings.subOutTitle,
+            l10n.matchAdminSubOutTitle,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -566,7 +571,7 @@ class MatchAdminScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            MatchAdminStrings.subInTitle,
+            l10n.matchAdminSubInTitle,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -593,12 +598,12 @@ class MatchAdminScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: controller.confirmSub,
+                    onTap: () => controller.confirmSub(l10n),
                     child: Container(
                       height: 48,
                       alignment: Alignment.center,
                       child: Text(
-                        MatchAdminStrings.confirmSub,
+                        l10n.matchAdminConfirmSub,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -613,7 +618,7 @@ class MatchAdminScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            MatchAdminStrings.subsRemaining(state.subsRemaining),
+            l10n.matchAdminSubsRemaining(state.subsRemaining),
             style: TextStyle(fontSize: 11, color: c.muted),
           ),
         ],
@@ -674,6 +679,7 @@ class MatchAdminScreen extends ConsumerWidget {
   /// Painel de encerramento de partida com 3 opções.
   Widget _buildEndPanel(BuildContext context, MatchAdminNotifier controller) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -686,34 +692,34 @@ class MatchAdminScreen extends ConsumerWidget {
         children: [
           _buildEndOptionTile(
             context,
-            title: MatchAdminStrings.endOption1Title,
-            desc: MatchAdminStrings.endOption1Desc,
+            title: l10n.matchAdminEndOption1Title,
+            desc: l10n.matchAdminEndOption1Desc,
             titleColor: c.success,
             onTap: () {
-              controller.endMatch(MatchAdminStrings.statusEnded);
-              onEndMatch?.call(MatchAdminStrings.statusEnded);
+              controller.endMatch(l10n.matchAdminStatusEnded);
+              onEndMatch?.call(l10n.matchAdminStatusEnded);
             },
           ),
           const SizedBox(height: 6),
           _buildEndOptionTile(
             context,
-            title: MatchAdminStrings.endOption2Title,
-            desc: MatchAdminStrings.endOption2Desc,
+            title: l10n.matchAdminEndOption2Title,
+            desc: l10n.matchAdminEndOption2Desc,
             titleColor: c.warning,
             onTap: () {
-              controller.endMatch(MatchAdminStrings.statusSaved);
-              onEndMatch?.call(MatchAdminStrings.statusSaved);
+              controller.endMatch(l10n.matchAdminStatusSaved);
+              onEndMatch?.call(l10n.matchAdminStatusSaved);
             },
           ),
           const SizedBox(height: 6),
           _buildEndOptionTile(
             context,
-            title: MatchAdminStrings.endOption3Title,
-            desc: MatchAdminStrings.endOption3Desc,
+            title: l10n.matchAdminEndOption3Title,
+            desc: l10n.matchAdminEndOption3Desc,
             titleColor: c.danger,
             onTap: () {
-              controller.endMatch(MatchAdminStrings.statusVoid);
-              onEndMatch?.call(MatchAdminStrings.statusVoid);
+              controller.endMatch(l10n.matchAdminStatusVoid);
+              onEndMatch?.call(l10n.matchAdminStatusVoid);
             },
           ),
         ],
@@ -772,6 +778,7 @@ class MatchAdminScreen extends ConsumerWidget {
     MatchAdminNotifier controller,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
     final reversedItems = state.items.reversed.toList();
 
     return Container(
@@ -789,7 +796,7 @@ class MatchAdminScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  MatchAdminStrings.historyTitle,
+                  l10n.matchAdminHistoryTitle,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -800,7 +807,7 @@ class MatchAdminScreen extends ConsumerWidget {
               ),
               Semantics(
                 button: true,
-                label: MatchAdminStrings.undo,
+                label: l10n.matchAdminUndo,
                 child: SizedBox(
                   height: 44,
                   child: TextButton(
@@ -811,7 +818,7 @@ class MatchAdminScreen extends ConsumerWidget {
                       minimumSize: const Size(44, 44),
                     ),
                     child: Text(
-                      MatchAdminStrings.undo,
+                      l10n.matchAdminUndo,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -851,6 +858,7 @@ class MatchAdminScreen extends ConsumerWidget {
     MatchAdminNotifier controller,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     final tagColor = switch (item.kind) {
       MatchHistoryItemKind.point when item.side == Side.home => c.teamA,
@@ -930,7 +938,7 @@ class MatchAdminScreen extends ConsumerWidget {
                         height: 44,
                         alignment: Alignment.center,
                         child: Text(
-                          MatchAdminStrings.pointWas(otherTeam),
+                          l10n.matchAdminPointWas(otherTeam),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -956,7 +964,7 @@ class MatchAdminScreen extends ConsumerWidget {
                         height: 44,
                         alignment: Alignment.center,
                         child: Text(
-                          MatchAdminStrings.removeRally,
+                          l10n.matchAdminRemoveRally,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

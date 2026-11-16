@@ -1,8 +1,12 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/match/match.dart';
+import '../../l10n/l10n.dart';
 import 'scout_state.dart';
-import 'strings.dart';
+
+AppLocalizations _loc([AppLocalizations? l10n]) =>
+    l10n ?? lookupAppLocalizations(const Locale('pt'));
 
 /// Gerenciador de estado em memória para a tela de Scout.
 class ScoutNotifier extends Notifier<ScoutState> {
@@ -27,7 +31,8 @@ class ScoutNotifier extends Notifier<ScoutState> {
   }
 
   /// Registra um toque com a qualidade indicada.
-  void recordTouch(ScoutQuality quality) {
+  void recordTouch(ScoutQuality quality, [AppLocalizations? l10n]) {
+    final loc = _loc(l10n);
     final player = state.selectedPlayer;
     final short =
         '${state.selectedSkill.shortCode} ${quality.symbol} ${player.name}';
@@ -42,8 +47,9 @@ class ScoutNotifier extends Notifier<ScoutState> {
     if (quality.isError) {
       _endRally(
         winner: Side.away,
-        why: ScoutStrings.errorDefault,
+        why: loc.scoutErrorDefault,
         extra: touch,
+        l10n: loc,
       );
       return;
     }
@@ -52,8 +58,9 @@ class ScoutNotifier extends Notifier<ScoutState> {
     if (quality.isPoint && state.selectedSkill.canKillDirectly) {
       _endRally(
         winner: Side.home,
-        why: ScoutStrings.pointDefault,
+        why: loc.scoutPointDefault,
         extra: touch,
+        l10n: loc,
       );
       return;
     }
@@ -81,16 +88,18 @@ class ScoutNotifier extends Notifier<ScoutState> {
   }
 
   /// Botão "PONTO NOSSO": registra vitória do Time A no rali.
-  void recordOurPoint() {
+  void recordOurPoint([AppLocalizations? l10n]) {
+    final loc = _loc(l10n);
     final why = state.isQuickMode
-        ? ScoutStrings.pointByPlayer(state.selectedPlayer.name)
-        : ScoutStrings.pointDefault;
-    _endRally(winner: Side.home, why: why);
+        ? loc.scoutPointByPlayer(state.selectedPlayer.name)
+        : loc.scoutPointDefault;
+    _endRally(winner: Side.home, why: why, l10n: loc);
   }
 
   /// Botão "ERRO DELES": registra vitória do Time A por erro do adversário.
-  void recordOppError() {
-    _endRally(winner: Side.home, why: ScoutStrings.oppErrorGeneral);
+  void recordOppError([AppLocalizations? l10n]) {
+    final loc = _loc(l10n);
+    _endRally(winner: Side.home, why: loc.scoutOppErrorGeneral, l10n: loc);
   }
 
   /// Alterna o menu expansível de tipos de erro nosso.
@@ -99,18 +108,20 @@ class ScoutNotifier extends Notifier<ScoutState> {
   }
 
   /// Registra um erro nosso específico (ponto do Time B).
-  void recordOurError(String errorType) {
-    final why = ScoutStrings.ourErrorDescription(
-      errorType,
+  void recordOurError(String errorType, [AppLocalizations? l10n]) {
+    final loc = _loc(l10n);
+    final why = loc.scoutOurErrorDescription(
+      errorType.toLowerCase(),
       state.selectedPlayer.name,
     );
-    _endRally(winner: Side.away, why: why);
+    _endRally(winner: Side.away, why: why, l10n: loc);
   }
 
   /// Botão "PONTO DELES": registra vitória do Time B no rali.
-  void recordOppPoint() {
-    final why = state.isQuickMode ? '' : ScoutStrings.pointOpponent;
-    _endRally(winner: Side.away, why: why);
+  void recordOppPoint([AppLocalizations? l10n]) {
+    final loc = _loc(l10n);
+    final why = state.isQuickMode ? '' : loc.scoutPointOpponent;
+    _endRally(winner: Side.away, why: why, l10n: loc);
   }
 
   /// Finaliza o rali, atualiza o placar e adiciona ao log visual.
@@ -118,7 +129,9 @@ class ScoutNotifier extends Notifier<ScoutState> {
     required Side winner,
     required String why,
     ScoutTouch? extra,
+    AppLocalizations? l10n,
   }) {
+    final loc = _loc(l10n);
     final snapshot = state.toSnapshot();
 
     final nextSeq = state.matchEvents.isEmpty
@@ -139,8 +152,8 @@ class ScoutNotifier extends Notifier<ScoutState> {
       text = why;
     } else {
       text = winner == Side.home
-          ? ScoutStrings.pointOurTeam
-          : ScoutStrings.pointOpponent;
+          ? loc.scoutPointOurTeam
+          : loc.scoutPointOpponent;
     }
 
     final winnerCode = winner == Side.home ? 'A' : 'B';

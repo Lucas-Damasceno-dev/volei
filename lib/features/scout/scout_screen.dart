@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../app/theme_mode.dart';
+import '../../l10n/l10n.dart';
 import 'fixtures.dart';
 import 'scout_provider.dart';
 import 'scout_state.dart';
-import 'strings.dart';
 
 /// Tela pública de acompanhamento de ralis e registro de Scout do vôlei.
 ///
@@ -34,6 +34,7 @@ class ScoutScreen extends ConsumerWidget {
     final state = ref.watch(scoutProvider);
     final notifier = ref.read(scoutProvider.notifier);
     final c = context.colors;
+    final l10n = context.l10n;
     final themePref = ref.watch(themePrefProvider);
     final isSun =
         themePref == ThemePref.sun ||
@@ -88,13 +89,15 @@ class ScoutScreen extends ConsumerWidget {
                         roster: state.roster,
                         selectedIndex: state.selectedPlayerIndex,
                         onPlayerSelected: notifier.selectPlayer,
-                        ariaLabel: ScoutStrings.playerGroupAria,
+                        ariaLabel: l10n.scoutPlayerGroupAria,
                       ),
                       const SizedBox(height: 8),
-                      _QualitiesGrid(onQualityPicked: notifier.recordTouch),
+                      _QualitiesGrid(
+                        onQualityPicked: (q) => notifier.recordTouch(q, l10n),
+                      ),
                       const SizedBox(height: 8),
                       Text(
-                        ScoutStrings.helperNote,
+                        l10n.scoutHelperNote,
                         style: TextStyle(fontSize: 11, color: c.muted),
                       ),
                     ] else ...[
@@ -102,19 +105,22 @@ class ScoutScreen extends ConsumerWidget {
                         roster: state.roster,
                         selectedIndex: state.selectedPlayerIndex,
                         onPlayerSelected: notifier.selectPlayer,
-                        ariaLabel: ScoutStrings.playerGroupQuickAria,
+                        ariaLabel: l10n.scoutPlayerGroupQuickAria,
                       ),
                     ],
                     const SizedBox(height: 8),
                     _ActionButtons(
-                      onOurPoint: notifier.recordOurPoint,
-                      onOppError: notifier.recordOppError,
+                      onOurPoint: () => notifier.recordOurPoint(l10n),
+                      onOppError: () => notifier.recordOppError(l10n),
                       onOurError: notifier.toggleErrorMenu,
-                      onOppPoint: notifier.recordOppPoint,
+                      onOppPoint: () => notifier.recordOppPoint(l10n),
                     ),
                     if (state.errorMenuOpen) ...[
                       const SizedBox(height: 8),
-                      _ErrorTypeSelector(onTypePicked: notifier.recordOurError),
+                      _ErrorTypeSelector(
+                        onTypePicked: (type) =>
+                            notifier.recordOurError(type, l10n),
+                      ),
                     ],
                     const SizedBox(height: 8),
                     _RecentRalliesLog(
@@ -153,6 +159,7 @@ class _ScoreHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -168,7 +175,7 @@ class _ScoreHeader extends StatelessWidget {
           Row(
             children: [
               Semantics(
-                label: ScoutStrings.exitGameAria,
+                label: l10n.scoutExitGameAria,
                 button: true,
                 child: SizedBox(
                   width: 44,
@@ -183,7 +190,7 @@ class _ScoreHeader extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Semantics(
-                  label: ScoutStrings.rotationAria(state.rotationHome),
+                  label: l10n.scoutRotationAria(state.rotationHome),
                   button: true,
                   child: InkWell(
                     onTap: onRotation,
@@ -223,7 +230,7 @@ class _ScoreHeader extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Semantics(
-                label: ScoutStrings.sunAria,
+                label: l10n.scoutSunAria,
                 selected: isSun,
                 button: true,
                 child: InkWell(
@@ -243,7 +250,7 @@ class _ScoreHeader extends StatelessWidget {
                         Icon(Icons.wb_sunny_outlined, size: 18, color: c.text),
                         const SizedBox(width: 6),
                         Text(
-                          ScoutStrings.sunButton,
+                          l10n.scoutSunButton,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -257,7 +264,7 @@ class _ScoreHeader extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Semantics(
-                label: ScoutStrings.manageAria,
+                label: l10n.scoutManageAria,
                 button: true,
                 child: InkWell(
                   onTap: onManage,
@@ -276,7 +283,7 @@ class _ScoreHeader extends StatelessWidget {
                         Icon(Icons.menu, size: 18, color: c.text),
                         const SizedBox(width: 6),
                         Text(
-                          ScoutStrings.manageButton,
+                          l10n.scoutManageButton,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -306,7 +313,7 @@ class _ScoreHeader extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            ScoutStrings.teamA,
+                            l10n.scoutTeamA,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -326,7 +333,7 @@ class _ScoreHeader extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                ScoutStrings.servingBadge,
+                                l10n.scoutServingBadge,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -354,7 +361,7 @@ class _ScoreHeader extends StatelessWidget {
               ),
               // Momento: histórico dos últimos 10 pontos
               Semantics(
-                label: ScoutStrings.momentumAria,
+                label: l10n.scoutMomentumAria,
                 child: Container(
                   height: 40,
                   alignment: Alignment.bottomCenter,
@@ -400,7 +407,7 @@ class _ScoreHeader extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                ScoutStrings.servingBadge,
+                                l10n.scoutServingBadge,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -411,7 +418,7 @@ class _ScoreHeader extends StatelessWidget {
                             const SizedBox(width: 6),
                           ],
                           Text(
-                            ScoutStrings.teamB,
+                            l10n.scoutTeamB,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -454,9 +461,10 @@ class _ModeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
-      label: ScoutStrings.modeGroupAria,
+      label: l10n.scoutModeGroupAria,
       child: Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
@@ -482,7 +490,7 @@ class _ModeSelector extends StatelessWidget {
                         borderRadius: BorderRadius.circular(9),
                       ),
                       child: Text(
-                        m.label,
+                        m.label(l10n),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -517,12 +525,13 @@ class _RallyChain extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
-    final serveText = serveA ? ScoutStrings.ourServe : ScoutStrings.oppServe;
+    final serveText = serveA ? l10n.scoutOurServe : l10n.scoutOppServe;
     final isOppServe = !serveA;
 
     return Semantics(
-      label: ScoutStrings.rallySectionAria,
+      label: l10n.scoutRallySectionAria,
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -536,7 +545,7 @@ class _RallyChain extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              ScoutStrings.rallyBadge,
+              l10n.scoutRallyBadge,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
@@ -609,9 +618,10 @@ class _SkillsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
-      label: ScoutStrings.fundsGroupAria,
+      label: l10n.scoutFundsGroupAria,
       child: Row(
         children: [
           for (var i = 0; i < ScoutSkill.values.length; i++) ...[
@@ -768,9 +778,10 @@ class _QualitiesGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
-      label: ScoutStrings.qualGroupAria,
+      label: l10n.scoutQualGroupAria,
       child: Row(
         children: [
           for (var i = 0; i < ScoutQuality.values.length; i++) ...[
@@ -867,6 +878,7 @@ class _ActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Row(
       children: [
@@ -882,7 +894,7 @@ class _ActionButtons extends StatelessWidget {
                 height: 60,
                 alignment: Alignment.center,
                 child: Text(
-                  ScoutStrings.ourPoint,
+                  l10n.scoutOurPoint,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -911,7 +923,7 @@ class _ActionButtons extends StatelessWidget {
                 height: 60,
                 alignment: Alignment.center,
                 child: Text(
-                  ScoutStrings.oppError,
+                  l10n.scoutOppError,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -940,7 +952,7 @@ class _ActionButtons extends StatelessWidget {
                 height: 60,
                 alignment: Alignment.center,
                 child: Text(
-                  ScoutStrings.ourError,
+                  l10n.scoutOurError,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -966,7 +978,7 @@ class _ActionButtons extends StatelessWidget {
                 height: 60,
                 alignment: Alignment.center,
                 child: Text(
-                  ScoutStrings.oppPoint,
+                  l10n.scoutOppPoint,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -993,14 +1005,24 @@ class _ErrorTypeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
+    final errorTypes = [
+      l10n.scoutErrorNet,
+      l10n.scoutErrorInvasion,
+      l10n.scoutErrorServeOut,
+      l10n.scoutErrorAttackOut,
+      l10n.scoutErrorDoubleTouch,
+      l10n.scoutErrorLift,
+      l10n.scoutErrorRotation,
+    ];
 
     return Semantics(
-      label: ScoutStrings.errorTypesGroupAria,
+      label: l10n.scoutErrorTypesGroupAria,
       child: Wrap(
         spacing: 4,
         runSpacing: 4,
         children: [
-          for (final type in ScoutStrings.errorTypes)
+          for (final type in errorTypes)
             Material(
               color: c.surface,
               shape: RoundedRectangleBorder(
@@ -1041,9 +1063,10 @@ class _RecentRalliesLog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
-      label: ScoutStrings.recentRalliesAria,
+      label: l10n.scoutRecentRalliesAria,
       child: Container(
         decoration: BoxDecoration(
           color: c.surface,
@@ -1058,7 +1081,7 @@ class _RecentRalliesLog extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  ScoutStrings.recentRalliesTitle,
+                  l10n.scoutRecentRalliesTitle,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -1078,7 +1101,7 @@ class _RecentRalliesLog extends StatelessWidget {
                         Icon(Icons.undo_rounded, size: 16, color: c.teamA),
                         const SizedBox(width: 4),
                         Text(
-                          ScoutStrings.undo,
+                          l10n.scoutUndo,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,

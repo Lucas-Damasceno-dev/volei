@@ -1,18 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import 'fixtures.dart';
-import 'strings.dart';
 
 /// Filtros disponíveis para a lista de notificações.
 enum NotificationFilter {
-  all(NotificationsStrings.filterAll),
-  turma(NotificationsStrings.filterTurma),
-  jogos(NotificationsStrings.filterJogos),
-  sistema(NotificationsStrings.filterSistema);
+  all,
+  turma,
+  jogos,
+  sistema;
 
-  const NotificationFilter(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    NotificationFilter.all => l10n.notificationsFilterAll,
+    NotificationFilter.turma => l10n.notificationsFilterTurma,
+    NotificationFilter.jogos => l10n.notificationsFilterJogos,
+    NotificationFilter.sistema => l10n.notificationsFilterSistema,
+  };
 
   bool matches(NotificationCategory category) {
     return switch (this) {

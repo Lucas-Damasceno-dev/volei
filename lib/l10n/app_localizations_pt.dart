@@ -1216,4 +1216,644 @@ class AppLocalizationsPt extends AppLocalizations {
   String queueMatchLogConsecutive(String winner, String loser) {
     return '$winner venceu $loser (2ª seguida)';
   }
+
+  @override
+  String get scoutAppTitle => 'Scout';
+
+  @override
+  String get scoutExitGameAria => 'Sair do jogo';
+
+  @override
+  String get scoutManageButton => 'GERENCIAR';
+
+  @override
+  String get scoutManageAria =>
+      'Gerenciar partida: corrigir, pausar, substituir, encerrar';
+
+  @override
+  String get scoutSunButton => 'SOL';
+
+  @override
+  String get scoutSunAria => 'Modo Sol (alto contraste)';
+
+  @override
+  String scoutSetHeader(
+    int setNumber,
+    int setsHome,
+    int setsAway,
+    int rotationHome,
+  ) {
+    return 'SET $setNumber · SETS $setsHome–$setsAway · R$rotationHome ›';
+  }
+
+  @override
+  String scoutRotationAria(int rotation) {
+    return 'Ver rotação atual (R$rotation)';
+  }
+
+  @override
+  String get scoutTeamA => 'LARANJA';
+
+  @override
+  String get scoutTeamB => 'AZUL';
+
+  @override
+  String get scoutTeamAName => 'Laranja';
+
+  @override
+  String get scoutTeamBName => 'Azul';
+
+  @override
+  String get scoutServingBadge => 'SACA';
+
+  @override
+  String get scoutMomentumAria => 'Momento: últimos pontos';
+
+  @override
+  String get scoutModeGroupAria => 'Modo de scout';
+
+  @override
+  String get scoutModeQuick => 'Rápido';
+
+  @override
+  String get scoutModeFull => 'Rali completo';
+
+  @override
+  String get scoutRallySectionAria => 'Rali atual';
+
+  @override
+  String get scoutRallyBadge => 'RALI';
+
+  @override
+  String get scoutOurServe => 'Saque Laranja';
+
+  @override
+  String get scoutOppServe => 'Saque Azul';
+
+  @override
+  String get scoutFundsGroupAria => 'Fundamento (sugerido automaticamente)';
+
+  @override
+  String get scoutPlayerGroupAria => '1. Jogador';
+
+  @override
+  String get scoutPlayerGroupQuickAria => 'Jogador';
+
+  @override
+  String get scoutQualGroupAria => '2. Qualidade (registra o toque)';
+
+  @override
+  String get scoutHelperNote =>
+      '2 toques por ação: jogador → qualidade. Ponto direto (#) e erro (=) encerram o rali sozinhos.';
+
+  @override
+  String get scoutOurPoint => 'PONTO\nNOSSO';
+
+  @override
+  String get scoutOppError => 'ERRO\nDELES';
+
+  @override
+  String get scoutOurError => 'ERRO\nNOSSO';
+
+  @override
+  String get scoutOppPoint => 'PONTO\nDELES';
+
+  @override
+  String get scoutErrorTypesGroupAria => 'Tipo de erro nosso';
+
+  @override
+  String get scoutErrorNet => 'Rede';
+
+  @override
+  String get scoutErrorInvasion => 'Invasão';
+
+  @override
+  String get scoutErrorServeOut => 'Saque fora';
+
+  @override
+  String get scoutErrorAttackOut => 'Ataque fora';
+
+  @override
+  String get scoutErrorDoubleTouch => 'Dois toques';
+
+  @override
+  String get scoutErrorLift => 'Condução';
+
+  @override
+  String get scoutErrorRotation => 'Rotação';
+
+  @override
+  String get scoutRecentRalliesTitle => 'ÚLTIMOS RALIS';
+
+  @override
+  String get scoutRecentRalliesAria => 'Últimos ralis';
+
+  @override
+  String get scoutUndo => 'DESFAZER';
+
+  @override
+  String get scoutPointOurTeam => 'Ponto Laranja';
+
+  @override
+  String get scoutPointOpponent => 'Ponto Azul';
+
+  @override
+  String get scoutOppErrorGeneral => 'erro do Azul';
+
+  @override
+  String get scoutPointDefault => 'ponto';
+
+  @override
+  String get scoutErrorDefault => 'erro';
+
+  @override
+  String scoutPointByPlayer(String playerName) {
+    return 'ponto $playerName';
+  }
+
+  @override
+  String scoutOurErrorDescription(String errorType, String playerName) {
+    return 'erro nosso: $errorType ($playerName)';
+  }
+
+  @override
+  String get settingsTitle => 'Configurações';
+
+  @override
+  String get settingsBack => 'Voltar';
+
+  @override
+  String get settingsMyProfile => 'Meu perfil';
+
+  @override
+  String get settingsDefaultProfileSubtitle =>
+      'Ponteiro · destro · admin do Vôlei de Quinta';
+
+  @override
+  String get settingsDefaultProfileInitials => 'LD';
+
+  @override
+  String get settingsAppearanceAndLanguage => 'APARÊNCIA E IDIOMA';
+
+  @override
+  String get settingsThemeNight => 'Night';
+
+  @override
+  String get settingsThemeSun => 'Sol';
+
+  @override
+  String get settingsThemeAuto => 'Automático';
+
+  @override
+  String get settingsThemeHintAuto =>
+      'Automático usa o sensor de luz: muito sol → Modo Sol.';
+
+  @override
+  String get settingsThemeHintSun =>
+      'Claro de alto contraste, para quadra aberta.';
+
+  @override
+  String get settingsThemeHintNight => 'Escuro, padrão do app.';
+
+  @override
+  String get settingsLangPt => 'Português';
+
+  @override
+  String get settingsLangEn => 'English';
+
+  @override
+  String get settingsNotifications => 'NOTIFICAÇÕES';
+
+  @override
+  String get settingsNotifTurmaOpened => 'Lista da turma abriu';
+
+  @override
+  String get settingsNotifWaitlistLeft => 'Você saiu da lista de espera';
+
+  @override
+  String get settingsNotifGameReminder => 'Lembrete 2 h antes do jogo';
+
+  @override
+  String get settingsNotifFeedbackReply => 'Resposta do seu feedback';
+
+  @override
+  String get settingsDefaultTurmaRules => 'REGRAS PADRÃO DA TURMA · ADMIN';
+
+  @override
+  String get settingsPointsPerSet => 'Pontos por set';
+
+  @override
+  String get settingsPointsPerSetHint => '5º set sempre a 15';
+
+  @override
+  String get settingsWinsToRest => 'Vitórias para descansar';
+
+  @override
+  String get settingsWinsToRestHint => 'regra da fila · 0 = desligada';
+
+  @override
+  String get settingsSpotsPerDate => 'Vagas por data';
+
+  @override
+  String get settingsSpotsPerDateHint => 'o resto vai para a espera';
+
+  @override
+  String get settingsListOpensBefore => 'Lista abre antes';
+
+  @override
+  String get settingsListOpensBeforeHint => 'horas antes do jogo';
+
+  @override
+  String get settingsOff => 'off';
+
+  @override
+  String settingsHoursFormat(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String settingsDecreaseLabel(String label) {
+    return 'Diminuir $label';
+  }
+
+  @override
+  String settingsIncreaseLabel(String label) {
+    return 'Aumentar $label';
+  }
+
+  @override
+  String get settingsPrivacy => 'PRIVACIDADE';
+
+  @override
+  String get settingsWhoSeesPlayerNotes => 'Quem vê as notas dos jogadores';
+
+  @override
+  String get settingsNoteVisAdmins => 'Só admins';
+
+  @override
+  String get settingsNoteVisAdminsDesc => 'Nem o próprio jogador vê a nota';
+
+  @override
+  String get settingsNoteVisSelf => 'Admins e o próprio';
+
+  @override
+  String get settingsNoteVisSelfDesc => 'Cada um vê só a própria (padrão)';
+
+  @override
+  String get settingsNoteVisAll => 'Todos da turma';
+
+  @override
+  String get settingsNoteVisAllDesc =>
+      'Transparência total — pode gerar atrito';
+
+  @override
+  String get settingsEloRankingMatches => 'Elo, ranking e confrontos';
+
+  @override
+  String get settingsEloAll => 'Todos veem';
+
+  @override
+  String get settingsEloSelf => 'Só o próprio';
+
+  @override
+  String get settingsYourDataLgpd => 'SEUS DADOS (LGPD)';
+
+  @override
+  String get settingsExportData => 'Exportar meus dados';
+
+  @override
+  String get settingsExportDataReady => 'Arquivo pronto ✓ (salvo em Downloads)';
+
+  @override
+  String get settingsExportFormats => 'JSON + CSV';
+
+  @override
+  String get settingsDeleteAccount => 'Apagar minha conta e meus dados';
+
+  @override
+  String get settingsDeleteConfirmationText =>
+      'Isso apaga seu perfil, notas e histórico pessoal. Os placares das partidas continuam para a turma, com seu nome trocado por “Ex-membro”.';
+
+  @override
+  String get settingsCancel => 'Cancelar';
+
+  @override
+  String get settingsDeleteForGood => 'Apagar de vez';
+
+  @override
+  String get settingsHelp => 'AJUDA';
+
+  @override
+  String get settingsFeedbackBugsSuggestions => 'Feedback, bugs e sugestões';
+
+  @override
+  String get settingsVolleyballRules => 'Regras do vôlei';
+
+  @override
+  String get settingsReplayOnboarding => 'Ver a apresentação de novo';
+
+  @override
+  String get settingsFooterVersion =>
+      'Vôlei v0.4.0 · sem anúncios · sem pagamentos';
+
+  @override
+  String get matchAdminKicker => 'LARANJA × AZUL · SET 3';
+
+  @override
+  String get matchAdminTitle => 'GERENCIAR PARTIDA';
+
+  @override
+  String get matchAdminBackLabel => 'Voltar ao placar';
+
+  @override
+  String get matchAdminStatusLive => 'AO VIVO';
+
+  @override
+  String get matchAdminStatusPaused => 'PAUSADA';
+
+  @override
+  String get matchAdminStatusEnded => 'FINALIZADA';
+
+  @override
+  String get matchAdminStatusSaved => 'SALVA';
+
+  @override
+  String get matchAdminStatusVoid => 'ANULADA';
+
+  @override
+  String get matchAdminTeamHome => 'LARANJA';
+
+  @override
+  String get matchAdminTeamAway => 'AZUL';
+
+  @override
+  String get matchAdminTeamHomeShort => 'LAR';
+
+  @override
+  String get matchAdminTeamAwayShort => 'AZU';
+
+  @override
+  String get matchAdminNoAdjustments => 'sem ajustes';
+
+  @override
+  String matchAdminAdjustmentsCount(int count) {
+    return '$count ajuste(s)';
+  }
+
+  @override
+  String get matchAdminPause => 'Pausar';
+
+  @override
+  String get matchAdminResume => 'Retomar';
+
+  @override
+  String get matchAdminSubstitute => 'Substituir';
+
+  @override
+  String get matchAdminAdjust => 'Ajustar';
+
+  @override
+  String get matchAdminEnd => 'Encerrar';
+
+  @override
+  String get matchAdminAdjustExplanation =>
+      'Ajuste manual do placar — fica registrado no histórico e ';
+
+  @override
+  String get matchAdminAdjustExplanationHighlight => 'não gera estatística';
+
+  @override
+  String get matchAdminAdjustMinusHome => 'Tirar ponto do Laranja';
+
+  @override
+  String get matchAdminAdjustPlusHome => 'Dar ponto ao Laranja';
+
+  @override
+  String get matchAdminAdjustMinusAway => 'Tirar ponto do Azul';
+
+  @override
+  String get matchAdminAdjustPlusAway => 'Dar ponto ao Azul';
+
+  @override
+  String get matchAdminSubOutTitle => 'SAI (EM QUADRA)';
+
+  @override
+  String get matchAdminSubInTitle => 'ENTRA (BANCO)';
+
+  @override
+  String get matchAdminConfirmSub => 'Confirmar';
+
+  @override
+  String matchAdminSubsRemaining(int left) {
+    return '$left substituições restantes no set · stats e Elo contam só os ralis jogados';
+  }
+
+  @override
+  String matchAdminSubLog(String outPlayer, String inPlayer) {
+    return 'Substituição: sai $outPlayer, entra $inPlayer';
+  }
+
+  @override
+  String get matchAdminEndOption1Title => 'Finalizar com o placar atual';
+
+  @override
+  String get matchAdminEndOption1Desc =>
+      'Conta para resultado, estatísticas e Elo';
+
+  @override
+  String get matchAdminEndOption2Title => 'Salvar e continuar depois';
+
+  @override
+  String get matchAdminEndOption2Desc =>
+      'A partida fica pausada no Início, pronta para retomar';
+
+  @override
+  String get matchAdminEndOption3Title => 'Anular partida';
+
+  @override
+  String get matchAdminEndOption3Desc =>
+      'Não conta para Elo nem estatísticas (fica no histórico como anulada)';
+
+  @override
+  String get matchAdminHistoryTitle => 'HISTÓRICO DO SET · TOQUE PARA CORRIGIR';
+
+  @override
+  String get matchAdminUndo => 'DESFAZER';
+
+  @override
+  String matchAdminPointWas(String otherTeam) {
+    return 'Ponto foi do $otherTeam';
+  }
+
+  @override
+  String get matchAdminRemoveRally => 'Remover rali';
+
+  @override
+  String get matchAdminMatchPausedNote => 'Partida pausada';
+
+  @override
+  String get matchAdminMatchResumedNote => 'Partida retomada';
+
+  @override
+  String matchAdminAdjustLog(String signedDelta, String teamName) {
+    return 'Ajuste: $signedDelta $teamName';
+  }
+
+  @override
+  String get notificationsTitle => 'NOTIFICAÇÕES';
+
+  @override
+  String get notificationsBack => 'Voltar';
+
+  @override
+  String get notificationsMarkAllAsRead => 'Marcar lidas';
+
+  @override
+  String get notificationsUnreadDotLabel => 'não lida';
+
+  @override
+  String get notificationsEmptyFilter => 'Nada por aqui nesse filtro.';
+
+  @override
+  String get notificationsSettingsLink => 'Escolher o que notificar →';
+
+  @override
+  String notificationsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count NÃO LIDAS',
+      zero: 'TUDO LIDO',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsFilterAll => 'Todas';
+
+  @override
+  String get notificationsFilterTurma => 'Turma';
+
+  @override
+  String get notificationsFilterJogos => 'Jogos';
+
+  @override
+  String get notificationsFilterSistema => 'Sistema';
+
+  @override
+  String get notificationsGroupToday => 'HOJE';
+
+  @override
+  String get notificationsGroupYesterday => 'ONTEM';
+
+  @override
+  String get notificationsGroupThisWeek => 'ESTA SEMANA';
+
+  @override
+  String get drillPlayerCloseTraining => 'Encerrar treino';
+
+  @override
+  String get drillPlayerBlockProgress =>
+      'BLOCO 2/4 · FUNDAMENTOS · 41 MIN RESTANTES';
+
+  @override
+  String get drillPlayerExerciseCounter => 'EXERCÍCIO 2 DE 3';
+
+  @override
+  String get drillPlayerDrillTitle => 'Recepção + ataque de entrada';
+
+  @override
+  String get drillPlayerCourtAnimationSemantics => 'Animação do exercício';
+
+  @override
+  String get drillPlayerCountRepSemantics => 'Contar repetição';
+
+  @override
+  String get drillPlayerCountRepButton => '+1';
+
+  @override
+  String get drillPlayerPause => 'Pausar';
+
+  @override
+  String get drillPlayerContinuePlay => 'Continuar';
+
+  @override
+  String get drillPlayerNextExerciseSemantics => 'Próximo exercício';
+
+  @override
+  String get drillPlayerNextUpLabel => 'A SEGUIR';
+
+  @override
+  String get drillPlayerNextDrillTitle => 'Manchete em W';
+
+  @override
+  String get drillPlayerNextDrillDuration => '8\'';
+
+  @override
+  String drillPlayerSetAndRep(int set, int maxSets, int rep, int maxReps) {
+    return 'Série $set/$maxSets · Rep $rep/$maxReps';
+  }
+
+  @override
+  String drillPlayerStepCounter(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get rotationHeaderKicker => 'TIME LARANJA · 6x6 + LÍBERO';
+
+  @override
+  String rotationTitle(int rot) {
+    return 'ROTAÇÃO R$rot';
+  }
+
+  @override
+  String get rotationSemSobreposicao => '✓ sem sobreposição';
+
+  @override
+  String get rotationSobreposicao => '! sobreposição';
+
+  @override
+  String get rotationVoltar => 'Voltar';
+
+  @override
+  String get rotationSistema => 'Sistema';
+
+  @override
+  String get rotationFase => 'Fase';
+
+  @override
+  String get rotationFaseSaque => 'Saque';
+
+  @override
+  String get rotationFaseRecepcao => 'Recepção';
+
+  @override
+  String get rotationQuadra => 'Quadra';
+
+  @override
+  String get rotationRotacoes => 'Rotações';
+
+  @override
+  String rotationRotAria(int n, int pct) {
+    return 'Rotação $n, side-out $pct%';
+  }
+
+  @override
+  String rotationInsightWeakTitle(int rot, int pct) {
+    return 'R$rot · ROTAÇÃO MAIS FRACA · $pct% SIDE-OUT';
+  }
+
+  @override
+  String get rotationInsightWeakText =>
+      'Levantador no fundo e só 2 atacantes na rede. Teste recepção em 3 (líbero + 2 ponteiros) e bola rápida no central.';
+
+  @override
+  String rotationInsightNormalTitle(int rot, int pct) {
+    return 'R$rot · $pct% SIDE-OUT';
+  }
+
+  @override
+  String get rotationInsightNormalText =>
+      'Rotação saudável. As linhas tracejadas mostram o deslocamento do saque para a recepção.';
 }

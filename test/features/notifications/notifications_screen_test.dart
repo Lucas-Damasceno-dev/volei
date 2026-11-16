@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/features/notifications/notifications.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget createTestApp({
   VoleiColors colors = VoleiColors.night,
   Widget? home,
@@ -19,6 +21,9 @@ Widget createTestApp({
         notificationsInitialItemsProvider.overrideWithValue(initialItems),
     ],
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home:
           home ??

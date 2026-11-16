@@ -2239,6 +2239,1163 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{winner} venceu {loser} (2ª seguida)'**
   String queueMatchLogConsecutive(String winner, String loser);
+
+  /// Título do aplicativo na tela de scout
+  ///
+  /// In pt, this message translates to:
+  /// **'Scout'**
+  String get scoutAppTitle;
+
+  /// Acessibilidade para sair do jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair do jogo'**
+  String get scoutExitGameAria;
+
+  /// Botão gerenciar partida
+  ///
+  /// In pt, this message translates to:
+  /// **'GERENCIAR'**
+  String get scoutManageButton;
+
+  /// Acessibilidade do botão gerenciar
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerenciar partida: corrigir, pausar, substituir, encerrar'**
+  String get scoutManageAria;
+
+  /// Botão modo sol
+  ///
+  /// In pt, this message translates to:
+  /// **'SOL'**
+  String get scoutSunButton;
+
+  /// Acessibilidade do botão modo sol
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo Sol (alto contraste)'**
+  String get scoutSunAria;
+
+  /// Cabeçalho com informações do set e rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'SET {setNumber} · SETS {setsHome}–{setsAway} · R{rotationHome} ›'**
+  String scoutSetHeader(
+    int setNumber,
+    int setsHome,
+    int setsAway,
+    int rotationHome,
+  );
+
+  /// Acessibilidade da rotação atual
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver rotação atual (R{rotation})'**
+  String scoutRotationAria(int rotation);
+
+  /// Nome em maiúsculas do time mandante
+  ///
+  /// In pt, this message translates to:
+  /// **'LARANJA'**
+  String get scoutTeamA;
+
+  /// Nome em maiúsculas do time visitante
+  ///
+  /// In pt, this message translates to:
+  /// **'AZUL'**
+  String get scoutTeamB;
+
+  /// Nome do time mandante
+  ///
+  /// In pt, this message translates to:
+  /// **'Laranja'**
+  String get scoutTeamAName;
+
+  /// Nome do time visitante
+  ///
+  /// In pt, this message translates to:
+  /// **'Azul'**
+  String get scoutTeamBName;
+
+  /// Distintivo indicando saque
+  ///
+  /// In pt, this message translates to:
+  /// **'SACA'**
+  String get scoutServingBadge;
+
+  /// Acessibilidade do histórico de momento
+  ///
+  /// In pt, this message translates to:
+  /// **'Momento: últimos pontos'**
+  String get scoutMomentumAria;
+
+  /// Acessibilidade do grupo de modos de scout
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo de scout'**
+  String get scoutModeGroupAria;
+
+  /// Modo rápido de scout
+  ///
+  /// In pt, this message translates to:
+  /// **'Rápido'**
+  String get scoutModeQuick;
+
+  /// Modo rali completo de scout
+  ///
+  /// In pt, this message translates to:
+  /// **'Rali completo'**
+  String get scoutModeFull;
+
+  /// Acessibilidade da seção de rali atual
+  ///
+  /// In pt, this message translates to:
+  /// **'Rali atual'**
+  String get scoutRallySectionAria;
+
+  /// Distintivo da seção de rali
+  ///
+  /// In pt, this message translates to:
+  /// **'RALI'**
+  String get scoutRallyBadge;
+
+  /// Rótulo de saque do nosso time
+  ///
+  /// In pt, this message translates to:
+  /// **'Saque Laranja'**
+  String get scoutOurServe;
+
+  /// Rótulo de saque do adversário
+  ///
+  /// In pt, this message translates to:
+  /// **'Saque Azul'**
+  String get scoutOppServe;
+
+  /// Acessibilidade do grupo de fundamentos
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundamento (sugerido automaticamente)'**
+  String get scoutFundsGroupAria;
+
+  /// Acessibilidade do passo 1 jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'1. Jogador'**
+  String get scoutPlayerGroupAria;
+
+  /// Acessibilidade do grupo de jogador no modo rápido
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogador'**
+  String get scoutPlayerGroupQuickAria;
+
+  /// Acessibilidade do passo 2 qualidade
+  ///
+  /// In pt, this message translates to:
+  /// **'2. Qualidade (registra o toque)'**
+  String get scoutQualGroupAria;
+
+  /// Nota explicativa do modo de rali completo
+  ///
+  /// In pt, this message translates to:
+  /// **'2 toques por ação: jogador → qualidade. Ponto direto (#) e erro (=) encerram o rali sozinhos.'**
+  String get scoutHelperNote;
+
+  /// Botão ponto nosso
+  ///
+  /// In pt, this message translates to:
+  /// **'PONTO\nNOSSO'**
+  String get scoutOurPoint;
+
+  /// Botão erro deles
+  ///
+  /// In pt, this message translates to:
+  /// **'ERRO\nDELES'**
+  String get scoutOppError;
+
+  /// Botão erro nosso
+  ///
+  /// In pt, this message translates to:
+  /// **'ERRO\nNOSSO'**
+  String get scoutOurError;
+
+  /// Botão ponto deles
+  ///
+  /// In pt, this message translates to:
+  /// **'PONTO\nDELES'**
+  String get scoutOppPoint;
+
+  /// Acessibilidade do seletor de tipos de erro nosso
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de erro nosso'**
+  String get scoutErrorTypesGroupAria;
+
+  /// Tipo de erro rede
+  ///
+  /// In pt, this message translates to:
+  /// **'Rede'**
+  String get scoutErrorNet;
+
+  /// Tipo de erro invasão
+  ///
+  /// In pt, this message translates to:
+  /// **'Invasão'**
+  String get scoutErrorInvasion;
+
+  /// Tipo de erro saque fora
+  ///
+  /// In pt, this message translates to:
+  /// **'Saque fora'**
+  String get scoutErrorServeOut;
+
+  /// Tipo de erro ataque fora
+  ///
+  /// In pt, this message translates to:
+  /// **'Ataque fora'**
+  String get scoutErrorAttackOut;
+
+  /// Tipo de erro dois toques
+  ///
+  /// In pt, this message translates to:
+  /// **'Dois toques'**
+  String get scoutErrorDoubleTouch;
+
+  /// Tipo de erro condução
+  ///
+  /// In pt, this message translates to:
+  /// **'Condução'**
+  String get scoutErrorLift;
+
+  /// Tipo de erro rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotação'**
+  String get scoutErrorRotation;
+
+  /// Título da lista de últimos ralis
+  ///
+  /// In pt, this message translates to:
+  /// **'ÚLTIMOS RALIS'**
+  String get scoutRecentRalliesTitle;
+
+  /// Acessibilidade da lista de últimos ralis
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos ralis'**
+  String get scoutRecentRalliesAria;
+
+  /// Botão desfazer scout
+  ///
+  /// In pt, this message translates to:
+  /// **'DESFAZER'**
+  String get scoutUndo;
+
+  /// Texto de log ponto do nosso time
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto Laranja'**
+  String get scoutPointOurTeam;
+
+  /// Texto de log ponto do adversário
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto Azul'**
+  String get scoutPointOpponent;
+
+  /// Texto de log erro do adversário
+  ///
+  /// In pt, this message translates to:
+  /// **'erro do Azul'**
+  String get scoutOppErrorGeneral;
+
+  /// Texto padrão de ponto
+  ///
+  /// In pt, this message translates to:
+  /// **'ponto'**
+  String get scoutPointDefault;
+
+  /// Texto padrão de erro
+  ///
+  /// In pt, this message translates to:
+  /// **'erro'**
+  String get scoutErrorDefault;
+
+  /// Texto de log ponto de jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'ponto {playerName}'**
+  String scoutPointByPlayer(String playerName);
+
+  /// Descrição de erro nosso com tipo e jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'erro nosso: {errorType} ({playerName})'**
+  String scoutOurErrorDescription(String errorType, String playerName);
+
+  /// Título da tela de configurações
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações'**
+  String get settingsTitle;
+
+  /// Botão voltar na tela de configurações
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get settingsBack;
+
+  /// Seção meu perfil
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu perfil'**
+  String get settingsMyProfile;
+
+  /// Subtítulo do perfil padrão
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponteiro · destro · admin do Vôlei de Quinta'**
+  String get settingsDefaultProfileSubtitle;
+
+  /// Iniciais do perfil padrão
+  ///
+  /// In pt, this message translates to:
+  /// **'LD'**
+  String get settingsDefaultProfileInitials;
+
+  /// Título da seção aparência e idioma
+  ///
+  /// In pt, this message translates to:
+  /// **'APARÊNCIA E IDIOMA'**
+  String get settingsAppearanceAndLanguage;
+
+  /// Tema escuro Night
+  ///
+  /// In pt, this message translates to:
+  /// **'Night'**
+  String get settingsThemeNight;
+
+  /// Tema claro Sol
+  ///
+  /// In pt, this message translates to:
+  /// **'Sol'**
+  String get settingsThemeSun;
+
+  /// Tema automático
+  ///
+  /// In pt, this message translates to:
+  /// **'Automático'**
+  String get settingsThemeAuto;
+
+  /// Dica do tema automático
+  ///
+  /// In pt, this message translates to:
+  /// **'Automático usa o sensor de luz: muito sol → Modo Sol.'**
+  String get settingsThemeHintAuto;
+
+  /// Dica do tema Sol
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro de alto contraste, para quadra aberta.'**
+  String get settingsThemeHintSun;
+
+  /// Dica do tema Night
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro, padrão do app.'**
+  String get settingsThemeHintNight;
+
+  /// Opção idioma português
+  ///
+  /// In pt, this message translates to:
+  /// **'Português'**
+  String get settingsLangPt;
+
+  /// Opção idioma inglês
+  ///
+  /// In pt, this message translates to:
+  /// **'English'**
+  String get settingsLangEn;
+
+  /// Título da seção notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'NOTIFICAÇÕES'**
+  String get settingsNotifications;
+
+  /// Opção notificação lista abriu
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista da turma abriu'**
+  String get settingsNotifTurmaOpened;
+
+  /// Opção notificação saída da espera
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu da lista de espera'**
+  String get settingsNotifWaitlistLeft;
+
+  /// Opção notificação lembrete de jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete 2 h antes do jogo'**
+  String get settingsNotifGameReminder;
+
+  /// Opção notificação resposta de feedback
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta do seu feedback'**
+  String get settingsNotifFeedbackReply;
+
+  /// Título da seção regras padrão da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'REGRAS PADRÃO DA TURMA · ADMIN'**
+  String get settingsDefaultTurmaRules;
+
+  /// Rótulo pontos por set
+  ///
+  /// In pt, this message translates to:
+  /// **'Pontos por set'**
+  String get settingsPointsPerSet;
+
+  /// Dica pontos por set
+  ///
+  /// In pt, this message translates to:
+  /// **'5º set sempre a 15'**
+  String get settingsPointsPerSetHint;
+
+  /// Rótulo vitórias para descansar
+  ///
+  /// In pt, this message translates to:
+  /// **'Vitórias para descansar'**
+  String get settingsWinsToRest;
+
+  /// Dica vitórias para descansar
+  ///
+  /// In pt, this message translates to:
+  /// **'regra da fila · 0 = desligada'**
+  String get settingsWinsToRestHint;
+
+  /// Rótulo vagas por data
+  ///
+  /// In pt, this message translates to:
+  /// **'Vagas por data'**
+  String get settingsSpotsPerDate;
+
+  /// Dica vagas por data
+  ///
+  /// In pt, this message translates to:
+  /// **'o resto vai para a espera'**
+  String get settingsSpotsPerDateHint;
+
+  /// Rótulo lista abre antes
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista abre antes'**
+  String get settingsListOpensBefore;
+
+  /// Dica lista abre antes
+  ///
+  /// In pt, this message translates to:
+  /// **'horas antes do jogo'**
+  String get settingsListOpensBeforeHint;
+
+  /// Indicação de recurso desligado
+  ///
+  /// In pt, this message translates to:
+  /// **'off'**
+  String get settingsOff;
+
+  /// Formato de horas
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours}h'**
+  String settingsHoursFormat(int hours);
+
+  /// Acessibilidade para diminuir valor
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir {label}'**
+  String settingsDecreaseLabel(String label);
+
+  /// Acessibilidade para aumentar valor
+  ///
+  /// In pt, this message translates to:
+  /// **'Aumentar {label}'**
+  String settingsIncreaseLabel(String label);
+
+  /// Título da seção privacidade
+  ///
+  /// In pt, this message translates to:
+  /// **'PRIVACIDADE'**
+  String get settingsPrivacy;
+
+  /// Rótulo visibilidade das notas
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem vê as notas dos jogadores'**
+  String get settingsWhoSeesPlayerNotes;
+
+  /// Opção notas só para admins
+  ///
+  /// In pt, this message translates to:
+  /// **'Só admins'**
+  String get settingsNoteVisAdmins;
+
+  /// Descrição notas só para admins
+  ///
+  /// In pt, this message translates to:
+  /// **'Nem o próprio jogador vê a nota'**
+  String get settingsNoteVisAdminsDesc;
+
+  /// Opção notas para admins e o próprio
+  ///
+  /// In pt, this message translates to:
+  /// **'Admins e o próprio'**
+  String get settingsNoteVisSelf;
+
+  /// Descrição notas para admins e o próprio
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada um vê só a própria (padrão)'**
+  String get settingsNoteVisSelfDesc;
+
+  /// Opção notas para todos da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos da turma'**
+  String get settingsNoteVisAll;
+
+  /// Descrição notas para todos da turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Transparência total — pode gerar atrito'**
+  String get settingsNoteVisAllDesc;
+
+  /// Rótulo visibilidade de Elo e ranking
+  ///
+  /// In pt, this message translates to:
+  /// **'Elo, ranking e confrontos'**
+  String get settingsEloRankingMatches;
+
+  /// Opção todos veem Elo
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos veem'**
+  String get settingsEloAll;
+
+  /// Opção só o próprio vê Elo
+  ///
+  /// In pt, this message translates to:
+  /// **'Só o próprio'**
+  String get settingsEloSelf;
+
+  /// Título da seção seus dados
+  ///
+  /// In pt, this message translates to:
+  /// **'SEUS DADOS (LGPD)'**
+  String get settingsYourDataLgpd;
+
+  /// Botão exportar dados
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar meus dados'**
+  String get settingsExportData;
+
+  /// Mensagem de arquivo exportado pronto
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivo pronto ✓ (salvo em Downloads)'**
+  String get settingsExportDataReady;
+
+  /// Formatos de exportação de dados
+  ///
+  /// In pt, this message translates to:
+  /// **'JSON + CSV'**
+  String get settingsExportFormats;
+
+  /// Botão apagar conta
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar minha conta e meus dados'**
+  String get settingsDeleteAccount;
+
+  /// Texto de confirmação para apagar conta
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso apaga seu perfil, notas e histórico pessoal. Os placares das partidas continuam para a turma, com seu nome trocado por “Ex-membro”.'**
+  String get settingsDeleteConfirmationText;
+
+  /// Botão cancelar
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get settingsCancel;
+
+  /// Botão apagar de vez
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar de vez'**
+  String get settingsDeleteForGood;
+
+  /// Título da seção ajuda
+  ///
+  /// In pt, this message translates to:
+  /// **'AJUDA'**
+  String get settingsHelp;
+
+  /// Opção feedback, bugs e sugestões
+  ///
+  /// In pt, this message translates to:
+  /// **'Feedback, bugs e sugestões'**
+  String get settingsFeedbackBugsSuggestions;
+
+  /// Opção regras do vôlei
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras do vôlei'**
+  String get settingsVolleyballRules;
+
+  /// Opção ver apresentação de novo
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a apresentação de novo'**
+  String get settingsReplayOnboarding;
+
+  /// Rodapé da versão do aplicativo
+  ///
+  /// In pt, this message translates to:
+  /// **'Vôlei v0.4.0 · sem anúncios · sem pagamentos'**
+  String get settingsFooterVersion;
+
+  /// Subtítulo do cabeçalho da administração da partida
+  ///
+  /// In pt, this message translates to:
+  /// **'LARANJA × AZUL · SET 3'**
+  String get matchAdminKicker;
+
+  /// Título da tela gerenciar partida
+  ///
+  /// In pt, this message translates to:
+  /// **'GERENCIAR PARTIDA'**
+  String get matchAdminTitle;
+
+  /// Acessibilidade para voltar ao placar
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao placar'**
+  String get matchAdminBackLabel;
+
+  /// Status partida ao vivo
+  ///
+  /// In pt, this message translates to:
+  /// **'AO VIVO'**
+  String get matchAdminStatusLive;
+
+  /// Status partida pausada
+  ///
+  /// In pt, this message translates to:
+  /// **'PAUSADA'**
+  String get matchAdminStatusPaused;
+
+  /// Status partida finalizada
+  ///
+  /// In pt, this message translates to:
+  /// **'FINALIZADA'**
+  String get matchAdminStatusEnded;
+
+  /// Status partida salva
+  ///
+  /// In pt, this message translates to:
+  /// **'SALVA'**
+  String get matchAdminStatusSaved;
+
+  /// Status partida anulada
+  ///
+  /// In pt, this message translates to:
+  /// **'ANULADA'**
+  String get matchAdminStatusVoid;
+
+  /// Nome em maiúsculas do time mandante
+  ///
+  /// In pt, this message translates to:
+  /// **'LARANJA'**
+  String get matchAdminTeamHome;
+
+  /// Nome em maiúsculas do time visitante
+  ///
+  /// In pt, this message translates to:
+  /// **'AZUL'**
+  String get matchAdminTeamAway;
+
+  /// Sigla do time mandante
+  ///
+  /// In pt, this message translates to:
+  /// **'LAR'**
+  String get matchAdminTeamHomeShort;
+
+  /// Sigla do time visitante
+  ///
+  /// In pt, this message translates to:
+  /// **'AZU'**
+  String get matchAdminTeamAwayShort;
+
+  /// Indicação de nenhum ajuste de placar
+  ///
+  /// In pt, this message translates to:
+  /// **'sem ajustes'**
+  String get matchAdminNoAdjustments;
+
+  /// Contagem de ajustes manuais
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ajuste(s)'**
+  String matchAdminAdjustmentsCount(int count);
+
+  /// Ação pausar partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar'**
+  String get matchAdminPause;
+
+  /// Ação retomar partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Retomar'**
+  String get matchAdminResume;
+
+  /// Ação substituir jogador
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir'**
+  String get matchAdminSubstitute;
+
+  /// Ação ajustar placar
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar'**
+  String get matchAdminAdjust;
+
+  /// Ação encerrar partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get matchAdminEnd;
+
+  /// Explicação do ajuste manual do placar
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuste manual do placar — fica registrado no histórico e '**
+  String get matchAdminAdjustExplanation;
+
+  /// Destaque da explicação do ajuste manual
+  ///
+  /// In pt, this message translates to:
+  /// **'não gera estatística'**
+  String get matchAdminAdjustExplanationHighlight;
+
+  /// Ação tirar ponto do mandante
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar ponto do Laranja'**
+  String get matchAdminAdjustMinusHome;
+
+  /// Ação dar ponto ao mandante
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar ponto ao Laranja'**
+  String get matchAdminAdjustPlusHome;
+
+  /// Ação tirar ponto do visitante
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar ponto do Azul'**
+  String get matchAdminAdjustMinusAway;
+
+  /// Ação dar ponto ao visitante
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar ponto ao Azul'**
+  String get matchAdminAdjustPlusAway;
+
+  /// Título da coluna sai na substituição
+  ///
+  /// In pt, this message translates to:
+  /// **'SAI (EM QUADRA)'**
+  String get matchAdminSubOutTitle;
+
+  /// Título da coluna entra na substituição
+  ///
+  /// In pt, this message translates to:
+  /// **'ENTRA (BANCO)'**
+  String get matchAdminSubInTitle;
+
+  /// Confirmar substituição
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get matchAdminConfirmSub;
+
+  /// Texto indicando substituições restantes
+  ///
+  /// In pt, this message translates to:
+  /// **'{left} substituições restantes no set · stats e Elo contam só os ralis jogados'**
+  String matchAdminSubsRemaining(int left);
+
+  /// Entrada de log de substituição
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituição: sai {outPlayer}, entra {inPlayer}'**
+  String matchAdminSubLog(String outPlayer, String inPlayer);
+
+  /// Opção 1 de encerramento de partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Finalizar com o placar atual'**
+  String get matchAdminEndOption1Title;
+
+  /// Descrição da opção 1 de encerramento
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta para resultado, estatísticas e Elo'**
+  String get matchAdminEndOption1Desc;
+
+  /// Opção 2 de encerramento de partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar e continuar depois'**
+  String get matchAdminEndOption2Title;
+
+  /// Descrição da opção 2 de encerramento
+  ///
+  /// In pt, this message translates to:
+  /// **'A partida fica pausada no Início, pronta para retomar'**
+  String get matchAdminEndOption2Desc;
+
+  /// Opção 3 de encerramento de partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Anular partida'**
+  String get matchAdminEndOption3Title;
+
+  /// Descrição da opção 3 de encerramento
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conta para Elo nem estatísticas (fica no histórico como anulada)'**
+  String get matchAdminEndOption3Desc;
+
+  /// Título do histórico do set
+  ///
+  /// In pt, this message translates to:
+  /// **'HISTÓRICO DO SET · TOQUE PARA CORRIGIR'**
+  String get matchAdminHistoryTitle;
+
+  /// Botão desfazer no histórico
+  ///
+  /// In pt, this message translates to:
+  /// **'DESFAZER'**
+  String get matchAdminUndo;
+
+  /// Opção de corrigir vencedor do rali
+  ///
+  /// In pt, this message translates to:
+  /// **'Ponto foi do {otherTeam}'**
+  String matchAdminPointWas(String otherTeam);
+
+  /// Opção de remover rali
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover rali'**
+  String get matchAdminRemoveRally;
+
+  /// Nota de log partida pausada
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida pausada'**
+  String get matchAdminMatchPausedNote;
+
+  /// Nota de log partida retomada
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida retomada'**
+  String get matchAdminMatchResumedNote;
+
+  /// Entrada de log de ajuste manual
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuste: {signedDelta} {teamName}'**
+  String matchAdminAdjustLog(String signedDelta, String teamName);
+
+  /// Título da tela de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'NOTIFICAÇÕES'**
+  String get notificationsTitle;
+
+  /// Botão voltar na tela de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get notificationsBack;
+
+  /// Botão marcar todas notificações como lidas
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar lidas'**
+  String get notificationsMarkAllAsRead;
+
+  /// Acessibilidade do ponto indicador de notificação não lida
+  ///
+  /// In pt, this message translates to:
+  /// **'não lida'**
+  String get notificationsUnreadDotLabel;
+
+  /// Mensagem de filtro vazio de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada por aqui nesse filtro.'**
+  String get notificationsEmptyFilter;
+
+  /// Link para configurações de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher o que notificar →'**
+  String get notificationsSettingsLink;
+
+  /// Contador de notificações não lidas
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{TUDO LIDO} other{{count} NÃO LIDAS}}'**
+  String notificationsUnreadCount(int count);
+
+  /// Filtro todas notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get notificationsFilterAll;
+
+  /// Filtro notificações de turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Turma'**
+  String get notificationsFilterTurma;
+
+  /// Filtro notificações de jogos
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogos'**
+  String get notificationsFilterJogos;
+
+  /// Filtro notificações de sistema
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get notificationsFilterSistema;
+
+  /// Agrupador hoje de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'HOJE'**
+  String get notificationsGroupToday;
+
+  /// Agrupador ontem de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'ONTEM'**
+  String get notificationsGroupYesterday;
+
+  /// Agrupador esta semana de notificações
+  ///
+  /// In pt, this message translates to:
+  /// **'ESTA SEMANA'**
+  String get notificationsGroupThisWeek;
+
+  /// Acessibilidade para encerrar treino
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar treino'**
+  String get drillPlayerCloseTraining;
+
+  /// Progresso do bloco de treino
+  ///
+  /// In pt, this message translates to:
+  /// **'BLOCO 2/4 · FUNDAMENTOS · 41 MIN RESTANTES'**
+  String get drillPlayerBlockProgress;
+
+  /// Contador de exercícios do bloco
+  ///
+  /// In pt, this message translates to:
+  /// **'EXERCÍCIO 2 DE 3'**
+  String get drillPlayerExerciseCounter;
+
+  /// Título do exercício de treino
+  ///
+  /// In pt, this message translates to:
+  /// **'Recepção + ataque de entrada'**
+  String get drillPlayerDrillTitle;
+
+  /// Acessibilidade da animação da quadra
+  ///
+  /// In pt, this message translates to:
+  /// **'Animação do exercício'**
+  String get drillPlayerCourtAnimationSemantics;
+
+  /// Acessibilidade do botão contar repetição
+  ///
+  /// In pt, this message translates to:
+  /// **'Contar repetição'**
+  String get drillPlayerCountRepSemantics;
+
+  /// Botão contar repetição
+  ///
+  /// In pt, this message translates to:
+  /// **'+1'**
+  String get drillPlayerCountRepButton;
+
+  /// Botão pausar exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar'**
+  String get drillPlayerPause;
+
+  /// Botão continuar exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get drillPlayerContinuePlay;
+
+  /// Acessibilidade de avançar para próximo exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo exercício'**
+  String get drillPlayerNextExerciseSemantics;
+
+  /// Rótulo a seguir no player de treino
+  ///
+  /// In pt, this message translates to:
+  /// **'A SEGUIR'**
+  String get drillPlayerNextUpLabel;
+
+  /// Título do próximo exercício a seguir
+  ///
+  /// In pt, this message translates to:
+  /// **'Manchete em W'**
+  String get drillPlayerNextDrillTitle;
+
+  /// Duração do próximo exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'8\''**
+  String get drillPlayerNextDrillDuration;
+
+  /// Contador de série e repetição do exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'Série {set}/{maxSets} · Rep {rep}/{maxReps}'**
+  String drillPlayerSetAndRep(int set, int maxSets, int rep, int maxReps);
+
+  /// Contador de etapas do exercício
+  ///
+  /// In pt, this message translates to:
+  /// **'{current}/{total}'**
+  String drillPlayerStepCounter(int current, int total);
+
+  /// Subtítulo do cabeçalho da rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'TIME LARANJA · 6x6 + LÍBERO'**
+  String get rotationHeaderKicker;
+
+  /// Título da rotação com número
+  ///
+  /// In pt, this message translates to:
+  /// **'ROTAÇÃO R{rot}'**
+  String rotationTitle(int rot);
+
+  /// Indicador de nenhuma sobreposição de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'✓ sem sobreposição'**
+  String get rotationSemSobreposicao;
+
+  /// Indicador de erro de sobreposição de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'! sobreposição'**
+  String get rotationSobreposicao;
+
+  /// Botão voltar na tela de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get rotationVoltar;
+
+  /// Acessibilidade do seletor de sistema
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get rotationSistema;
+
+  /// Acessibilidade do seletor de fase
+  ///
+  /// In pt, this message translates to:
+  /// **'Fase'**
+  String get rotationFase;
+
+  /// Opção fase de saque
+  ///
+  /// In pt, this message translates to:
+  /// **'Saque'**
+  String get rotationFaseSaque;
+
+  /// Opção fase de recepção
+  ///
+  /// In pt, this message translates to:
+  /// **'Recepção'**
+  String get rotationFaseRecepcao;
+
+  /// Acessibilidade da quadra de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'Quadra'**
+  String get rotationQuadra;
+
+  /// Acessibilidade do seletor de rotações
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotações'**
+  String get rotationRotacoes;
+
+  /// Acessibilidade de cada botão de rotação
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotação {n}, side-out {pct}%'**
+  String rotationRotAria(int n, int pct);
+
+  /// Título de insight para rotação fraca
+  ///
+  /// In pt, this message translates to:
+  /// **'R{rot} · ROTAÇÃO MAIS FRACA · {pct}% SIDE-OUT'**
+  String rotationInsightWeakTitle(int rot, int pct);
+
+  /// Texto explicativo do insight para rotação fraca
+  ///
+  /// In pt, this message translates to:
+  /// **'Levantador no fundo e só 2 atacantes na rede. Teste recepção em 3 (líbero + 2 ponteiros) e bola rápida no central.'**
+  String get rotationInsightWeakText;
+
+  /// Título de insight para rotação normal
+  ///
+  /// In pt, this message translates to:
+  /// **'R{rot} · {pct}% SIDE-OUT'**
+  String rotationInsightNormalTitle(int rot, int pct);
+
+  /// Texto explicativo do insight para rotação normal
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotação saudável. As linhas tracejadas mostram o deslocamento do saque para a recepção.'**
+  String get rotationInsightNormalText;
 }
 
 class _AppLocalizationsDelegate

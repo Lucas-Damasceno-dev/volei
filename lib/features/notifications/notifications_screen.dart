@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 import 'fixtures.dart';
 import 'notifications_provider.dart';
-import 'strings.dart';
 
 /// Tela pública de notificações do app de vôlei.
 ///
@@ -33,6 +33,7 @@ class NotificationsScreen extends ConsumerWidget {
     final state = ref.watch(notificationsProvider);
     final notifier = ref.read(notificationsProvider.notifier);
     final c = context.colors;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Column(
@@ -61,12 +62,12 @@ class NotificationsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 children: [
                   if (state.groupedVisibleItems.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 24, bottom: 16),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24, bottom: 16),
                       child: Center(
                         child: Text(
-                          NotificationsStrings.emptyFilter,
-                          style: TextStyle(fontSize: 13),
+                          l10n.notificationsEmptyFilter,
+                          style: const TextStyle(fontSize: 13),
                         ),
                       ),
                     )
@@ -75,7 +76,7 @@ class NotificationsScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 10, bottom: 8),
                         child: Text(
-                          entry.key.label,
+                          entry.key.label(l10n),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -125,6 +126,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -132,7 +134,7 @@ class _Header extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Semantics(
-            label: NotificationsStrings.back,
+            label: l10n.notificationsBack,
             button: true,
             child: SizedBox(
               width: 44,
@@ -158,7 +160,7 @@ class _Header extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  NotificationsStrings.unreadCount(unreadCount),
+                  l10n.notificationsUnreadCount(unreadCount),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -167,7 +169,7 @@ class _Header extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  NotificationsStrings.title,
+                  l10n.notificationsTitle,
                   style: TextStyle(
                     fontFamily: displayFont,
                     fontWeight: FontWeight.w800,
@@ -196,7 +198,7 @@ class _Header extends StatelessWidget {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
-                    NotificationsStrings.markAllAsRead,
+                    l10n.notificationsMarkAllAsRead,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -222,6 +224,7 @@ class _FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -230,7 +233,7 @@ class _FilterBar extends StatelessWidget {
         children: [
           for (final filter in NotificationFilter.values) ...[
             _FilterChip(
-              label: filter.label,
+              label: filter.label(l10n),
               selected: filter == currentFilter,
               onTap: () => onSelectFilter(filter),
               colors: c,
@@ -403,7 +406,7 @@ class _NotificationCard extends StatelessWidget {
               if (item.unread) ...[
                 const SizedBox(width: 8),
                 Semantics(
-                  label: NotificationsStrings.unreadDotLabel,
+                  label: context.l10n.notificationsUnreadDotLabel,
                   container: true,
                   child: Container(
                     margin: const EdgeInsets.only(top: 6),
@@ -483,6 +486,7 @@ class _SettingsLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Center(
       child: Semantics(
@@ -497,7 +501,7 @@ class _SettingsLink extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               child: Text(
-                NotificationsStrings.settingsLink,
+                l10n.notificationsSettingsLink,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,

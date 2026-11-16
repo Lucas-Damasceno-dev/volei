@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/features/drill_player/drill_player.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
   VoleiColors colors = VoleiColors.night,
   bool autoTimers = false,
@@ -13,6 +15,9 @@ Widget _buildTestApp({
   return ProviderScope(
     overrides: [drillPlayerAutoTimersProvider.overrideWithValue(autoTimers)],
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: DrillPlayerScreen(onClose: onClose, onNextDrill: onNextDrill),
@@ -39,16 +44,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Cabeçalho
-    expect(find.text(DrillPlayerStrings.blockProgress), findsOneWidget);
+    expect(find.text(ptL10n.drillPlayerBlockProgress), findsOneWidget);
     expect(
-      find.bySemanticsLabel(DrillPlayerStrings.closeTraining),
+      find.bySemanticsLabel(ptL10n.drillPlayerCloseTraining),
       findsOneWidget,
     );
 
     // 2. Identificação do exercício
-    expect(find.text(DrillPlayerStrings.exerciseCounter), findsOneWidget);
+    expect(find.text(ptL10n.drillPlayerExerciseCounter), findsOneWidget);
     expect(
-      find.text(DrillPlayerStrings.drillTitle.toUpperCase()),
+      find.text(ptL10n.drillPlayerDrillTitle.toUpperCase()),
       findsOneWidget,
     );
 
@@ -57,7 +62,7 @@ void main() {
       find.byWidgetPredicate(
         (w) =>
             w is Semantics &&
-            w.properties.label == DrillPlayerStrings.courtAnimationSemantics,
+            w.properties.label == ptL10n.drillPlayerCourtAnimationSemantics,
       ),
       findsOneWidget,
     );
@@ -71,20 +76,20 @@ void main() {
 
     // 5. Botões de controle
     expect(
-      find.bySemanticsLabel(DrillPlayerStrings.countRepSemantics),
+      find.bySemanticsLabel(ptL10n.drillPlayerCountRepSemantics),
       findsOneWidget,
     );
-    expect(find.text(DrillPlayerStrings.countRepButton), findsOneWidget);
-    expect(find.bySemanticsLabel(DrillPlayerStrings.pause), findsOneWidget);
+    expect(find.text(ptL10n.drillPlayerCountRepButton), findsOneWidget);
+    expect(find.bySemanticsLabel(ptL10n.drillPlayerPause), findsOneWidget);
     expect(
-      find.bySemanticsLabel(DrillPlayerStrings.nextExerciseSemantics),
+      find.bySemanticsLabel(ptL10n.drillPlayerNextExerciseSemantics),
       findsOneWidget,
     );
 
     // 6. Card a seguir
-    expect(find.text(DrillPlayerStrings.nextUpLabel), findsOneWidget);
-    expect(find.text(DrillPlayerStrings.nextDrillTitle), findsOneWidget);
-    expect(find.text(DrillPlayerStrings.nextDrillDuration), findsOneWidget);
+    expect(find.text(ptL10n.drillPlayerNextUpLabel), findsOneWidget);
+    expect(find.text(ptL10n.drillPlayerNextDrillTitle), findsOneWidget);
+    expect(find.text(ptL10n.drillPlayerNextDrillDuration), findsOneWidget);
   });
 
   testWidgets(
@@ -97,7 +102,7 @@ void main() {
       expect(find.text('Série 2/3 · Rep 6/10'), findsOneWidget);
 
       final repButton = find.bySemanticsLabel(
-        DrillPlayerStrings.countRepSemantics,
+        ptL10n.drillPlayerCountRepSemantics,
       );
 
       // 6 -> 7
@@ -132,7 +137,7 @@ void main() {
     await tester.pumpWidget(_buildTestApp());
     await tester.pumpAndSettle();
 
-    final pauseButton = find.bySemanticsLabel(DrillPlayerStrings.pause);
+    final pauseButton = find.bySemanticsLabel(ptL10n.drillPlayerPause);
     expect(pauseButton, findsOneWidget);
 
     // Toca para pausar
@@ -140,16 +145,16 @@ void main() {
     await tester.pumpAndSettle();
 
     final continueButton = find.bySemanticsLabel(
-      DrillPlayerStrings.continuePlay,
+      ptL10n.drillPlayerContinuePlay,
     );
     expect(continueButton, findsOneWidget);
-    expect(find.bySemanticsLabel(DrillPlayerStrings.pause), findsNothing);
+    expect(find.bySemanticsLabel(ptL10n.drillPlayerPause), findsNothing);
 
     // Toca para continuar
     await tester.tap(continueButton);
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel(DrillPlayerStrings.pause), findsOneWidget);
+    expect(find.bySemanticsLabel(ptL10n.drillPlayerPause), findsOneWidget);
   });
 
   testWidgets('tocar em Próximo exercício chama o callback onNextDrill', (
@@ -163,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextButton = find.bySemanticsLabel(
-      DrillPlayerStrings.nextExerciseSemantics,
+      ptL10n.drillPlayerNextExerciseSemantics,
     );
     await tester.tap(nextButton);
     await tester.pumpAndSettle();
@@ -177,7 +182,7 @@ void main() {
     await tester.pumpWidget(_buildTestApp(onClose: () => closeCalled = true));
     await tester.pumpAndSettle();
 
-    final closeButton = find.bySemanticsLabel(DrillPlayerStrings.closeTraining);
+    final closeButton = find.bySemanticsLabel(ptL10n.drillPlayerCloseTraining);
     await tester.tap(closeButton);
     await tester.pumpAndSettle();
 
@@ -219,12 +224,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final BuildContext ctx = tester.element(
-      find.text(DrillPlayerStrings.blockProgress),
+      find.text(ptL10n.drillPlayerBlockProgress),
     );
     expect(ctx.colors.bg, VoleiColors.sun.bg);
     expect(ctx.colors.borderWidth, 2);
     expect(
-      find.text(DrillPlayerStrings.drillTitle.toUpperCase()),
+      find.text(ptL10n.drillPlayerDrillTitle.toUpperCase()),
       findsOneWidget,
     );
   });
@@ -237,25 +242,25 @@ void main() {
     await tester.pumpAndSettle();
 
     final closeSize = tester.getSize(
-      find.bySemanticsLabel(DrillPlayerStrings.closeTraining),
+      find.bySemanticsLabel(ptL10n.drillPlayerCloseTraining),
     );
     expect(closeSize.width, greaterThanOrEqualTo(44.0));
     expect(closeSize.height, greaterThanOrEqualTo(44.0));
 
     final repSize = tester.getSize(
-      find.bySemanticsLabel(DrillPlayerStrings.countRepSemantics),
+      find.bySemanticsLabel(ptL10n.drillPlayerCountRepSemantics),
     );
     expect(repSize.width, greaterThanOrEqualTo(44.0));
     expect(repSize.height, greaterThanOrEqualTo(44.0));
 
     final playSize = tester.getSize(
-      find.bySemanticsLabel(DrillPlayerStrings.pause),
+      find.bySemanticsLabel(ptL10n.drillPlayerPause),
     );
     expect(playSize.width, greaterThanOrEqualTo(44.0));
     expect(playSize.height, greaterThanOrEqualTo(44.0));
 
     final nextSize = tester.getSize(
-      find.bySemanticsLabel(DrillPlayerStrings.nextExerciseSemantics),
+      find.bySemanticsLabel(ptL10n.drillPlayerNextExerciseSemantics),
     );
     expect(nextSize.width, greaterThanOrEqualTo(44.0));
     expect(nextSize.height, greaterThanOrEqualTo(44.0));

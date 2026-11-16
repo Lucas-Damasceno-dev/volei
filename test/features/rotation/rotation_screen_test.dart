@@ -4,12 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/features/rotation/rotation.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget _buildScreen({
   VoleiColors colors = VoleiColors.night,
   ProviderContainer? container,
   NavigatorObserver? navigatorObserver,
 }) {
   final app = MaterialApp(
+    locale: testLocale,
+    localizationsDelegates: testDelegates,
+    supportedLocales: testSupportedLocales,
     theme: buildTheme(colors),
     navigatorObservers: [?navigatorObserver],
     home: const Scaffold(body: RotationScreen()),
@@ -41,18 +46,18 @@ void main() {
 
         // Header
         expect(
-          find.text(RotationStrings.headerKicker.toUpperCase()),
+          find.text(ptL10n.rotationHeaderKicker.toUpperCase()),
           findsOneWidget,
         );
         expect(find.text('ROTAÇÃO R4'), findsOneWidget);
-        expect(find.text(RotationStrings.semSobreposicao), findsOneWidget);
+        expect(find.text(ptL10n.rotationSemSobreposicao), findsOneWidget);
 
         // Controles
         expect(find.text('5-1'), findsOneWidget);
         expect(find.text('6-2'), findsOneWidget);
         expect(find.text('4-2'), findsOneWidget);
-        expect(find.text(RotationStrings.faseSaque), findsOneWidget);
-        expect(find.text(RotationStrings.faseRecepcao), findsOneWidget);
+        expect(find.text(ptL10n.rotationFaseSaque), findsOneWidget);
+        expect(find.text(ptL10n.rotationFaseRecepcao), findsOneWidget);
 
         // Quadra e jogadores
         expect(find.byType(CustomPaint), findsWidgets);
@@ -81,7 +86,7 @@ void main() {
           find.text('R4 · ROTAÇÃO MAIS FRACA · 41% SIDE-OUT'),
           findsOneWidget,
         );
-        expect(find.text(RotationStrings.insightWeakText), findsOneWidget);
+        expect(find.text(ptL10n.rotationInsightWeakText), findsOneWidget);
       },
     );
 
@@ -98,7 +103,7 @@ void main() {
 
       expect(find.text('ROTAÇÃO R1'), findsOneWidget);
       expect(find.text('R1 · 62% SIDE-OUT'), findsOneWidget);
-      expect(find.text(RotationStrings.insightNormalText), findsOneWidget);
+      expect(find.text(ptL10n.rotationInsightNormalText), findsOneWidget);
 
       // Toca em R6
       await tester.tap(find.text('R6'));
@@ -141,13 +146,13 @@ void main() {
       expect(opacityWidget().opacity, 1.0);
 
       // Troca para Saque
-      await tester.tap(find.text(RotationStrings.faseSaque));
+      await tester.tap(find.text(ptL10n.rotationFaseSaque));
       await tester.pumpAndSettle();
 
       expect(opacityWidget().opacity, 0.0);
 
       // Volta para Recepção
-      await tester.tap(find.text(RotationStrings.faseRecepcao));
+      await tester.tap(find.text(ptL10n.rotationFaseRecepcao));
       await tester.pumpAndSettle();
 
       expect(opacityWidget().opacity, 1.0);
@@ -161,11 +166,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text(RotationStrings.headerKicker.toUpperCase()),
+        find.text(ptL10n.rotationHeaderKicker.toUpperCase()),
         findsOneWidget,
       );
       expect(find.text('ROTAÇÃO R4'), findsOneWidget);
-      expect(find.text(RotationStrings.semSobreposicao), findsOneWidget);
+      expect(find.text(ptL10n.rotationSemSobreposicao), findsOneWidget);
     });
 
     testWidgets('botão voltar interage com Navigator', (tester) async {
@@ -174,6 +179,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: testLocale,
+            localizationsDelegates: testDelegates,
+            supportedLocales: testSupportedLocales,
             theme: buildTheme(VoleiColors.night),
             home: Builder(
               builder: (context) {
@@ -203,7 +211,7 @@ void main() {
       expect(find.text('ROTAÇÃO R4'), findsOneWidget);
 
       // Clica no botão voltar
-      final backButton = find.byTooltip(RotationStrings.voltar);
+      final backButton = find.byTooltip(ptL10n.rotationVoltar);
       expect(backButton, findsOneWidget);
       await tester.tap(backButton);
       await tester.pumpAndSettle();
@@ -220,21 +228,21 @@ void main() {
         await tester.pumpWidget(_buildScreen());
         await tester.pumpAndSettle();
 
-        expect(find.bySemanticsLabel(RotationStrings.sistema), findsOneWidget);
-        expect(find.bySemanticsLabel(RotationStrings.fase), findsOneWidget);
+        expect(find.bySemanticsLabel(ptL10n.rotationSistema), findsOneWidget);
+        expect(find.bySemanticsLabel(ptL10n.rotationFase), findsOneWidget);
         expect(
           find.byWidgetPredicate(
             (w) =>
-                w is Semantics && w.properties.label == RotationStrings.quadra,
+                w is Semantics && w.properties.label == ptL10n.rotationQuadra,
           ),
           findsOneWidget,
         );
-        expect(find.bySemanticsLabel(RotationStrings.rotacoes), findsOneWidget);
+        expect(find.bySemanticsLabel(ptL10n.rotationRotacoes), findsOneWidget);
         expect(
           find.byWidgetPredicate(
             (w) =>
                 w is Semantics &&
-                w.properties.label == RotationStrings.rotAria(1, 62),
+                w.properties.label == ptL10n.rotationRotAria(1, 62),
           ),
           findsOneWidget,
         );

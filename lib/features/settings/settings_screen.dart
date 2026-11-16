@@ -7,7 +7,7 @@ import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'settings_controller.dart';
 import 'settings_state.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de configurações do aplicativo.
 ///
@@ -82,12 +82,13 @@ class SettingsScreen extends ConsumerWidget {
 
   Widget _buildHeader(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Row(
         children: [
           Semantics(
-            label: SettingsStrings.back,
+            label: l10n.settingsBack,
             button: true,
             child: SizedBox(
               width: 44,
@@ -114,7 +115,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              SettingsStrings.title.toUpperCase(),
+              l10n.settingsTitle.toUpperCase(),
               style: TextStyle(
                 fontFamily: displayFont,
                 fontWeight: FontWeight.w800,
@@ -199,26 +200,27 @@ class SettingsScreen extends ConsumerWidget {
     SettingsNotifier notifier,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
     final themePref = ref.watch(themePrefProvider);
 
     final themeHint = switch (themePref) {
-      ThemePref.auto => SettingsStrings.themeHintAuto,
-      ThemePref.sun => SettingsStrings.themeHintSun,
-      ThemePref.night => SettingsStrings.themeHintNight,
+      ThemePref.auto => l10n.settingsThemeHintAuto,
+      ThemePref.sun => l10n.settingsThemeHintSun,
+      ThemePref.night => l10n.settingsThemeHintNight,
     };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(SettingsStrings.appearanceAndLanguage),
+        SectionLabel(l10n.settingsAppearanceAndLanguage),
         const SizedBox(height: 8),
         Semantics(
           label: 'Tema',
           child: VSegmented<ThemePref>(
-            options: const [
-              (ThemePref.night, SettingsStrings.themeNight),
-              (ThemePref.sun, SettingsStrings.themeSun),
-              (ThemePref.auto, SettingsStrings.themeAuto),
+            options: [
+              (ThemePref.night, l10n.settingsThemeNight),
+              (ThemePref.sun, l10n.settingsThemeSun),
+              (ThemePref.auto, l10n.settingsThemeAuto),
             ],
             value: themePref,
             onChanged: (pref) {
@@ -232,9 +234,9 @@ class SettingsScreen extends ConsumerWidget {
         Semantics(
           label: 'Idioma',
           child: VSegmented<LanguagePref>(
-            options: const [
-              (LanguagePref.pt, SettingsStrings.langPt),
-              (LanguagePref.en, SettingsStrings.langEn),
+            options: [
+              (LanguagePref.pt, l10n.settingsLangPt),
+              (LanguagePref.en, l10n.settingsLangEn),
             ],
             value: state.language,
             onChanged: notifier.setLanguage,
@@ -249,24 +251,25 @@ class SettingsScreen extends ConsumerWidget {
     SettingsState state,
     SettingsNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final notifs = [
       (
-        SettingsStrings.notifTurmaOpened,
+        l10n.settingsNotifTurmaOpened,
         state.notifTurmaOpened,
         notifier.toggleTurmaOpened,
       ),
       (
-        SettingsStrings.notifWaitlistLeft,
+        l10n.settingsNotifWaitlistLeft,
         state.notifWaitlistLeft,
         notifier.toggleWaitlistLeft,
       ),
       (
-        SettingsStrings.notifGameReminder,
+        l10n.settingsNotifGameReminder,
         state.notifGameReminder,
         notifier.toggleGameReminder,
       ),
       (
-        SettingsStrings.notifFeedbackReply,
+        l10n.settingsNotifFeedbackReply,
         state.notifFeedbackReply,
         notifier.toggleFeedbackReply,
       ),
@@ -275,7 +278,7 @@ class SettingsScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(SettingsStrings.notifications),
+        SectionLabel(l10n.settingsNotifications),
         const SizedBox(height: 6),
         for (final (label, on, toggle) in notifs) ...[
           _buildNotificationTile(
@@ -367,34 +370,35 @@ class SettingsScreen extends ConsumerWidget {
     SettingsState state,
     SettingsNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final steppers = [
       (
-        label: SettingsStrings.pointsPerSet,
-        hint: SettingsStrings.pointsPerSetHint,
+        label: l10n.settingsPointsPerSet,
+        hint: l10n.settingsPointsPerSetHint,
         displayValue: '${state.pointsPerSet}',
         onDec: notifier.decreasePointsPerSet,
         onInc: notifier.increasePointsPerSet,
       ),
       (
-        label: SettingsStrings.winsToRest,
-        hint: SettingsStrings.winsToRestHint,
+        label: l10n.settingsWinsToRest,
+        hint: l10n.settingsWinsToRestHint,
         displayValue: state.winsToRest == 0
-            ? SettingsStrings.off
+            ? l10n.settingsOff
             : '${state.winsToRest}',
         onDec: notifier.decreaseWinsToRest,
         onInc: notifier.increaseWinsToRest,
       ),
       (
-        label: SettingsStrings.spotsPerDate,
-        hint: SettingsStrings.spotsPerDateHint,
+        label: l10n.settingsSpotsPerDate,
+        hint: l10n.settingsSpotsPerDateHint,
         displayValue: '${state.spotsPerDate}',
         onDec: notifier.decreaseSpotsPerDate,
         onInc: notifier.increaseSpotsPerDate,
       ),
       (
-        label: SettingsStrings.listOpensBefore,
-        hint: SettingsStrings.listOpensBeforeHint,
-        displayValue: SettingsStrings.hoursFormat(state.listOpensBeforeHours),
+        label: l10n.settingsListOpensBefore,
+        hint: l10n.settingsListOpensBeforeHint,
+        displayValue: l10n.settingsHoursFormat(state.listOpensBeforeHours),
         onDec: notifier.decreaseListOpensBefore,
         onInc: notifier.increaseListOpensBefore,
       ),
@@ -403,7 +407,7 @@ class SettingsScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(SettingsStrings.defaultTurmaRules),
+        SectionLabel(l10n.settingsDefaultTurmaRules),
         const SizedBox(height: 6),
         for (final st in steppers) ...[
           _buildStepperTile(
@@ -429,6 +433,7 @@ class SettingsScreen extends ConsumerWidget {
     required VoidCallback onIncrease,
   }) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Container(
       constraints: const BoxConstraints(minHeight: 56),
       decoration: BoxDecoration(
@@ -459,7 +464,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           Semantics(
-            label: SettingsStrings.decreaseLabel(label),
+            label: l10n.settingsDecreaseLabel(label),
             button: true,
             excludeSemantics: true,
             child: SizedBox(
@@ -499,7 +504,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           Semantics(
-            label: SettingsStrings.increaseLabel(label),
+            label: l10n.settingsIncreaseLabel(label),
             button: true,
             excludeSemantics: true,
             child: SizedBox(
@@ -536,32 +541,33 @@ class SettingsScreen extends ConsumerWidget {
     SettingsNotifier notifier,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     final noteOptions = [
       (
         NoteVisibility.admins,
-        SettingsStrings.noteVisAdmins,
-        SettingsStrings.noteVisAdminsDesc,
+        l10n.settingsNoteVisAdmins,
+        l10n.settingsNoteVisAdminsDesc,
       ),
       (
         NoteVisibility.self,
-        SettingsStrings.noteVisSelf,
-        SettingsStrings.noteVisSelfDesc,
+        l10n.settingsNoteVisSelf,
+        l10n.settingsNoteVisSelfDesc,
       ),
       (
         NoteVisibility.all,
-        SettingsStrings.noteVisAll,
-        SettingsStrings.noteVisAllDesc,
+        l10n.settingsNoteVisAll,
+        l10n.settingsNoteVisAllDesc,
       ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(SettingsStrings.privacy),
+        SectionLabel(l10n.settingsPrivacy),
         const SizedBox(height: 8),
         Text(
-          SettingsStrings.whoSeesPlayerNotes,
+          l10n.settingsWhoSeesPlayerNotes,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -581,7 +587,7 @@ class SettingsScreen extends ConsumerWidget {
         ],
         const SizedBox(height: 6),
         Text(
-          SettingsStrings.eloRankingMatches,
+          l10n.settingsEloRankingMatches,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -592,9 +598,9 @@ class SettingsScreen extends ConsumerWidget {
         Semantics(
           label: 'Visibilidade do Elo',
           child: VSegmented<EloVisibility>(
-            options: const [
-              (EloVisibility.all, SettingsStrings.eloAll),
-              (EloVisibility.self, SettingsStrings.eloSelf),
+            options: [
+              (EloVisibility.all, l10n.settingsEloAll),
+              (EloVisibility.self, l10n.settingsEloSelf),
             ],
             value: state.eloVisibility,
             onChanged: notifier.setEloVisibility,
@@ -684,11 +690,12 @@ class SettingsScreen extends ConsumerWidget {
     SettingsNotifier notifier,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel(SettingsStrings.yourDataLgpd),
+        SectionLabel(l10n.settingsYourDataLgpd),
         const SizedBox(height: 6),
         Semantics(
           button: true,
@@ -714,8 +721,8 @@ class SettingsScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           state.isExported
-                              ? SettingsStrings.exportDataReady
-                              : SettingsStrings.exportData,
+                              ? l10n.settingsExportDataReady
+                              : l10n.settingsExportData,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -724,7 +731,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        SettingsStrings.exportFormats,
+                        l10n.settingsExportFormats,
                         style: TextStyle(fontSize: 12, color: c.muted),
                       ),
                     ],
@@ -754,7 +761,7 @@ class SettingsScreen extends ConsumerWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        SettingsStrings.deleteAccount,
+                        l10n.settingsDeleteAccount,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -779,7 +786,7 @@ class SettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  SettingsStrings.deleteConfirmationText,
+                  l10n.settingsDeleteConfirmationText,
                   style: TextStyle(fontSize: 13, color: c.text, height: 1.4),
                 ),
                 const SizedBox(height: 8),
@@ -802,8 +809,8 @@ class SettingsScreen extends ConsumerWidget {
                             padding: EdgeInsets.zero,
                           ),
                           onPressed: notifier.cancelDelete,
-                          child: const Text(
-                            SettingsStrings.cancel,
+                          child: Text(
+                            l10n.settingsCancel,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -828,8 +835,8 @@ class SettingsScreen extends ConsumerWidget {
                           onPressed: () {
                             onDeleteAccount?.call();
                           },
-                          child: const Text(
-                            SettingsStrings.deleteForGood,
+                          child: Text(
+                            l10n.settingsDeleteForGood,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -849,16 +856,17 @@ class SettingsScreen extends ConsumerWidget {
 
   Widget _buildHelpSection(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     final links = [
-      (SettingsStrings.feedbackBugsSuggestions, onFeedbackTap),
-      (SettingsStrings.volleyballRules, onRulesTap),
-      (SettingsStrings.replayOnboarding, onOnboardingTap),
+      (l10n.settingsFeedbackBugsSuggestions, onFeedbackTap),
+      (l10n.settingsVolleyballRules, onRulesTap),
+      (l10n.settingsReplayOnboarding, onOnboardingTap),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel(SettingsStrings.help),
+        SectionLabel(l10n.settingsHelp),
         const SizedBox(height: 6),
         for (final (label, callback) in links) ...[
           Semantics(
@@ -896,7 +904,7 @@ class SettingsScreen extends ConsumerWidget {
         ],
         const SizedBox(height: 4),
         Text(
-          SettingsStrings.footerVersion,
+          l10n.settingsFooterVersion,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 11, color: c.muted),
         ),

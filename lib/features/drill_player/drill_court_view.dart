@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 import '../drill_editor/drill_model.dart';
 import 'drill_player_state.dart';
-import 'strings.dart';
 
 /// Dimensões padrão da quadra tática no design v2.
 const double courtCanvasWidth = 358.0;
@@ -20,9 +20,10 @@ class DrillCourtView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
-      label: DrillPlayerStrings.courtAnimationSemantics,
+      label: l10n.drillPlayerCourtAnimationSemantics,
       container: true,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),

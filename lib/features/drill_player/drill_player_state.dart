@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 
 import '../drill_editor/drill_model.dart';
 import 'fixtures.dart';
-import 'strings.dart';
 
 /// Estado imutável do reprodutor de exercícios (DrillPlayer).
 @immutable
@@ -61,7 +60,11 @@ class DrillPlayerState {
     );
   }
 
-  String get formattedClock => DrillPlayerStrings.formatClock(secondsLeft);
+  String get formattedClock {
+    final m = (secondsLeft ~/ 60).toString().padLeft(2, '0');
+    final s = (secondsLeft % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
 
   /// Número do passo a ser exibido no badge (mínimo 1, igual a Math.max(1, s.cur) no protótipo).
   int get stepDisplayNumber => math.max(1, currentStep);

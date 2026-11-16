@@ -1,26 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Categorias de notificação (filtros do protótipo).
-enum NotificationCategory {
-  turma(NotificationsStrings.filterTurma),
-  jogos(NotificationsStrings.filterJogos),
-  sistema(NotificationsStrings.filterSistema);
-
-  const NotificationCategory(this.label);
-  final String label;
-}
+enum NotificationCategory { turma, jogos, sistema }
 
 /// Agrupamento temporal das notificações.
 enum NotificationGroup {
-  today(NotificationsStrings.groupToday),
-  yesterday(NotificationsStrings.groupYesterday),
-  thisWeek(NotificationsStrings.groupThisWeek);
+  today,
+  yesterday,
+  thisWeek;
 
-  const NotificationGroup(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    NotificationGroup.today => l10n.notificationsGroupToday,
+    NotificationGroup.yesterday => l10n.notificationsGroupYesterday,
+    NotificationGroup.thisWeek => l10n.notificationsGroupThisWeek,
+  };
 }
 
 /// Modelo imutável de uma notificação do sistema.

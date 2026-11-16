@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/match/match.dart';
 import 'fixtures.dart';
 import 'match_admin_state.dart';
-import 'strings.dart';
+
+import 'package:flutter/widgets.dart';
+
+import '../../l10n/l10n.dart';
 
 /// Notifier que gerencia todo o estado da tela de administração da partida.
 class MatchAdminNotifier extends Notifier<MatchAdminState> {
@@ -89,14 +92,15 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
   }
 
   /// Alterna entre pausar e retomar a partida.
-  void togglePause() {
+  void togglePause([AppLocalizations? l10n]) {
+    final loc = l10n ?? lookupAppLocalizations(const Locale("pt"));
     final memento = _createMemento();
     final newPaused = !state.paused;
     final nextSeq = state.nextSeq + 1;
 
     final noteText = newPaused
-        ? MatchAdminStrings.matchPausedNote
-        : MatchAdminStrings.matchResumedNote;
+        ? loc.matchAdminMatchPausedNote
+        : loc.matchAdminMatchResumedNote;
 
     final noteItem = MatchHistoryItem(
       id: 'e$nextSeq',
@@ -129,7 +133,8 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
   }
 
   /// Confirma a substituição entre o jogador em quadra e o do banco selecionados.
-  void confirmSub() {
+  void confirmSub([AppLocalizations? l10n]) {
+    final loc = l10n ?? lookupAppLocalizations(const Locale("pt"));
     if (state.selectedSubOut < 0 ||
         state.selectedSubOut >= state.onCourt.length ||
         state.selectedSubIn < 0 ||
@@ -150,7 +155,7 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
       id: 'e$nextSeq',
       seq: nextSeq,
       kind: MatchHistoryItemKind.substitution,
-      text: MatchAdminStrings.subLog(outPlayer, inPlayer),
+      text: loc.matchAdminSubLog(outPlayer, inPlayer),
     );
 
     final newItems = [...state.items, subItem];
@@ -170,14 +175,16 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
   }
 
   /// Ajusta a pontuação manualmente (+1 / -1) para um time específico.
-  void adjustScore(Side side, int delta) {
+  void adjustScore(Side side, int delta, [AppLocalizations? l10n]) {
+    final loc = l10n ?? lookupAppLocalizations(const Locale("pt"));
     final memento = _createMemento();
     final nextSeq = state.nextSeq + 1;
 
     final teamName = side == Side.home
-        ? MatchAdminStrings.teamHome
-        : MatchAdminStrings.teamAway;
-    final text = MatchAdminStrings.adjustLog(delta, teamName);
+        ? loc.matchAdminTeamHome
+        : loc.matchAdminTeamAway;
+    final signedDelta = delta > 0 ? '+$delta' : '$delta';
+    final text = loc.matchAdminAdjustLog(signedDelta, teamName);
 
     final adjItem = MatchHistoryItem(
       id: 'e$nextSeq',

@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/rotation/rotation.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
 import 'court_painter.dart';
 import 'models.dart';
 import 'rotation_provider.dart';
-import 'strings.dart';
 import 'trails_painter.dart';
 
 /// Tela pública de visualização e controle de Rotação (6x6 + Líbero).
@@ -71,6 +71,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Row(
       children: [
@@ -80,7 +81,7 @@ class _Header extends StatelessWidget {
           child: IconButton(
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.arrow_back, size: 24),
-            tooltip: RotationStrings.voltar,
+            tooltip: l10n.rotationVoltar,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -90,10 +91,10 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SectionLabel(RotationStrings.headerKicker),
+              SectionLabel(l10n.rotationHeaderKicker),
               const SizedBox(height: 1),
               Text(
-                RotationStrings.rotationTitle(state.rotation),
+                l10n.rotationTitle(state.rotation),
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -115,8 +116,8 @@ class _Header extends StatelessWidget {
           ),
           child: Text(
             state.isLegal
-                ? RotationStrings.semSobreposicao
-                : RotationStrings.sobreposicao,
+                ? l10n.rotationSemSobreposicao
+                : l10n.rotationSobreposicao,
             style: TextStyle(
               fontFamily: bodyFont,
               fontWeight: FontWeight.w800,
@@ -145,12 +146,14 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Row(
       children: [
         SizedBox(
           width: 154,
           child: Semantics(
-            label: RotationStrings.sistema,
+            label: l10n.rotationSistema,
             child: VSegmented<RotationSystem>(
               options: const [
                 (RotationSystem.v5_1, '5-1'),
@@ -165,11 +168,11 @@ class _Controls extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Semantics(
-            label: RotationStrings.fase,
+            label: l10n.rotationFase,
             child: VSegmented<Phase>(
-              options: const [
-                (Phase.serve, RotationStrings.faseSaque),
-                (Phase.receive, RotationStrings.faseRecepcao),
+              options: [
+                (Phase.serve, l10n.rotationFaseSaque),
+                (Phase.receive, l10n.rotationFaseRecepcao),
               ],
               value: phase,
               onChanged: onPhaseChanged,
@@ -189,11 +192,12 @@ class _Court extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: RotationStrings.quadra,
+      label: l10n.rotationQuadra,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: Stack(
@@ -322,9 +326,10 @@ class _RotationSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
 
     return Semantics(
-      label: RotationStrings.rotacoes,
+      label: l10n.rotationRotacoes,
       child: Row(
         children: [
           for (var i = 0; i < sideOutPercentages.length; i++) ...[
@@ -363,6 +368,7 @@ class _RotationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWeak = pct < 50;
+    final l10n = context.l10n;
 
     final Color bgColor;
     final Color borderColor;
@@ -396,7 +402,7 @@ class _RotationButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: RotationStrings.rotAria(n, pct),
+      label: l10n.rotationRotAria(n, pct),
       excludeSemantics: true,
       child: Material(
         color: bgColor,
@@ -469,6 +475,7 @@ class _InsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isWeak = state.isWeak;
 
     return VCard(
@@ -488,11 +495,11 @@ class _InsightCard extends StatelessWidget {
         children: [
           Text(
             isWeak
-                ? RotationStrings.insightWeakTitle(
+                ? l10n.rotationInsightWeakTitle(
                     state.rotation,
                     state.currentSideOut,
                   )
-                : RotationStrings.insightNormalTitle(
+                : l10n.rotationInsightNormalTitle(
                     state.rotation,
                     state.currentSideOut,
                   ),
@@ -507,8 +514,8 @@ class _InsightCard extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             isWeak
-                ? RotationStrings.insightWeakText
-                : RotationStrings.insightNormalText,
+                ? l10n.rotationInsightWeakText
+                : l10n.rotationInsightNormalText,
             style: TextStyle(
               fontFamily: bodyFont,
               fontSize: 13,

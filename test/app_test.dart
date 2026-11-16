@@ -7,15 +7,9 @@ import 'package:volei/features/confrontos/confrontos_screen.dart';
 import 'package:volei/features/drill_editor/drill_editor_screen.dart';
 import 'package:volei/features/drill_player/drill_player_controller.dart';
 import 'package:volei/features/drill_player/drill_player_screen.dart';
-import 'package:volei/features/drill_player/strings.dart';
 import 'package:volei/features/match_admin/match_admin_screen.dart';
-import 'package:volei/features/match_admin/strings.dart';
-import 'package:volei/features/notifications/strings.dart';
 import 'package:volei/features/rotation/rotation_screen.dart';
-import 'package:volei/features/rotation/strings.dart';
 import 'package:volei/features/scout/scout_screen.dart';
-import 'package:volei/features/scout/strings.dart';
-import 'package:volei/features/settings/strings.dart';
 import 'package:volei/features/solo/solo_screen.dart';
 import 'package:volei/features/stats/stats_screen.dart';
 import 'package:volei/features/training/training_screen.dart';
@@ -131,7 +125,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(RotationStrings.semSobreposicao), findsOneWidget);
+    expect(find.text(ptL10n.rotationSemSobreposicao), findsOneWidget);
   });
 
   testWidgets(
@@ -145,7 +139,7 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
 
-      final rulesLink = find.text(SettingsStrings.volleyballRules);
+      final rulesLink = find.text(ptL10n.settingsVolleyballRules);
       await tester.scrollUntilVisible(
         rulesLink,
         200,
@@ -171,7 +165,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(SettingsStrings.title.toUpperCase()), findsOneWidget);
+    expect(find.text(ptL10n.settingsTitle.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('na aba Início, toca em Perfil e abre a PlayerScreen', (
@@ -199,7 +193,7 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
 
-      expect(find.text(NotificationsStrings.title), findsOneWidget);
+      expect(find.text(ptL10n.notificationsTitle), findsOneWidget);
     },
   );
 
@@ -262,9 +256,9 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
 
-      expect(find.text(NotificationsStrings.title), findsOneWidget);
+      expect(find.text(ptL10n.notificationsTitle), findsOneWidget);
 
-      final settingsLink = find.text(NotificationsStrings.settingsLink);
+      final settingsLink = find.text(ptL10n.notificationsSettingsLink);
       await tester.scrollUntilVisible(
         settingsLink,
         200,
@@ -273,7 +267,7 @@ void main() {
       await tester.tap(settingsLink);
       await tester.pumpAndSettle();
 
-      expect(find.text(SettingsStrings.title.toUpperCase()), findsOneWidget);
+      expect(find.text(ptL10n.settingsTitle.toUpperCase()), findsOneWidget);
     },
   );
 
@@ -291,10 +285,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ScoutScreen), findsOneWidget);
-      expect(find.text(ScoutStrings.manageButton), findsOneWidget);
+      expect(find.text(ptL10n.scoutManageButton), findsOneWidget);
 
       // Callback onManage abre MatchAdminScreen
-      await tester.tap(find.text(ScoutStrings.manageButton));
+      await tester.tap(find.text(ptL10n.scoutManageButton));
       await tester.pumpAndSettle();
       expect(find.byType(MatchAdminScreen), findsOneWidget);
     },
@@ -333,7 +327,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ScoutScreen), findsOneWidget);
-    final exitBtn = find.bySemanticsLabel(ScoutStrings.exitGameAria);
+    final exitBtn = find.bySemanticsLabel(ptL10n.scoutExitGameAria);
     await tester.tap(exitBtn);
     await tester.pumpAndSettle();
 
@@ -354,10 +348,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(MatchAdminScreen), findsOneWidget);
-      expect(find.text(MatchAdminStrings.title), findsOneWidget);
+      expect(find.text(ptL10n.matchAdminTitle), findsOneWidget);
 
       // Callback onBack retorna para /jogo
-      final backBtn = find.bySemanticsLabel(MatchAdminStrings.backLabel);
+      final backBtn = find.bySemanticsLabel(ptL10n.matchAdminBackLabel);
       await tester.tap(backBtn);
       await tester.pumpAndSettle();
       expect(find.byType(MatchAdminScreen), findsNothing);
@@ -475,12 +469,12 @@ void main() {
 
       expect(find.byType(DrillPlayerScreen), findsOneWidget);
       expect(
-        find.text(DrillPlayerStrings.drillTitle.toUpperCase()),
+        find.text(ptL10n.drillPlayerDrillTitle.toUpperCase()),
         findsOneWidget,
       );
 
       // Fecha o player e volta para TrainingScreen
-      final closeBtn = find.bySemanticsLabel(DrillPlayerStrings.closeTraining);
+      final closeBtn = find.bySemanticsLabel(ptL10n.drillPlayerCloseTraining);
       await tester.tap(closeBtn);
       await tester.pumpAndSettle();
       expect(find.byType(TrainingScreen), findsOneWidget);

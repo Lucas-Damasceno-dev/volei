@@ -1645,5 +1645,939 @@
         "example": "Verde"
       }
     }
+  },
+  "scoutAppTitle": "Scout",
+  "@scoutAppTitle": {
+    "description": "Título do aplicativo na tela de scout"
+  },
+  "scoutExitGameAria": "Sair do jogo",
+  "@scoutExitGameAria": {
+    "description": "Acessibilidade para sair do jogo"
+  },
+  "scoutManageButton": "GERENCIAR",
+  "@scoutManageButton": {
+    "description": "Botão gerenciar partida"
+  },
+  "scoutManageAria": "Gerenciar partida: corrigir, pausar, substituir, encerrar",
+  "@scoutManageAria": {
+    "description": "Acessibilidade do botão gerenciar"
+  },
+  "scoutSunButton": "SOL",
+  "@scoutSunButton": {
+    "description": "Botão modo sol"
+  },
+  "scoutSunAria": "Modo Sol (alto contraste)",
+  "@scoutSunAria": {
+    "description": "Acessibilidade do botão modo sol"
+  },
+  "scoutSetHeader": "SET {setNumber} · SETS {setsHome}–{setsAway} · R{rotationHome} ›",
+  "@scoutSetHeader": {
+    "description": "Cabeçalho com informações do set e rotação",
+    "placeholders": {
+      "setNumber": {
+        "type": "int",
+        "example": "3"
+      },
+      "setsHome": {
+        "type": "int",
+        "example": "1"
+      },
+      "setsAway": {
+        "type": "int",
+        "example": "1"
+      },
+      "rotationHome": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "scoutRotationAria": "Ver rotação atual (R{rotation})",
+  "@scoutRotationAria": {
+    "description": "Acessibilidade da rotação atual",
+    "placeholders": {
+      "rotation": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "scoutTeamA": "LARANJA",
+  "@scoutTeamA": {
+    "description": "Nome em maiúsculas do time mandante"
+  },
+  "scoutTeamB": "AZUL",
+  "@scoutTeamB": {
+    "description": "Nome em maiúsculas do time visitante"
+  },
+  "scoutTeamAName": "Laranja",
+  "@scoutTeamAName": {
+    "description": "Nome do time mandante"
+  },
+  "scoutTeamBName": "Azul",
+  "@scoutTeamBName": {
+    "description": "Nome do time visitante"
+  },
+  "scoutServingBadge": "SACA",
+  "@scoutServingBadge": {
+    "description": "Distintivo indicando saque"
+  },
+  "scoutMomentumAria": "Momento: últimos pontos",
+  "@scoutMomentumAria": {
+    "description": "Acessibilidade do histórico de momento"
+  },
+  "scoutModeGroupAria": "Modo de scout",
+  "@scoutModeGroupAria": {
+    "description": "Acessibilidade do grupo de modos de scout"
+  },
+  "scoutModeQuick": "Rápido",
+  "@scoutModeQuick": {
+    "description": "Modo rápido de scout"
+  },
+  "scoutModeFull": "Rali completo",
+  "@scoutModeFull": {
+    "description": "Modo rali completo de scout"
+  },
+  "scoutRallySectionAria": "Rali atual",
+  "@scoutRallySectionAria": {
+    "description": "Acessibilidade da seção de rali atual"
+  },
+  "scoutRallyBadge": "RALI",
+  "@scoutRallyBadge": {
+    "description": "Distintivo da seção de rali"
+  },
+  "scoutOurServe": "Saque Laranja",
+  "@scoutOurServe": {
+    "description": "Rótulo de saque do nosso time"
+  },
+  "scoutOppServe": "Saque Azul",
+  "@scoutOppServe": {
+    "description": "Rótulo de saque do adversário"
+  },
+  "scoutFundsGroupAria": "Fundamento (sugerido automaticamente)",
+  "@scoutFundsGroupAria": {
+    "description": "Acessibilidade do grupo de fundamentos"
+  },
+  "scoutPlayerGroupAria": "1. Jogador",
+  "@scoutPlayerGroupAria": {
+    "description": "Acessibilidade do passo 1 jogador"
+  },
+  "scoutPlayerGroupQuickAria": "Jogador",
+  "@scoutPlayerGroupQuickAria": {
+    "description": "Acessibilidade do grupo de jogador no modo rápido"
+  },
+  "scoutQualGroupAria": "2. Qualidade (registra o toque)",
+  "@scoutQualGroupAria": {
+    "description": "Acessibilidade do passo 2 qualidade"
+  },
+  "scoutHelperNote": "2 toques por ação: jogador → qualidade. Ponto direto (#) e erro (=) encerram o rali sozinhos.",
+  "@scoutHelperNote": {
+    "description": "Nota explicativa do modo de rali completo"
+  },
+  "scoutOurPoint": "PONTO\nNOSSO",
+  "@scoutOurPoint": {
+    "description": "Botão ponto nosso"
+  },
+  "scoutOppError": "ERRO\nDELES",
+  "@scoutOppError": {
+    "description": "Botão erro deles"
+  },
+  "scoutOurError": "ERRO\nNOSSO",
+  "@scoutOurError": {
+    "description": "Botão erro nosso"
+  },
+  "scoutOppPoint": "PONTO\nDELES",
+  "@scoutOppPoint": {
+    "description": "Botão ponto deles"
+  },
+  "scoutErrorTypesGroupAria": "Tipo de erro nosso",
+  "@scoutErrorTypesGroupAria": {
+    "description": "Acessibilidade do seletor de tipos de erro nosso"
+  },
+  "scoutErrorNet": "Rede",
+  "@scoutErrorNet": {
+    "description": "Tipo de erro rede"
+  },
+  "scoutErrorInvasion": "Invasão",
+  "@scoutErrorInvasion": {
+    "description": "Tipo de erro invasão"
+  },
+  "scoutErrorServeOut": "Saque fora",
+  "@scoutErrorServeOut": {
+    "description": "Tipo de erro saque fora"
+  },
+  "scoutErrorAttackOut": "Ataque fora",
+  "@scoutErrorAttackOut": {
+    "description": "Tipo de erro ataque fora"
+  },
+  "scoutErrorDoubleTouch": "Dois toques",
+  "@scoutErrorDoubleTouch": {
+    "description": "Tipo de erro dois toques"
+  },
+  "scoutErrorLift": "Condução",
+  "@scoutErrorLift": {
+    "description": "Tipo de erro condução"
+  },
+  "scoutErrorRotation": "Rotação",
+  "@scoutErrorRotation": {
+    "description": "Tipo de erro rotação"
+  },
+  "scoutRecentRalliesTitle": "ÚLTIMOS RALIS",
+  "@scoutRecentRalliesTitle": {
+    "description": "Título da lista de últimos ralis"
+  },
+  "scoutRecentRalliesAria": "Últimos ralis",
+  "@scoutRecentRalliesAria": {
+    "description": "Acessibilidade da lista de últimos ralis"
+  },
+  "scoutUndo": "DESFAZER",
+  "@scoutUndo": {
+    "description": "Botão desfazer scout"
+  },
+  "scoutPointOurTeam": "Ponto Laranja",
+  "@scoutPointOurTeam": {
+    "description": "Texto de log ponto do nosso time"
+  },
+  "scoutPointOpponent": "Ponto Azul",
+  "@scoutPointOpponent": {
+    "description": "Texto de log ponto do adversário"
+  },
+  "scoutOppErrorGeneral": "erro do Azul",
+  "@scoutOppErrorGeneral": {
+    "description": "Texto de log erro do adversário"
+  },
+  "scoutPointDefault": "ponto",
+  "@scoutPointDefault": {
+    "description": "Texto padrão de ponto"
+  },
+  "scoutErrorDefault": "erro",
+  "@scoutErrorDefault": {
+    "description": "Texto padrão de erro"
+  },
+  "scoutPointByPlayer": "ponto {playerName}",
+  "@scoutPointByPlayer": {
+    "description": "Texto de log ponto de jogador",
+    "placeholders": {
+      "playerName": {
+        "type": "String",
+        "example": "Rafael"
+      }
+    }
+  },
+  "scoutOurErrorDescription": "erro nosso: {errorType} ({playerName})",
+  "@scoutOurErrorDescription": {
+    "description": "Descrição de erro nosso com tipo e jogador",
+    "placeholders": {
+      "errorType": {
+        "type": "String",
+        "example": "rede"
+      },
+      "playerName": {
+        "type": "String",
+        "example": "Edu"
+      }
+    }
+  },
+  "settingsTitle": "Configurações",
+  "@settingsTitle": {
+    "description": "Título da tela de configurações"
+  },
+  "settingsBack": "Voltar",
+  "@settingsBack": {
+    "description": "Botão voltar na tela de configurações"
+  },
+  "settingsMyProfile": "Meu perfil",
+  "@settingsMyProfile": {
+    "description": "Seção meu perfil"
+  },
+  "settingsDefaultProfileSubtitle": "Ponteiro · destro · admin do Vôlei de Quinta",
+  "@settingsDefaultProfileSubtitle": {
+    "description": "Subtítulo do perfil padrão"
+  },
+  "settingsDefaultProfileInitials": "LD",
+  "@settingsDefaultProfileInitials": {
+    "description": "Iniciais do perfil padrão"
+  },
+  "settingsAppearanceAndLanguage": "APARÊNCIA E IDIOMA",
+  "@settingsAppearanceAndLanguage": {
+    "description": "Título da seção aparência e idioma"
+  },
+  "settingsThemeNight": "Night",
+  "@settingsThemeNight": {
+    "description": "Tema escuro Night"
+  },
+  "settingsThemeSun": "Sol",
+  "@settingsThemeSun": {
+    "description": "Tema claro Sol"
+  },
+  "settingsThemeAuto": "Automático",
+  "@settingsThemeAuto": {
+    "description": "Tema automático"
+  },
+  "settingsThemeHintAuto": "Automático usa o sensor de luz: muito sol → Modo Sol.",
+  "@settingsThemeHintAuto": {
+    "description": "Dica do tema automático"
+  },
+  "settingsThemeHintSun": "Claro de alto contraste, para quadra aberta.",
+  "@settingsThemeHintSun": {
+    "description": "Dica do tema Sol"
+  },
+  "settingsThemeHintNight": "Escuro, padrão do app.",
+  "@settingsThemeHintNight": {
+    "description": "Dica do tema Night"
+  },
+  "settingsLangPt": "Português",
+  "@settingsLangPt": {
+    "description": "Opção idioma português"
+  },
+  "settingsLangEn": "English",
+  "@settingsLangEn": {
+    "description": "Opção idioma inglês"
+  },
+  "settingsNotifications": "NOTIFICAÇÕES",
+  "@settingsNotifications": {
+    "description": "Título da seção notificações"
+  },
+  "settingsNotifTurmaOpened": "Lista da turma abriu",
+  "@settingsNotifTurmaOpened": {
+    "description": "Opção notificação lista abriu"
+  },
+  "settingsNotifWaitlistLeft": "Você saiu da lista de espera",
+  "@settingsNotifWaitlistLeft": {
+    "description": "Opção notificação saída da espera"
+  },
+  "settingsNotifGameReminder": "Lembrete 2 h antes do jogo",
+  "@settingsNotifGameReminder": {
+    "description": "Opção notificação lembrete de jogo"
+  },
+  "settingsNotifFeedbackReply": "Resposta do seu feedback",
+  "@settingsNotifFeedbackReply": {
+    "description": "Opção notificação resposta de feedback"
+  },
+  "settingsDefaultTurmaRules": "REGRAS PADRÃO DA TURMA · ADMIN",
+  "@settingsDefaultTurmaRules": {
+    "description": "Título da seção regras padrão da turma"
+  },
+  "settingsPointsPerSet": "Pontos por set",
+  "@settingsPointsPerSet": {
+    "description": "Rótulo pontos por set"
+  },
+  "settingsPointsPerSetHint": "5º set sempre a 15",
+  "@settingsPointsPerSetHint": {
+    "description": "Dica pontos por set"
+  },
+  "settingsWinsToRest": "Vitórias para descansar",
+  "@settingsWinsToRest": {
+    "description": "Rótulo vitórias para descansar"
+  },
+  "settingsWinsToRestHint": "regra da fila · 0 = desligada",
+  "@settingsWinsToRestHint": {
+    "description": "Dica vitórias para descansar"
+  },
+  "settingsSpotsPerDate": "Vagas por data",
+  "@settingsSpotsPerDate": {
+    "description": "Rótulo vagas por data"
+  },
+  "settingsSpotsPerDateHint": "o resto vai para a espera",
+  "@settingsSpotsPerDateHint": {
+    "description": "Dica vagas por data"
+  },
+  "settingsListOpensBefore": "Lista abre antes",
+  "@settingsListOpensBefore": {
+    "description": "Rótulo lista abre antes"
+  },
+  "settingsListOpensBeforeHint": "horas antes do jogo",
+  "@settingsListOpensBeforeHint": {
+    "description": "Dica lista abre antes"
+  },
+  "settingsOff": "off",
+  "@settingsOff": {
+    "description": "Indicação de recurso desligado"
+  },
+  "settingsHoursFormat": "{hours}h",
+  "@settingsHoursFormat": {
+    "description": "Formato de horas",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "settingsDecreaseLabel": "Diminuir {label}",
+  "@settingsDecreaseLabel": {
+    "description": "Acessibilidade para diminuir valor",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Pontos por set"
+      }
+    }
+  },
+  "settingsIncreaseLabel": "Aumentar {label}",
+  "@settingsIncreaseLabel": {
+    "description": "Acessibilidade para aumentar valor",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Pontos por set"
+      }
+    }
+  },
+  "settingsPrivacy": "PRIVACIDADE",
+  "@settingsPrivacy": {
+    "description": "Título da seção privacidade"
+  },
+  "settingsWhoSeesPlayerNotes": "Quem vê as notas dos jogadores",
+  "@settingsWhoSeesPlayerNotes": {
+    "description": "Rótulo visibilidade das notas"
+  },
+  "settingsNoteVisAdmins": "Só admins",
+  "@settingsNoteVisAdmins": {
+    "description": "Opção notas só para admins"
+  },
+  "settingsNoteVisAdminsDesc": "Nem o próprio jogador vê a nota",
+  "@settingsNoteVisAdminsDesc": {
+    "description": "Descrição notas só para admins"
+  },
+  "settingsNoteVisSelf": "Admins e o próprio",
+  "@settingsNoteVisSelf": {
+    "description": "Opção notas para admins e o próprio"
+  },
+  "settingsNoteVisSelfDesc": "Cada um vê só a própria (padrão)",
+  "@settingsNoteVisSelfDesc": {
+    "description": "Descrição notas para admins e o próprio"
+  },
+  "settingsNoteVisAll": "Todos da turma",
+  "@settingsNoteVisAll": {
+    "description": "Opção notas para todos da turma"
+  },
+  "settingsNoteVisAllDesc": "Transparência total — pode gerar atrito",
+  "@settingsNoteVisAllDesc": {
+    "description": "Descrição notas para todos da turma"
+  },
+  "settingsEloRankingMatches": "Elo, ranking e confrontos",
+  "@settingsEloRankingMatches": {
+    "description": "Rótulo visibilidade de Elo e ranking"
+  },
+  "settingsEloAll": "Todos veem",
+  "@settingsEloAll": {
+    "description": "Opção todos veem Elo"
+  },
+  "settingsEloSelf": "Só o próprio",
+  "@settingsEloSelf": {
+    "description": "Opção só o próprio vê Elo"
+  },
+  "settingsYourDataLgpd": "SEUS DADOS (LGPD)",
+  "@settingsYourDataLgpd": {
+    "description": "Título da seção seus dados"
+  },
+  "settingsExportData": "Exportar meus dados",
+  "@settingsExportData": {
+    "description": "Botão exportar dados"
+  },
+  "settingsExportDataReady": "Arquivo pronto ✓ (salvo em Downloads)",
+  "@settingsExportDataReady": {
+    "description": "Mensagem de arquivo exportado pronto"
+  },
+  "settingsExportFormats": "JSON + CSV",
+  "@settingsExportFormats": {
+    "description": "Formatos de exportação de dados"
+  },
+  "settingsDeleteAccount": "Apagar minha conta e meus dados",
+  "@settingsDeleteAccount": {
+    "description": "Botão apagar conta"
+  },
+  "settingsDeleteConfirmationText": "Isso apaga seu perfil, notas e histórico pessoal. Os placares das partidas continuam para a turma, com seu nome trocado por “Ex-membro”.",
+  "@settingsDeleteConfirmationText": {
+    "description": "Texto de confirmação para apagar conta"
+  },
+  "settingsCancel": "Cancelar",
+  "@settingsCancel": {
+    "description": "Botão cancelar"
+  },
+  "settingsDeleteForGood": "Apagar de vez",
+  "@settingsDeleteForGood": {
+    "description": "Botão apagar de vez"
+  },
+  "settingsHelp": "AJUDA",
+  "@settingsHelp": {
+    "description": "Título da seção ajuda"
+  },
+  "settingsFeedbackBugsSuggestions": "Feedback, bugs e sugestões",
+  "@settingsFeedbackBugsSuggestions": {
+    "description": "Opção feedback, bugs e sugestões"
+  },
+  "settingsVolleyballRules": "Regras do vôlei",
+  "@settingsVolleyballRules": {
+    "description": "Opção regras do vôlei"
+  },
+  "settingsReplayOnboarding": "Ver a apresentação de novo",
+  "@settingsReplayOnboarding": {
+    "description": "Opção ver apresentação de novo"
+  },
+  "settingsFooterVersion": "Vôlei v0.4.0 · sem anúncios · sem pagamentos",
+  "@settingsFooterVersion": {
+    "description": "Rodapé da versão do aplicativo"
+  },
+  "matchAdminKicker": "LARANJA × AZUL · SET 3",
+  "@matchAdminKicker": {
+    "description": "Subtítulo do cabeçalho da administração da partida"
+  },
+  "matchAdminTitle": "GERENCIAR PARTIDA",
+  "@matchAdminTitle": {
+    "description": "Título da tela gerenciar partida"
+  },
+  "matchAdminBackLabel": "Voltar ao placar",
+  "@matchAdminBackLabel": {
+    "description": "Acessibilidade para voltar ao placar"
+  },
+  "matchAdminStatusLive": "AO VIVO",
+  "@matchAdminStatusLive": {
+    "description": "Status partida ao vivo"
+  },
+  "matchAdminStatusPaused": "PAUSADA",
+  "@matchAdminStatusPaused": {
+    "description": "Status partida pausada"
+  },
+  "matchAdminStatusEnded": "FINALIZADA",
+  "@matchAdminStatusEnded": {
+    "description": "Status partida finalizada"
+  },
+  "matchAdminStatusSaved": "SALVA",
+  "@matchAdminStatusSaved": {
+    "description": "Status partida salva"
+  },
+  "matchAdminStatusVoid": "ANULADA",
+  "@matchAdminStatusVoid": {
+    "description": "Status partida anulada"
+  },
+  "matchAdminTeamHome": "LARANJA",
+  "@matchAdminTeamHome": {
+    "description": "Nome em maiúsculas do time mandante"
+  },
+  "matchAdminTeamAway": "AZUL",
+  "@matchAdminTeamAway": {
+    "description": "Nome em maiúsculas do time visitante"
+  },
+  "matchAdminTeamHomeShort": "LAR",
+  "@matchAdminTeamHomeShort": {
+    "description": "Sigla do time mandante"
+  },
+  "matchAdminTeamAwayShort": "AZU",
+  "@matchAdminTeamAwayShort": {
+    "description": "Sigla do time visitante"
+  },
+  "matchAdminNoAdjustments": "sem ajustes",
+  "@matchAdminNoAdjustments": {
+    "description": "Indicação de nenhum ajuste de placar"
+  },
+  "matchAdminAdjustmentsCount": "{count} ajuste(s)",
+  "@matchAdminAdjustmentsCount": {
+    "description": "Contagem de ajustes manuais",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "matchAdminPause": "Pausar",
+  "@matchAdminPause": {
+    "description": "Ação pausar partida"
+  },
+  "matchAdminResume": "Retomar",
+  "@matchAdminResume": {
+    "description": "Ação retomar partida"
+  },
+  "matchAdminSubstitute": "Substituir",
+  "@matchAdminSubstitute": {
+    "description": "Ação substituir jogador"
+  },
+  "matchAdminAdjust": "Ajustar",
+  "@matchAdminAdjust": {
+    "description": "Ação ajustar placar"
+  },
+  "matchAdminEnd": "Encerrar",
+  "@matchAdminEnd": {
+    "description": "Ação encerrar partida"
+  },
+  "matchAdminAdjustExplanation": "Ajuste manual do placar — fica registrado no histórico e ",
+  "@matchAdminAdjustExplanation": {
+    "description": "Explicação do ajuste manual do placar"
+  },
+  "matchAdminAdjustExplanationHighlight": "não gera estatística",
+  "@matchAdminAdjustExplanationHighlight": {
+    "description": "Destaque da explicação do ajuste manual"
+  },
+  "matchAdminAdjustMinusHome": "Tirar ponto do Laranja",
+  "@matchAdminAdjustMinusHome": {
+    "description": "Ação tirar ponto do mandante"
+  },
+  "matchAdminAdjustPlusHome": "Dar ponto ao Laranja",
+  "@matchAdminAdjustPlusHome": {
+    "description": "Ação dar ponto ao mandante"
+  },
+  "matchAdminAdjustMinusAway": "Tirar ponto do Azul",
+  "@matchAdminAdjustMinusAway": {
+    "description": "Ação tirar ponto do visitante"
+  },
+  "matchAdminAdjustPlusAway": "Dar ponto ao Azul",
+  "@matchAdminAdjustPlusAway": {
+    "description": "Ação dar ponto ao visitante"
+  },
+  "matchAdminSubOutTitle": "SAI (EM QUADRA)",
+  "@matchAdminSubOutTitle": {
+    "description": "Título da coluna sai na substituição"
+  },
+  "matchAdminSubInTitle": "ENTRA (BANCO)",
+  "@matchAdminSubInTitle": {
+    "description": "Título da coluna entra na substituição"
+  },
+  "matchAdminConfirmSub": "Confirmar",
+  "@matchAdminConfirmSub": {
+    "description": "Confirmar substituição"
+  },
+  "matchAdminSubsRemaining": "{left} substituições restantes no set · stats e Elo contam só os ralis jogados",
+  "@matchAdminSubsRemaining": {
+    "description": "Texto indicando substituições restantes",
+    "placeholders": {
+      "left": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "matchAdminSubLog": "Substituição: sai {outPlayer}, entra {inPlayer}",
+  "@matchAdminSubLog": {
+    "description": "Entrada de log de substituição",
+    "placeholders": {
+      "outPlayer": {
+        "type": "String",
+        "example": "Bruno"
+      },
+      "inPlayer": {
+        "type": "String",
+        "example": "Gui"
+      }
+    }
+  },
+  "matchAdminEndOption1Title": "Finalizar com o placar atual",
+  "@matchAdminEndOption1Title": {
+    "description": "Opção 1 de encerramento de partida"
+  },
+  "matchAdminEndOption1Desc": "Conta para resultado, estatísticas e Elo",
+  "@matchAdminEndOption1Desc": {
+    "description": "Descrição da opção 1 de encerramento"
+  },
+  "matchAdminEndOption2Title": "Salvar e continuar depois",
+  "@matchAdminEndOption2Title": {
+    "description": "Opção 2 de encerramento de partida"
+  },
+  "matchAdminEndOption2Desc": "A partida fica pausada no Início, pronta para retomar",
+  "@matchAdminEndOption2Desc": {
+    "description": "Descrição da opção 2 de encerramento"
+  },
+  "matchAdminEndOption3Title": "Anular partida",
+  "@matchAdminEndOption3Title": {
+    "description": "Opção 3 de encerramento de partida"
+  },
+  "matchAdminEndOption3Desc": "Não conta para Elo nem estatísticas (fica no histórico como anulada)",
+  "@matchAdminEndOption3Desc": {
+    "description": "Descrição da opção 3 de encerramento"
+  },
+  "matchAdminHistoryTitle": "HISTÓRICO DO SET · TOQUE PARA CORRIGIR",
+  "@matchAdminHistoryTitle": {
+    "description": "Título do histórico do set"
+  },
+  "matchAdminUndo": "DESFAZER",
+  "@matchAdminUndo": {
+    "description": "Botão desfazer no histórico"
+  },
+  "matchAdminPointWas": "Ponto foi do {otherTeam}",
+  "@matchAdminPointWas": {
+    "description": "Opção de corrigir vencedor do rali",
+    "placeholders": {
+      "otherTeam": {
+        "type": "String",
+        "example": "Laranja"
+      }
+    }
+  },
+  "matchAdminRemoveRally": "Remover rali",
+  "@matchAdminRemoveRally": {
+    "description": "Opção de remover rali"
+  },
+  "matchAdminMatchPausedNote": "Partida pausada",
+  "@matchAdminMatchPausedNote": {
+    "description": "Nota de log partida pausada"
+  },
+  "matchAdminMatchResumedNote": "Partida retomada",
+  "@matchAdminMatchResumedNote": {
+    "description": "Nota de log partida retomada"
+  },
+  "matchAdminAdjustLog": "Ajuste: {signedDelta} {teamName}",
+  "@matchAdminAdjustLog": {
+    "description": "Entrada de log de ajuste manual",
+    "placeholders": {
+      "signedDelta": {
+        "type": "String",
+        "example": "+1"
+      },
+      "teamName": {
+        "type": "String",
+        "example": "Laranja"
+      }
+    }
+  },
+  "notificationsTitle": "NOTIFICAÇÕES",
+  "@notificationsTitle": {
+    "description": "Título da tela de notificações"
+  },
+  "notificationsBack": "Voltar",
+  "@notificationsBack": {
+    "description": "Botão voltar na tela de notificações"
+  },
+  "notificationsMarkAllAsRead": "Marcar lidas",
+  "@notificationsMarkAllAsRead": {
+    "description": "Botão marcar todas notificações como lidas"
+  },
+  "notificationsUnreadDotLabel": "não lida",
+  "@notificationsUnreadDotLabel": {
+    "description": "Acessibilidade do ponto indicador de notificação não lida"
+  },
+  "notificationsEmptyFilter": "Nada por aqui nesse filtro.",
+  "@notificationsEmptyFilter": {
+    "description": "Mensagem de filtro vazio de notificações"
+  },
+  "notificationsSettingsLink": "Escolher o que notificar →",
+  "@notificationsSettingsLink": {
+    "description": "Link para configurações de notificações"
+  },
+  "notificationsUnreadCount": "{count, plural, =0{TUDO LIDO} other{{count} NÃO LIDAS}}",
+  "@notificationsUnreadCount": {
+    "description": "Contador de notificações não lidas",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "notificationsFilterAll": "Todas",
+  "@notificationsFilterAll": {
+    "description": "Filtro todas notificações"
+  },
+  "notificationsFilterTurma": "Turma",
+  "@notificationsFilterTurma": {
+    "description": "Filtro notificações de turma"
+  },
+  "notificationsFilterJogos": "Jogos",
+  "@notificationsFilterJogos": {
+    "description": "Filtro notificações de jogos"
+  },
+  "notificationsFilterSistema": "Sistema",
+  "@notificationsFilterSistema": {
+    "description": "Filtro notificações de sistema"
+  },
+  "notificationsGroupToday": "HOJE",
+  "@notificationsGroupToday": {
+    "description": "Agrupador hoje de notificações"
+  },
+  "notificationsGroupYesterday": "ONTEM",
+  "@notificationsGroupYesterday": {
+    "description": "Agrupador ontem de notificações"
+  },
+  "notificationsGroupThisWeek": "ESTA SEMANA",
+  "@notificationsGroupThisWeek": {
+    "description": "Agrupador esta semana de notificações"
+  },
+  "drillPlayerCloseTraining": "Encerrar treino",
+  "@drillPlayerCloseTraining": {
+    "description": "Acessibilidade para encerrar treino"
+  },
+  "drillPlayerBlockProgress": "BLOCO 2/4 · FUNDAMENTOS · 41 MIN RESTANTES",
+  "@drillPlayerBlockProgress": {
+    "description": "Progresso do bloco de treino"
+  },
+  "drillPlayerExerciseCounter": "EXERCÍCIO 2 DE 3",
+  "@drillPlayerExerciseCounter": {
+    "description": "Contador de exercícios do bloco"
+  },
+  "drillPlayerDrillTitle": "Recepção + ataque de entrada",
+  "@drillPlayerDrillTitle": {
+    "description": "Título do exercício de treino"
+  },
+  "drillPlayerCourtAnimationSemantics": "Animação do exercício",
+  "@drillPlayerCourtAnimationSemantics": {
+    "description": "Acessibilidade da animação da quadra"
+  },
+  "drillPlayerCountRepSemantics": "Contar repetição",
+  "@drillPlayerCountRepSemantics": {
+    "description": "Acessibilidade do botão contar repetição"
+  },
+  "drillPlayerCountRepButton": "+1",
+  "@drillPlayerCountRepButton": {
+    "description": "Botão contar repetição"
+  },
+  "drillPlayerPause": "Pausar",
+  "@drillPlayerPause": {
+    "description": "Botão pausar exercício"
+  },
+  "drillPlayerContinuePlay": "Continuar",
+  "@drillPlayerContinuePlay": {
+    "description": "Botão continuar exercício"
+  },
+  "drillPlayerNextExerciseSemantics": "Próximo exercício",
+  "@drillPlayerNextExerciseSemantics": {
+    "description": "Acessibilidade de avançar para próximo exercício"
+  },
+  "drillPlayerNextUpLabel": "A SEGUIR",
+  "@drillPlayerNextUpLabel": {
+    "description": "Rótulo a seguir no player de treino"
+  },
+  "drillPlayerNextDrillTitle": "Manchete em W",
+  "@drillPlayerNextDrillTitle": {
+    "description": "Título do próximo exercício a seguir"
+  },
+  "drillPlayerNextDrillDuration": "8'",
+  "@drillPlayerNextDrillDuration": {
+    "description": "Duração do próximo exercício"
+  },
+  "drillPlayerSetAndRep": "Série {set}/{maxSets} · Rep {rep}/{maxReps}",
+  "@drillPlayerSetAndRep": {
+    "description": "Contador de série e repetição do exercício",
+    "placeholders": {
+      "set": {
+        "type": "int",
+        "example": "2"
+      },
+      "maxSets": {
+        "type": "int",
+        "example": "3"
+      },
+      "rep": {
+        "type": "int",
+        "example": "6"
+      },
+      "maxReps": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "drillPlayerStepCounter": "{current}/{total}",
+  "@drillPlayerStepCounter": {
+    "description": "Contador de etapas do exercício",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "rotationHeaderKicker": "TIME LARANJA · 6x6 + LÍBERO",
+  "@rotationHeaderKicker": {
+    "description": "Subtítulo do cabeçalho da rotação"
+  },
+  "rotationTitle": "ROTAÇÃO R{rot}",
+  "@rotationTitle": {
+    "description": "Título da rotação com número",
+    "placeholders": {
+      "rot": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "rotationSemSobreposicao": "✓ sem sobreposição",
+  "@rotationSemSobreposicao": {
+    "description": "Indicador de nenhuma sobreposição de rotação"
+  },
+  "rotationSobreposicao": "! sobreposição",
+  "@rotationSobreposicao": {
+    "description": "Indicador de erro de sobreposição de rotação"
+  },
+  "rotationVoltar": "Voltar",
+  "@rotationVoltar": {
+    "description": "Botão voltar na tela de rotação"
+  },
+  "rotationSistema": "Sistema",
+  "@rotationSistema": {
+    "description": "Acessibilidade do seletor de sistema"
+  },
+  "rotationFase": "Fase",
+  "@rotationFase": {
+    "description": "Acessibilidade do seletor de fase"
+  },
+  "rotationFaseSaque": "Saque",
+  "@rotationFaseSaque": {
+    "description": "Opção fase de saque"
+  },
+  "rotationFaseRecepcao": "Recepção",
+  "@rotationFaseRecepcao": {
+    "description": "Opção fase de recepção"
+  },
+  "rotationQuadra": "Quadra",
+  "@rotationQuadra": {
+    "description": "Acessibilidade da quadra de rotação"
+  },
+  "rotationRotacoes": "Rotações",
+  "@rotationRotacoes": {
+    "description": "Acessibilidade do seletor de rotações"
+  },
+  "rotationRotAria": "Rotação {n}, side-out {pct}%",
+  "@rotationRotAria": {
+    "description": "Acessibilidade de cada botão de rotação",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "1"
+      },
+      "pct": {
+        "type": "int",
+        "example": "62"
+      }
+    }
+  },
+  "rotationInsightWeakTitle": "R{rot} · ROTAÇÃO MAIS FRACA · {pct}% SIDE-OUT",
+  "@rotationInsightWeakTitle": {
+    "description": "Título de insight para rotação fraca",
+    "placeholders": {
+      "rot": {
+        "type": "int",
+        "example": "4"
+      },
+      "pct": {
+        "type": "int",
+        "example": "38"
+      }
+    }
+  },
+  "rotationInsightWeakText": "Levantador no fundo e só 2 atacantes na rede. Teste recepção em 3 (líbero + 2 ponteiros) e bola rápida no central.",
+  "@rotationInsightWeakText": {
+    "description": "Texto explicativo do insight para rotação fraca"
+  },
+  "rotationInsightNormalTitle": "R{rot} · {pct}% SIDE-OUT",
+  "@rotationInsightNormalTitle": {
+    "description": "Título de insight para rotação normal",
+    "placeholders": {
+      "rot": {
+        "type": "int",
+        "example": "1"
+      },
+      "pct": {
+        "type": "int",
+        "example": "62"
+      }
+    }
+  },
+  "rotationInsightNormalText": "Rotação saudável. As linhas tracejadas mostram o deslocamento do saque para a recepção.",
+  "@rotationInsightNormalText": {
+    "description": "Texto explicativo do insight para rotação normal"
   }
 }

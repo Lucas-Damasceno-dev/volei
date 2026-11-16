@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 import 'drill_court_view.dart';
 import 'drill_player_controller.dart';
 import 'drill_player_state.dart';
-import 'strings.dart';
 
 /// Tela de execução e visualização animada de exercícios táticos de vôlei.
 ///
@@ -65,7 +65,7 @@ class DrillPlayerScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
 
                   // 5. Card do próximo exercício ("A SEGUIR")
-                  _buildNextDrillCard(state, colors),
+                  _buildNextDrillCard(context, state, colors),
                 ],
               ),
             ),
@@ -80,11 +80,13 @@ class DrillPlayerScreen extends ConsumerWidget {
     DrillPlayerState state,
     VoleiColors colors,
   ) {
+    final l10n = context.l10n;
+
     return Row(
       children: [
         // Botão Fechar com alvo de toque garantido ≥ 44 px
         Semantics(
-          label: DrillPlayerStrings.closeTraining,
+          label: l10n.drillPlayerCloseTraining,
           button: true,
           child: Material(
             color: Colors.transparent,
@@ -240,6 +242,8 @@ class DrillPlayerScreen extends ConsumerWidget {
     DrillPlayerNotifier notifier,
     VoleiColors colors,
   ) {
+    final l10n = context.l10n;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -261,7 +265,7 @@ class DrillPlayerScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                DrillPlayerStrings.setAndRep(
+                l10n.drillPlayerSetAndRep(
                   state.set,
                   state.maxSets,
                   state.rep,
@@ -279,7 +283,7 @@ class DrillPlayerScreen extends ConsumerWidget {
 
         // Botão +1 Repetição (56 × 56 px)
         Semantics(
-          label: DrillPlayerStrings.countRepSemantics,
+          label: l10n.drillPlayerCountRepSemantics,
           button: true,
           container: true,
           child: Material(
@@ -297,7 +301,7 @@ class DrillPlayerScreen extends ConsumerWidget {
                 child: Center(
                   child: ExcludeSemantics(
                     child: Text(
-                      DrillPlayerStrings.countRepButton,
+                      l10n.drillPlayerCountRepButton,
                       style: TextStyle(
                         fontFamily: displayFont,
                         fontSize: 20,
@@ -316,8 +320,8 @@ class DrillPlayerScreen extends ConsumerWidget {
         // Botão central Play / Pause (64 × 64 px)
         Semantics(
           label: state.running
-              ? DrillPlayerStrings.pause
-              : DrillPlayerStrings.continuePlay,
+              ? l10n.drillPlayerPause
+              : l10n.drillPlayerContinuePlay,
           button: true,
           child: Material(
             color: colors.teamA,
@@ -343,7 +347,7 @@ class DrillPlayerScreen extends ConsumerWidget {
 
         // Botão Próximo exercício (56 × 56 px)
         Semantics(
-          label: DrillPlayerStrings.nextExerciseSemantics,
+          label: l10n.drillPlayerNextExerciseSemantics,
           button: true,
           child: Material(
             color: colors.surface,
@@ -368,7 +372,13 @@ class DrillPlayerScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildNextDrillCard(DrillPlayerState state, VoleiColors colors) {
+  Widget _buildNextDrillCard(
+    BuildContext context,
+    DrillPlayerState state,
+    VoleiColors colors,
+  ) {
+    final l10n = context.l10n;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -379,7 +389,7 @@ class DrillPlayerScreen extends ConsumerWidget {
       child: Row(
         children: [
           Text(
-            DrillPlayerStrings.nextUpLabel,
+            l10n.drillPlayerNextUpLabel,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,

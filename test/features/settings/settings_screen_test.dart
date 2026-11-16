@@ -5,6 +5,8 @@ import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
 import 'package:volei/features/settings/settings.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
   VoleiColors colors = VoleiColors.night,
   ProviderContainer? container,
@@ -18,6 +20,9 @@ Widget _buildTestApp({
   Widget? home,
 }) {
   final child = MaterialApp(
+    locale: testLocale,
+    localizationsDelegates: testDelegates,
+    supportedLocales: testSupportedLocales,
     theme: buildTheme(colors),
     home:
         home ??
@@ -57,66 +62,63 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header
-      expect(find.text(SettingsStrings.title.toUpperCase()), findsOneWidget);
+      expect(find.text(ptL10n.settingsTitle.toUpperCase()), findsOneWidget);
       expect(find.byIcon(Icons.chevron_left), findsOneWidget);
 
       // Perfil
-      expect(find.text(SettingsStrings.myProfile), findsOneWidget);
-      expect(find.text(SettingsStrings.defaultProfileInitials), findsOneWidget);
-      expect(find.text(SettingsStrings.defaultProfileSubtitle), findsOneWidget);
+      expect(find.text(ptL10n.settingsMyProfile), findsOneWidget);
+      expect(find.text(ptL10n.settingsDefaultProfileInitials), findsOneWidget);
+      expect(find.text(ptL10n.settingsDefaultProfileSubtitle), findsOneWidget);
 
       // Aparência e idioma
-      expect(find.text(SettingsStrings.appearanceAndLanguage), findsOneWidget);
-      expect(find.text(SettingsStrings.themeNight), findsOneWidget);
-      expect(find.text(SettingsStrings.themeSun), findsOneWidget);
-      expect(find.text(SettingsStrings.themeAuto), findsOneWidget);
-      expect(find.text(SettingsStrings.themeHintNight), findsOneWidget);
-      expect(find.text(SettingsStrings.langPt), findsOneWidget);
-      expect(find.text(SettingsStrings.langEn), findsOneWidget);
+      expect(find.text(ptL10n.settingsAppearanceAndLanguage), findsOneWidget);
+      expect(find.text(ptL10n.settingsThemeNight), findsOneWidget);
+      expect(find.text(ptL10n.settingsThemeSun), findsOneWidget);
+      expect(find.text(ptL10n.settingsThemeAuto), findsOneWidget);
+      expect(find.text(ptL10n.settingsThemeHintNight), findsOneWidget);
+      expect(find.text(ptL10n.settingsLangPt), findsOneWidget);
+      expect(find.text(ptL10n.settingsLangEn), findsOneWidget);
 
       // Notificações
-      expect(find.text(SettingsStrings.notifications), findsOneWidget);
-      expect(find.text(SettingsStrings.notifTurmaOpened), findsOneWidget);
-      expect(find.text(SettingsStrings.notifWaitlistLeft), findsOneWidget);
-      expect(find.text(SettingsStrings.notifGameReminder), findsOneWidget);
-      expect(find.text(SettingsStrings.notifFeedbackReply), findsOneWidget);
+      expect(find.text(ptL10n.settingsNotifications), findsOneWidget);
+      expect(find.text(ptL10n.settingsNotifTurmaOpened), findsOneWidget);
+      expect(find.text(ptL10n.settingsNotifWaitlistLeft), findsOneWidget);
+      expect(find.text(ptL10n.settingsNotifGameReminder), findsOneWidget);
+      expect(find.text(ptL10n.settingsNotifFeedbackReply), findsOneWidget);
 
       // Regras da turma
-      expect(find.text(SettingsStrings.defaultTurmaRules), findsOneWidget);
-      expect(find.text(SettingsStrings.pointsPerSet), findsOneWidget);
+      expect(find.text(ptL10n.settingsDefaultTurmaRules), findsOneWidget);
+      expect(find.text(ptL10n.settingsPointsPerSet), findsOneWidget);
       expect(find.text('25'), findsOneWidget);
-      expect(find.text(SettingsStrings.winsToRest), findsOneWidget);
+      expect(find.text(ptL10n.settingsWinsToRest), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      expect(find.text(SettingsStrings.spotsPerDate), findsOneWidget);
+      expect(find.text(ptL10n.settingsSpotsPerDate), findsOneWidget);
       expect(find.text('18'), findsOneWidget);
-      expect(find.text(SettingsStrings.listOpensBefore), findsOneWidget);
+      expect(find.text(ptL10n.settingsListOpensBefore), findsOneWidget);
       expect(find.text('48h'), findsOneWidget);
 
       // Privacidade
-      expect(find.text(SettingsStrings.privacy), findsOneWidget);
-      expect(find.text(SettingsStrings.whoSeesPlayerNotes), findsOneWidget);
-      expect(find.text(SettingsStrings.noteVisAdmins), findsOneWidget);
-      expect(find.text(SettingsStrings.noteVisSelf), findsOneWidget);
-      expect(find.text(SettingsStrings.noteVisAll), findsOneWidget);
-      expect(find.text(SettingsStrings.eloRankingMatches), findsOneWidget);
-      expect(find.text(SettingsStrings.eloAll), findsOneWidget);
-      expect(find.text(SettingsStrings.eloSelf), findsOneWidget);
+      expect(find.text(ptL10n.settingsPrivacy), findsOneWidget);
+      expect(find.text(ptL10n.settingsWhoSeesPlayerNotes), findsOneWidget);
+      expect(find.text(ptL10n.settingsNoteVisAdmins), findsOneWidget);
+      expect(find.text(ptL10n.settingsNoteVisSelf), findsOneWidget);
+      expect(find.text(ptL10n.settingsNoteVisAll), findsOneWidget);
+      expect(find.text(ptL10n.settingsEloRankingMatches), findsOneWidget);
+      expect(find.text(ptL10n.settingsEloAll), findsOneWidget);
+      expect(find.text(ptL10n.settingsEloSelf), findsOneWidget);
 
       // LGPD
-      expect(find.text(SettingsStrings.yourDataLgpd), findsOneWidget);
-      expect(find.text(SettingsStrings.exportData), findsOneWidget);
-      expect(find.text(SettingsStrings.exportFormats), findsOneWidget);
-      expect(find.text(SettingsStrings.deleteAccount), findsOneWidget);
+      expect(find.text(ptL10n.settingsYourDataLgpd), findsOneWidget);
+      expect(find.text(ptL10n.settingsExportData), findsOneWidget);
+      expect(find.text(ptL10n.settingsExportFormats), findsOneWidget);
+      expect(find.text(ptL10n.settingsDeleteAccount), findsOneWidget);
 
       // Ajuda
-      expect(find.text(SettingsStrings.help), findsOneWidget);
-      expect(
-        find.text(SettingsStrings.feedbackBugsSuggestions),
-        findsOneWidget,
-      );
-      expect(find.text(SettingsStrings.volleyballRules), findsOneWidget);
-      expect(find.text(SettingsStrings.replayOnboarding), findsOneWidget);
-      expect(find.text(SettingsStrings.footerVersion), findsOneWidget);
+      expect(find.text(ptL10n.settingsHelp), findsOneWidget);
+      expect(find.text(ptL10n.settingsFeedbackBugsSuggestions), findsOneWidget);
+      expect(find.text(ptL10n.settingsVolleyballRules), findsOneWidget);
+      expect(find.text(ptL10n.settingsReplayOnboarding), findsOneWidget);
+      expect(find.text(ptL10n.settingsFooterVersion), findsOneWidget);
     });
 
     testWidgets('renderiza sem erros ou overflow no tema Sol', (tester) async {
@@ -124,7 +126,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
       await tester.pumpAndSettle();
 
-      expect(find.text(SettingsStrings.title.toUpperCase()), findsOneWidget);
+      expect(find.text(ptL10n.settingsTitle.toUpperCase()), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -139,21 +141,21 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(container.read(themePrefProvider), ThemePref.night);
-        expect(find.text(SettingsStrings.themeHintNight), findsOneWidget);
+        expect(find.text(ptL10n.settingsThemeHintNight), findsOneWidget);
 
         // Toca em "Sol"
-        await tester.tap(find.text(SettingsStrings.themeSun));
+        await tester.tap(find.text(ptL10n.settingsThemeSun));
         await tester.pumpAndSettle();
 
         expect(container.read(themePrefProvider), ThemePref.sun);
-        expect(find.text(SettingsStrings.themeHintSun), findsOneWidget);
+        expect(find.text(ptL10n.settingsThemeHintSun), findsOneWidget);
 
         // Toca em "Automático"
-        await tester.tap(find.text(SettingsStrings.themeAuto));
+        await tester.tap(find.text(ptL10n.settingsThemeAuto));
         await tester.pumpAndSettle();
 
         expect(container.read(themePrefProvider), ThemePref.auto);
-        expect(find.text(SettingsStrings.themeHintAuto), findsOneWidget);
+        expect(find.text(ptL10n.settingsThemeHintAuto), findsOneWidget);
       },
     );
 
@@ -169,7 +171,7 @@ void main() {
 
       expect(container.read(settingsProvider).language, LanguagePref.pt);
 
-      await tester.tap(find.text(SettingsStrings.langEn));
+      await tester.tap(find.text(ptL10n.settingsLangEn));
       await tester.pumpAndSettle();
 
       expect(container.read(settingsProvider).language, LanguagePref.en);
@@ -188,20 +190,20 @@ void main() {
       // Inicialmente "Resposta do seu feedback" é false
       expect(container.read(settingsProvider).notifFeedbackReply, isFalse);
 
-      await tester.tap(find.text(SettingsStrings.notifFeedbackReply));
+      await tester.tap(find.text(ptL10n.settingsNotifFeedbackReply));
       await tester.pumpAndSettle();
 
       expect(container.read(settingsProvider).notifFeedbackReply, isTrue);
 
       // Alterna de volta
-      await tester.tap(find.text(SettingsStrings.notifFeedbackReply));
+      await tester.tap(find.text(ptL10n.settingsNotifFeedbackReply));
       await tester.pumpAndSettle();
 
       expect(container.read(settingsProvider).notifFeedbackReply, isFalse);
 
       // Alterna "Lista da turma abriu" (inicialmente true)
       expect(container.read(settingsProvider).notifTurmaOpened, isTrue);
-      await tester.tap(find.text(SettingsStrings.notifTurmaOpened));
+      await tester.tap(find.text(ptL10n.settingsNotifTurmaOpened));
       await tester.pumpAndSettle();
       expect(container.read(settingsProvider).notifTurmaOpened, isFalse);
     });
@@ -220,10 +222,10 @@ void main() {
         expect(container.read(settingsProvider).pointsPerSet, 25);
         expect(find.text('25'), findsOneWidget);
         final decPts = find.bySemanticsLabel(
-          SettingsStrings.decreaseLabel(SettingsStrings.pointsPerSet),
+          ptL10n.settingsDecreaseLabel(ptL10n.settingsPointsPerSet),
         );
         final incPts = find.bySemanticsLabel(
-          SettingsStrings.increaseLabel(SettingsStrings.pointsPerSet),
+          ptL10n.settingsIncreaseLabel(ptL10n.settingsPointsPerSet),
         );
 
         await tester.tap(decPts);
@@ -245,10 +247,10 @@ void main() {
         expect(container.read(settingsProvider).winsToRest, 2);
         expect(find.text('2'), findsOneWidget);
         final decWins = find.bySemanticsLabel(
-          SettingsStrings.decreaseLabel(SettingsStrings.winsToRest),
+          ptL10n.settingsDecreaseLabel(ptL10n.settingsWinsToRest),
         );
         final incWins = find.bySemanticsLabel(
-          SettingsStrings.increaseLabel(SettingsStrings.winsToRest),
+          ptL10n.settingsIncreaseLabel(ptL10n.settingsWinsToRest),
         );
 
         await tester.tap(decWins);
@@ -259,13 +261,13 @@ void main() {
         await tester.tap(decWins);
         await tester.pumpAndSettle();
         expect(container.read(settingsProvider).winsToRest, 0);
-        expect(find.text(SettingsStrings.off), findsOneWidget);
+        expect(find.text(ptL10n.settingsOff), findsOneWidget);
 
         // Tenta diminuir abaixo de 0
         await tester.tap(decWins);
         await tester.pumpAndSettle();
         expect(container.read(settingsProvider).winsToRest, 0);
-        expect(find.text(SettingsStrings.off), findsOneWidget);
+        expect(find.text(ptL10n.settingsOff), findsOneWidget);
 
         await tester.tap(incWins);
         await tester.pumpAndSettle();
@@ -276,7 +278,7 @@ void main() {
         expect(container.read(settingsProvider).spotsPerDate, 18);
         expect(find.text('18'), findsOneWidget);
         final incSpots = find.bySemanticsLabel(
-          SettingsStrings.increaseLabel(SettingsStrings.spotsPerDate),
+          ptL10n.settingsIncreaseLabel(ptL10n.settingsSpotsPerDate),
         );
         await tester.tap(incSpots);
         await tester.pumpAndSettle();
@@ -287,7 +289,7 @@ void main() {
         expect(container.read(settingsProvider).listOpensBeforeHours, 48);
         expect(find.text('48h'), findsOneWidget);
         final decHours = find.bySemanticsLabel(
-          SettingsStrings.decreaseLabel(SettingsStrings.listOpensBefore),
+          ptL10n.settingsDecreaseLabel(ptL10n.settingsListOpensBefore),
         );
         await tester.tap(decHours);
         await tester.pumpAndSettle();
@@ -313,7 +315,7 @@ void main() {
         );
 
         // Seleciona "Só admins"
-        await tester.tap(find.text(SettingsStrings.noteVisAdmins));
+        await tester.tap(find.text(ptL10n.settingsNoteVisAdmins));
         await tester.pumpAndSettle();
 
         expect(
@@ -322,7 +324,7 @@ void main() {
         );
 
         // Seleciona "Todos da turma"
-        await tester.tap(find.text(SettingsStrings.noteVisAll));
+        await tester.tap(find.text(ptL10n.settingsNoteVisAll));
         await tester.pumpAndSettle();
 
         expect(
@@ -336,7 +338,7 @@ void main() {
           EloVisibility.all,
         );
 
-        await tester.tap(find.text(SettingsStrings.eloSelf));
+        await tester.tap(find.text(ptL10n.settingsEloSelf));
         await tester.pumpAndSettle();
 
         expect(
@@ -364,16 +366,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(SettingsStrings.exportData), findsOneWidget);
-      expect(find.text(SettingsStrings.exportDataReady), findsNothing);
+      expect(find.text(ptL10n.settingsExportData), findsOneWidget);
+      expect(find.text(ptL10n.settingsExportDataReady), findsNothing);
       expect(container.read(settingsProvider).isExported, isFalse);
 
-      await tester.tap(find.text(SettingsStrings.exportData));
+      await tester.tap(find.text(ptL10n.settingsExportData));
       await tester.pumpAndSettle();
 
       expect(exportedCalled, isTrue);
       expect(container.read(settingsProvider).isExported, isTrue);
-      expect(find.text(SettingsStrings.exportDataReady), findsOneWidget);
+      expect(find.text(ptL10n.settingsExportDataReady), findsOneWidget);
     });
 
     testWidgets('apagar conta: fluxo de confirmação e cancelamento', (
@@ -395,34 +397,34 @@ void main() {
       await tester.pumpAndSettle();
 
       // Inicialmente o botão vermelho simples está visível
-      expect(find.text(SettingsStrings.deleteAccount), findsOneWidget);
-      expect(find.text(SettingsStrings.deleteConfirmationText), findsNothing);
+      expect(find.text(ptL10n.settingsDeleteAccount), findsOneWidget);
+      expect(find.text(ptL10n.settingsDeleteConfirmationText), findsNothing);
       expect(container.read(settingsProvider).isConfirmingDelete, isFalse);
 
       // Toca em "Apagar minha conta e meus dados"
-      await tester.tap(find.text(SettingsStrings.deleteAccount));
+      await tester.tap(find.text(ptL10n.settingsDeleteAccount));
       await tester.pumpAndSettle();
 
       // Painel de confirmação aparece
       expect(container.read(settingsProvider).isConfirmingDelete, isTrue);
-      expect(find.text(SettingsStrings.deleteConfirmationText), findsOneWidget);
-      expect(find.text(SettingsStrings.cancel), findsOneWidget);
-      expect(find.text(SettingsStrings.deleteForGood), findsOneWidget);
+      expect(find.text(ptL10n.settingsDeleteConfirmationText), findsOneWidget);
+      expect(find.text(ptL10n.settingsCancel), findsOneWidget);
+      expect(find.text(ptL10n.settingsDeleteForGood), findsOneWidget);
 
       // Toca em "Cancelar"
-      await tester.tap(find.text(SettingsStrings.cancel));
+      await tester.tap(find.text(ptL10n.settingsCancel));
       await tester.pumpAndSettle();
 
       // Volta ao estado inicial
       expect(container.read(settingsProvider).isConfirmingDelete, isFalse);
-      expect(find.text(SettingsStrings.deleteAccount), findsOneWidget);
-      expect(find.text(SettingsStrings.deleteConfirmationText), findsNothing);
+      expect(find.text(ptL10n.settingsDeleteAccount), findsOneWidget);
+      expect(find.text(ptL10n.settingsDeleteConfirmationText), findsNothing);
 
       // Abre confirmação novamente e confirma a exclusão
-      await tester.tap(find.text(SettingsStrings.deleteAccount));
+      await tester.tap(find.text(ptL10n.settingsDeleteAccount));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(SettingsStrings.deleteForGood));
+      await tester.tap(find.text(ptL10n.settingsDeleteForGood));
       await tester.pumpAndSettle();
 
       expect(deleteCalled, isTrue);
@@ -450,27 +452,27 @@ void main() {
         await tester.pumpAndSettle();
 
         // Voltar
-        await tester.tap(find.bySemanticsLabel(SettingsStrings.back));
+        await tester.tap(find.bySemanticsLabel(ptL10n.settingsBack));
         await tester.pumpAndSettle();
         expect(backCalled, isTrue);
 
         // Perfil
-        await tester.tap(find.text(SettingsStrings.myProfile));
+        await tester.tap(find.text(ptL10n.settingsMyProfile));
         await tester.pumpAndSettle();
         expect(profileCalled, isTrue);
 
         // Ajuda: Feedback
-        await tester.tap(find.text(SettingsStrings.feedbackBugsSuggestions));
+        await tester.tap(find.text(ptL10n.settingsFeedbackBugsSuggestions));
         await tester.pumpAndSettle();
         expect(feedbackCalled, isTrue);
 
         // Ajuda: Regras
-        await tester.tap(find.text(SettingsStrings.volleyballRules));
+        await tester.tap(find.text(ptL10n.settingsVolleyballRules));
         await tester.pumpAndSettle();
         expect(rulesCalled, isTrue);
 
         // Ajuda: Onboarding
-        await tester.tap(find.text(SettingsStrings.replayOnboarding));
+        await tester.tap(find.text(ptL10n.settingsReplayOnboarding));
         await tester.pumpAndSettle();
         expect(onboardingCalled, isTrue);
       },
@@ -503,7 +505,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(SettingsScreen), findsOneWidget);
 
-        await tester.tap(find.bySemanticsLabel(SettingsStrings.back));
+        await tester.tap(find.bySemanticsLabel(ptL10n.settingsBack));
         await tester.pumpAndSettle();
         expect(find.byType(SettingsScreen), findsNothing);
       },

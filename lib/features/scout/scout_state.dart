@@ -1,19 +1,24 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../core/match/match.dart';
+import '../../l10n/l10n.dart';
 import 'fixtures.dart';
-import 'strings.dart';
 
 /// Modos de operação do scout.
 enum ScoutMode {
   /// Modo simplificado: seleciona o jogador e toca no desfecho.
-  quick(ScoutStrings.modeQuick),
+  quick,
 
   /// Modo rali completo: registra cada toque jogador → qualidade.
-  full(ScoutStrings.modeFull);
+  full;
 
-  const ScoutMode(this.label);
-  final String label;
+  String label([AppLocalizations? l10n]) {
+    final loc = l10n ?? lookupAppLocalizations(const Locale('pt'));
+    return switch (this) {
+      ScoutMode.quick => loc.scoutModeQuick,
+      ScoutMode.full => loc.scoutModeFull,
+    };
+  }
 }
 
 /// Fundamentos do vôlei acompanhados no modo de rali completo.

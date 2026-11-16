@@ -1216,4 +1216,644 @@ class AppLocalizationsEn extends AppLocalizations {
   String queueMatchLogConsecutive(String winner, String loser) {
     return '$winner beat $loser (2nd in a row)';
   }
+
+  @override
+  String get scoutAppTitle => 'Scout';
+
+  @override
+  String get scoutExitGameAria => 'Exit game';
+
+  @override
+  String get scoutManageButton => 'MANAGE';
+
+  @override
+  String get scoutManageAria =>
+      'Manage match: correct, pause, substitute, finish';
+
+  @override
+  String get scoutSunButton => 'SUN';
+
+  @override
+  String get scoutSunAria => 'Sun mode (high contrast)';
+
+  @override
+  String scoutSetHeader(
+    int setNumber,
+    int setsHome,
+    int setsAway,
+    int rotationHome,
+  ) {
+    return 'SET $setNumber · SETS $setsHome–$setsAway · R$rotationHome ›';
+  }
+
+  @override
+  String scoutRotationAria(int rotation) {
+    return 'View current rotation (R$rotation)';
+  }
+
+  @override
+  String get scoutTeamA => 'ORANGE';
+
+  @override
+  String get scoutTeamB => 'BLUE';
+
+  @override
+  String get scoutTeamAName => 'Orange';
+
+  @override
+  String get scoutTeamBName => 'Blue';
+
+  @override
+  String get scoutServingBadge => 'SERVE';
+
+  @override
+  String get scoutMomentumAria => 'Momentum: recent points';
+
+  @override
+  String get scoutModeGroupAria => 'Scout mode';
+
+  @override
+  String get scoutModeQuick => 'Quick';
+
+  @override
+  String get scoutModeFull => 'Full rally';
+
+  @override
+  String get scoutRallySectionAria => 'Current rally';
+
+  @override
+  String get scoutRallyBadge => 'RALLY';
+
+  @override
+  String get scoutOurServe => 'Orange Serve';
+
+  @override
+  String get scoutOppServe => 'Blue Serve';
+
+  @override
+  String get scoutFundsGroupAria => 'Skill (suggested automatically)';
+
+  @override
+  String get scoutPlayerGroupAria => '1. Player';
+
+  @override
+  String get scoutPlayerGroupQuickAria => 'Player';
+
+  @override
+  String get scoutQualGroupAria => '2. Quality (records touch)';
+
+  @override
+  String get scoutHelperNote =>
+      '2 touches per action: player → quality. Ace/kill (#) and error (=) end rally on their own.';
+
+  @override
+  String get scoutOurPoint => 'OUR\nPOINT';
+
+  @override
+  String get scoutOppError => 'THEIR\nERROR';
+
+  @override
+  String get scoutOurError => 'OUR\nERROR';
+
+  @override
+  String get scoutOppPoint => 'THEIR\nPOINT';
+
+  @override
+  String get scoutErrorTypesGroupAria => 'Our error type';
+
+  @override
+  String get scoutErrorNet => 'Net';
+
+  @override
+  String get scoutErrorInvasion => 'Fault';
+
+  @override
+  String get scoutErrorServeOut => 'Serve out';
+
+  @override
+  String get scoutErrorAttackOut => 'Attack out';
+
+  @override
+  String get scoutErrorDoubleTouch => 'Double touch';
+
+  @override
+  String get scoutErrorLift => 'Lift';
+
+  @override
+  String get scoutErrorRotation => 'Rotation';
+
+  @override
+  String get scoutRecentRalliesTitle => 'RECENT RALLIES';
+
+  @override
+  String get scoutRecentRalliesAria => 'Recent rallies';
+
+  @override
+  String get scoutUndo => 'UNDO';
+
+  @override
+  String get scoutPointOurTeam => 'Orange Point';
+
+  @override
+  String get scoutPointOpponent => 'Blue Point';
+
+  @override
+  String get scoutOppErrorGeneral => 'Blue error';
+
+  @override
+  String get scoutPointDefault => 'point';
+
+  @override
+  String get scoutErrorDefault => 'error';
+
+  @override
+  String scoutPointByPlayer(String playerName) {
+    return 'point $playerName';
+  }
+
+  @override
+  String scoutOurErrorDescription(String errorType, String playerName) {
+    return 'our error: $errorType ($playerName)';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsBack => 'Back';
+
+  @override
+  String get settingsMyProfile => 'My profile';
+
+  @override
+  String get settingsDefaultProfileSubtitle =>
+      'Outside hitter · right-handed · admin of Thursday Volleyball';
+
+  @override
+  String get settingsDefaultProfileInitials => 'LD';
+
+  @override
+  String get settingsAppearanceAndLanguage => 'APPEARANCE AND LANGUAGE';
+
+  @override
+  String get settingsThemeNight => 'Night';
+
+  @override
+  String get settingsThemeSun => 'Sun';
+
+  @override
+  String get settingsThemeAuto => 'Automatic';
+
+  @override
+  String get settingsThemeHintAuto =>
+      'Automatic uses the light sensor: high sun → Sun Mode.';
+
+  @override
+  String get settingsThemeHintSun => 'Light high-contrast, for open courts.';
+
+  @override
+  String get settingsThemeHintNight => 'Dark, app default.';
+
+  @override
+  String get settingsLangPt => 'Português';
+
+  @override
+  String get settingsLangEn => 'English';
+
+  @override
+  String get settingsNotifications => 'NOTIFICATIONS';
+
+  @override
+  String get settingsNotifTurmaOpened => 'Group list opened';
+
+  @override
+  String get settingsNotifWaitlistLeft => 'You moved off the waitlist';
+
+  @override
+  String get settingsNotifGameReminder => 'Reminder 2h before the match';
+
+  @override
+  String get settingsNotifFeedbackReply => 'Reply to your feedback';
+
+  @override
+  String get settingsDefaultTurmaRules => 'DEFAULT GROUP RULES · ADMIN';
+
+  @override
+  String get settingsPointsPerSet => 'Points per set';
+
+  @override
+  String get settingsPointsPerSetHint => '5th set always to 15';
+
+  @override
+  String get settingsWinsToRest => 'Wins to rotate out';
+
+  @override
+  String get settingsWinsToRestHint => 'queue rule · 0 = disabled';
+
+  @override
+  String get settingsSpotsPerDate => 'Spots per session';
+
+  @override
+  String get settingsSpotsPerDateHint => 'remaining go to waitlist';
+
+  @override
+  String get settingsListOpensBefore => 'List opens before';
+
+  @override
+  String get settingsListOpensBeforeHint => 'hours before match';
+
+  @override
+  String get settingsOff => 'off';
+
+  @override
+  String settingsHoursFormat(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String settingsDecreaseLabel(String label) {
+    return 'Decrease $label';
+  }
+
+  @override
+  String settingsIncreaseLabel(String label) {
+    return 'Increase $label';
+  }
+
+  @override
+  String get settingsPrivacy => 'PRIVACY';
+
+  @override
+  String get settingsWhoSeesPlayerNotes => 'Who can see player ratings';
+
+  @override
+  String get settingsNoteVisAdmins => 'Admins only';
+
+  @override
+  String get settingsNoteVisAdminsDesc =>
+      'Not even the player sees their rating';
+
+  @override
+  String get settingsNoteVisSelf => 'Admins and the player';
+
+  @override
+  String get settingsNoteVisSelfDesc =>
+      'Each player only sees their own (default)';
+
+  @override
+  String get settingsNoteVisAll => 'Everyone in the group';
+
+  @override
+  String get settingsNoteVisAllDesc => 'Full transparency — may cause friction';
+
+  @override
+  String get settingsEloRankingMatches => 'Elo, ranking and head-to-head';
+
+  @override
+  String get settingsEloAll => 'Everyone can see';
+
+  @override
+  String get settingsEloSelf => 'Only the player';
+
+  @override
+  String get settingsYourDataLgpd => 'YOUR DATA (PRIVACY)';
+
+  @override
+  String get settingsExportData => 'Export my data';
+
+  @override
+  String get settingsExportDataReady => 'File ready ✓ (saved to Downloads)';
+
+  @override
+  String get settingsExportFormats => 'JSON + CSV';
+
+  @override
+  String get settingsDeleteAccount => 'Delete my account and data';
+
+  @override
+  String get settingsDeleteConfirmationText =>
+      'This deletes your profile, notes and personal history. Match scores remain for the group, with your name replaced by “Ex-member”.';
+
+  @override
+  String get settingsCancel => 'Cancel';
+
+  @override
+  String get settingsDeleteForGood => 'Delete permanently';
+
+  @override
+  String get settingsHelp => 'HELP';
+
+  @override
+  String get settingsFeedbackBugsSuggestions =>
+      'Feedback, bugs and suggestions';
+
+  @override
+  String get settingsVolleyballRules => 'Volleyball rules';
+
+  @override
+  String get settingsReplayOnboarding => 'Replay intro';
+
+  @override
+  String get settingsFooterVersion =>
+      'Volleyball v0.4.0 · no ads · no payments';
+
+  @override
+  String get matchAdminKicker => 'ORANGE × BLUE · SET 3';
+
+  @override
+  String get matchAdminTitle => 'MANAGE MATCH';
+
+  @override
+  String get matchAdminBackLabel => 'Back to scoreboard';
+
+  @override
+  String get matchAdminStatusLive => 'LIVE';
+
+  @override
+  String get matchAdminStatusPaused => 'PAUSED';
+
+  @override
+  String get matchAdminStatusEnded => 'FINISHED';
+
+  @override
+  String get matchAdminStatusSaved => 'SAVED';
+
+  @override
+  String get matchAdminStatusVoid => 'CANCELLED';
+
+  @override
+  String get matchAdminTeamHome => 'ORANGE';
+
+  @override
+  String get matchAdminTeamAway => 'BLUE';
+
+  @override
+  String get matchAdminTeamHomeShort => 'ORA';
+
+  @override
+  String get matchAdminTeamAwayShort => 'BLU';
+
+  @override
+  String get matchAdminNoAdjustments => 'no adjustments';
+
+  @override
+  String matchAdminAdjustmentsCount(int count) {
+    return '$count adjustment(s)';
+  }
+
+  @override
+  String get matchAdminPause => 'Pause';
+
+  @override
+  String get matchAdminResume => 'Resume';
+
+  @override
+  String get matchAdminSubstitute => 'Substitute';
+
+  @override
+  String get matchAdminAdjust => 'Adjust';
+
+  @override
+  String get matchAdminEnd => 'End';
+
+  @override
+  String get matchAdminAdjustExplanation =>
+      'Manual score adjustment — recorded in history and ';
+
+  @override
+  String get matchAdminAdjustExplanationHighlight => 'does not generate stats';
+
+  @override
+  String get matchAdminAdjustMinusHome => 'Remove point from Orange';
+
+  @override
+  String get matchAdminAdjustPlusHome => 'Add point to Orange';
+
+  @override
+  String get matchAdminAdjustMinusAway => 'Remove point from Blue';
+
+  @override
+  String get matchAdminAdjustPlusAway => 'Add point to Blue';
+
+  @override
+  String get matchAdminSubOutTitle => 'OUT (ON COURT)';
+
+  @override
+  String get matchAdminSubInTitle => 'ENTRA (BENCH)';
+
+  @override
+  String get matchAdminConfirmSub => 'Confirm';
+
+  @override
+  String matchAdminSubsRemaining(int left) {
+    return '$left substitutions remaining in the set · stats and Elo only count played rallies';
+  }
+
+  @override
+  String matchAdminSubLog(String outPlayer, String inPlayer) {
+    return 'Substitution: out $outPlayer, in $inPlayer';
+  }
+
+  @override
+  String get matchAdminEndOption1Title => 'Finish with current score';
+
+  @override
+  String get matchAdminEndOption1Desc => 'Counts towards result, stats and Elo';
+
+  @override
+  String get matchAdminEndOption2Title => 'Save and continue later';
+
+  @override
+  String get matchAdminEndOption2Desc =>
+      'Match is paused in Home, ready to resume';
+
+  @override
+  String get matchAdminEndOption3Title => 'Cancel match';
+
+  @override
+  String get matchAdminEndOption3Desc =>
+      'Does not count for Elo or stats (saved in history as void)';
+
+  @override
+  String get matchAdminHistoryTitle => 'SET HISTORY · TAP TO CORRECT';
+
+  @override
+  String get matchAdminUndo => 'UNDO';
+
+  @override
+  String matchAdminPointWas(String otherTeam) {
+    return 'Point was for $otherTeam';
+  }
+
+  @override
+  String get matchAdminRemoveRally => 'Remove rally';
+
+  @override
+  String get matchAdminMatchPausedNote => 'Match paused';
+
+  @override
+  String get matchAdminMatchResumedNote => 'Match resumed';
+
+  @override
+  String matchAdminAdjustLog(String signedDelta, String teamName) {
+    return 'Adjustment: $signedDelta $teamName';
+  }
+
+  @override
+  String get notificationsTitle => 'NOTIFICATIONS';
+
+  @override
+  String get notificationsBack => 'Back';
+
+  @override
+  String get notificationsMarkAllAsRead => 'Mark all read';
+
+  @override
+  String get notificationsUnreadDotLabel => 'unread';
+
+  @override
+  String get notificationsEmptyFilter => 'Nothing to see with this filter.';
+
+  @override
+  String get notificationsSettingsLink => 'Choose what to notify →';
+
+  @override
+  String notificationsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count UNREAD',
+      zero: 'ALL READ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsFilterAll => 'All';
+
+  @override
+  String get notificationsFilterTurma => 'Group';
+
+  @override
+  String get notificationsFilterJogos => 'Matches';
+
+  @override
+  String get notificationsFilterSistema => 'System';
+
+  @override
+  String get notificationsGroupToday => 'TODAY';
+
+  @override
+  String get notificationsGroupYesterday => 'YESTERDAY';
+
+  @override
+  String get notificationsGroupThisWeek => 'THIS WEEK';
+
+  @override
+  String get drillPlayerCloseTraining => 'End workout';
+
+  @override
+  String get drillPlayerBlockProgress =>
+      'BLOCK 2/4 · FUNDAMENTALS · 41 MIN REMAINING';
+
+  @override
+  String get drillPlayerExerciseCounter => 'EXERCISE 2 OF 3';
+
+  @override
+  String get drillPlayerDrillTitle => 'Reception + outside attack';
+
+  @override
+  String get drillPlayerCourtAnimationSemantics => 'Drill animation';
+
+  @override
+  String get drillPlayerCountRepSemantics => 'Count rep';
+
+  @override
+  String get drillPlayerCountRepButton => '+1';
+
+  @override
+  String get drillPlayerPause => 'Pause';
+
+  @override
+  String get drillPlayerContinuePlay => 'Continue';
+
+  @override
+  String get drillPlayerNextExerciseSemantics => 'Next exercise';
+
+  @override
+  String get drillPlayerNextUpLabel => 'UP NEXT';
+
+  @override
+  String get drillPlayerNextDrillTitle => 'W bump pass';
+
+  @override
+  String get drillPlayerNextDrillDuration => '8\'';
+
+  @override
+  String drillPlayerSetAndRep(int set, int maxSets, int rep, int maxReps) {
+    return 'Set $set/$maxSets · Rep $rep/$maxReps';
+  }
+
+  @override
+  String drillPlayerStepCounter(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get rotationHeaderKicker => 'ORANGE TEAM · 6x6 + LIBERO';
+
+  @override
+  String rotationTitle(int rot) {
+    return 'ROTATION R$rot';
+  }
+
+  @override
+  String get rotationSemSobreposicao => '✓ no overlap';
+
+  @override
+  String get rotationSobreposicao => '! overlap';
+
+  @override
+  String get rotationVoltar => 'Back';
+
+  @override
+  String get rotationSistema => 'System';
+
+  @override
+  String get rotationFase => 'Phase';
+
+  @override
+  String get rotationFaseSaque => 'Serve';
+
+  @override
+  String get rotationFaseRecepcao => 'Receive';
+
+  @override
+  String get rotationQuadra => 'Court';
+
+  @override
+  String get rotationRotacoes => 'Rotations';
+
+  @override
+  String rotationRotAria(int n, int pct) {
+    return 'Rotation $n, side-out $pct%';
+  }
+
+  @override
+  String rotationInsightWeakTitle(int rot, int pct) {
+    return 'R$rot · WEAKEST ROTATION · $pct% SIDE-OUT';
+  }
+
+  @override
+  String get rotationInsightWeakText =>
+      'Setter in the back row and only 2 attackers at the net. Try a 3-person reception (libero + 2 outside hitters) and a quick ball to the middle blocker.';
+
+  @override
+  String rotationInsightNormalTitle(int rot, int pct) {
+    return 'R$rot · $pct% SIDE-OUT';
+  }
+
+  @override
+  String get rotationInsightNormalText =>
+      'Healthy rotation. Dashed lines show the transition from serve to receive.';
 }
