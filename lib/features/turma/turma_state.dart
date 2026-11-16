@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/turma/turma.dart';
 import 'fixtures.dart';
-import 'strings.dart';
 
 /// Estado imutável da tela de Turma.
 @immutable
@@ -75,13 +74,13 @@ class TurmaState {
 
   String get meLabel {
     if (isMeConfirmed) {
-      return TurmaStrings.btnVou;
+      return 'Vou ✓ (toque p/ sair)';
     } else if (isMeWaiting) {
-      return TurmaStrings.btnInWait;
+      return 'Na espera';
     } else if (isFull) {
-      return TurmaStrings.btnJoinWait;
+      return 'Entrar na espera';
     } else {
-      return TurmaStrings.btnConfirmPresence;
+      return 'Confirmar presença';
     }
   }
 

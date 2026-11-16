@@ -5,7 +5,7 @@ import '../../app/theme.dart';
 import 'feedback_controller.dart';
 import 'feedback_state.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de feedback e ajuda do app de vôlei.
 ///
@@ -17,6 +17,36 @@ import 'strings.dart';
 /// - Confirmação de envio com número de protocolo
 /// - Lista de envios anteriores ("Meus Envios") com badges de status
 /// - Compatível com temas Night e Sol, e alvos de toque >= 44 px
+
+String _kindLabel(FeedbackKind kind, AppLocalizations l10n) => switch (kind) {
+  FeedbackKind.bug => l10n.feedbackKindBug,
+  FeedbackKind.idea => l10n.feedbackKindIdea,
+  FeedbackKind.praise => l10n.feedbackKindPraise,
+  FeedbackKind.other => l10n.feedbackKindOther,
+};
+
+String _kindPrompt(FeedbackKind kind, AppLocalizations l10n) => switch (kind) {
+  FeedbackKind.bug => l10n.feedbackKindBugPrompt,
+  FeedbackKind.idea => l10n.feedbackKindIdeaPrompt,
+  FeedbackKind.praise => l10n.feedbackKindPraisePrompt,
+  FeedbackKind.other => l10n.feedbackKindOtherPrompt,
+};
+
+String _kindPlaceholder(FeedbackKind kind, AppLocalizations l10n) =>
+    switch (kind) {
+      FeedbackKind.bug => l10n.feedbackKindBugPlaceholder,
+      FeedbackKind.idea => l10n.feedbackKindIdeaPlaceholder,
+      FeedbackKind.praise => l10n.feedbackKindPraisePlaceholder,
+      FeedbackKind.other => l10n.feedbackKindOtherPlaceholder,
+    };
+
+String _statusLabel(FeedbackStatus status, AppLocalizations l10n) =>
+    switch (status) {
+      FeedbackStatus.inAnalysis => l10n.feedbackStatusInAnalysis,
+      FeedbackStatus.resolved => l10n.feedbackStatusResolved,
+      FeedbackStatus.sent => l10n.feedbackStatusSent,
+    };
+
 class FeedbackScreen extends ConsumerStatefulWidget {
   const FeedbackScreen({super.key, this.onBack});
 
@@ -28,6 +58,8 @@ class FeedbackScreen extends ConsumerStatefulWidget {
 
 class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   late final TextEditingController _textController;
+
+  AppLocalizations get l10n => context.l10n;
 
   @override
   void initState() {
@@ -46,6 +78,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final state = ref.watch(feedbackControllerProvider);
     final notifier = ref.read(feedbackControllerProvider.notifier);
     final c = context.colors;
+    final l10n = context.l10n;
 
     // Sincroniza o controller de texto se o formulário foi limpo (ex.: após envio ou reset)
     if (state.text.isEmpty && _textController.text.isNotEmpty) {
@@ -58,30 +91,34 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context, c),
+            _buildHeader(context, c, l10n),
             const SizedBox(height: 12),
             if (!state.sent) ...[
-              _buildTypeSelector(state, notifier, c),
+              _buildTypeSelector(state, notifier, c, l10n),
               const SizedBox(height: 12),
-              _buildTextInput(state, notifier, c),
+              _buildTextInput(state, notifier, c, l10n),
               const SizedBox(height: 12),
-              _buildAttachmentsSection(state, notifier, c),
+              _buildAttachmentsSection(state, notifier, c, l10n),
               const SizedBox(height: 12),
-              _buildDeviceInfoToggle(state, notifier, c),
+              _buildDeviceInfoToggle(state, notifier, c, l10n),
               const SizedBox(height: 12),
-              _buildSendButton(state, notifier, c),
+              _buildSendButton(state, notifier, c, l10n),
             ] else ...[
-              _buildSuccessCard(state, notifier, c),
+              _buildSuccessCard(state, notifier, c, l10n),
             ],
             const SizedBox(height: 20),
-            _buildHistorySection(state, c),
+            _buildHistorySection(state, c, l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, VoleiColors c) {
+  Widget _buildHeader(
+    BuildContext context,
+    VoleiColors c,
+    AppLocalizations l10n,
+  ) {
     return Row(
       children: [
         SizedBox(
@@ -100,7 +137,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     }
                   },
               child: Tooltip(
-                message: FeedbackStrings.back,
+                message: l10n.feedbackBack,
                 child: Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 20,
@@ -116,7 +153,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                FeedbackStrings.kicker,
+                l10n.feedbackKicker,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -126,7 +163,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                FeedbackStrings.title,
+                l10n.feedbackTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -146,6 +183,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     FeedbackState state,
     FeedbackNotifier notifier,
     VoleiColors c,
+    AppLocalizations l10n,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -188,7 +226,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        kind.label,
+                        _kindLabel(kind, l10n),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -210,12 +248,13 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     FeedbackState state,
     FeedbackNotifier notifier,
     VoleiColors c,
+    AppLocalizations l10n,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          state.kind.prompt,
+          _kindPrompt(state.kind, l10n),
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -242,7 +281,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               color: c.text,
             ),
             decoration: InputDecoration(
-              hintText: state.kind.placeholder,
+              hintText: _kindPlaceholder(state.kind, l10n),
               hintStyle: TextStyle(
                 fontSize: 14,
                 color: c.muted,
@@ -261,12 +300,13 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     FeedbackState state,
     FeedbackNotifier notifier,
     VoleiColors c,
+    AppLocalizations l10n,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          FeedbackStrings.attachmentsTitle,
+          l10n.feedbackAttachmentsTitle,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -396,7 +436,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       ),
                       alignment: Alignment.center,
                       child: Tooltip(
-                        message: FeedbackStrings.removeImageLabel,
+                        message: l10n.feedbackRemoveImageLabel,
                         child: Text(
                           '×',
                           style: TextStyle(
@@ -440,7 +480,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               Icon(Icons.image_outlined, size: 22, color: c.muted),
               const SizedBox(height: 4),
               Text(
-                FeedbackStrings.addImageText,
+                l10n.feedbackAddImageText,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -492,7 +532,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  FeedbackStrings.recordAudio,
+                  l10n.feedbackRecordAudio,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -567,7 +607,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          FeedbackStrings.recordingStatus(timeStr),
+                          l10n.feedbackRecordingStatus(timeStr),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -617,8 +657,8 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 onTap: notifier.togglePlayAudio,
                 child: Tooltip(
                   message: isPlaying
-                      ? FeedbackStrings.pauseAudio
-                      : FeedbackStrings.playAudio,
+                      ? l10n.feedbackPauseAudio
+                      : l10n.feedbackPlayAudio,
                   child: Icon(
                     isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     size: 20,
@@ -648,7 +688,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  FeedbackStrings.audioTimeLabel(timeStr),
+                  l10n.feedbackAudioTimeLabel(timeStr),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -669,7 +709,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               child: InkWell(
                 onTap: notifier.discardAudio,
                 child: Tooltip(
-                  message: FeedbackStrings.discardAudio,
+                  message: l10n.feedbackDiscardAudio,
                   child: Icon(
                     Icons.delete_outline_rounded,
                     size: 20,
@@ -688,6 +728,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     FeedbackState state,
     FeedbackNotifier notifier,
     VoleiColors c,
+    AppLocalizations l10n,
   ) {
     return Material(
       color: c.surface,
@@ -730,7 +771,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      FeedbackStrings.includeDeviceInfo,
+                      l10n.feedbackIncludeDeviceInfo,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -739,7 +780,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      FeedbackStrings.deviceInfoSubtitle,
+                      l10n.feedbackDeviceInfoSubtitle,
                       style: TextStyle(fontSize: 11, color: c.muted),
                     ),
                   ],
@@ -756,6 +797,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     FeedbackState state,
     FeedbackNotifier notifier,
     VoleiColors c,
+    AppLocalizations l10n,
   ) {
     final canSend = state.canSend;
 
@@ -769,7 +811,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           borderRadius: BorderRadius.circular(14),
           child: Center(
             child: Text(
-              state.sendButtonLabel,
+              state.canSend
+                  ? "${l10n.feedbackSendPrefix}${state.attachmentsSummary}"
+                  : l10n.feedbackCantSendHelp,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
@@ -786,6 +830,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     FeedbackState state,
     FeedbackNotifier notifier,
     VoleiColors c,
+    AppLocalizations l10n,
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -816,7 +861,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            FeedbackStrings.successTitle,
+            l10n.feedbackSuccessTitle,
             style: TextStyle(
               fontFamily: displayFont,
               fontSize: 26,
@@ -827,7 +872,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            FeedbackStrings.successProtocol(state.lastId),
+            l10n.feedbackSuccessProtocol(state.lastId),
             style: TextStyle(fontSize: 13, height: 1.4, color: c.text),
           ),
           const SizedBox(height: 12),
@@ -843,7 +888,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Center(
                     child: Text(
-                      FeedbackStrings.sendAnother,
+                      l10n.feedbackSendAnother,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
@@ -860,12 +905,16 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     );
   }
 
-  Widget _buildHistorySection(FeedbackState state, VoleiColors c) {
+  Widget _buildHistorySection(
+    FeedbackState state,
+    VoleiColors c,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          FeedbackStrings.mySubmissions,
+          l10n.feedbackMySubmissions,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -877,14 +926,18 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         ...state.history.map((item) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: _buildHistoryCard(item, c),
+            child: _buildHistoryCard(item, c, l10n),
           );
         }),
       ],
     );
   }
 
-  Widget _buildHistoryCard(FeedbackHistoryItem item, VoleiColors c) {
+  Widget _buildHistoryCard(
+    FeedbackHistoryItem item,
+    VoleiColors c,
+    AppLocalizations l10n,
+  ) {
     Color badgeBg;
     Color badgeText;
 
@@ -957,7 +1010,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              item.status.label,
+              _statusLabel(item.status, l10n),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,

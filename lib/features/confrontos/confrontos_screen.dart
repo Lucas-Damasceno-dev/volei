@@ -6,7 +6,7 @@ import '../../ui/widgets.dart';
 import 'confrontos_provider.dart';
 import 'confrontos_state.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de confrontos diretos e química de jogadores.
 ///
@@ -35,11 +35,11 @@ class ConfrontosScreen extends ConsumerWidget {
             _Header(onBack: onBack),
             const SizedBox(height: 10),
             Semantics(
-              label: ConfrontosStrings.tabGroupLabel,
+              label: context.l10n.confrontosTabGroupLabel,
               child: VSegmented<ConfrontosTab>(
-                options: const [
-                  (ConfrontosTab.teams, ConfrontosStrings.tabTeams),
-                  (ConfrontosTab.players, ConfrontosStrings.tabPlayers),
+                options: [
+                  (ConfrontosTab.teams, context.l10n.confrontosTabTeams),
+                  (ConfrontosTab.players, context.l10n.confrontosTabPlayers),
                 ],
                 value: state.selectedTab,
                 onChanged: notifier.selectTab,
@@ -69,7 +69,7 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Semantics(
-          label: ConfrontosStrings.back,
+          label: context.l10n.confrontosBack,
           button: true,
           child: InkWell(
             onTap:
@@ -96,7 +96,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                ConfrontosStrings.kicker,
+                context.l10n.confrontosKicker,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -105,7 +105,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
               Text(
-                ConfrontosStrings.title,
+                context.l10n.confrontosTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -175,7 +175,9 @@ class _TeamsView extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    ConfrontosStrings.victoriesInGames(featured.totalGames),
+                    context.l10n.confrontosVictoriesInGames(
+                      featured.totalGames,
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,
@@ -229,21 +231,21 @@ class _TeamsView extends StatelessWidget {
                   Expanded(
                     child: _MetricBox(
                       value: featured.setsScore,
-                      label: ConfrontosStrings.statSets,
+                      label: context.l10n.confrontosStatSets,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: _MetricBox(
                       value: featured.pointsPerSet,
-                      label: ConfrontosStrings.statPointsPerSet,
+                      label: context.l10n.confrontosStatPointsPerSet,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: _MetricBox(
                       value: '${featured.longestStreak}',
-                      label: ConfrontosStrings.statLongestStreak,
+                      label: context.l10n.confrontosStatLongestStreak,
                     ),
                   ),
                 ],
@@ -254,7 +256,7 @@ class _TeamsView extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      ConfrontosStrings.labelRecent,
+                      context.l10n.confrontosLabelRecent,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -275,7 +277,7 @@ class _TeamsView extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          ConfrontosStrings.allMatchupsHeader,
+          context.l10n.confrontosAllMatchupsHeader,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -474,7 +476,7 @@ class _PlayersView extends StatelessWidget {
       children: [
         // Seletor horizontal de jogadores (alvos >= 44 px)
         Semantics(
-          label: ConfrontosStrings.playerGroupLabel,
+          label: context.l10n.confrontosPlayerGroupLabel,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -507,7 +509,7 @@ class _PlayersView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                ConfrontosStrings.curiosity,
+                context.l10n.confrontosCuriosity,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -526,7 +528,7 @@ class _PlayersView extends StatelessWidget {
         const SizedBox(height: 14),
         // Melhores parceiros
         Text(
-          ConfrontosStrings.bestPartnersHeader,
+          context.l10n.confrontosBestPartnersHeader,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -542,7 +544,7 @@ class _PlayersView extends StatelessWidget {
         const SizedBox(height: 14),
         // Rivais mais duros
         Text(
-          ConfrontosStrings.toughestRivalsHeader,
+          context.l10n.confrontosToughestRivalsHeader,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -558,7 +560,7 @@ class _PlayersView extends StatelessWidget {
         const SizedBox(height: 12),
         // Rodapé explicativo
         Text(
-          ConfrontosStrings.chemistryFootnote,
+          context.l10n.confrontosChemistryFootnote,
           style: TextStyle(fontSize: 11, height: 1.35, color: c.muted),
         ),
       ],
@@ -659,7 +661,7 @@ class _HeadToHeadRow extends StatelessWidget {
           SizedBox(
             width: 44,
             child: Text(
-              ConfrontosStrings.percentage(item.winPercentage),
+              context.l10n.confrontosPercentage(item.winPercentage),
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontFamily: displayFont,
@@ -673,7 +675,7 @@ class _HeadToHeadRow extends StatelessWidget {
           SizedBox(
             width: 46,
             child: Text(
-              ConfrontosStrings.gamesCount(item.gamesCount),
+              context.l10n.confrontosGamesCount(item.gamesCount),
               textAlign: TextAlign.right,
               style: TextStyle(fontSize: 11, color: c.muted),
             ),

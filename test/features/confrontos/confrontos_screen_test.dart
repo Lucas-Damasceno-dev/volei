@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +22,9 @@ Widget createTestApp({
 }) {
   return ProviderScope(
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(body: ConfrontosScreen(onBack: onBack)),
     ),
@@ -36,16 +41,16 @@ void main() {
       await tester.pumpAndSettle();
 
       // Cabeçalho
-      expect(find.text(ConfrontosStrings.kicker), findsOneWidget);
-      expect(find.text(ConfrontosStrings.title), findsOneWidget);
-      expect(find.bySemanticsLabel(ConfrontosStrings.back), findsOneWidget);
+      expect(find.text(ptL10n.confrontosKicker), findsOneWidget);
+      expect(find.text(ptL10n.confrontosTitle), findsOneWidget);
+      expect(find.bySemanticsLabel(ptL10n.confrontosBack), findsOneWidget);
 
       // Abas
-      expect(find.text(ConfrontosStrings.tabTeams), findsOneWidget);
-      expect(find.text(ConfrontosStrings.tabPlayers), findsOneWidget);
+      expect(find.text(ptL10n.confrontosTabTeams), findsOneWidget);
+      expect(find.text(ptL10n.confrontosTabPlayers), findsOneWidget);
 
       // Aba inicial é "Com e contra"
-      expect(find.text(ConfrontosStrings.curiosity), findsOneWidget);
+      expect(find.text(ptL10n.confrontosCuriosity), findsOneWidget);
       expect(
         find.text(
           'Rafael e Bruno juntos: 11 vitórias em 14 jogos, a dupla mais vencedora da turma.',
@@ -62,7 +67,7 @@ void main() {
       expect(find.text('Fábio'), findsWidgets);
 
       // Parceiros do Rafael
-      expect(find.text(ConfrontosStrings.bestPartnersHeader), findsOneWidget);
+      expect(find.text(ptL10n.confrontosBestPartnersHeader), findsOneWidget);
       expect(find.text('79%'), findsOneWidget);
       expect(find.text('14 j'), findsOneWidget);
       expect(find.text('64%'), findsOneWidget);
@@ -71,7 +76,7 @@ void main() {
       expect(find.text('12 j'), findsOneWidget);
 
       // Rivais do Rafael
-      expect(find.text(ConfrontosStrings.toughestRivalsHeader), findsOneWidget);
+      expect(find.text(ptL10n.confrontosToughestRivalsHeader), findsOneWidget);
       expect(find.text('Ícaro'), findsOneWidget);
       expect(find.text('33%'), findsOneWidget);
       expect(find.text('9 j'), findsOneWidget);
@@ -80,7 +85,7 @@ void main() {
       expect(find.text('45%'), findsOneWidget);
 
       // Rodapé explicativo
-      expect(find.text(ConfrontosStrings.chemistryFootnote), findsOneWidget);
+      expect(find.text(ptL10n.confrontosChemistryFootnote), findsOneWidget);
     });
 
     testWidgets('renderiza perfeitamente no tema Sol (Modo Sol)', (
@@ -90,10 +95,10 @@ void main() {
       await tester.pumpWidget(createTestApp(colors: VoleiColors.sun));
       await tester.pumpAndSettle();
 
-      expect(find.text(ConfrontosStrings.title), findsOneWidget);
-      expect(find.text(ConfrontosStrings.curiosity), findsOneWidget);
-      expect(find.text(ConfrontosStrings.bestPartnersHeader), findsOneWidget);
-      expect(find.text(ConfrontosStrings.toughestRivalsHeader), findsOneWidget);
+      expect(find.text(ptL10n.confrontosTitle), findsOneWidget);
+      expect(find.text(ptL10n.confrontosCuriosity), findsOneWidget);
+      expect(find.text(ptL10n.confrontosBestPartnersHeader), findsOneWidget);
+      expect(find.text(ptL10n.confrontosToughestRivalsHeader), findsOneWidget);
     });
 
     testWidgets('troca de jogador na aba Com e contra atualiza dados', (
@@ -144,7 +149,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Toca na aba Times
-      await tester.tap(find.text(ConfrontosStrings.tabTeams));
+      await tester.tap(find.text(ptL10n.confrontosTabTeams));
       await tester.pumpAndSettle();
 
       // Card de destaque (Laranja x Azul)
@@ -152,17 +157,17 @@ void main() {
       expect(find.text('AZUL'), findsOneWidget);
       expect(find.text('7'), findsWidgets);
       expect(find.text('4'), findsWidgets);
-      expect(find.text(ConfrontosStrings.victoriesInGames(11)), findsOneWidget);
+      expect(find.text(ptL10n.confrontosVictoriesInGames(11)), findsOneWidget);
 
       // Métricas
       expect(find.text('16–10'), findsOneWidget);
-      expect(find.text(ConfrontosStrings.statSets), findsOneWidget);
+      expect(find.text(ptL10n.confrontosStatSets), findsOneWidget);
       expect(find.text('+2,8'), findsOneWidget);
-      expect(find.text(ConfrontosStrings.statPointsPerSet), findsOneWidget);
-      expect(find.text(ConfrontosStrings.statLongestStreak), findsOneWidget);
+      expect(find.text(ptL10n.confrontosStatPointsPerSet), findsOneWidget);
+      expect(find.text(ptL10n.confrontosStatLongestStreak), findsOneWidget);
 
       // Placares recentes
-      expect(find.text(ConfrontosStrings.labelRecent), findsOneWidget);
+      expect(find.text(ptL10n.confrontosLabelRecent), findsOneWidget);
       expect(find.text('25–21'), findsOneWidget);
       expect(find.text('19–25'), findsOneWidget);
       expect(find.text('15–12'), findsOneWidget);
@@ -170,7 +175,7 @@ void main() {
       expect(find.text('22–25'), findsOneWidget);
 
       // Seção de todos os confrontos
-      expect(find.text(ConfrontosStrings.allMatchupsHeader), findsOneWidget);
+      expect(find.text(ptL10n.confrontosAllMatchupsHeader), findsOneWidget);
       expect(find.text('7–4'), findsOneWidget);
       expect(find.text('3–3'), findsOneWidget);
       expect(find.text('2–5'), findsOneWidget);
@@ -186,7 +191,7 @@ void main() {
 
       // Botão Voltar >= 44x44
       final backSize = tester.getSize(
-        find.bySemanticsLabel(ConfrontosStrings.back),
+        find.bySemanticsLabel(ptL10n.confrontosBack),
       );
       expect(backSize.width, greaterThanOrEqualTo(44.0));
       expect(backSize.height, greaterThanOrEqualTo(44.0));
@@ -218,7 +223,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel(ConfrontosStrings.back));
+      await tester.tap(find.bySemanticsLabel(ptL10n.confrontosBack));
       await tester.pumpAndSettle();
 
       expect(backPressed, isTrue);

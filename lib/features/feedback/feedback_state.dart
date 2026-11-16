@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import 'fixtures.dart';
-import 'strings.dart';
 
 /// Formata segundos no padrão mm:ss ou m:ss conforme protótipo (ex.: 0:00).
 String formatFeedbackTime(int seconds) {
@@ -82,9 +81,9 @@ class FeedbackState {
   /// Rótulo dinâmico do botão de envio.
   String get sendButtonLabel {
     if (!canSend) {
-      return FeedbackStrings.cantSendHelp;
+      return 'Escreva, anexe uma imagem ou grave um áudio';
     }
-    return '${FeedbackStrings.sendPrefix}$attachmentsSummary';
+    return 'ENVIAR · $attachmentsSummary';
   }
 
   /// Protocolo gerado no último envio bem-sucedido.

@@ -3,13 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../ui/widgets.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 import 'turma_provider.dart';
 import 'turma_state.dart';
 
 /// Tela pública de Turma (pelada recorrente, vagas, lista de espera e confirmação).
 ///
 /// Reproduz fielmente docs/design/v2/Turma-v2.dc.html.
+
+String _meButtonLabel(TurmaState state, AppLocalizations l10n) {
+  if (state.isMeConfirmed) {
+    return l10n.turmaBtnVou;
+  } else if (state.isMeWaiting) {
+    return l10n.turmaBtnInWait;
+  } else if (state.isFull) {
+    return l10n.turmaBtnJoinWait;
+  } else {
+    return l10n.turmaBtnConfirmPresence;
+  }
+}
+
 class TurmaScreen extends ConsumerWidget {
   const TurmaScreen({
     super.key,
@@ -72,7 +85,7 @@ class TurmaScreen extends ConsumerWidget {
           ),
           alignment: Alignment.center,
           child: Text(
-            TurmaStrings.avatarInitials,
+            context.l10n.turmaAvatarInitials,
             style: TextStyle(
               fontFamily: displayFont,
               fontSize: 22,
@@ -89,7 +102,7 @@ class TurmaScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                TurmaStrings.turmaName.toUpperCase(),
+                context.l10n.turmaName.toUpperCase(),
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -100,7 +113,7 @@ class TurmaScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                TurmaStrings.headerSubtitle,
+                context.l10n.turmaHeaderSubtitle,
                 style: TextStyle(fontSize: 12, color: c.muted),
               ),
             ],
@@ -108,7 +121,7 @@ class TurmaScreen extends ConsumerWidget {
         ),
         // Botão de configurações
         Semantics(
-          label: TurmaStrings.settingsAria,
+          label: context.l10n.turmaSettingsAria,
           button: true,
           child: SizedBox(
             width: 44,
@@ -149,16 +162,16 @@ class TurmaScreen extends ConsumerWidget {
               Expanded(
                 child: _buildInfoItem(
                   context,
-                  TurmaStrings.infoQuandoLabel,
-                  TurmaStrings.infoQuandoVal,
+                  context.l10n.turmaInfoQuandoLabel,
+                  context.l10n.turmaInfoQuandoVal,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInfoItem(
                   context,
-                  TurmaStrings.infoOndeLabel,
-                  TurmaStrings.infoOndeVal,
+                  context.l10n.turmaInfoOndeLabel,
+                  context.l10n.turmaInfoOndeVal,
                 ),
               ),
             ],
@@ -169,23 +182,23 @@ class TurmaScreen extends ConsumerWidget {
               Expanded(
                 child: _buildInfoItem(
                   context,
-                  TurmaStrings.infoListaAbreLabel,
-                  TurmaStrings.infoListaAbreVal,
+                  context.l10n.turmaInfoListaAbreLabel,
+                  context.l10n.turmaInfoListaAbreVal,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInfoItem(
                   context,
-                  TurmaStrings.infoVagasLabel,
-                  TurmaStrings.infoVagasVal,
+                  context.l10n.turmaInfoVagasLabel,
+                  context.l10n.turmaInfoVagasVal,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
-            TurmaStrings.infoFixedPriorityNote,
+            context.l10n.turmaInfoFixedPriorityNote,
             style: TextStyle(fontSize: 12, color: c.muted),
           ),
         ],
@@ -245,7 +258,7 @@ class TurmaScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      TurmaStrings.statusOpen,
+                      context.l10n.turmaStatusOpen,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -255,7 +268,7 @@ class TurmaScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      TurmaStrings.defaultDateHeader,
+                      context.l10n.turmaDefaultDateHeader,
                       style: TextStyle(
                         fontFamily: displayFont,
                         fontSize: 30,
@@ -287,7 +300,7 @@ class TurmaScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        TurmaStrings.capacityText(state.capacity),
+                        context.l10n.turmaCapacityText(state.capacity),
                         style: TextStyle(
                           fontFamily: displayFont,
                           fontSize: 18,
@@ -299,7 +312,7 @@ class TurmaScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    TurmaStrings.waitingCountText(state.waitCount),
+                    context.l10n.turmaWaitingCountText(state.waitCount),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -340,7 +353,7 @@ class TurmaScreen extends ConsumerWidget {
                       onTap: () => ref.read(turmaProvider.notifier).toggleMe(),
                       child: Center(
                         child: Text(
-                          state.meLabel,
+                          _meButtonLabel(state, context.l10n),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -368,7 +381,7 @@ class TurmaScreen extends ConsumerWidget {
                       onTap: onBuildTeams,
                       child: Center(
                         child: Text(
-                          TurmaStrings.btnBuildTeams,
+                          context.l10n.turmaBtnBuildTeams,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -401,10 +414,10 @@ class TurmaScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            SectionLabel(TurmaStrings.sectionConfirmed),
+            SectionLabel(context.l10n.turmaSectionConfirmed),
             Semantics(
               button: true,
-              label: TurmaStrings.btnAddGuest,
+              label: context.l10n.turmaBtnAddGuest,
               child: SizedBox(
                 height: 44,
                 child: Center(
@@ -428,7 +441,7 @@ class TurmaScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         alignment: Alignment.center,
                         child: Text(
-                          TurmaStrings.btnAddGuest,
+                          context.l10n.turmaBtnAddGuest,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -477,7 +490,9 @@ class TurmaScreen extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: isMe ? TurmaStrings.ariaYou : TurmaStrings.ariaDrop(name),
+      label: isMe
+          ? context.l10n.turmaAriaYou
+          : context.l10n.turmaAriaDrop(name),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Center(
@@ -508,7 +523,7 @@ class TurmaScreen extends ConsumerWidget {
                     if (isFixed) ...[
                       const SizedBox(width: 4),
                       Text(
-                        TurmaStrings.fixedBadge,
+                        context.l10n.turmaFixedBadge,
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
@@ -535,11 +550,11 @@ class TurmaScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionLabel(TurmaStrings.sectionWaiting),
+        SectionLabel(context.l10n.turmaSectionWaiting),
         const SizedBox(height: 6),
         if (state.roster.waiting.isEmpty)
           Text(
-            TurmaStrings.emptyWaiting,
+            context.l10n.turmaEmptyWaiting,
             style: TextStyle(fontSize: 12, color: c.muted),
           )
         else
@@ -631,7 +646,7 @@ class TurmaScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionLabel(TurmaStrings.sectionNextDates),
+        SectionLabel(context.l10n.turmaSectionNextDates),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -664,10 +679,10 @@ class TurmaScreen extends ConsumerWidget {
     final dayText =
         '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
     final statusText = isCancelled
-        ? TurmaStrings.statusCancelled
+        ? context.l10n.turmaStatusCancelled
         : (index == 0
-              ? TurmaStrings.statusOpensTuesday
-              : TurmaStrings.statusScheduled);
+              ? context.l10n.turmaStatusOpensTuesday
+              : context.l10n.turmaStatusScheduled);
 
     final borderColor = isCancelled ? c.danger.withValues(alpha: 0.5) : c.line;
     final bgColor = isCancelled ? c.danger.withValues(alpha: 0.12) : c.surface;

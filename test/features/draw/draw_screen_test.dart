@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,9 @@ Widget _buildTestApp({
   return ProviderScope(
     overrides: [drawAutoTimersProvider.overrideWithValue(autoTimers)],
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: DrawScreen(onBack: onBack, onConfirm: onConfirm),
@@ -28,22 +33,22 @@ void main() {
     await tester.pumpWidget(_buildTestApp());
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.title), findsOneWidget);
-    expect(find.text(DrawStrings.appSubtitle), findsOneWidget);
-    expect(find.text(DrawStrings.restart), findsOneWidget);
-    expect(find.text(DrawStrings.modeLiveDraw), findsOneWidget);
-    expect(find.text(DrawStrings.modeCaptains), findsOneWidget);
+    expect(find.text(ptL10n.drawTitle), findsOneWidget);
+    expect(find.text(ptL10n.drawAppSubtitle), findsOneWidget);
+    expect(find.text(ptL10n.drawRestart), findsOneWidget);
+    expect(find.text(ptL10n.drawModeLiveDraw), findsOneWidget);
+    expect(find.text(ptL10n.drawModeCaptains), findsOneWidget);
 
-    expect(find.text(DrawStrings.drawCodeTitle), findsOneWidget);
+    expect(find.text(ptL10n.drawCodeTitle), findsOneWidget);
     expect(find.text('4F2A-91C3'), findsOneWidget);
-    expect(find.text(DrawStrings.newCode), findsOneWidget);
-    expect(find.text(DrawStrings.btnDrawLive), findsOneWidget);
-    expect(find.text(DrawStrings.drawExplanation), findsOneWidget);
+    expect(find.text(ptL10n.drawNewCode), findsOneWidget);
+    expect(find.text(ptL10n.drawBtnDrawLive), findsOneWidget);
+    expect(find.text(ptL10n.drawExplanation), findsOneWidget);
 
-    expect(find.text(DrawStrings.teamA), findsOneWidget);
-    expect(find.text(DrawStrings.teamB), findsOneWidget);
+    expect(find.text(ptL10n.drawTeamA), findsOneWidget);
+    expect(find.text(ptL10n.drawTeamB), findsOneWidget);
     expect(find.text('0/6 · 0,0'), findsNWidgets(2));
-    expect(find.text(DrawStrings.predictedBalance), findsOneWidget);
+    expect(find.text(ptL10n.drawPredictedBalance), findsOneWidget);
     expect(find.text('50%'), findsNWidgets(2));
   });
 
@@ -53,7 +58,7 @@ void main() {
 
     expect(find.text('4F2A-91C3'), findsOneWidget);
 
-    await tester.tap(find.text(DrawStrings.newCode));
+    await tester.tap(find.text(ptL10n.drawNewCode));
     await tester.pumpAndSettle();
 
     expect(find.text('4F2A-91C3'), findsNothing);
@@ -65,17 +70,17 @@ void main() {
     await tester.pumpWidget(_buildTestApp(autoTimers: true));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(DrawStrings.btnDrawLive));
+    await tester.tap(find.text(ptL10n.drawBtnDrawLive));
     await tester.pump();
 
-    expect(find.text(DrawStrings.btnDrawing), findsOneWidget);
+    expect(find.text(ptL10n.drawBtnDrawing), findsOneWidget);
 
     // Avança os passos do timer de 300ms até revelar os 12 jogadores (12 * 300ms = 3600ms)
     await tester.pump(const Duration(milliseconds: 4000));
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.btnDrawAgain), findsOneWidget);
-    expect(find.text(DrawStrings.confirmTeams), findsOneWidget);
+    expect(find.text(ptL10n.drawBtnDrawAgain), findsOneWidget);
+    expect(find.text(ptL10n.drawConfirmTeams), findsOneWidget);
     expect(find.textContaining('6/6', skipOffstage: false), findsWidgets);
   });
 
@@ -85,14 +90,14 @@ void main() {
       await tester.pumpWidget(_buildTestApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(DrawStrings.modeCaptains));
+      await tester.tap(find.text(ptL10n.drawModeCaptains));
       await tester.pumpAndSettle();
 
-      expect(find.text(DrawStrings.captainsSetters), findsOneWidget);
-      expect(find.text(DrawStrings.snakeOrderBadge), findsOneWidget);
+      expect(find.text(ptL10n.drawCaptainsSetters), findsOneWidget);
+      expect(find.text(ptL10n.drawSnakeOrderBadge), findsOneWidget);
       expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
       expect(find.text('0:20'), findsOneWidget);
-      expect(find.text(DrawStrings.availableTitle(10)), findsOneWidget);
+      expect(find.text(ptL10n.drawAvailableTitle(10)), findsOneWidget);
 
       // Bruno e Gui começam alocados
       expect(find.text('1/6 · 4,1'), findsOneWidget);
@@ -106,15 +111,15 @@ void main() {
     await tester.pumpWidget(_buildTestApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(DrawStrings.modeCaptains));
+    await tester.tap(find.text(ptL10n.drawModeCaptains));
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.captainsSetters), findsOneWidget);
+    expect(find.text(ptL10n.drawCaptainsSetters), findsOneWidget);
 
-    await tester.tap(find.text(DrawStrings.captainsSetters));
+    await tester.tap(find.text(ptL10n.drawCaptainsSetters));
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.captainsManual), findsOneWidget);
+    expect(find.text(ptL10n.drawCaptainsManual), findsOneWidget);
   });
 
   testWidgets('capitão escolhe jogador disponível e passa a vez', (
@@ -123,7 +128,7 @@ void main() {
     await tester.pumpWidget(_buildTestApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(DrawStrings.modeCaptains));
+    await tester.tap(find.text(ptL10n.drawModeCaptains));
     await tester.pumpAndSettle();
 
     expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
@@ -134,7 +139,7 @@ void main() {
 
     // Vez agora é do Gui no time Azul
     expect(find.text('Vez de GUI (Azul)'), findsOneWidget);
-    expect(find.text(DrawStrings.availableTitle(9)), findsOneWidget);
+    expect(find.text(ptL10n.drawAvailableTitle(9)), findsOneWidget);
   });
 
   testWidgets(
@@ -143,7 +148,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(autoTimers: true));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(DrawStrings.modeCaptains));
+      await tester.tap(find.text(ptL10n.drawModeCaptains));
       await tester.pumpAndSettle();
 
       expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
@@ -154,7 +159,7 @@ void main() {
 
       // Vez deve ter mudado para Gui
       expect(find.text('Vez de GUI (Azul)'), findsOneWidget);
-      expect(find.text(DrawStrings.availableTitle(9)), findsOneWidget);
+      expect(find.text(ptL10n.drawAvailableTitle(9)), findsOneWidget);
     },
   );
 
@@ -162,17 +167,17 @@ void main() {
     await tester.pumpWidget(_buildTestApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(DrawStrings.modeCaptains));
+    await tester.tap(find.text(ptL10n.drawModeCaptains));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Rafael'));
     await tester.pumpAndSettle();
-    expect(find.text(DrawStrings.availableTitle(9)), findsOneWidget);
+    expect(find.text(ptL10n.drawAvailableTitle(9)), findsOneWidget);
 
-    await tester.tap(find.text(DrawStrings.restart));
+    await tester.tap(find.text(ptL10n.drawRestart));
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.availableTitle(10)), findsOneWidget);
+    expect(find.text(ptL10n.drawAvailableTitle(10)), findsOneWidget);
     expect(find.text('Vez de BRUNO (Laranja)'), findsOneWidget);
   });
 
@@ -180,9 +185,9 @@ void main() {
     await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
     await tester.pumpAndSettle();
 
-    final BuildContext ctx = tester.element(find.text(DrawStrings.title));
+    final BuildContext ctx = tester.element(find.text(ptL10n.drawTitle));
     expect(ctx.colors.bg, VoleiColors.sun.bg);
     expect(ctx.colors.borderWidth, 2);
-    expect(find.text(DrawStrings.title), findsOneWidget);
+    expect(find.text(ptL10n.drawTitle), findsOneWidget);
   });
 }

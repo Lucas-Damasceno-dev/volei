@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
-import 'strings.dart';
 
 /// Modalidade de regra (Quadra ou Praia).
 enum RulesKind {
@@ -9,8 +8,8 @@ enum RulesKind {
   beach;
 
   String get label => switch (this) {
-    RulesKind.court => RulesStrings.courtKind,
-    RulesKind.beach => RulesStrings.beachKind,
+    RulesKind.court => 'Quadra',
+    RulesKind.beach => 'Praia',
   };
 
   String get prefix => switch (this) {
@@ -62,8 +61,8 @@ class RuleChapter {
   String get id => '${kind.prefix}$number';
 
   String get badgeLabel => switch (kind) {
-    RulesKind.court => RulesStrings.courtBadge,
-    RulesKind.beach => RulesStrings.beachBadge,
+    RulesKind.court => 'REGRA',
+    RulesKind.beach => 'PRAIA',
   };
 }
 

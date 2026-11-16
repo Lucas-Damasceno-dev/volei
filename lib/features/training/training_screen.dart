@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 import 'training_controller.dart';
 import 'training_state.dart';
 
@@ -85,9 +85,9 @@ class TrainingScreen extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel(TrainingStrings.kicker),
+            SectionLabel(context.l10n.trainingKicker),
             Text(
-              TrainingStrings.title,
+              context.l10n.trainingTitle,
               style: t.displaySmall?.copyWith(
                 fontFamily: displayFont,
                 fontWeight: FontWeight.w800,
@@ -97,7 +97,7 @@ class TrainingScreen extends ConsumerWidget {
           ],
         ),
         Semantics(
-          label: TrainingStrings.newDrill,
+          label: context.l10n.trainingNewDrill,
           button: true,
           child: Material(
             color: c.teamA,
@@ -115,7 +115,7 @@ class TrainingScreen extends ConsumerWidget {
                     Icon(Icons.add, size: 18, color: c.onTeam),
                     const SizedBox(width: 6),
                     Text(
-                      TrainingStrings.newDrill,
+                      context.l10n.trainingNewDrill,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
@@ -136,7 +136,7 @@ class TrainingScreen extends ConsumerWidget {
     final c = context.colors;
 
     return Semantics(
-      label: TrainingStrings.soloTitle,
+      label: context.l10n.trainingSoloTitle,
       button: true,
       child: Material(
         color: c.teamB.withValues(alpha: 0.10),
@@ -173,7 +173,7 @@ class TrainingScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          TrainingStrings.soloTitle,
+                          context.l10n.trainingSoloTitle,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -181,7 +181,7 @@ class TrainingScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          TrainingStrings.soloSubtitle,
+                          context.l10n.trainingSoloSubtitle,
                           style: TextStyle(fontSize: 12, color: c.teamB),
                         ),
                       ],
@@ -203,10 +203,10 @@ class TrainingScreen extends ConsumerWidget {
     TrainingNotifier notifier,
   ) {
     return VSegmented<TrainingTab>(
-      options: const [
-        (TrainingTab.session, TrainingStrings.tabSessions),
-        (TrainingTab.library, TrainingStrings.tabLibrary),
-        (TrainingTab.attendance, TrainingStrings.tabAttendance),
+      options: [
+        (TrainingTab.session, context.l10n.trainingTabSessions),
+        (TrainingTab.library, context.l10n.trainingTabLibrary),
+        (TrainingTab.attendance, context.l10n.trainingTabAttendance),
       ],
       value: state.currentTab,
       onChanged: notifier.selectTab,
@@ -242,12 +242,12 @@ class TrainingScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SectionLabel(
-                        TrainingStrings.nextSessionKicker,
+                        context.l10n.trainingNextSessionKicker,
                         color: c.teamB,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        TrainingStrings.nextSessionTitle,
+                        context.l10n.trainingNextSessionTitle,
                         style: TextStyle(
                           fontFamily: displayFont,
                           fontSize: 30,
@@ -258,7 +258,7 @@ class TrainingScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        TrainingStrings.nextSessionSubtitle,
+                        context.l10n.trainingNextSessionSubtitle,
                         style: TextStyle(fontSize: 12, color: c.muted),
                       ),
                     ],
@@ -273,7 +273,7 @@ class TrainingScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      TrainingStrings.confirmedBadge,
+                      context.l10n.trainingConfirmedBadge,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -366,7 +366,7 @@ class TrainingScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               // Botão Iniciar Treino
               Semantics(
-                label: TrainingStrings.startTraining,
+                label: context.l10n.trainingStartTraining,
                 button: true,
                 child: Material(
                   color: c.text,
@@ -383,7 +383,7 @@ class TrainingScreen extends ConsumerWidget {
                           Icon(Icons.play_arrow, size: 16, color: c.bg),
                           const SizedBox(width: 8),
                           Text(
-                            TrainingStrings.startTraining,
+                            context.l10n.trainingStartTraining,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -418,10 +418,13 @@ class TrainingScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SectionLabel(TrainingStrings.scoutKicker, color: c.teamB),
+                    SectionLabel(
+                      context.l10n.trainingScoutKicker,
+                      color: c.teamB,
+                    ),
                     const SizedBox(height: 3),
                     Text(
-                      TrainingStrings.scoutSuggestion,
+                      context.l10n.trainingScoutSuggestion,
                       style: TextStyle(fontSize: 13, color: c.text),
                     ),
                   ],
@@ -430,8 +433,8 @@ class TrainingScreen extends ConsumerWidget {
               const SizedBox(width: 10),
               Semantics(
                 label: state.suggestionAdded
-                    ? TrainingStrings.added
-                    : TrainingStrings.add,
+                    ? context.l10n.trainingAdded
+                    : context.l10n.trainingAdd,
                 button: true,
                 child: Material(
                   color: c.teamB,
@@ -450,8 +453,8 @@ class TrainingScreen extends ConsumerWidget {
                       alignment: Alignment.center,
                       child: Text(
                         state.suggestionAdded
-                            ? TrainingStrings.added
-                            : TrainingStrings.add,
+                            ? context.l10n.trainingAdded
+                            : context.l10n.trainingAdd,
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
@@ -667,7 +670,7 @@ class TrainingScreen extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Text(
-            TrainingStrings.attendanceKicker,
+            context.l10n.trainingAttendanceKicker,
             style: TextStyle(fontSize: 12, color: c.muted),
           ),
         ),

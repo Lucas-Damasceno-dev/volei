@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,9 @@ Widget _buildTestApp({
 }) {
   return ProviderScope(
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: TrainingScreen(
@@ -37,24 +42,24 @@ void main() {
       await tester.pumpAndSettle();
 
       // Cabeçalho
-      expect(find.text(TrainingStrings.kicker), findsOneWidget);
-      expect(find.text(TrainingStrings.title), findsOneWidget);
-      expect(find.text(TrainingStrings.newDrill), findsOneWidget);
+      expect(find.text(ptL10n.trainingKicker), findsOneWidget);
+      expect(find.text(ptL10n.trainingTitle), findsOneWidget);
+      expect(find.text(ptL10n.trainingNewDrill), findsOneWidget);
 
       // Card Treino Sozinho
-      expect(find.text(TrainingStrings.soloTitle), findsOneWidget);
-      expect(find.text(TrainingStrings.soloSubtitle), findsOneWidget);
+      expect(find.text(ptL10n.trainingSoloTitle), findsOneWidget);
+      expect(find.text(ptL10n.trainingSoloSubtitle), findsOneWidget);
 
       // Abas
-      expect(find.text(TrainingStrings.tabSessions), findsOneWidget);
-      expect(find.text(TrainingStrings.tabLibrary), findsOneWidget);
-      expect(find.text(TrainingStrings.tabAttendance), findsOneWidget);
+      expect(find.text(ptL10n.trainingTabSessions), findsOneWidget);
+      expect(find.text(ptL10n.trainingTabLibrary), findsOneWidget);
+      expect(find.text(ptL10n.trainingTabAttendance), findsOneWidget);
 
       // Sessão
-      expect(find.text(TrainingStrings.nextSessionKicker), findsOneWidget);
-      expect(find.text(TrainingStrings.nextSessionTitle), findsOneWidget);
-      expect(find.text(TrainingStrings.nextSessionSubtitle), findsOneWidget);
-      expect(find.text(TrainingStrings.confirmedBadge), findsOneWidget);
+      expect(find.text(ptL10n.trainingNextSessionKicker), findsOneWidget);
+      expect(find.text(ptL10n.trainingNextSessionTitle), findsOneWidget);
+      expect(find.text(ptL10n.trainingNextSessionSubtitle), findsOneWidget);
+      expect(find.text(ptL10n.trainingConfirmedBadge), findsOneWidget);
 
       // Blocos da sessão
       expect(find.text('Aquecimento'), findsOneWidget);
@@ -67,12 +72,12 @@ void main() {
       expect(find.text("10'"), findsOneWidget);
 
       // Botão Iniciar Treino
-      expect(find.text(TrainingStrings.startTraining), findsOneWidget);
+      expect(find.text(ptL10n.trainingStartTraining), findsOneWidget);
 
       // Sugestão Scout
-      expect(find.text(TrainingStrings.scoutKicker), findsOneWidget);
-      expect(find.text(TrainingStrings.scoutSuggestion), findsOneWidget);
-      expect(find.text(TrainingStrings.add), findsOneWidget);
+      expect(find.text(ptL10n.trainingScoutKicker), findsOneWidget);
+      expect(find.text(ptL10n.trainingScoutSuggestion), findsOneWidget);
+      expect(find.text(ptL10n.trainingAdd), findsOneWidget);
     });
 
     testWidgets('callbacks onNewDrill, onSolo e onStart são disparados', (
@@ -92,17 +97,17 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tocar no botão "+ Exercício"
-      await tester.tap(find.text(TrainingStrings.newDrill));
+      await tester.tap(find.text(ptL10n.trainingNewDrill));
       await tester.pumpAndSettle();
       expect(newDrillCalls, 1);
 
       // Tocar no card "Treino sozinho"
-      await tester.tap(find.text(TrainingStrings.soloTitle));
+      await tester.tap(find.text(ptL10n.trainingSoloTitle));
       await tester.pumpAndSettle();
       expect(soloCalls, 1);
 
       // Tocar em "INICIAR TREINO"
-      await tester.tap(find.text(TrainingStrings.startTraining));
+      await tester.tap(find.text(ptL10n.trainingStartTraining));
       await tester.pumpAndSettle();
       expect(startCalls, 1);
     });
@@ -118,16 +123,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(scoutSuggestedBlock.name), findsNothing);
-      expect(find.text(TrainingStrings.add), findsOneWidget);
+      expect(find.text(ptL10n.trainingAdd), findsOneWidget);
 
-      await tester.ensureVisible(find.text(TrainingStrings.add));
+      await tester.ensureVisible(find.text(ptL10n.trainingAdd));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(TrainingStrings.add));
+      await tester.tap(find.text(ptL10n.trainingAdd));
       await tester.pumpAndSettle();
 
       expect(addCalls, 1);
       expect(find.text(scoutSuggestedBlock.name), findsOneWidget);
-      expect(find.text(TrainingStrings.added), findsOneWidget);
+      expect(find.text(ptL10n.trainingAdded), findsOneWidget);
     });
 
     testWidgets('alternar para aba Biblioteca exibe filtros e drills', (
@@ -141,7 +146,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Alterna para Biblioteca
-      await tester.tap(find.text(TrainingStrings.tabLibrary));
+      await tester.tap(find.text(ptL10n.trainingTabLibrary));
       await tester.pumpAndSettle();
 
       // Filtros
@@ -178,10 +183,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Alterna para Presença
-        await tester.tap(find.text(TrainingStrings.tabAttendance));
+        await tester.tap(find.text(ptL10n.trainingTabAttendance));
         await tester.pumpAndSettle();
 
-        expect(find.text(TrainingStrings.attendanceKicker), findsOneWidget);
+        expect(find.text(ptL10n.trainingAttendanceKicker), findsOneWidget);
         expect(find.text('Rafael'), findsOneWidget);
         expect(find.text('92%'), findsOneWidget);
         expect(find.text('Diego'), findsOneWidget);
@@ -212,14 +217,14 @@ void main() {
       await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
       await tester.pumpAndSettle();
 
-      expect(find.text(TrainingStrings.title), findsOneWidget);
+      expect(find.text(ptL10n.trainingTitle), findsOneWidget);
 
       // Alterna pelas 3 abas no Modo Sol
-      await tester.tap(find.text(TrainingStrings.tabLibrary));
+      await tester.tap(find.text(ptL10n.trainingTabLibrary));
       await tester.pumpAndSettle();
       expect(find.text('Recepção + ataque de entrada'), findsOneWidget);
 
-      await tester.tap(find.text(TrainingStrings.tabAttendance));
+      await tester.tap(find.text(ptL10n.trainingTabAttendance));
       await tester.pumpAndSettle();
       expect(find.text('Rafael'), findsOneWidget);
     });

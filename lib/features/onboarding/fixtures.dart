@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import 'strings.dart';
-
 /// Modos de uso disponíveis no passo 1 do onboarding.
 enum OnboardingUseMode {
   create('create'),
@@ -48,21 +46,21 @@ class OnboardingPermissionInfo {
 const List<OnboardingOption> defaultOnboardingOptions = [
   OnboardingOption(
     mode: OnboardingUseMode.create,
-    glyph: OnboardingStrings.useCreateGlyph,
-    title: OnboardingStrings.useCreateTitle,
-    desc: OnboardingStrings.useCreateDesc,
+    glyph: '+',
+    title: 'Criar uma turma',
+    desc: 'Sou quem organiza a pelada ou o time',
   ),
   OnboardingOption(
     mode: OnboardingUseMode.join,
-    glyph: OnboardingStrings.useJoinGlyph,
-    title: OnboardingStrings.useJoinTitle,
-    desc: OnboardingStrings.useJoinDesc,
+    glyph: '→',
+    title: 'Entrar com convite',
+    desc: 'Recebi um link ou código da turma',
   ),
   OnboardingOption(
     mode: OnboardingUseMode.solo,
-    glyph: OnboardingStrings.useSoloGlyph,
-    title: OnboardingStrings.useSoloTitle,
-    desc: OnboardingStrings.useSoloDesc,
+    glyph: '#',
+    title: 'Só marcar placar',
+    desc: 'Sem turma: placar, scout e regras',
   ),
 ];
 
@@ -70,14 +68,14 @@ const List<OnboardingOption> defaultOnboardingOptions = [
 const List<OnboardingPermissionInfo> defaultOnboardingPermissions = [
   OnboardingPermissionInfo(
     key: 'notif',
-    glyph: OnboardingStrings.permNotifGlyph,
-    title: OnboardingStrings.permNotifTitle,
-    why: OnboardingStrings.permNotifWhy,
+    glyph: '!',
+    title: 'Notificações',
+    why: 'Avisar quando a lista abrir, quando você sair da espera e lembrar do jogo.',
   ),
   OnboardingPermissionInfo(
     key: 'mic',
-    glyph: OnboardingStrings.permMicGlyph,
-    title: OnboardingStrings.permMicTitle,
-    why: OnboardingStrings.permMicWhy,
+    glyph: '◉',
+    title: 'Microfone',
+    why: 'Só para mandar feedback em áudio. Nunca grava sem você tocar.',
   ),
 ];

@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,9 @@ Widget createPlayerTestApp({
   VoidCallback? onChangePhoto,
 }) {
   final app = MaterialApp(
+    locale: testLocale,
+    localizationsDelegates: testDelegates,
+    supportedLocales: testSupportedLocales,
     theme: buildTheme(colors),
     home: Scaffold(
       body: PlayerScreen(
@@ -52,7 +57,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header
-      expect(find.text(PlayerStrings.kickerGuest), findsOneWidget);
+      expect(find.text(ptL10n.playerKickerGuest), findsOneWidget);
       expect(find.text('EDU'), findsOneWidget);
 
       // Avatar inicial e botão de foto
@@ -60,50 +65,50 @@ void main() {
       expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
 
       // Campos de identificação
-      expect(find.text(PlayerStrings.nameLabel), findsOneWidget);
+      expect(find.text(ptL10n.playerNameLabel), findsOneWidget);
       expect(find.text('Eduardo'), findsOneWidget);
-      expect(find.text(PlayerStrings.nicknameLabel), findsOneWidget);
+      expect(find.text(ptL10n.playerNicknameLabel), findsOneWidget);
       expect(find.text('Edu'), findsOneWidget);
 
       // Tipo e banner de convidado
-      expect(find.text(PlayerStrings.typeSection), findsOneWidget);
-      expect(find.text(PlayerStrings.typeApp), findsOneWidget);
-      expect(find.text(PlayerStrings.typeGuest), findsOneWidget);
-      expect(find.text(PlayerStrings.guestNotice), findsOneWidget);
-      expect(find.text(PlayerStrings.inviteToApp), findsOneWidget);
+      expect(find.text(ptL10n.playerTypeSection), findsOneWidget);
+      expect(find.text(ptL10n.playerTypeApp), findsOneWidget);
+      expect(find.text(ptL10n.playerTypeGuest), findsOneWidget);
+      expect(find.text(ptL10n.playerGuestNotice), findsOneWidget);
+      expect(find.text(ptL10n.playerInviteToApp), findsOneWidget);
 
       // Posição preferida e mão
-      expect(find.text(PlayerStrings.preferredPositionSection), findsOneWidget);
-      expect(find.text(PlayerStrings.positionSetter), findsOneWidget);
-      expect(find.text(PlayerStrings.positionOutside), findsOneWidget);
-      expect(find.text(PlayerStrings.positionLibero), findsOneWidget);
-      expect(find.text(PlayerStrings.handRight), findsOneWidget);
-      expect(find.text(PlayerStrings.handLeft), findsOneWidget);
+      expect(find.text(ptL10n.playerPreferredPositionSection), findsOneWidget);
+      expect(find.text(ptL10n.playerPositionSetter), findsOneWidget);
+      expect(find.text(ptL10n.playerPositionOutside), findsOneWidget);
+      expect(find.text(ptL10n.playerPositionLibero), findsOneWidget);
+      expect(find.text(ptL10n.playerHandRight), findsOneWidget);
+      expect(find.text(ptL10n.playerHandLeft), findsOneWidget);
 
       // Fundamentos e scouts
-      expect(find.text(PlayerStrings.skillsSection), findsOneWidget);
-      expect(find.text(PlayerStrings.scoutHint), findsOneWidget);
-      expect(find.text(PlayerStrings.skillServe), findsOneWidget);
-      expect(find.text(PlayerStrings.skillReception), findsOneWidget);
-      expect(find.text(PlayerStrings.skillSet), findsOneWidget);
-      expect(find.text(PlayerStrings.skillAttack), findsOneWidget);
-      expect(find.text(PlayerStrings.skillBlock), findsOneWidget);
-      expect(find.text(PlayerStrings.skillDig), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillsSection), findsOneWidget);
+      expect(find.text(ptL10n.playerScoutHint), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillServe), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillReception), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillSet), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillAttack), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillBlock), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillDig), findsOneWidget);
       expect(find.text('(3,2)'), findsOneWidget);
       expect(find.text('(3,8)'), findsOneWidget);
       expect(find.text('—'), findsOneWidget);
       expect(find.text('(2,9)'), findsOneWidget);
       expect(find.text('(2,1)'), findsOneWidget);
       expect(find.text('(3,6)'), findsOneWidget);
-      expect(find.text(PlayerStrings.skillsFootnote), findsOneWidget);
+      expect(find.text(ptL10n.playerSkillsFootnote), findsOneWidget);
 
       // Card de privacidade
-      expect(find.text(PlayerStrings.privacyTitle), findsOneWidget);
-      expect(find.text(PlayerStrings.privacySubtitle), findsOneWidget);
-      expect(find.text(PlayerStrings.privacyAction), findsOneWidget);
+      expect(find.text(ptL10n.playerPrivacyTitle), findsOneWidget);
+      expect(find.text(ptL10n.playerPrivacySubtitle), findsOneWidget);
+      expect(find.text(ptL10n.playerPrivacyAction), findsOneWidget);
 
       // Botão Salvar inicial
-      expect(find.text(PlayerStrings.save), findsOneWidget);
+      expect(find.text(ptL10n.playerSave), findsOneWidget);
     });
 
     testWidgets(
@@ -114,29 +119,29 @@ void main() {
         await tester.pumpAndSettle();
 
         // Inicialmente é convidado
-        expect(find.text(PlayerStrings.kickerGuest), findsOneWidget);
-        expect(find.text(PlayerStrings.guestNotice), findsOneWidget);
-        expect(find.text(PlayerStrings.inviteToApp), findsOneWidget);
+        expect(find.text(ptL10n.playerKickerGuest), findsOneWidget);
+        expect(find.text(ptL10n.playerGuestNotice), findsOneWidget);
+        expect(find.text(ptL10n.playerInviteToApp), findsOneWidget);
 
         // Muda para 'Tem o app'
-        final appOption = find.text(PlayerStrings.typeApp);
+        final appOption = find.text(ptL10n.playerTypeApp);
         await tester.ensureVisible(appOption);
         await tester.tap(appOption);
         await tester.pumpAndSettle();
 
-        expect(find.text(PlayerStrings.kickerMember), findsOneWidget);
-        expect(find.text(PlayerStrings.guestNotice), findsNothing);
-        expect(find.text(PlayerStrings.inviteToApp), findsNothing);
+        expect(find.text(ptL10n.playerKickerMember), findsOneWidget);
+        expect(find.text(ptL10n.playerGuestNotice), findsNothing);
+        expect(find.text(ptL10n.playerInviteToApp), findsNothing);
 
         // Retorna para convidado
-        final guestOption = find.text(PlayerStrings.typeGuest);
+        final guestOption = find.text(ptL10n.playerTypeGuest);
         await tester.ensureVisible(guestOption);
         await tester.tap(guestOption);
         await tester.pumpAndSettle();
 
-        expect(find.text(PlayerStrings.kickerGuest), findsOneWidget);
-        expect(find.text(PlayerStrings.guestNotice), findsOneWidget);
-        expect(find.text(PlayerStrings.inviteToApp), findsOneWidget);
+        expect(find.text(ptL10n.playerKickerGuest), findsOneWidget);
+        expect(find.text(ptL10n.playerGuestNotice), findsOneWidget);
+        expect(find.text(ptL10n.playerInviteToApp), findsOneWidget);
       },
     );
 
@@ -166,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Troca para Levantador
-      final setterFinder = find.text(PlayerStrings.positionSetter);
+      final setterFinder = find.text(ptL10n.playerPositionSetter);
       await tester.ensureVisible(setterFinder);
       await tester.tap(setterFinder);
       await tester.pumpAndSettle();
@@ -176,7 +181,7 @@ void main() {
       );
 
       // Troca para Canhoto
-      final leftHandFinder = find.text(PlayerStrings.handLeft);
+      final leftHandFinder = find.text(ptL10n.playerHandLeft);
       await tester.ensureVisible(leftHandFinder);
       await tester.tap(leftHandFinder);
       await tester.pumpAndSettle();
@@ -213,26 +218,26 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final saveButton = find.text(PlayerStrings.save);
+      final saveButton = find.text(ptL10n.playerSave);
       expect(saveButton, findsOneWidget);
-      expect(find.text(PlayerStrings.saved), findsNothing);
+      expect(find.text(ptL10n.playerSaved), findsNothing);
 
       // Clica em Salvar (está na bottom bar fixa)
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
 
       expect(saveCalled, isTrue);
-      expect(find.text(PlayerStrings.saved), findsOneWidget);
-      expect(find.text(PlayerStrings.save), findsNothing);
+      expect(find.text(ptL10n.playerSaved), findsOneWidget);
+      expect(find.text(ptL10n.playerSave), findsNothing);
 
       // Ao alterar qualquer opção (ex.: mudar posição), estado salvo reseta
-      final middleFinder = find.text(PlayerStrings.positionMiddle);
+      final middleFinder = find.text(ptL10n.playerPositionMiddle);
       await tester.ensureVisible(middleFinder);
       await tester.tap(middleFinder);
       await tester.pumpAndSettle();
 
-      expect(find.text(PlayerStrings.save), findsOneWidget);
-      expect(find.text(PlayerStrings.saved), findsNothing);
+      expect(find.text(ptL10n.playerSave), findsOneWidget);
+      expect(find.text(ptL10n.playerSaved), findsNothing);
     });
 
     testWidgets('aciona callbacks de navegação e ações', (tester) async {
@@ -253,27 +258,27 @@ void main() {
       await tester.pumpAndSettle();
 
       // Botão voltar
-      final backFinder = find.bySemanticsLabel(PlayerStrings.back);
+      final backFinder = find.bySemanticsLabel(ptL10n.playerBack);
       await tester.tap(backFinder);
       await tester.pumpAndSettle();
       expect(backCalled, isTrue);
 
       // Botão convidar para o app
-      final inviteFinder = find.text(PlayerStrings.inviteToApp);
+      final inviteFinder = find.text(ptL10n.playerInviteToApp);
       await tester.ensureVisible(inviteFinder);
       await tester.tap(inviteFinder);
       await tester.pumpAndSettle();
       expect(inviteCalled, isTrue);
 
       // Card de privacidade
-      final privacyFinder = find.text(PlayerStrings.privacyTitle);
+      final privacyFinder = find.text(ptL10n.playerPrivacyTitle);
       await tester.ensureVisible(privacyFinder);
       await tester.tap(privacyFinder);
       await tester.pumpAndSettle();
       expect(privacyCalled, isTrue);
 
       // Botão trocar foto
-      final photoFinder = find.bySemanticsLabel(PlayerStrings.changePhoto);
+      final photoFinder = find.bySemanticsLabel(ptL10n.playerChangePhoto);
       await tester.ensureVisible(photoFinder);
       await tester.tap(photoFinder);
       await tester.pumpAndSettle();
@@ -288,8 +293,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('EDU'), findsOneWidget);
-      expect(find.text(PlayerStrings.save), findsOneWidget);
-      expect(find.text(PlayerStrings.guestNotice), findsOneWidget);
+      expect(find.text(ptL10n.playerSave), findsOneWidget);
+      expect(find.text(ptL10n.playerGuestNotice), findsOneWidget);
     });
   });
 }

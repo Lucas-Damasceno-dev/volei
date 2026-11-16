@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/rating/rating.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'player_controller.dart';
 import 'player_state.dart';
-import 'strings.dart';
 
 /// Tela pública de perfil e avaliação técnica do jogador.
 ///
@@ -113,6 +114,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Widget _buildHeader(BuildContext context, PlayerState state) {
+    final l10n = context.l10n;
     final c = context.colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -120,7 +122,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Semantics(
-            label: PlayerStrings.back,
+            label: l10n.playerBack,
             button: true,
             child: SizedBox(
               width: 44,
@@ -153,8 +155,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               children: [
                 Text(
                   state.isGuest
-                      ? PlayerStrings.kickerGuest
-                      : PlayerStrings.kickerMember,
+                      ? l10n.playerKickerGuest
+                      : l10n.playerKickerMember,
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 Text(
@@ -176,6 +178,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     PlayerState state,
     PlayerNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final c = context.colors;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -205,7 +208,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               right: -6,
               bottom: -6,
               child: Semantics(
-                label: PlayerStrings.changePhoto,
+                label: l10n.playerChangePhoto,
                 button: true,
                 child: SizedBox(
                   width: 44,
@@ -245,14 +248,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             children: [
               _buildTextInput(
                 context: context,
-                label: PlayerStrings.nameLabel,
+                label: l10n.playerNameLabel,
                 controller: _nameController,
                 onChanged: notifier.setName,
               ),
               const SizedBox(height: 8),
               _buildTextInput(
                 context: context,
-                label: PlayerStrings.nicknameLabel,
+                label: l10n.playerNicknameLabel,
                 controller: _nicknameController,
                 onChanged: notifier.setNickname,
               ),
@@ -322,16 +325,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     PlayerState state,
     PlayerNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel(PlayerStrings.typeSection, color: c.muted),
+        SectionLabel(l10n.playerTypeSection, color: c.muted),
         const SizedBox(height: 8),
         VSegmented<PlayerType>(
-          options: const [
-            (PlayerType.app, PlayerStrings.typeApp),
-            (PlayerType.guest, PlayerStrings.typeGuest),
+          options: [
+            (PlayerType.app, l10n.playerTypeApp),
+            (PlayerType.guest, l10n.playerTypeGuest),
           ],
           value: state.type,
           onChanged: notifier.setType,
@@ -352,7 +356,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  PlayerStrings.guestNotice,
+                  l10n.playerGuestNotice,
                   style: TextStyle(fontSize: 13, height: 1.4, color: c.text),
                 ),
                 const SizedBox(height: 8),
@@ -373,7 +377,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    child: const Text(PlayerStrings.inviteToApp),
+                    child: Text(l10n.playerInviteToApp),
                   ),
                 ),
               ],
@@ -389,11 +393,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     PlayerState state,
     PlayerNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel(PlayerStrings.preferredPositionSection, color: c.muted),
+        SectionLabel(l10n.playerPreferredPositionSection, color: c.muted),
         const SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
@@ -410,7 +415,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             final isSelected = pos == state.position;
             return _buildChip(
               context: context,
-              label: pos.label,
+              label: _positionLabel(l10n, pos),
               isSelected: isSelected,
               onTap: () => notifier.setPosition(pos),
             );
@@ -428,7 +433,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                   child: _buildChip(
                     context: context,
-                    label: hand.label,
+                    label: _handLabel(l10n, hand),
                     isSelected: hand == state.dominantHand,
                     onTap: () => notifier.setDominantHand(hand),
                   ),
@@ -487,6 +492,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     PlayerState state,
     PlayerNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -497,11 +503,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Expanded(
-              child: SectionLabel(PlayerStrings.skillsSection, color: c.muted),
+              child: SectionLabel(l10n.playerSkillsSection, color: c.muted),
             ),
             const SizedBox(width: 8),
             Text(
-              PlayerStrings.scoutHint,
+              l10n.playerScoutHint,
               style: TextStyle(fontSize: 11, color: c.muted),
             ),
           ],
@@ -519,7 +525,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         ],
         const SizedBox(height: 2),
         Text(
-          PlayerStrings.skillsFootnote,
+          l10n.playerSkillsFootnote,
           style: TextStyle(fontSize: 11, color: c.muted, height: 1.3),
         ),
       ],
@@ -532,14 +538,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     required int currentRating,
     required ValueChanged<int> onRatingSelected,
   }) {
+    final l10n = context.l10n;
     final c = context.colors;
+    final skillLabel = _skillLabel(l10n, meta.skill);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
           width: 78,
           child: Text(
-            meta.label,
+            skillLabel,
             style: TextStyle(
               fontFamily: bodyFont,
               fontSize: 13,
@@ -561,7 +569,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       key: ValueKey('skill_${meta.skill.name}_$n'),
                       n: n,
                       isSelected: n <= currentRating,
-                      skillLabel: meta.label,
+                      skillLabel: skillLabel,
                       onTap: () => onRatingSelected(n),
                     ),
                   ),
@@ -598,7 +606,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final c = context.colors;
     return Semantics(
       key: key,
-      label: PlayerStrings.skillDotAria(skillLabel, n),
+      label: context.l10n.playerSkillDotAria(skillLabel, n),
       selected: isSelected,
       button: true,
       child: Material(
@@ -632,6 +640,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Widget _buildPrivacyCard(BuildContext context) {
+    final l10n = context.l10n;
     final c = context.colors;
     return Material(
       color: c.surface,
@@ -655,7 +664,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      PlayerStrings.privacyTitle,
+                      l10n.playerPrivacyTitle,
                       style: TextStyle(
                         fontFamily: bodyFont,
                         fontSize: 13,
@@ -665,7 +674,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      PlayerStrings.privacySubtitle,
+                      l10n.playerPrivacySubtitle,
                       style: TextStyle(
                         fontFamily: bodyFont,
                         fontSize: 11,
@@ -677,7 +686,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                PlayerStrings.privacyAction,
+                l10n.playerPrivacyAction,
                 style: TextStyle(
                   fontFamily: bodyFont,
                   fontSize: 12,
@@ -697,6 +706,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     PlayerState state,
     PlayerNotifier notifier,
   ) {
+    final l10n = context.l10n;
     final c = context.colors;
     final isSaved = state.isSaved;
 
@@ -729,9 +739,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          child: Text(isSaved ? PlayerStrings.saved : PlayerStrings.save),
+          child: Text(isSaved ? l10n.playerSaved : l10n.playerSave),
         ),
       ),
     );
   }
+
+  String _positionLabel(AppLocalizations l10n, PlayerPosition pos) =>
+      switch (pos) {
+        PlayerPosition.setter => l10n.playerPositionSetter,
+        PlayerPosition.opposite => l10n.playerPositionOpposite,
+        PlayerPosition.middleBlocker => l10n.playerPositionMiddle,
+        PlayerPosition.outsideHitter => l10n.playerPositionOutside,
+        PlayerPosition.libero => l10n.playerPositionLibero,
+        PlayerPosition.any => l10n.playerPositionAny,
+      };
+
+  String _handLabel(AppLocalizations l10n, DominantHand hand) => switch (hand) {
+    DominantHand.right => l10n.playerHandRight,
+    DominantHand.left => l10n.playerHandLeft,
+  };
+
+  String _skillLabel(AppLocalizations l10n, Skill skill) => switch (skill) {
+    Skill.serve => l10n.playerSkillServe,
+    Skill.reception => l10n.playerSkillReception,
+    Skill.set => l10n.playerSkillSet,
+    Skill.attack => l10n.playerSkillAttack,
+    Skill.block => l10n.playerSkillBlock,
+    Skill.dig => l10n.playerSkillDig,
+  };
 }

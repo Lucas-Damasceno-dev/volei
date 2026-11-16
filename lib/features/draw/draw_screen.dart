@@ -6,7 +6,7 @@ import '../../ui/widgets.dart';
 import 'draw_controller.dart';
 import 'draw_state.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de sorteio e escolha de times.
 ///
@@ -43,9 +43,9 @@ class DrawScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
             VSegmented<DrawMode>(
-              options: const [
-                (DrawMode.liveDraw, DrawStrings.modeLiveDraw),
-                (DrawMode.captains, DrawStrings.modeCaptains),
+              options: [
+                (DrawMode.liveDraw, context.l10n.drawModeLiveDraw),
+                (DrawMode.captains, context.l10n.drawModeCaptains),
               ],
               value: state.mode,
               onChanged: notifier.switchMode,
@@ -90,7 +90,7 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         Semantics(
-          label: DrawStrings.back,
+          label: context.l10n.drawBack,
           button: true,
           child: InkWell(
             onTap: onBack,
@@ -111,7 +111,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                DrawStrings.appSubtitle,
+                context.l10n.drawAppSubtitle,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -120,7 +120,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
               Text(
-                DrawStrings.title,
+                context.l10n.drawTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -134,7 +134,7 @@ class _Header extends StatelessWidget {
         ),
         Semantics(
           button: true,
-          label: DrawStrings.restart,
+          label: context.l10n.drawRestart,
           child: InkWell(
             onTap: onRestart,
             borderRadius: BorderRadius.circular(12),
@@ -151,7 +151,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
               child: Text(
-                DrawStrings.restart,
+                context.l10n.drawRestart,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -193,7 +193,7 @@ class _LiveDrawCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    DrawStrings.drawCodeTitle,
+                    context.l10n.drawCodeTitle,
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -217,7 +217,7 @@ class _LiveDrawCard extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                label: DrawStrings.newCode,
+                label: context.l10n.drawNewCode,
                 child: InkWell(
                   onTap: notifier.newSeed,
                   borderRadius: BorderRadius.circular(12),
@@ -234,7 +234,7 @@ class _LiveDrawCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      DrawStrings.newCode,
+                      context.l10n.drawNewCode,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -248,13 +248,13 @@ class _LiveDrawCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            DrawStrings.drawExplanation,
+            context.l10n.drawExplanation,
             style: TextStyle(fontSize: 12, color: colors.muted, height: 1.4),
           ),
           const SizedBox(height: 10),
           Semantics(
             button: true,
-            label: state.drawButtonLabel,
+            label: state.localizedDrawButtonLabel(context.l10n),
             child: InkWell(
               onTap: state.isDrawing ? null : notifier.startLiveDraw,
               borderRadius: BorderRadius.circular(14),
@@ -266,7 +266,7 @@ class _LiveDrawCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
-                  state.drawButtonLabel,
+                  state.localizedDrawButtonLabel(context.l10n),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -295,14 +295,14 @@ class _CaptainsSection extends StatelessWidget {
     final isDone = state.isDone;
 
     final captainsLabel = state.settersAsCaptains
-        ? DrawStrings.captainsSetters
-        : DrawStrings.captainsManual;
+        ? context.l10n.drawCaptainsSetters
+        : context.l10n.drawCaptainsManual;
 
     final currentTeam = state.currentDraftTeam;
     final activeColor = currentTeam == 'A' ? colors.teamA : colors.teamB;
     final teamName = currentTeam == 'A'
-        ? DrawStrings.teamAName
-        : DrawStrings.teamBName;
+        ? context.l10n.drawTeamAName
+        : context.l10n.drawTeamBName;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -357,7 +357,7 @@ class _CaptainsSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                DrawStrings.snakeOrderBadge,
+                context.l10n.drawSnakeOrderBadge,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -382,9 +382,9 @@ class _CaptainsSection extends StatelessWidget {
                 children: [
                   Text(
                     isDone
-                        ? DrawStrings.teamsComplete
-                        : DrawStrings.turnOf(
-                            state.currentCaptainName ?? '',
+                        ? context.l10n.drawTeamsComplete
+                        : context.l10n.drawTurnOf(
+                            (state.currentCaptainName ?? '').toUpperCase(),
                             teamName,
                           ),
                     style: TextStyle(
@@ -430,8 +430,8 @@ class _CaptainsSection extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 isDone
-                    ? DrawStrings.checkBalanceAndConfirm
-                    : DrawStrings.nextOrder(state.nextOrderLetters),
+                    ? context.l10n.drawCheckBalanceAndConfirm
+                    : context.l10n.drawNextOrder(state.nextOrderLetters),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -465,7 +465,7 @@ class _TeamsGrid extends StatelessWidget {
       children: [
         Expanded(
           child: _TeamBox(
-            teamName: DrawStrings.teamA,
+            teamName: context.l10n.drawTeamA,
             teamColor: colors.teamA,
             isActive: isTeamATurn,
             players: state.teamAPlayers,
@@ -475,7 +475,7 @@ class _TeamsGrid extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _TeamBox(
-            teamName: DrawStrings.teamB,
+            teamName: context.l10n.drawTeamB,
             teamColor: colors.teamB,
             isActive: isTeamBTurn,
             players: state.teamBPlayers,
@@ -649,7 +649,7 @@ class _BalanceBar extends StatelessWidget {
               ),
             ),
             Text(
-              DrawStrings.predictedBalance,
+              context.l10n.drawPredictedBalance,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -685,7 +685,7 @@ class _AvailablePlayersPool extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          DrawStrings.availableTitle(players.length),
+          context.l10n.drawAvailableTitle(players.length),
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -765,7 +765,7 @@ class _ConfirmButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: DrawStrings.confirmTeams,
+      label: context.l10n.drawConfirmTeams,
       child: InkWell(
         onTap: onConfirm,
         borderRadius: BorderRadius.circular(14),
@@ -777,7 +777,7 @@ class _ConfirmButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(
-            DrawStrings.confirmTeams,
+            context.l10n.drawConfirmTeams,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,

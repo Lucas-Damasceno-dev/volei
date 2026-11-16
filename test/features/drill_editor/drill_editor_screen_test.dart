@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,9 @@ Widget _buildTestApp({
   return ProviderScope(
     overrides: [drillAutoTimersProvider.overrideWithValue(autoTimers)],
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: DrillEditorScreen(onBack: onBack, onSave: onSave),
@@ -39,9 +44,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Header
-    expect(find.text(DrillEditorStrings.screenKicker), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorScreenKicker), findsOneWidget);
     expect(find.text('Recepção + ataque de entrada'), findsOneWidget);
-    expect(find.text(DrillEditorStrings.save), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorSave), findsOneWidget);
 
     // Quadra
     expect(find.byKey(const Key('drill_editor_court')), findsOneWidget);
@@ -49,13 +54,13 @@ void main() {
       find.byWidgetPredicate(
         (w) =>
             w is Semantics &&
-            w.properties.label == DrillEditorStrings.courtSemantics,
+            w.properties.label == ptL10n.drillEditorCourtSemantics,
       ),
       findsOneWidget,
     );
 
     // Barra de dica e ímã
-    expect(find.text(DrillEditorStrings.snap), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorSnap), findsOneWidget);
     // No estado inicial (tool == run, sel == 'atk' Atleta A A, cur == 3):
     expect(
       find.text('Passo 3: toque no destino da corrida de Atleta A A'),
@@ -63,11 +68,11 @@ void main() {
     );
 
     // Toolbar de 5 ferramentas
-    expect(find.text(DrillEditorStrings.toolItem), findsOneWidget);
-    expect(find.text(DrillEditorStrings.toolMove), findsOneWidget);
-    expect(find.text(DrillEditorStrings.toolRun), findsOneWidget);
-    expect(find.text(DrillEditorStrings.toolBall), findsOneWidget);
-    expect(find.text(DrillEditorStrings.toolErase), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorToolItem), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorToolMove), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorToolRun), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorToolBall), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorToolErase), findsOneWidget);
 
     // Passos iniciais
     expect(find.text('Início'), findsOneWidget);
@@ -103,7 +108,7 @@ void main() {
       expect(find.text('Barreira'), findsNothing);
 
       // Toca na ferramenta Item
-      await tester.tap(find.text(DrillEditorStrings.toolItem));
+      await tester.tap(find.text(ptL10n.drillEditorToolItem));
       await tester.pumpAndSettle();
 
       // Paleta de itens deve aparecer com todas as opções
@@ -118,13 +123,13 @@ void main() {
       expect(find.text('Técnico'), findsOneWidget);
 
       // Dica inicial de add (addType padrão é Cone)
-      expect(find.text(DrillEditorStrings.hintAdd('Cone')), findsOneWidget);
+      expect(find.text(ptL10n.drillEditorHintAdd('Cone')), findsOneWidget);
 
       // Toca no item Barreira da paleta
       await tester.tap(find.text('Barreira'));
       await tester.pumpAndSettle();
 
-      expect(find.text(DrillEditorStrings.hintAdd('Barreira')), findsOneWidget);
+      expect(find.text(ptL10n.drillEditorHintAdd('Barreira')), findsOneWidget);
     },
   );
 
@@ -136,22 +141,22 @@ void main() {
     await tester.pumpAndSettle();
 
     // Mover (atk selecionado)
-    await tester.tap(find.text(DrillEditorStrings.toolMove));
+    await tester.tap(find.text(ptL10n.drillEditorToolMove));
     await tester.pumpAndSettle();
     expect(
-      find.text(DrillEditorStrings.hintMoveSelected('Atleta A A')),
+      find.text(ptL10n.drillEditorHintMoveSelected('Atleta A A')),
       findsOneWidget,
     );
 
     // Bola
-    await tester.tap(find.text(DrillEditorStrings.toolBall));
+    await tester.tap(find.text(ptL10n.drillEditorToolBall));
     await tester.pumpAndSettle();
-    expect(find.text(DrillEditorStrings.hintBall(3)), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorHintBall(3)), findsOneWidget);
 
     // Apagar
-    await tester.tap(find.text(DrillEditorStrings.toolErase));
+    await tester.tap(find.text(ptL10n.drillEditorToolErase));
     await tester.pumpAndSettle();
-    expect(find.text(DrillEditorStrings.hintErase), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorHintErase), findsOneWidget);
   });
 
   testWidgets('tocar no botão Ímã alterna o estado de snap', (tester) async {
@@ -199,7 +204,7 @@ void main() {
       // Deve ter adicionado Passo 5 e selecionado ele
       expect(find.text('Passo 5'), findsWidgets);
       expect(
-        find.textContaining(DrillEditorStrings.defaultStepNote),
+        find.textContaining(ptL10n.drillEditorDefaultStepNote),
         findsOneWidget,
       );
     },
@@ -238,7 +243,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Seleciona ferramenta Item
-    await tester.tap(find.text(DrillEditorStrings.toolItem));
+    await tester.tap(find.text(ptL10n.drillEditorToolItem));
     await tester.pumpAndSettle();
 
     // Toca na quadra
@@ -248,7 +253,7 @@ void main() {
 
     // Item adicionado deve ter id 'n1' e estar selecionado
     // Como era 'Cone', dica de mover deve mostrar Cone
-    await tester.tap(find.text(DrillEditorStrings.toolMove));
+    await tester.tap(find.text(ptL10n.drillEditorToolMove));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Cone'), findsWidgets);
@@ -262,7 +267,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Seleciona ferramenta Apagar
-    await tester.tap(find.text(DrillEditorStrings.toolErase));
+    await tester.tap(find.text(ptL10n.drillEditorToolErase));
     await tester.pumpAndSettle();
 
     // Toca na quadra próximo à posição de um atleta existente
@@ -289,7 +294,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Seleciona Bola
-      await tester.tap(find.text(DrillEditorStrings.toolBall));
+      await tester.tap(find.text(ptL10n.drillEditorToolBall));
       await tester.pumpAndSettle();
 
       // Define destino da bola
@@ -327,7 +332,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(backed, isTrue);
 
-    await tester.tap(find.text(DrillEditorStrings.save));
+    await tester.tap(find.text(ptL10n.drillEditorSave));
     await tester.pumpAndSettle();
     expect(saved, isTrue);
   });

@@ -4,4 +4,3 @@ export 'drill_editor_screen.dart';
 export 'drill_editor_state.dart';
 export 'drill_model.dart';
 export 'fixtures.dart';
-export 'strings.dart';

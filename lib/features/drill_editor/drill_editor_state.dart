@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'drill_model.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Estado imutável da tela e prancheta do editor de exercícios.
 @immutable
@@ -96,28 +96,53 @@ class DrillEditorState {
   String get currentHint {
     switch (tool) {
       case EditorTool.add:
-        return DrillEditorStrings.hintAdd(addType.label);
+        return 'Toque na quadra para colocar: ${addType.label}';
       case EditorTool.move:
         final it = selectedItem;
         if (it != null) {
-          return DrillEditorStrings.hintMoveSelected(selectedItemDisplayName);
+          return 'Toque na quadra para mover $selectedItemDisplayName (posição inicial)';
         }
-        return DrillEditorStrings.hintMoveNone;
+        return 'Toque num item para selecionar';
       case EditorTool.run:
         final it = selectedItem;
         if (it != null && isAthleteItem(it)) {
           final stepNum = currentStep == 0 ? 1 : currentStep;
-          return DrillEditorStrings.hintRunSelected(
+          return 'Passo $stepNum: toque no destino da corrida de $selectedItemDisplayName';
+        }
+        return 'Toque num atleta para definir a corrida';
+      case EditorTool.ball:
+        final stepNum = currentStep == 0 ? 1 : currentStep;
+        return 'Passo $stepNum: toque onde a bola deve chegar';
+      case EditorTool.erase:
+        return 'Toque num item para apagar (e seus movimentos)';
+    }
+  }
+
+  String localizedHint(AppLocalizations l10n) {
+    switch (tool) {
+      case EditorTool.add:
+        return l10n.drillEditorHintAdd(addType.label);
+      case EditorTool.move:
+        final it = selectedItem;
+        if (it != null) {
+          return l10n.drillEditorHintMoveSelected(selectedItemDisplayName);
+        }
+        return l10n.drillEditorHintMoveNone;
+      case EditorTool.run:
+        final it = selectedItem;
+        if (it != null && isAthleteItem(it)) {
+          final stepNum = currentStep == 0 ? 1 : currentStep;
+          return l10n.drillEditorHintRunSelected(
             stepNum,
             selectedItemDisplayName,
           );
         }
-        return DrillEditorStrings.hintRunNone;
+        return l10n.drillEditorHintRunNone;
       case EditorTool.ball:
         final stepNum = currentStep == 0 ? 1 : currentStep;
-        return DrillEditorStrings.hintBall(stepNum);
+        return l10n.drillEditorHintBall(stepNum);
       case EditorTool.erase:
-        return DrillEditorStrings.hintErase;
+        return l10n.drillEditorHintErase;
     }
   }
 
@@ -134,7 +159,13 @@ class DrillEditorState {
   String get currentStepNote {
     final note = currentStepData?.note;
     if (note != null && note.isNotEmpty) return note;
-    return DrillEditorStrings.defaultStepNote;
+    return 'Toque na quadra para definir movimentos deste passo.';
+  }
+
+  String localizedStepNote(AppLocalizations l10n) {
+    final note = currentStepData?.note;
+    if (note != null && note.isNotEmpty) return note;
+    return l10n.drillEditorDefaultStepNote;
   }
 
   DrillEditorState copyWith({

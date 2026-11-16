@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,9 @@ void _setMobileViewport(WidgetTester tester) {
 Widget createTestApp({VoleiColors colors = VoleiColors.night, Widget? home}) {
   return ProviderScope(
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: home ?? const Scaffold(body: StatsScreen()),
     ),
@@ -42,46 +47,55 @@ void main() {
       expect(find.text('▲ 32'), findsOneWidget);
 
       // Banner de confrontos
-      expect(find.text(StatsStrings.confrontosBanner), findsOneWidget);
+      expect(find.text(ptL10n.statsConfrontosBanner), findsOneWidget);
 
       // Seletor de período (Temporada selecionado por padrão)
-      expect(find.text(StatsStrings.periodLastGame), findsOneWidget);
-      expect(find.text(StatsStrings.periodMonth), findsOneWidget);
-      expect(find.text(StatsStrings.periodSeason), findsOneWidget);
+      expect(find.text(ptL10n.statsPeriodLastGame), findsOneWidget);
+      expect(find.text(ptL10n.statsPeriodMonth), findsOneWidget);
+      expect(find.text(ptL10n.statsPeriodSeason), findsOneWidget);
 
       // 4 KPIs da Temporada
-      expect(find.text(StatsStrings.kpiAttack), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiAttack), findsOneWidget);
       expect(find.text('38%'), findsWidgets); // no KPI e no topo da evolução
       expect(find.text('+6'), findsOneWidget);
 
-      expect(find.text(StatsStrings.kpiPointsPerSet), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiPointsPerSet), findsOneWidget);
       expect(find.text('4,2'), findsOneWidget);
       expect(find.text('+0,5'), findsOneWidget);
 
-      expect(find.text(StatsStrings.kpiReceptionPlus), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiReceptionPlus), findsOneWidget);
       expect(find.text('44%'), findsOneWidget);
       expect(find.text('−3'), findsOneWidget);
 
-      expect(find.text(StatsStrings.kpiServeError), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiServeError), findsOneWidget);
       expect(find.text('9%'), findsOneWidget);
       expect(find.text('−2'), findsOneWidget);
 
       // Card Perfil Técnico (Radar)
-      expect(find.text(StatsStrings.technicalProfile), findsOneWidget);
-      expect(find.text(StatsStrings.skillShort(Skill.serve)), findsOneWidget);
+      expect(find.text(ptL10n.statsTechnicalProfile), findsOneWidget);
       expect(
-        find.text(StatsStrings.skillShort(Skill.reception)),
+        find.text(ptL10n.statsSkillShort(Skill.serve.name)),
         findsOneWidget,
       );
-      expect(find.text(StatsStrings.skillShort(Skill.set)), findsOneWidget);
-      expect(find.text(StatsStrings.skillShort(Skill.attack)), findsOneWidget);
-      expect(find.text(StatsStrings.skillShort(Skill.block)), findsOneWidget);
-      expect(find.text(StatsStrings.skillShort(Skill.dig)), findsOneWidget);
-      expect(find.text(StatsStrings.scoutLegend), findsOneWidget);
-      expect(find.text(StatsStrings.manualLegend), findsOneWidget);
+      expect(
+        find.text(ptL10n.statsSkillShort(Skill.reception.name)),
+        findsOneWidget,
+      );
+      expect(find.text(ptL10n.statsSkillShort(Skill.set.name)), findsOneWidget);
+      expect(
+        find.text(ptL10n.statsSkillShort(Skill.attack.name)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(ptL10n.statsSkillShort(Skill.block.name)),
+        findsOneWidget,
+      );
+      expect(find.text(ptL10n.statsSkillShort(Skill.dig.name)), findsOneWidget);
+      expect(find.text(ptL10n.statsScoutLegend), findsOneWidget);
+      expect(find.text(ptL10n.statsManualLegend), findsOneWidget);
 
       // Card Onde Ataca (Quadra com mapa de calor)
-      expect(find.text(StatsStrings.whereAttacks), findsOneWidget);
+      expect(find.text(ptL10n.statsWhereAttacks), findsOneWidget);
       expect(find.text('z4'), findsOneWidget);
       expect(find.text('8%'), findsOneWidget);
       expect(find.text('z3'), findsOneWidget);
@@ -94,10 +108,10 @@ void main() {
       expect(find.text('22%'), findsOneWidget);
       expect(find.text('z1'), findsOneWidget);
       expect(find.text('16%'), findsOneWidget);
-      expect(find.text(StatsStrings.attackZoneInsight), findsOneWidget);
+      expect(find.text(ptL10n.statsAttackZoneInsight), findsOneWidget);
 
       // Evolução de eficiência de ataque (8 jogos)
-      expect(find.text(StatsStrings.attackEfficiency8Games), findsOneWidget);
+      expect(find.text(ptL10n.statsAttackEfficiency8Games), findsOneWidget);
 
       // Banner de sugestão de treino
       expect(find.textContaining('Recepção 2,9'), findsOneWidget);
@@ -113,14 +127,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Clica em "Último jogo"
-      await tester.tap(find.text(StatsStrings.periodLastGame));
+      await tester.tap(find.text(ptL10n.statsPeriodLastGame));
       await tester.pumpAndSettle();
 
       // Verifica KPIs atualizados para Último jogo
       expect(find.text('45%'), findsOneWidget);
       expect(find.text('11/20'), findsOneWidget);
 
-      expect(find.text(StatsStrings.kpiPoints), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiPoints), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('MVP'), findsOneWidget);
 
@@ -139,14 +153,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Clica em "Mês"
-      await tester.tap(find.text(StatsStrings.periodMonth));
+      await tester.tap(find.text(ptL10n.statsPeriodMonth));
       await tester.pumpAndSettle();
 
       // Verifica KPIs do mês
       expect(find.text('41%'), findsOneWidget);
       expect(find.text('+3'), findsOneWidget);
 
-      expect(find.text(StatsStrings.kpiPointsPerSet), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiPointsPerSet), findsOneWidget);
       expect(find.text('4,6'), findsOneWidget);
       expect(find.text('+0,4'), findsOneWidget);
 
@@ -172,7 +186,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text(StatsStrings.confrontosBanner));
+        await tester.tap(find.text(ptL10n.statsConfrontosBanner));
         await tester.pumpAndSettle();
 
         expect(confrontosTapped, isTrue);
@@ -209,8 +223,8 @@ void main() {
 
       expect(find.text('RAFAEL'), findsOneWidget);
       expect(find.text('1.284'), findsOneWidget);
-      expect(find.text(StatsStrings.periodSeason), findsOneWidget);
-      expect(find.text(StatsStrings.attackZoneInsight), findsOneWidget);
+      expect(find.text(ptL10n.statsPeriodSeason), findsOneWidget);
+      expect(find.text(ptL10n.statsAttackZoneInsight), findsOneWidget);
     });
 
     testWidgets('alvos de toque interativos possuem altura mínima de 44px', (
@@ -224,7 +238,7 @@ void main() {
       final confrontosSize = tester.getSize(
         find
             .ancestor(
-              of: find.text(StatsStrings.confrontosBanner),
+              of: find.text(ptL10n.statsConfrontosBanner),
               matching: find.byType(Material),
             )
             .first,
@@ -232,7 +246,7 @@ void main() {
       expect(confrontosSize.height, greaterThanOrEqualTo(44.0));
 
       // Botões do seletor de período >= 44
-      final periodButton = tester.getSize(find.text(StatsStrings.periodSeason));
+      final periodButton = tester.getSize(find.text(ptL10n.statsPeriodSeason));
       expect(periodButton.height, greaterThanOrEqualTo(14.0));
       final segmentedContainer = tester.getSize(
         find.byType(VSegmented<StatsPeriod>),
@@ -262,7 +276,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              w.properties.label == StatsStrings.radarSemantics,
+              w.properties.label == ptL10n.statsRadarSemantics,
         ),
         findsOneWidget,
       );
@@ -270,7 +284,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              w.properties.label == StatsStrings.attackMapSemantics,
+              w.properties.label == ptL10n.statsAttackMapSemantics,
         ),
         findsOneWidget,
       );
@@ -278,7 +292,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              w.properties.label == StatsStrings.attackEfficiencySemantics,
+              w.properties.label == ptL10n.statsAttackEfficiencySemantics,
         ),
         findsOneWidget,
       );
@@ -286,7 +300,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Semantics &&
-              w.properties.label == StatsStrings.periodGroupLabel,
+              w.properties.label == ptL10n.statsPeriodGroupLabel,
         ),
         findsOneWidget,
       );

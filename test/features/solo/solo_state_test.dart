@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/features/solo/solo.dart';
@@ -19,7 +21,7 @@ void main() {
       expect(state.isGearActive('corda'), isFalse);
       expect(state.isGearActive('nada'), isFalse);
 
-      expect(state.sessionTitle, SoloStrings.sessionTitleFundamentals);
+      expect(state.sessionTitle, ptL10n.soloSessionTitleFundamentals);
       expect(state.totalMinutes, 17);
       expect(state.plan.map((d) => d.name).toList(), [
         'Mobilidade de ombro e quadril',
@@ -87,17 +89,17 @@ void main() {
 
     test('objetivo altera o título da sessão e prioriza os exercícios correspondentes', () {
       final saltoState = SoloState.initial().copyWith(goal: 'salto');
-      expect(saltoState.sessionTitle, SoloStrings.sessionTitleJump);
+      expect(saltoState.sessionTitle, ptL10n.soloSessionTitleJump);
 
       final saltoDrills = saltoState.plan.map((d) => d.name).toList();
       expect(saltoDrills, contains('Passada de ataque sem bola'));
       expect(saltoDrills, contains('Agachamento com salto'));
 
       final fisState = SoloState.initial().copyWith(goal: 'fis');
-      expect(fisState.sessionTitle, SoloStrings.sessionTitlePhysical);
+      expect(fisState.sessionTitle, ptL10n.soloSessionTitlePhysical);
 
       final prevState = SoloState.initial().copyWith(goal: 'prev');
-      expect(prevState.sessionTitle, SoloStrings.sessionTitlePrevention);
+      expect(prevState.sessionTitle, ptL10n.soloSessionTitlePrevention);
     });
   });
 

@@ -1,3 +1,5 @@
+import '../../helpers/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,9 @@ Widget _buildTestApp({
 }) {
   return ProviderScope(
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: SoloScreen(onBack: onBack, onStartSession: onStartSession),
@@ -39,53 +44,53 @@ void main() {
       await tester.pumpAndSettle();
 
       // Cabeçalho
-      expect(find.text(SoloStrings.kicker), findsOneWidget);
-      expect(find.text(SoloStrings.title), findsOneWidget);
-      expect(find.bySemanticsLabel(SoloStrings.back), findsOneWidget);
+      expect(find.text(ptL10n.soloKicker), findsOneWidget);
+      expect(find.text(ptL10n.soloTitle), findsOneWidget);
+      expect(find.bySemanticsLabel(ptL10n.soloBack), findsOneWidget);
 
       // Seção Onde
-      expect(find.text(SoloStrings.sectionWhere), findsOneWidget);
-      expect(find.text(SoloStrings.placeHome), findsOneWidget);
-      expect(find.text(SoloStrings.placeWall), findsOneWidget);
-      expect(find.text(SoloStrings.placeSquare), findsOneWidget);
-      expect(find.text(SoloStrings.placeCourt), findsOneWidget);
+      expect(find.text(ptL10n.soloSectionWhere), findsOneWidget);
+      expect(find.text(ptL10n.soloPlaceHome), findsOneWidget);
+      expect(find.text(ptL10n.soloPlaceWall), findsOneWidget);
+      expect(find.text(ptL10n.soloPlaceSquare), findsOneWidget);
+      expect(find.text(ptL10n.soloPlaceCourt), findsOneWidget);
 
       // Seção Equipamento
-      expect(find.text(SoloStrings.sectionGear), findsOneWidget);
-      expect(find.text('✓ ${SoloStrings.gearBall}'), findsOneWidget);
-      expect(find.text('✓ ${SoloStrings.gearWall}'), findsOneWidget);
-      expect(find.text(SoloStrings.gearElastic), findsOneWidget);
-      expect(find.text(SoloStrings.gearRope), findsOneWidget);
-      expect(find.text(SoloStrings.gearChair), findsOneWidget);
-      expect(find.text(SoloStrings.gearNone), findsOneWidget);
+      expect(find.text(ptL10n.soloSectionGear), findsOneWidget);
+      expect(find.text('✓ ${ptL10n.soloGearBall}'), findsOneWidget);
+      expect(find.text('✓ ${ptL10n.soloGearWall}'), findsOneWidget);
+      expect(find.text(ptL10n.soloGearElastic), findsOneWidget);
+      expect(find.text(ptL10n.soloGearRope), findsOneWidget);
+      expect(find.text(ptL10n.soloGearChair), findsOneWidget);
+      expect(find.text(ptL10n.soloGearNone), findsOneWidget);
 
       // Seção Objetivo
-      expect(find.text(SoloStrings.sectionGoal), findsOneWidget);
-      expect(find.text(SoloStrings.goalFundamentals), findsOneWidget);
-      expect(find.text(SoloStrings.goalJump), findsOneWidget);
-      expect(find.text(SoloStrings.goalPhysical), findsOneWidget);
-      expect(find.text(SoloStrings.goalPrevention), findsOneWidget);
+      expect(find.text(ptL10n.soloSectionGoal), findsOneWidget);
+      expect(find.text(ptL10n.soloGoalFundamentals), findsOneWidget);
+      expect(find.text(ptL10n.soloGoalJump), findsOneWidget);
+      expect(find.text(ptL10n.soloGoalPhysical), findsOneWidget);
+      expect(find.text(ptL10n.soloGoalPrevention), findsOneWidget);
 
       // Tempo e Modo Apartamento
       expect(find.text('10 min'), findsOneWidget);
       expect(find.text('20 min'), findsOneWidget);
       expect(find.text('30 min'), findsOneWidget);
-      expect(find.text(SoloStrings.apartmentMode), findsOneWidget);
-      expect(find.text(SoloStrings.apartmentModeDesc), findsNothing);
+      expect(find.text(ptL10n.soloApartmentMode), findsOneWidget);
+      expect(find.text(ptL10n.soloApartmentModeDesc), findsNothing);
 
       // Seção Sua Sessão
-      expect(find.text(SoloStrings.sectionSession), findsOneWidget);
-      expect(find.text(SoloStrings.sessionTitleFundamentals), findsOneWidget);
+      expect(find.text(ptL10n.soloSectionSession), findsOneWidget);
+      expect(find.text(ptL10n.soloSessionTitleFundamentals), findsOneWidget);
       expect(find.text("17'"), findsOneWidget);
       expect(find.text('Mobilidade de ombro e quadril'), findsOneWidget);
       expect(find.text('Manchete na parede'), findsOneWidget);
       expect(find.text('Toque na parede'), findsOneWidget);
       expect(find.text('Alongamento final'), findsOneWidget);
-      expect(find.text(SoloStrings.startSession), findsOneWidget);
+      expect(find.text(ptL10n.soloStartSession), findsOneWidget);
 
       // Recorde
-      expect(find.text(SoloStrings.recordReps), findsOneWidget);
-      expect(find.text(SoloStrings.recordDesc), findsOneWidget);
+      expect(find.text(ptL10n.soloRecordReps), findsOneWidget);
+      expect(find.text(ptL10n.soloRecordDesc), findsOneWidget);
     });
 
     testWidgets(
@@ -103,9 +108,9 @@ void main() {
         expect(find.text('Manchete na parede'), findsNothing);
 
         // Trocar objetivo para Salto e explosão
-        await tester.tap(find.text(SoloStrings.goalJump));
+        await tester.tap(find.text(ptL10n.soloGoalJump));
         await tester.pumpAndSettle();
-        expect(find.text(SoloStrings.sessionTitleJump), findsOneWidget);
+        expect(find.text(ptL10n.soloSessionTitleJump), findsOneWidget);
 
         // Trocar tempo para 20 min
         await tester.tap(find.text('20 min'));
@@ -113,9 +118,9 @@ void main() {
         expect(find.text('Passada de ataque sem bola'), findsOneWidget);
 
         // Ativar Modo Apartamento
-        await tester.tap(find.text(SoloStrings.apartmentMode));
+        await tester.tap(find.text(ptL10n.soloApartmentMode));
         await tester.pumpAndSettle();
-        expect(find.text(SoloStrings.apartmentModeDesc), findsOneWidget);
+        expect(find.text(ptL10n.soloApartmentModeDesc), findsOneWidget);
 
         // Passada e saltos são filtrados no modo apartamento
         expect(find.text('Agachamento com salto'), findsNothing);
@@ -138,12 +143,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel(SoloStrings.back));
+      await tester.tap(find.bySemanticsLabel(ptL10n.soloBack));
       await tester.pumpAndSettle();
       expect(backCalled, isTrue);
 
-      await tester.ensureVisible(find.text(SoloStrings.startSession));
-      await tester.tap(find.text(SoloStrings.startSession));
+      await tester.ensureVisible(find.text(ptL10n.soloStartSession));
+      await tester.tap(find.text(ptL10n.soloStartSession));
       await tester.pumpAndSettle();
       expect(startCalled, isTrue);
     });
@@ -156,10 +161,10 @@ void main() {
         await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
         await tester.pumpAndSettle();
 
-        expect(find.text(SoloStrings.title), findsOneWidget);
-        expect(find.text(SoloStrings.sectionSession), findsOneWidget);
-        expect(find.text(SoloStrings.startSession), findsOneWidget);
-        expect(find.text(SoloStrings.recordReps), findsOneWidget);
+        expect(find.text(ptL10n.soloTitle), findsOneWidget);
+        expect(find.text(ptL10n.soloSectionSession), findsOneWidget);
+        expect(find.text(ptL10n.soloStartSession), findsOneWidget);
+        expect(find.text(ptL10n.soloRecordReps), findsOneWidget);
       },
     );
 
@@ -172,16 +177,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Botão voltar
-      final backButton = tester.getSize(
-        find.bySemanticsLabel(SoloStrings.back),
-      );
+      final backButton = tester.getSize(find.bySemanticsLabel(ptL10n.soloBack));
       expect(backButton.width, greaterThanOrEqualTo(44.0));
       expect(backButton.height, greaterThanOrEqualTo(44.0));
 
       // Chips de Onde
       final homeChip = tester.getSize(
         find.ancestor(
-          of: find.text(SoloStrings.placeHome),
+          of: find.text(ptL10n.soloPlaceHome),
           matching: find.byType(InkWell),
         ),
       );
@@ -190,7 +193,7 @@ void main() {
       // Chips de Equipamento
       final ballChip = tester.getSize(
         find.ancestor(
-          of: find.text('✓ ${SoloStrings.gearBall}'),
+          of: find.text('✓ ${ptL10n.soloGearBall}'),
           matching: find.byType(InkWell),
         ),
       );
@@ -199,7 +202,7 @@ void main() {
       // Cards de Objetivo
       final goalCard = tester.getSize(
         find.ancestor(
-          of: find.text(SoloStrings.goalFundamentals),
+          of: find.text(ptL10n.soloGoalFundamentals),
           matching: find.byType(InkWell),
         ),
       );
@@ -208,7 +211,7 @@ void main() {
       // Botão Modo Apartamento
       final quietButton = tester.getSize(
         find.ancestor(
-          of: find.text(SoloStrings.apartmentMode),
+          of: find.text(ptL10n.soloApartmentMode),
           matching: find.byType(InkWell),
         ),
       );
@@ -217,7 +220,7 @@ void main() {
       // Botão Começar
       final startButton = tester.getSize(
         find.ancestor(
-          of: find.text(SoloStrings.startSession),
+          of: find.text(ptL10n.soloStartSession),
           matching: find.byType(InkWell),
         ),
       );

@@ -41,4 +41,1179 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get underConstructionBody =>
       'This screen is being built in the next wave. The design lives in docs/design/v2.';
+
+  @override
+  String get feedbackKicker => 'HELP & FEEDBACK · OR SHAKE YOUR PHONE';
+
+  @override
+  String get feedbackTitle => 'TALK TO US';
+
+  @override
+  String get feedbackBack => 'Back';
+
+  @override
+  String get feedbackKindBug => 'Bug';
+
+  @override
+  String get feedbackKindBugPrompt => 'WHAT HAPPENED?';
+
+  @override
+  String get feedbackKindBugPlaceholder =>
+      'E.g. scored a point and the scoreboard didn\'t change. What did you expect to happen?';
+
+  @override
+  String get feedbackKindIdea => 'Idea';
+
+  @override
+  String get feedbackKindIdeaPrompt => 'WHAT IS YOUR IDEA?';
+
+  @override
+  String get feedbackKindIdeaPlaceholder =>
+      'E.g. being able to choose team colors';
+
+  @override
+  String get feedbackKindPraise => 'Praise';
+
+  @override
+  String get feedbackKindPraisePrompt => 'WHAT DID YOU ENJOY?';
+
+  @override
+  String get feedbackKindPraisePlaceholder => 'Tell us!';
+
+  @override
+  String get feedbackKindOther => 'Other';
+
+  @override
+  String get feedbackKindOtherPrompt => 'MESSAGE';
+
+  @override
+  String get feedbackKindOtherPlaceholder => 'Write here';
+
+  @override
+  String get feedbackAttachmentsTitle => 'ATTACHMENTS (OPTIONAL)';
+
+  @override
+  String get feedbackAddImageLabel => 'Add image';
+
+  @override
+  String get feedbackAddImageText => 'Image';
+
+  @override
+  String get feedbackRemoveImageLabel => 'Remove image';
+
+  @override
+  String get feedbackRecordAudio => 'Record audio';
+
+  @override
+  String get feedbackStopRecording => 'Stop recording';
+
+  @override
+  String get feedbackPlayAudio => 'Play audio';
+
+  @override
+  String get feedbackPauseAudio => 'Pause audio';
+
+  @override
+  String get feedbackDiscardAudio => 'Discard audio';
+
+  @override
+  String feedbackRecordingStatus(String time) {
+    return 'RECORDING $time · tap to stop';
+  }
+
+  @override
+  String feedbackAudioTimeLabel(String time) {
+    return 'Audio · $time';
+  }
+
+  @override
+  String get feedbackIncludeDeviceInfo => 'Include device info';
+
+  @override
+  String get feedbackDeviceInfoSubtitle =>
+      'v0.4.0 · Android 15 · screen: Live Scout · no personal data';
+
+  @override
+  String get feedbackCantSendHelp =>
+      'Write something, attach an image, or record audio';
+
+  @override
+  String get feedbackSendPrefix => 'SEND · ';
+
+  @override
+  String get feedbackSuccessTitle => 'THANKS! WE RECEIVED IT.';
+
+  @override
+  String feedbackSuccessProtocol(int id) {
+    return 'Ticket #$id. Offline? Saved and uploaded automatically when connected. Track status below.';
+  }
+
+  @override
+  String get feedbackSendAnother => 'Send another';
+
+  @override
+  String get feedbackMySubmissions => 'MY SUBMISSIONS';
+
+  @override
+  String get feedbackStatusResolved => 'resolved';
+
+  @override
+  String get feedbackStatusInAnalysis => 'under review';
+
+  @override
+  String get feedbackStatusSent => 'sent';
+
+  @override
+  String get statsConfrontosBanner =>
+      'Matchups · who you play best with and against';
+
+  @override
+  String get statsPeriodGroupLabel => 'Period';
+
+  @override
+  String get statsPeriodLastGame => 'Last game';
+
+  @override
+  String get statsPeriodMonth => 'Month';
+
+  @override
+  String get statsPeriodSeason => 'Season';
+
+  @override
+  String get statsKpiAttack => 'ATTACK';
+
+  @override
+  String get statsKpiPoints => 'POINTS';
+
+  @override
+  String get statsKpiPointsPerSet => 'PTS/SET';
+
+  @override
+  String get statsKpiReceptionPlus => 'RECEPT. +';
+
+  @override
+  String get statsKpiServeError => 'SERVE ERR.';
+
+  @override
+  String get statsTechnicalProfile => 'TECHNICAL PROFILE';
+
+  @override
+  String get statsWhereAttacks => 'WHERE ATTACKS GO';
+
+  @override
+  String get statsAttackEfficiency8Games => 'ATTACK EFFICIENCY · 8 GAMES';
+
+  @override
+  String get statsScoutLegend => 'scout';
+
+  @override
+  String get statsManualLegend => 'manual';
+
+  @override
+  String get statsAttackZoneInsight =>
+      'Cross-court (z5) is the highest scoring hit: 52% success rate.';
+
+  @override
+  String get statsTrainingSuggestedPrefix => 'suggested drill';
+
+  @override
+  String statsSkillShort(String skill) {
+    String _temp0 = intl.Intl.selectLogic(skill, {
+      'serve': 'Serve',
+      'reception': 'Rec.',
+      'set': 'Set',
+      'attack': 'Attack',
+      'block': 'Block',
+      'dig': 'Dig',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsSkillFull(String skill) {
+    String _temp0 = intl.Intl.selectLogic(skill, {
+      'serve': 'Serve',
+      'reception': 'Reception',
+      'set': 'Setting',
+      'attack': 'Attack',
+      'block': 'Block',
+      'dig': 'Dig',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statsRadarSemantics =>
+      'Skills radar: strong attack and block, reception below manual rating';
+
+  @override
+  String get statsAttackMapSemantics =>
+      'Attack map by zone of the opposing court';
+
+  @override
+  String get statsAttackEfficiencySemantics =>
+      'Attack efficiency rose from 24% to 38% over the last 8 games';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String onboardingProgressAria(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get onboardingHeroTitle => 'YOUR GROUP\'S VOLLEYBALL, ORGANIZED.';
+
+  @override
+  String get onboardingFeature1Num => '01';
+
+  @override
+  String get onboardingFeature1Text =>
+      'RSVP list and balanced teams in seconds';
+
+  @override
+  String get onboardingFeature2Num => '02';
+
+  @override
+  String get onboardingFeature2Text =>
+      'Scoreboard, queue, and live scout on your phone';
+
+  @override
+  String get onboardingFeature3Num => '03';
+
+  @override
+  String get onboardingFeature3Text =>
+      'Drills with animated diagrams and quick rules access';
+
+  @override
+  String get onboardingBtnStart => 'START';
+
+  @override
+  String get onboardingDisclaimer => 'Works offline. No ads, no paywalls.';
+
+  @override
+  String get onboardingUseTitle => 'HOW WILL YOU USE IT?';
+
+  @override
+  String get onboardingUseSubtitle => 'You can change this later.';
+
+  @override
+  String get onboardingUseCreateTitle => 'Create a group';
+
+  @override
+  String get onboardingUseCreateDesc =>
+      'I organize the pick-up games or the team';
+
+  @override
+  String get onboardingUseCreateGlyph => '+';
+
+  @override
+  String get onboardingUseJoinTitle => 'Join with invite';
+
+  @override
+  String get onboardingUseJoinDesc => 'I got a link or code from the group';
+
+  @override
+  String get onboardingUseJoinGlyph => '→';
+
+  @override
+  String get onboardingUseSoloTitle => 'Just keep score';
+
+  @override
+  String get onboardingUseSoloDesc =>
+      'Without a group: scoreboard, scout, and rules';
+
+  @override
+  String get onboardingUseSoloGlyph => '#';
+
+  @override
+  String get onboardingInviteCodeLabel => 'INVITE CODE OR LINK';
+
+  @override
+  String get onboardingInviteCodePlaceholder => 'E.g.: VQ-7K2P';
+
+  @override
+  String get onboardingBtnContinue => 'CONTINUE';
+
+  @override
+  String get onboardingPermsTitle => 'TWO PERMISSIONS';
+
+  @override
+  String get onboardingPermsSubtitle =>
+      'We only ask for what is needed, and each explains why.';
+
+  @override
+  String get onboardingPermNotifTitle => 'Notifications';
+
+  @override
+  String get onboardingPermNotifWhy =>
+      'Alert when the list opens, when you leave the waitlist, and remind you of the game.';
+
+  @override
+  String get onboardingPermNotifGlyph => '!';
+
+  @override
+  String get onboardingPermMicTitle => 'Microphone';
+
+  @override
+  String get onboardingPermMicWhy =>
+      'Only to send audio feedback. Never records without your tap.';
+
+  @override
+  String get onboardingPermMicGlyph => '◉';
+
+  @override
+  String get onboardingBtnAllow => 'Allow';
+
+  @override
+  String get onboardingBtnAllowed => 'Allowed ✓';
+
+  @override
+  String get onboardingBtnLater => 'Not now';
+
+  @override
+  String get onboardingBtnDone => 'ALL SET';
+
+  @override
+  String get turmaName => 'Thursday Volleyball';
+
+  @override
+  String get turmaAvatarInitials => 'VQ';
+
+  @override
+  String get turmaHeaderSubtitle => '22 members · 9 regular · you are admin';
+
+  @override
+  String get turmaSettingsAria => 'Group settings';
+
+  @override
+  String get turmaInfoQuandoLabel => 'WHEN';
+
+  @override
+  String get turmaInfoQuandoVal => 'Every Thursday · 7:30 PM–9:30 PM';
+
+  @override
+  String get turmaInfoOndeLabel => 'WHERE';
+
+  @override
+  String get turmaInfoOndeVal => 'Gym [LOCATION]';
+
+  @override
+  String get turmaInfoListaAbreLabel => 'LIST OPENS';
+
+  @override
+  String get turmaInfoListaAbreVal => '48 hrs before (Tue 7:30 PM)';
+
+  @override
+  String get turmaInfoVagasLabel => 'SPOTS';
+
+  @override
+  String get turmaInfoVagasVal => '18 + automatic waitlist';
+
+  @override
+  String get turmaInfoFixedPriorityNote =>
+      'Regular members are guaranteed a spot until 24 hrs before; after that, spots go to the waitlist.';
+
+  @override
+  String get turmaStatusOpen => 'LIST OPEN';
+
+  @override
+  String get turmaDefaultDateHeader => 'THU NOV 19';
+
+  @override
+  String get turmaBtnBuildTeams => 'Build teams';
+
+  @override
+  String get turmaBtnVou => 'I\'m in ✓ (tap to leave)';
+
+  @override
+  String get turmaBtnInWait => 'On waitlist';
+
+  @override
+  String get turmaBtnJoinWait => 'Join waitlist';
+
+  @override
+  String get turmaBtnConfirmPresence => 'Confirm RSVP';
+
+  @override
+  String turmaWaitingCountText(int count) {
+    return '$count on waitlist';
+  }
+
+  @override
+  String turmaCapacityText(int capacity) {
+    return '/$capacity';
+  }
+
+  @override
+  String get turmaSectionConfirmed => 'CONFIRMED';
+
+  @override
+  String get turmaBtnAddGuest => '+ guest';
+
+  @override
+  String get turmaFixedBadge => 'F';
+
+  @override
+  String get turmaAriaYou => 'You';
+
+  @override
+  String turmaAriaDrop(String name) {
+    return 'Simulate $name dropping out';
+  }
+
+  @override
+  String get turmaSectionWaiting =>
+      'WAITLIST · PROMOTES AUTOMATICALLY WHEN A SPOT OPENS';
+
+  @override
+  String get turmaEmptyWaiting => 'No one on waitlist';
+
+  @override
+  String get turmaNoteYouJoinedWaiting =>
+      'List is full: you joined the waitlist';
+
+  @override
+  String get turmaNoteYouLeftWaiting => 'You left the waitlist';
+
+  @override
+  String turmaNoteYouLeft(String promoted) {
+    String _temp0 = intl.Intl.selectLogic(promoted, {
+      'none': 'You left the list',
+      'other': 'You left the list → $promoted moved up from the waitlist',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String turmaNotePlayerDropped(String name, String promoted) {
+    String _temp0 = intl.Intl.selectLogic(promoted, {
+      'none': '$name dropped out',
+      'other':
+          '$name dropped out → $promoted moved up from waitlist and was notified',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get turmaSectionNextDates => 'UPCOMING DATES';
+
+  @override
+  String get turmaStatusCancelled => 'cancelled';
+
+  @override
+  String get turmaStatusOpensTuesday => 'opens Tue';
+
+  @override
+  String get turmaStatusScheduled => 'scheduled';
+
+  @override
+  String get confrontosKicker => 'THURSDAY VOLLEYBALL · 2026 SEASON';
+
+  @override
+  String get confrontosTitle => 'MATCHUPS';
+
+  @override
+  String get confrontosBack => 'Back';
+
+  @override
+  String get confrontosTabGroupLabel => 'View';
+
+  @override
+  String get confrontosTabTeams => 'Teams';
+
+  @override
+  String get confrontosTabPlayers => 'With and against';
+
+  @override
+  String get confrontosLabelVictories => 'WINS';
+
+  @override
+  String confrontosVictoriesInGames(int games) {
+    return 'WINS\nIN $games GAMES';
+  }
+
+  @override
+  String get confrontosStatSets => 'SETS';
+
+  @override
+  String get confrontosStatPointsPerSet => 'PTS/SET';
+
+  @override
+  String get confrontosStatLongestStreak => 'LONGEST STREAK';
+
+  @override
+  String get confrontosLabelRecent => 'RECENT';
+
+  @override
+  String get confrontosAllMatchupsHeader => 'ALL MATCHUPS';
+
+  @override
+  String get confrontosPlayerGroupLabel => 'Player';
+
+  @override
+  String get confrontosCuriosity => 'FUN FACT';
+
+  @override
+  String get confrontosBestPartnersHeader => 'BEST PARTNERS · WINS TOGETHER';
+
+  @override
+  String get confrontosToughestRivalsHeader =>
+      'TOUGHEST RIVALS · YOUR WINS AGAINST';
+
+  @override
+  String get confrontosChemistryFootnote =>
+      'Only pairs with 5+ games together or against appear. Chemistry can also be used in team drafts to break up cliques.';
+
+  @override
+  String confrontosGamesCount(int count) {
+    return '$count g';
+  }
+
+  @override
+  String confrontosPercentage(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get trainingKicker => 'ORANGE TEAM';
+
+  @override
+  String get trainingTitle => 'TRAINING';
+
+  @override
+  String get trainingNewDrill => 'Drill';
+
+  @override
+  String get trainingSoloTitle => 'Solo training';
+
+  @override
+  String get trainingSoloSubtitle =>
+      'At home or on the wall, with or without a ball';
+
+  @override
+  String get trainingTabSessions => 'Sessions';
+
+  @override
+  String get trainingTabLibrary => 'Library';
+
+  @override
+  String get trainingTabAttendance => 'Attendance';
+
+  @override
+  String get trainingNextSessionKicker => 'NEXT SESSION';
+
+  @override
+  String get trainingNextSessionTitle => 'TUE 17 · 7:00 PM';
+
+  @override
+  String get trainingNextSessionSubtitle =>
+      '90 min · focus: reception and transition';
+
+  @override
+  String get trainingConfirmedBadge => '12/14 confirmed';
+
+  @override
+  String get trainingStartTraining => 'START TRAINING';
+
+  @override
+  String get trainingScoutKicker => 'SCOUT SUGGESTION';
+
+  @override
+  String get trainingScoutSuggestion =>
+      'Team reception dropped 3 pts and R4 has 41% side-out. Add “3-person reception in R4”?';
+
+  @override
+  String get trainingAdd => 'Add';
+
+  @override
+  String get trainingAdded => 'Added';
+
+  @override
+  String get trainingFilterAll => 'All';
+
+  @override
+  String get trainingAttendanceKicker => 'Roll call · Tuesday 17 · tap to mark';
+
+  @override
+  String get playerKickerGuest => 'GUEST · THURSDAY VOLLEYBALL';
+
+  @override
+  String get playerKickerMember => 'MEMBER · THURSDAY VOLLEYBALL';
+
+  @override
+  String get playerBack => 'Back';
+
+  @override
+  String get playerChangePhoto => 'Change photo';
+
+  @override
+  String get playerNameLabel => 'NAME';
+
+  @override
+  String get playerNicknameLabel => 'SCOREBOARD NICKNAME';
+
+  @override
+  String get playerTypeSection => 'TYPE';
+
+  @override
+  String get playerTypeApp => 'Has the app';
+
+  @override
+  String get playerTypeGuest => 'Guest (no app)';
+
+  @override
+  String get playerGuestNotice =>
+      'Guests do not need to install anything: the admin confirms attendance for them and they enter the draw, queue and scout normally.';
+
+  @override
+  String get playerInviteToApp =>
+      'Invite to the app (carries match history along)';
+
+  @override
+  String get playerPreferredPositionSection => 'PREFERRED POSITION';
+
+  @override
+  String get playerDominantHandSection => 'DOMINANT HAND';
+
+  @override
+  String get playerPositionSetter => 'Setter';
+
+  @override
+  String get playerPositionOpposite => 'Opposite';
+
+  @override
+  String get playerPositionMiddle => 'Middle blocker';
+
+  @override
+  String get playerPositionOutside => 'Outside hitter';
+
+  @override
+  String get playerPositionLibero => 'Libero';
+
+  @override
+  String get playerPositionAny => 'Any';
+
+  @override
+  String get playerHandRight => 'Right-handed';
+
+  @override
+  String get playerHandLeft => 'Left-handed';
+
+  @override
+  String get playerSkillsSection => 'RATINGS BY FUNDAMENTAL';
+
+  @override
+  String get playerScoutHint => 'scout in parentheses';
+
+  @override
+  String get playerSkillServe => 'Serve';
+
+  @override
+  String get playerSkillReception => 'Reception';
+
+  @override
+  String get playerSkillSet => 'Set';
+
+  @override
+  String get playerSkillAttack => 'Attack';
+
+  @override
+  String get playerSkillBlock => 'Block';
+
+  @override
+  String get playerSkillDig => 'Dig';
+
+  @override
+  String get playerSkillsFootnote =>
+      'The final rating blends yours with the scout: the more games with scout, the more weight for the numbers.';
+
+  @override
+  String get playerPrivacyTitle => 'Ratings: admins and the player themself';
+
+  @override
+  String get playerPrivacySubtitle =>
+      'Players see their own; no one sees other players’ ratings';
+
+  @override
+  String get playerPrivacyAction => 'Change';
+
+  @override
+  String get playerSave => 'SAVE';
+
+  @override
+  String get playerSaved => 'Saved ✓';
+
+  @override
+  String playerSkillRatingAria(String skillName) {
+    return 'Rating for $skillName';
+  }
+
+  @override
+  String playerSkillDotAria(String skillName, int rating) {
+    return '$skillName $rating';
+  }
+
+  @override
+  String get soloKicker => 'AT HOME, IN THE PARK OR AGAINST THE WALL';
+
+  @override
+  String get soloTitle => 'SOLO PRACTICE';
+
+  @override
+  String get soloBack => 'Back';
+
+  @override
+  String get soloSectionWhere => 'WHERE';
+
+  @override
+  String get soloPlaceHome => 'Home';
+
+  @override
+  String get soloPlaceWall => 'Wall';
+
+  @override
+  String get soloPlaceSquare => 'Park / street';
+
+  @override
+  String get soloPlaceCourt => 'Empty court';
+
+  @override
+  String get soloSectionGear => 'WHAT YOU HAVE · TAP TO SELECT';
+
+  @override
+  String get soloGearBall => 'Ball';
+
+  @override
+  String get soloGearWall => 'Wall';
+
+  @override
+  String get soloGearElastic => 'Resistance band';
+
+  @override
+  String get soloGearRope => 'Jump rope';
+
+  @override
+  String get soloGearChair => 'Chair';
+
+  @override
+  String get soloGearNone => 'None';
+
+  @override
+  String get soloSectionGoal => 'GOAL';
+
+  @override
+  String get soloGoalFundamentals => 'Ball fundamentals';
+
+  @override
+  String get soloGoalJump => 'Vertical jump and power';
+
+  @override
+  String get soloGoalPhysical => 'Fitness and agility';
+
+  @override
+  String get soloGoalPrevention => 'Injury prevention';
+
+  @override
+  String get soloTimeUnit => 'min';
+
+  @override
+  String get soloApartmentMode => 'Apartment\nmode';
+
+  @override
+  String get soloApartmentModeDesc =>
+      'No jumps, no ball hitting the floor and no impact: pure control, strength and mobility.';
+
+  @override
+  String get soloSectionSession => 'YOUR SESSION';
+
+  @override
+  String get soloSessionTitleFundamentals => 'Ball handling';
+
+  @override
+  String get soloSessionTitleJump => 'Power';
+
+  @override
+  String get soloSessionTitlePhysical => 'Engine running';
+
+  @override
+  String get soloSessionTitlePrevention => 'Shoulders and knees in shape';
+
+  @override
+  String get soloStartSession => 'START · WITH TIMER AND VOICE';
+
+  @override
+  String get soloRecordReps => '47';
+
+  @override
+  String get soloRecordDesc =>
+      'consecutive wall hits: your record. The app counts using the microphone (ball sound) or you record it at the end.';
+
+  @override
+  String get soloNeedsNone => 'none';
+
+  @override
+  String get soloNeedsBall => 'ball';
+
+  @override
+  String get soloNeedsBallWall => 'ball + wall';
+
+  @override
+  String get soloNeedsRope => 'rope';
+
+  @override
+  String get soloNeedsElastic => 'band';
+
+  @override
+  String get soloNeedsChair => 'chair';
+
+  @override
+  String get drillEditorScreenKicker => 'DRILL EDITOR';
+
+  @override
+  String get drillEditorDefaultTitle => 'Reception + outside attack';
+
+  @override
+  String get drillEditorBack => 'Back';
+
+  @override
+  String get drillEditorSave => 'Save';
+
+  @override
+  String get drillEditorOpponentSide => 'OPPONENT SIDE';
+
+  @override
+  String get drillEditorFreeZoneStations => 'FREE ZONE · STATIONS';
+
+  @override
+  String get drillEditorCourtSemantics =>
+      'Court: tap to place items and define movements';
+
+  @override
+  String get drillEditorToolItem => 'Item';
+
+  @override
+  String get drillEditorToolMove => 'Move';
+
+  @override
+  String get drillEditorToolRun => 'Run';
+
+  @override
+  String get drillEditorToolBall => 'Ball';
+
+  @override
+  String get drillEditorToolErase => 'Erase';
+
+  @override
+  String get drillEditorSnap => 'Snap';
+
+  @override
+  String get drillEditorPlay => 'Play animation';
+
+  @override
+  String get drillEditorPause => 'Pause animation';
+
+  @override
+  String get drillEditorAddStep => 'Add step';
+
+  @override
+  String get drillEditorDuration => '8 min';
+
+  @override
+  String get drillEditorReps => '3 × 10 reps';
+
+  @override
+  String get drillEditorLevel => 'Intermediate';
+
+  @override
+  String get drillEditorFocus => 'Reception · Attack';
+
+  @override
+  String drillEditorHintAdd(String label) {
+    return 'Tap on the court to place: $label';
+  }
+
+  @override
+  String drillEditorHintMoveSelected(String name) {
+    return 'Tap on the court to move $name (starting position)';
+  }
+
+  @override
+  String get drillEditorHintMoveNone => 'Tap an item to select';
+
+  @override
+  String drillEditorHintRunSelected(int step, String name) {
+    return 'Step $step: tap the run destination for $name';
+  }
+
+  @override
+  String get drillEditorHintRunNone => 'Tap an athlete to set the run';
+
+  @override
+  String drillEditorHintBall(int step) {
+    return 'Step $step: tap where the ball should land';
+  }
+
+  @override
+  String get drillEditorHintErase => 'Tap an item to erase (and its movements)';
+
+  @override
+  String get drillEditorDefaultStepNote =>
+      'Tap on the court to set movements for this step.';
+
+  @override
+  String get rulesKicker => 'BASED ON OFFICIAL FIVB RULES';
+
+  @override
+  String get rulesTitle => 'RULES';
+
+  @override
+  String get rulesBack => 'Back';
+
+  @override
+  String get rulesCourtKind => 'Indoor';
+
+  @override
+  String get rulesBeachKind => 'Beach';
+
+  @override
+  String get rulesSearchPlaceholder =>
+      'E.g.: can libero serve? ball on the line?';
+
+  @override
+  String get rulesSearchAriaLabel => 'Search rule';
+
+  @override
+  String get rulesClearSearch => 'Clear search';
+
+  @override
+  String get rulesEmptySearch => 'Nothing found. Try “serve”, “net”, “libero”…';
+
+  @override
+  String rulesQuizKicker(int current, int total) {
+    return 'QUIZ OF THE DAY · $current/$total';
+  }
+
+  @override
+  String rulesQuizScore(int score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      score,
+      locale: localeName,
+      other: '$score correct',
+      one: '$score correct',
+      zero: '$score correct',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesQuizCorrect => '✓ correct';
+
+  @override
+  String get rulesQuizWrong => '✗';
+
+  @override
+  String get rulesQuizNext => 'Next →';
+
+  @override
+  String get rulesCourtSectionTitle => 'CHAPTERS · INDOOR 6x6';
+
+  @override
+  String get rulesBeachSectionTitle => 'CHAPTERS · BEACH 2x2';
+
+  @override
+  String get rulesSearchResultsTitle => 'RESULTS';
+
+  @override
+  String rulesReadCount(int read, int total) {
+    return '$read/$total read';
+  }
+
+  @override
+  String get rulesReadSemanticsLabel => 'read';
+
+  @override
+  String get rulesInPractice => 'IN PRACTICE';
+
+  @override
+  String get rulesDisclaimer =>
+      'Plain language summaries, written by the app. When in doubt, the official FIVB text prevails (and CBV in Brazil); the app opens the updated official document.';
+
+  @override
+  String get rulesCourtBadge => 'RULE';
+
+  @override
+  String get rulesBeachBadge => 'BEACH';
+
+  @override
+  String get drawAppSubtitle => 'THU NOV 19 · 12 ATTENDEES · 6x6';
+
+  @override
+  String get drawTitle => 'BUILD TEAMS';
+
+  @override
+  String get drawRestart => 'Restart';
+
+  @override
+  String get drawBack => 'Back';
+
+  @override
+  String get drawModeLiveDraw => 'Live draw';
+
+  @override
+  String get drawModeCaptains => 'Captains pick';
+
+  @override
+  String get drawCodeTitle => 'DRAW CODE';
+
+  @override
+  String get drawNewCode => 'New code';
+
+  @override
+  String get drawExplanation =>
+      'With the same code and the same attendee list, anyone can replay the draw and get the exact same result. No one rigs the teams.';
+
+  @override
+  String get drawBtnDrawLive => 'DRAW LIVE';
+
+  @override
+  String get drawBtnDrawing => 'DRAWING…';
+
+  @override
+  String get drawBtnDrawAgain => 'DRAW AGAIN (SAME CODE)';
+
+  @override
+  String get drawCaptainsSetters => 'Captains: setters (Bruno × Gui)';
+
+  @override
+  String get drawCaptainsManual => 'Captains: hand-picked';
+
+  @override
+  String get drawSnakeOrderBadge => 'Snake draft · 20 s';
+
+  @override
+  String get drawTeamsComplete => 'Teams complete';
+
+  @override
+  String get drawCheckBalanceAndConfirm => 'Check balance and confirm';
+
+  @override
+  String drawTurnOf(String captain, String team) {
+    return 'Turn of $captain ($team)';
+  }
+
+  @override
+  String drawNextOrder(String sequence) {
+    return 'Next: $sequence · if time runs out, the app picks the highest rating';
+  }
+
+  @override
+  String get drawTeamA => 'ORANGE';
+
+  @override
+  String get drawTeamB => 'BLUE';
+
+  @override
+  String get drawTeamAName => 'Orange';
+
+  @override
+  String get drawTeamBName => 'Blue';
+
+  @override
+  String get drawPredictedBalance => 'predicted balance';
+
+  @override
+  String drawAvailableTitle(int count) {
+    return 'AVAILABLE · $count';
+  }
+
+  @override
+  String get drawConfirmTeams => 'CONFIRM TEAMS';
+
+  @override
+  String get queueKicker => 'THURSDAY SCRIMMAGE · 4 TEAMS OF 6';
+
+  @override
+  String get queueTitle => 'QUEUE';
+
+  @override
+  String get queueReset => 'Restart';
+
+  @override
+  String get queueBack => 'Back';
+
+  @override
+  String get queueRuleWinnerStays => 'WINNER STAYS';
+
+  @override
+  String get queueRuleTwoWinsRest => '2 CONSECUTIVE WINS → RESTS';
+
+  @override
+  String get queueRuleGameTo15 => 'GAME TO 15';
+
+  @override
+  String queueInCourtGame(int gameNo) {
+    return 'ON COURT · GAME $gameNo';
+  }
+
+  @override
+  String get queueChallengerTitle => 'SPOT AGAINST THE CHAMPION';
+
+  @override
+  String get queueVs => '×';
+
+  @override
+  String get queueNoStreak => 'no streak';
+
+  @override
+  String get queueOneWinStreak => '1 win streak';
+
+  @override
+  String queueNWinsStreak(int n) {
+    return '$n in a row';
+  }
+
+  @override
+  String queueTeamWon(String teamName) {
+    return '$teamName won';
+  }
+
+  @override
+  String get queueRestingHeader => 'RESTING · CHAMPION';
+
+  @override
+  String queueRestingSubtitle(String teamName) {
+    return '$teamName faces the winner of this match. The streak resets when returning.';
+  }
+
+  @override
+  String get queueSection => 'QUEUE';
+
+  @override
+  String get queueNextInQueue => 'next';
+
+  @override
+  String get queueHistorySection => 'HISTORY';
+
+  @override
+  String get queueEmptyHistoryPlaceholder => '—';
+
+  @override
+  String get queueEmptyHistoryMessage => 'Tap who won to advance the queue';
+
+  @override
+  String get queueRestTag => 'RESTS';
+
+  @override
+  String queueMatchLog(String winner, String loser) {
+    return '$winner beat $loser';
+  }
+
+  @override
+  String queueMatchLogConsecutive(String winner, String loser) {
+    return '$winner beat $loser (2nd in a row)';
+  }
 }

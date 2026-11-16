@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/turma/turma.dart';
-import 'strings.dart';
 import 'turma_state.dart';
 
 /// Gerenciador de estado em memória para a tela de Turma.
@@ -23,14 +22,16 @@ class TurmaNotifier extends Notifier<TurmaState> {
       state = state.copyWith(
         roster: change.roster,
         promotedPlayer: () => null,
-        note: () => TurmaStrings.noteYouLeft(promoted),
+        note: () => promoted != null
+            ? 'Você saiu da lista → $promoted subiu da espera'
+            : 'Você saiu da lista',
       );
     } else if (state.isMeWaiting) {
       final change = withdraw(state.roster, uid);
       state = state.copyWith(
         roster: change.roster,
         promotedPlayer: () => null,
-        note: () => TurmaStrings.noteYouLeftWaiting,
+        note: () => 'Você saiu da espera',
       );
     } else {
       final nextRoster = confirmPresence(state.roster, uid);
@@ -38,7 +39,7 @@ class TurmaNotifier extends Notifier<TurmaState> {
       state = state.copyWith(
         roster: nextRoster,
         promotedPlayer: () => null,
-        note: () => inWait ? TurmaStrings.noteYouJoinedWaiting : '',
+        note: () => inWait ? 'Lista cheia: você entrou na espera' : '',
       );
     }
   }
@@ -55,7 +56,9 @@ class TurmaNotifier extends Notifier<TurmaState> {
     state = state.copyWith(
       roster: change.roster,
       promotedPlayer: () => promoted,
-      note: () => TurmaStrings.notePlayerDropped(name, promoted),
+      note: () => promoted != null
+          ? '$name desistiu → $promoted saiu da espera e foi avisado'
+          : '$name desistiu',
     );
   }
 

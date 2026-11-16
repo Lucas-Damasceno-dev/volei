@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import '../../core/draw/draw.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Modo de formação de times.
 enum DrawMode {
@@ -207,9 +207,15 @@ class DrawState {
 
   /// Texto do botão de ação no sorteio ao vivo.
   String get drawButtonLabel {
-    if (isDrawing) return DrawStrings.btnDrawing;
-    if (isDone) return DrawStrings.btnDrawAgain;
-    return DrawStrings.btnDrawLive;
+    if (isDrawing) return 'SORTEANDO…';
+    if (isDone) return 'SORTEAR DE NOVO (MESMO CÓDIGO)';
+    return 'SORTEAR AO VIVO';
+  }
+
+  String localizedDrawButtonLabel(AppLocalizations l10n) {
+    if (isDrawing) return l10n.drawBtnDrawing;
+    if (isDone) return l10n.drawBtnDrawAgain;
+    return l10n.drawBtnDrawLive;
   }
 
   DrawState copyWith({

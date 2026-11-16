@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import 'strings.dart';
-
 /// Local de treino sozinho.
 @immutable
 class SoloPlace {
@@ -12,10 +10,10 @@ class SoloPlace {
 }
 
 const defaultSoloPlaces = <SoloPlace>[
-  SoloPlace(id: 'casa', label: SoloStrings.placeHome),
-  SoloPlace(id: 'parede', label: SoloStrings.placeWall),
-  SoloPlace(id: 'praca', label: SoloStrings.placeSquare),
-  SoloPlace(id: 'quadra', label: SoloStrings.placeCourt),
+  SoloPlace(id: 'casa', label: 'Casa'),
+  SoloPlace(id: 'parede', label: 'Muro / parede'),
+  SoloPlace(id: 'praca', label: 'Praça / rua'),
+  SoloPlace(id: 'quadra', label: 'Quadra vazia'),
 ];
 
 /// Equipamento disponível para o treino.
@@ -28,12 +26,12 @@ class SoloGearItem {
 }
 
 const defaultSoloGear = <SoloGearItem>[
-  SoloGearItem(id: 'bola', label: SoloStrings.gearBall),
-  SoloGearItem(id: 'parede', label: SoloStrings.gearWall),
-  SoloGearItem(id: 'elastico', label: SoloStrings.gearElastic),
-  SoloGearItem(id: 'corda', label: SoloStrings.gearRope),
-  SoloGearItem(id: 'cadeira', label: SoloStrings.gearChair),
-  SoloGearItem(id: 'nada', label: SoloStrings.gearNone),
+  SoloGearItem(id: 'bola', label: 'Bola'),
+  SoloGearItem(id: 'parede', label: 'Parede'),
+  SoloGearItem(id: 'elastico', label: 'Elástico'),
+  SoloGearItem(id: 'corda', label: 'Corda'),
+  SoloGearItem(id: 'cadeira', label: 'Cadeira'),
+  SoloGearItem(id: 'nada', label: 'Nada'),
 ];
 
 /// Objetivo do treino solo.
@@ -51,25 +49,13 @@ class SoloGoalItem {
 }
 
 const defaultSoloGoals = <SoloGoalItem>[
-  SoloGoalItem(
-    id: 'fund',
-    label: SoloStrings.goalFundamentals,
-    title: SoloStrings.sessionTitleFundamentals,
-  ),
-  SoloGoalItem(
-    id: 'salto',
-    label: SoloStrings.goalJump,
-    title: SoloStrings.sessionTitleJump,
-  ),
-  SoloGoalItem(
-    id: 'fis',
-    label: SoloStrings.goalPhysical,
-    title: SoloStrings.sessionTitlePhysical,
-  ),
+  SoloGoalItem(id: 'fund', label: 'Fundamentos com bola', title: 'Bola na mão'),
+  SoloGoalItem(id: 'salto', label: 'Salto e explosão', title: 'Explosão'),
+  SoloGoalItem(id: 'fis', label: 'Físico e agilidade', title: 'Motor ligado'),
   SoloGoalItem(
     id: 'prev',
-    label: SoloStrings.goalPrevention,
-    title: SoloStrings.sessionTitlePrevention,
+    label: 'Prevenção de lesão',
+    title: 'Ombro e joelho em dia',
   ),
 ];
 
@@ -104,12 +90,12 @@ class SoloDrill {
   /// Rótulo legível do equipamento necessário.
   String get needsLabel {
     return switch (needs) {
-      'bola' => SoloStrings.needsBall,
-      'bola+parede' => SoloStrings.needsBallWall,
-      'corda' => SoloStrings.needsRope,
-      'elastico' => SoloStrings.needsElastic,
-      'cadeira' => SoloStrings.needsChair,
-      _ => SoloStrings.needsNone,
+      'bola' => 'bola',
+      'bola+parede' => 'bola + parede',
+      'corda' => 'corda',
+      'elastico' => 'elástico',
+      'cadeira' => 'cadeira',
+      _ => 'nada',
     };
   }
 }

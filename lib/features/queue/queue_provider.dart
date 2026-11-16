@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/queue/queue.dart';
 import 'fixtures.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Entrada de histórico de partida na fila.
 @immutable
@@ -12,11 +12,24 @@ class QueueLogEntry {
     required this.gameNumber,
     required this.text,
     required this.star,
+    this.winner,
+    this.loser,
   });
 
   final int gameNumber;
   final String text;
   final bool star;
+  final String? winner;
+  final String? loser;
+
+  String localizedText(AppLocalizations l10n) {
+    if (winner != null && loser != null) {
+      return star
+          ? l10n.queueMatchLogConsecutive(winner!, loser!)
+          : l10n.queueMatchLog(winner!, loser!);
+    }
+    return text;
+  }
 }
 
 /// Estado da tela de fila.
@@ -72,16 +85,16 @@ class QueueNotifier extends Notifier<QueueFeatureState> {
     final loserTeam = getQueueTeam(loserId);
 
     final didRest = next.resting == winnerId;
-    final text = QueueStrings.matchLog(
-      winnerTeam.name,
-      loserTeam.name,
-      consecutive: didRest,
-    );
+    final text = didRest
+        ? '${winnerTeam.name} venceu ${loserTeam.name} (2ª seguida)'
+        : '${winnerTeam.name} venceu ${loserTeam.name}';
 
     final logEntry = QueueLogEntry(
       gameNumber: state.gameNumber,
       text: text,
       star: didRest,
+      winner: winnerTeam.name,
+      loser: loserTeam.name,
     );
 
     state = QueueFeatureState(

@@ -1,5 +1,4 @@
 import '../../core/rating/rating.dart';
-import 'strings.dart';
 
 /// Tipo de vínculo do jogador na turma.
 enum PlayerType {
@@ -12,12 +11,12 @@ enum PlayerType {
 
 /// Posição preferida do jogador em quadra.
 enum PlayerPosition {
-  setter('P', PlayerStrings.positionSetter),
-  opposite('O', PlayerStrings.positionOpposite),
-  middleBlocker('C', PlayerStrings.positionMiddle),
-  outsideHitter('Pt', PlayerStrings.positionOutside),
-  libero('L', PlayerStrings.positionLibero),
-  any('*', PlayerStrings.positionAny);
+  setter('P', 'Levantador'),
+  opposite('O', 'Oposto'),
+  middleBlocker('C', 'Central'),
+  outsideHitter('Pt', 'Ponteiro'),
+  libero('L', 'Líbero'),
+  any('*', 'Qualquer');
 
   const PlayerPosition(this.code, this.label);
 
@@ -34,8 +33,8 @@ enum PlayerPosition {
 
 /// Mão dominante do jogador.
 enum DominantHand {
-  right('D', PlayerStrings.handRight),
-  left('C', PlayerStrings.handLeft);
+  right('D', 'Destro'),
+  left('C', 'Canhoto');
 
   const DominantHand(this.code, this.label);
 
@@ -69,37 +68,37 @@ class SkillMeta {
 const defaultSkillsList = <SkillMeta>[
   SkillMeta(
     skill: Skill.serve,
-    label: PlayerStrings.skillServe,
+    label: 'Saque',
     scoutDisplay: '(3,2)',
     defaultRating: 3,
   ),
   SkillMeta(
     skill: Skill.reception,
-    label: PlayerStrings.skillReception,
+    label: 'Recepção',
     scoutDisplay: '(3,8)',
     defaultRating: 4,
   ),
   SkillMeta(
     skill: Skill.set,
-    label: PlayerStrings.skillSet,
+    label: 'Levant.',
     scoutDisplay: '—',
     defaultRating: 2,
   ),
   SkillMeta(
     skill: Skill.attack,
-    label: PlayerStrings.skillAttack,
+    label: 'Ataque',
     scoutDisplay: '(2,9)',
     defaultRating: 3,
   ),
   SkillMeta(
     skill: Skill.block,
-    label: PlayerStrings.skillBlock,
+    label: 'Bloqueio',
     scoutDisplay: '(2,1)',
     defaultRating: 2,
   ),
   SkillMeta(
     skill: Skill.dig,
-    label: PlayerStrings.skillDig,
+    label: 'Defesa',
     scoutDisplay: '(3,6)',
     defaultRating: 4,
   ),

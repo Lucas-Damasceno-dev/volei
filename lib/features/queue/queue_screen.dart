@@ -5,7 +5,7 @@ import '../../app/theme.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'queue_provider.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de fila da pelada ("quem ganha fica" + descanso do campeão).
 class QueueScreen extends ConsumerWidget {
@@ -56,7 +56,7 @@ class QueueScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Semantics(
-          label: QueueStrings.back,
+          label: context.l10n.queueBack,
           button: true,
           child: SizedBox(
             width: 44,
@@ -85,9 +85,9 @@ class QueueScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SectionLabel(QueueStrings.kicker),
+              SectionLabel(context.l10n.queueKicker),
               Text(
-                QueueStrings.title,
+                context.l10n.queueTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -113,7 +113,7 @@ class QueueScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               child: Text(
-                QueueStrings.reset,
+                context.l10n.queueReset,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -141,7 +141,7 @@ class QueueScreen extends ConsumerWidget {
             border: Border.all(color: c.line, width: c.borderWidth),
           ),
           child: Text(
-            QueueStrings.ruleWinnerStays,
+            context.l10n.queueRuleWinnerStays,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -160,7 +160,7 @@ class QueueScreen extends ConsumerWidget {
             ),
           ),
           child: Text(
-            QueueStrings.ruleTwoWinsRest,
+            context.l10n.queueRuleTwoWinsRest,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -176,7 +176,7 @@ class QueueScreen extends ConsumerWidget {
             border: Border.all(color: c.line, width: c.borderWidth),
           ),
           child: Text(
-            QueueStrings.ruleGameTo15,
+            context.l10n.queueRuleGameTo15,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -214,7 +214,7 @@ class QueueScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                QueueStrings.inCourtGame(state.gameNumber),
+                context.l10n.queueInCourtGame(state.gameNumber),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -238,8 +238,8 @@ class QueueScreen extends ConsumerWidget {
                 ),
                 child: Text(
                   isChallenger
-                      ? QueueStrings.challengerTitle
-                      : QueueStrings.ruleWinnerStays,
+                      ? context.l10n.queueChallengerTitle
+                      : context.l10n.queueRuleWinnerStays,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -256,7 +256,7 @@ class QueueScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Text(
-                  QueueStrings.vs,
+                  context.l10n.queueVs,
                   style: TextStyle(
                     fontFamily: displayFont,
                     fontSize: 26,
@@ -302,10 +302,10 @@ class QueueScreen extends ConsumerWidget {
   Widget _buildTeamColumn(BuildContext context, QueueTeam team, int streak) {
     final c = context.colors;
     final streakText = streak == 0
-        ? QueueStrings.noStreak
+        ? context.l10n.queueNoStreak
         : (streak == 1
-              ? QueueStrings.oneWinStreak
-              : QueueStrings.nWinsStreak(streak));
+              ? context.l10n.queueOneWinStreak
+              : context.l10n.queueNWinsStreak(streak));
     final hasStreak = streak >= 1;
 
     return Column(
@@ -369,7 +369,7 @@ class QueueScreen extends ConsumerWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text(
-            QueueStrings.teamWon(team.name),
+            context.l10n.queueTeamWon(team.name),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
@@ -405,7 +405,7 @@ class QueueScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  QueueStrings.restingHeader,
+                  context.l10n.queueRestingHeader,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -415,7 +415,7 @@ class QueueScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  QueueStrings.restingSubtitle(restingTeam.name),
+                  context.l10n.queueRestingSubtitle(restingTeam.name),
                   style: TextStyle(fontSize: 13, color: c.text),
                 ),
               ],
@@ -430,7 +430,7 @@ class QueueScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionLabel(QueueStrings.queueSection),
+        SectionLabel(context.l10n.queueSection),
         const SizedBox(height: 6),
         for (int i = 0; i < waitingTeamIds.length; i++) ...[
           if (i > 0) const SizedBox(height: 6),
@@ -438,7 +438,7 @@ class QueueScreen extends ConsumerWidget {
             context,
             position: i + 1,
             team: getQueueTeam(waitingTeamIds[i]),
-            note: i == 0 ? QueueStrings.nextInQueue : null,
+            note: i == 0 ? context.l10n.queueNextInQueue : null,
           ),
         ],
       ],
@@ -509,7 +509,7 @@ class QueueScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionLabel(QueueStrings.historySection),
+          SectionLabel(context.l10n.queueHistorySection),
           const SizedBox(height: 8),
           if (history.isEmpty)
             Row(
@@ -517,7 +517,7 @@ class QueueScreen extends ConsumerWidget {
                 SizedBox(
                   width: 22,
                   child: Text(
-                    QueueStrings.emptyHistoryPlaceholder,
+                    context.l10n.queueEmptyHistoryPlaceholder,
                     style: TextStyle(
                       fontFamily: displayFont,
                       fontWeight: FontWeight.w800,
@@ -529,7 +529,7 @@ class QueueScreen extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    QueueStrings.emptyHistoryMessage,
+                    context.l10n.queueEmptyHistoryMessage,
                     style: TextStyle(fontSize: 13, color: c.muted),
                   ),
                 ),
@@ -555,7 +555,7 @@ class QueueScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      history[i].text,
+                      history[i].localizedText(context.l10n),
                       style: TextStyle(fontSize: 13, color: c.text),
                     ),
                   ),
@@ -575,7 +575,7 @@ class QueueScreen extends ConsumerWidget {
                         ),
                       ),
                       child: Text(
-                        QueueStrings.restTag,
+                        context.l10n.queueRestTag,
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,

@@ -7,7 +7,7 @@ import 'drill_court_painter.dart';
 import 'drill_editor_controller.dart';
 import 'drill_editor_state.dart';
 import 'drill_model.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública do editor de exercícios táticos de vôlei.
 ///
@@ -81,7 +81,7 @@ class _Header extends StatelessWidget {
       children: [
         Semantics(
           key: const Key('drill_editor_back_button'),
-          label: DrillEditorStrings.back,
+          label: context.l10n.drillEditorBack,
           button: true,
           child: InkWell(
             onTap: onBack,
@@ -100,7 +100,7 @@ class _Header extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                DrillEditorStrings.screenKicker,
+                context.l10n.drillEditorScreenKicker,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -126,7 +126,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Semantics(
-          label: DrillEditorStrings.save,
+          label: context.l10n.drillEditorSave,
           button: true,
           child: Material(
             color: c.teamA,
@@ -139,7 +139,7 @@ class _Header extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 child: Text(
-                  DrillEditorStrings.save,
+                  context.l10n.drillEditorSave,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
@@ -174,7 +174,7 @@ class _CourtViewer extends StatelessWidget {
           height: 430,
           child: Semantics(
             key: const Key('drill_editor_court'),
-            label: DrillEditorStrings.courtSemantics,
+            label: context.l10n.drillEditorCourtSemantics,
             button: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -184,7 +184,13 @@ class _CourtViewer extends StatelessWidget {
                 children: [
                   CustomPaint(
                     size: const Size(358, 430),
-                    painter: DrillCourtPainter(colors: c, state: state),
+                    painter: DrillCourtPainter(
+                      colors: c,
+                      state: state,
+                      opponentSideText: context.l10n.drillEditorOpponentSide,
+                      freeZoneStationsText:
+                          context.l10n.drillEditorFreeZoneStations,
+                    ),
                   ),
                   for (final it in state.drill.items)
                     _DrillItemOnCourt(
@@ -345,14 +351,14 @@ class _HintAndSnapBar extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            state.currentHint,
+            state.localizedHint(context.l10n),
             style: TextStyle(fontSize: 13, color: c.muted),
           ),
         ),
         const SizedBox(width: 8),
         Semantics(
           key: const Key('drill_editor_snap_button'),
-          label: DrillEditorStrings.snap,
+          label: context.l10n.drillEditorSnap,
           selected: state.snap,
           button: true,
           child: Material(
@@ -381,7 +387,7 @@ class _HintAndSnapBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      DrillEditorStrings.snap,
+                      context.l10n.drillEditorSnap,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -447,9 +453,10 @@ class _ToolButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iconData = _toolIcon(tool);
+    final label = _toolLabel(context.l10n, tool);
 
     return Semantics(
-      label: tool.label,
+      label: label,
       selected: isSelected,
       button: true,
       child: Material(
@@ -480,7 +487,7 @@ class _ToolButton extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  tool.label,
+                  label,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -623,8 +630,8 @@ class _StepsBar extends StatelessWidget {
         Semantics(
           key: const Key('drill_editor_play_button'),
           label: state.isPlaying
-              ? DrillEditorStrings.pause
-              : DrillEditorStrings.play,
+              ? context.l10n.drillEditorPause
+              : context.l10n.drillEditorPlay,
           button: true,
           child: Material(
             color: c.text,
@@ -663,7 +670,7 @@ class _StepsBar extends StatelessWidget {
                 const SizedBox(width: 6),
                 Semantics(
                   key: const Key('drill_editor_add_step_button'),
-                  label: DrillEditorStrings.addStep,
+                  label: context.l10n.drillEditorAddStep,
                   button: true,
                   child: Material(
                     color: Colors.transparent,
@@ -818,7 +825,7 @@ class _DrillFooterCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(
-                  text: ' — ${state.currentStepNote}',
+                  text: ' — ${state.localizedStepNote(context.l10n)}',
                   style: TextStyle(color: c.muted),
                 ),
               ],
@@ -852,3 +859,11 @@ class _FooterBadge extends StatelessWidget {
     );
   }
 }
+
+String _toolLabel(AppLocalizations l10n, EditorTool tool) => switch (tool) {
+  EditorTool.add => l10n.drillEditorToolItem,
+  EditorTool.move => l10n.drillEditorToolMove,
+  EditorTool.run => l10n.drillEditorToolRun,
+  EditorTool.ball => l10n.drillEditorToolBall,
+  EditorTool.erase => l10n.drillEditorToolErase,
+};

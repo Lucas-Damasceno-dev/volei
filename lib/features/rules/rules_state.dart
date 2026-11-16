@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'content.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Estado imutável da tela de regras.
 @immutable
@@ -69,14 +69,23 @@ class RulesState {
 
   /// Título dinâmico da seção de lista.
   String get listTitle => isSearchActive
-      ? RulesStrings.searchResultsTitle
+      ? 'RESULTADOS'
       : (kind == RulesKind.court
-            ? RulesStrings.courtSectionTitle
-            : RulesStrings.beachSectionTitle);
+            ? 'CAPÍTULOS · QUADRA 6x6'
+            : 'CAPÍTULOS · PRAIA 2x2');
+
+  String localizedListTitle(AppLocalizations l10n) => isSearchActive
+      ? l10n.rulesSearchResultsTitle
+      : (kind == RulesKind.court
+            ? l10n.rulesCourtSectionTitle
+            : l10n.rulesBeachSectionTitle);
 
   /// Texto formatado do contador de lidas (ex.: "2/10 lidas").
   String get readCountText =>
-      RulesStrings.readCount(currentKindReadCount, currentKindTotalCount);
+      '$currentKindReadCount/$currentKindTotalCount lidas';
+
+  String localizedReadCountText(AppLocalizations l10n) =>
+      l10n.rulesReadCount(currentKindReadCount, currentKindTotalCount);
 
   /// Verifica se um capítulo está expandido.
   bool isChapterOpen(String id) => openChapterId == id;

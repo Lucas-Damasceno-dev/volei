@@ -45,5 +45,1605 @@
   "underConstructionBody": "Esta tela está sendo construída na próxima onda. O design está em docs/design/v2.",
   "@underConstructionBody": {
     "description": "Texto de tela ainda não implementada"
+  },
+  "feedbackKicker": "AJUDA E FEEDBACK · OU SACUDA O CELULAR",
+  "@feedbackKicker": {
+    "description": "Kicker da tela de feedback"
+  },
+  "feedbackTitle": "FALE COM A GENTE",
+  "@feedbackTitle": {
+    "description": "Título da tela de feedback"
+  },
+  "feedbackBack": "Voltar",
+  "@feedbackBack": {
+    "description": "Ação de voltar na tela de feedback"
+  },
+  "feedbackKindBug": "Bug",
+  "@feedbackKindBug": {
+    "description": "Tipo de feedback: Bug"
+  },
+  "feedbackKindBugPrompt": "O QUE ACONTECEU?",
+  "@feedbackKindBugPrompt": {
+    "description": "Prompt para reporte de bug"
+  },
+  "feedbackKindBugPlaceholder": "Ex.: marquei ponto e o placar não mudou. O que você esperava que acontecesse?",
+  "@feedbackKindBugPlaceholder": {
+    "description": "Placeholder para reporte de bug"
+  },
+  "feedbackKindIdea": "Ideia",
+  "@feedbackKindIdea": {
+    "description": "Tipo de feedback: Ideia"
+  },
+  "feedbackKindIdeaPrompt": "QUAL A SUA IDEIA?",
+  "@feedbackKindIdeaPrompt": {
+    "description": "Prompt para envio de ideia"
+  },
+  "feedbackKindIdeaPlaceholder": "Ex.: poder escolher a cor dos times",
+  "@feedbackKindIdeaPlaceholder": {
+    "description": "Placeholder para envio de ideia"
+  },
+  "feedbackKindPraise": "Elogio",
+  "@feedbackKindPraise": {
+    "description": "Tipo de feedback: Elogio"
+  },
+  "feedbackKindPraisePrompt": "O QUE VOCÊ CURTIU?",
+  "@feedbackKindPraisePrompt": {
+    "description": "Prompt para envio de elogio"
+  },
+  "feedbackKindPraisePlaceholder": "Conta pra gente!",
+  "@feedbackKindPraisePlaceholder": {
+    "description": "Placeholder para envio de elogio"
+  },
+  "feedbackKindOther": "Outro",
+  "@feedbackKindOther": {
+    "description": "Tipo de feedback: Outro"
+  },
+  "feedbackKindOtherPrompt": "MENSAGEM",
+  "@feedbackKindOtherPrompt": {
+    "description": "Prompt para mensagem genérica"
+  },
+  "feedbackKindOtherPlaceholder": "Escreva aqui",
+  "@feedbackKindOtherPlaceholder": {
+    "description": "Placeholder para mensagem genérica"
+  },
+  "feedbackAttachmentsTitle": "ANEXOS (OPCIONAL)",
+  "@feedbackAttachmentsTitle": {
+    "description": "Título da seção de anexos"
+  },
+  "feedbackAddImageLabel": "Adicionar imagem",
+  "@feedbackAddImageLabel": {
+    "description": "Rótulo de acessibilidade para adicionar imagem"
+  },
+  "feedbackAddImageText": "Imagem",
+  "@feedbackAddImageText": {
+    "description": "Texto do botão de adicionar imagem"
+  },
+  "feedbackRemoveImageLabel": "Remover imagem",
+  "@feedbackRemoveImageLabel": {
+    "description": "Rótulo de acessibilidade para remover imagem"
+  },
+  "feedbackRecordAudio": "Gravar áudio",
+  "@feedbackRecordAudio": {
+    "description": "Ação de gravar áudio"
+  },
+  "feedbackStopRecording": "Parar gravação",
+  "@feedbackStopRecording": {
+    "description": "Ação de parar gravação de áudio"
+  },
+  "feedbackPlayAudio": "Ouvir áudio",
+  "@feedbackPlayAudio": {
+    "description": "Ação de ouvir áudio"
+  },
+  "feedbackPauseAudio": "Pausar áudio",
+  "@feedbackPauseAudio": {
+    "description": "Ação de pausar áudio"
+  },
+  "feedbackDiscardAudio": "Apagar áudio",
+  "@feedbackDiscardAudio": {
+    "description": "Ação de descartar áudio"
+  },
+  "feedbackRecordingStatus": "GRAVANDO {time} · toque p/ parar",
+  "@feedbackRecordingStatus": {
+    "description": "Status de gravação de áudio em andamento",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackAudioTimeLabel": "Áudio · {time}",
+  "@feedbackAudioTimeLabel": {
+    "description": "Rótulo com tempo do áudio gravado",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackIncludeDeviceInfo": "Incluir informações do aparelho",
+  "@feedbackIncludeDeviceInfo": {
+    "description": "Opção de incluir detalhes técnicos do dispositivo"
+  },
+  "feedbackDeviceInfoSubtitle": "v0.4.0 · Android 15 · tela: Scout ao vivo · sem dados pessoais",
+  "@feedbackDeviceInfoSubtitle": {
+    "description": "Exemplo de dados do aparelho enviados"
+  },
+  "feedbackCantSendHelp": "Escreva, anexe uma imagem ou grave um áudio",
+  "@feedbackCantSendHelp": {
+    "description": "Dica exibida quando o botão de envio está desabilitado"
+  },
+  "feedbackSendPrefix": "ENVIAR · ",
+  "@feedbackSendPrefix": {
+    "description": "Prefixo do botão de envio com resumo dos anexos"
+  },
+  "feedbackSuccessTitle": "VALEU! RECEBEMOS.",
+  "@feedbackSuccessTitle": {
+    "description": "Título exibido após o envio do feedback"
+  },
+  "feedbackSuccessProtocol": "Protocolo #{id}. Sem internet? Fica guardado e sobe sozinho quando conectar. Você acompanha o status abaixo.",
+  "@feedbackSuccessProtocol": {
+    "description": "Mensagem de confirmação com número de protocolo",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackSendAnother": "Enviar outro",
+  "@feedbackSendAnother": {
+    "description": "Ação para enviar outro feedback"
+  },
+  "feedbackMySubmissions": "MEUS ENVIOS",
+  "@feedbackMySubmissions": {
+    "description": "Título da seção de histórico de feedbacks"
+  },
+  "feedbackStatusResolved": "resolvido",
+  "@feedbackStatusResolved": {
+    "description": "Status de feedback resolvido"
+  },
+  "feedbackStatusInAnalysis": "em análise",
+  "@feedbackStatusInAnalysis": {
+    "description": "Status de feedback em análise"
+  },
+  "feedbackStatusSent": "enviado",
+  "@feedbackStatusSent": {
+    "description": "Status de feedback enviado"
+  },
+  "statsConfrontosBanner": "Confrontos · com e contra quem você joga melhor",
+  "@statsConfrontosBanner": {
+    "description": "Banner de atalho para histórico de confrontos"
+  },
+  "statsPeriodGroupLabel": "Período",
+  "@statsPeriodGroupLabel": {
+    "description": "Rótulo do grupo seletor de período"
+  },
+  "statsPeriodLastGame": "Último jogo",
+  "@statsPeriodLastGame": {
+    "description": "Opção de período: Último jogo"
+  },
+  "statsPeriodMonth": "Mês",
+  "@statsPeriodMonth": {
+    "description": "Opção de período: Mês"
+  },
+  "statsPeriodSeason": "Temporada",
+  "@statsPeriodSeason": {
+    "description": "Opção de período: Temporada"
+  },
+  "statsKpiAttack": "ATAQUE",
+  "@statsKpiAttack": {
+    "description": "Rótulo do KPI de ataque"
+  },
+  "statsKpiPoints": "PONTOS",
+  "@statsKpiPoints": {
+    "description": "Rótulo do KPI de pontos"
+  },
+  "statsKpiPointsPerSet": "PTS/SET",
+  "@statsKpiPointsPerSet": {
+    "description": "Rótulo do KPI de pontos por set"
+  },
+  "statsKpiReceptionPlus": "RECEP. +",
+  "@statsKpiReceptionPlus": {
+    "description": "Rótulo do KPI de recepção positiva"
+  },
+  "statsKpiServeError": "ERRO SAQ.",
+  "@statsKpiServeError": {
+    "description": "Rótulo do KPI de erro de saque"
+  },
+  "statsTechnicalProfile": "PERFIL TÉCNICO",
+  "@statsTechnicalProfile": {
+    "description": "Título do card de radar de perfil técnico"
+  },
+  "statsWhereAttacks": "ONDE ATACA",
+  "@statsWhereAttacks": {
+    "description": "Título do card com mapa de zonas de ataque"
+  },
+  "statsAttackEfficiency8Games": "EFICIÊNCIA DE ATAQUE · 8 JOGOS",
+  "@statsAttackEfficiency8Games": {
+    "description": "Título do card de evolução de eficiência de ataque"
+  },
+  "statsScoutLegend": "scout",
+  "@statsScoutLegend": {
+    "description": "Legenda para nota de scout"
+  },
+  "statsManualLegend": "manual",
+  "@statsManualLegend": {
+    "description": "Legenda para nota manual"
+  },
+  "statsAttackZoneInsight": "Diagonal (z5) é a bola que mais pontua: 52% de acerto.",
+  "@statsAttackZoneInsight": {
+    "description": "Insight descritivo sobre as zonas de ataque"
+  },
+  "statsTrainingSuggestedPrefix": "treino sugerido",
+  "@statsTrainingSuggestedPrefix": {
+    "description": "Prefixo do card de treino sugerido"
+  },
+  "statsSkillShort": "{skill, select, serve{Saque} reception{Recep.} set{Levant.} attack{Ataque} block{Bloq.} dig{Defesa} other{}}",
+  "@statsSkillShort": {
+    "description": "Nome abreviado do fundamento de voleibol",
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSkillFull": "{skill, select, serve{Saque} reception{Recepção} set{Levantamento} attack{Ataque} block{Bloqueio} dig{Defesa} other{}}",
+  "@statsSkillFull": {
+    "description": "Nome completo do fundamento de voleibol",
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRadarSemantics": "Radar de fundamentos: ataque e bloqueio fortes, recepção abaixo da nota manual",
+  "@statsRadarSemantics": {
+    "description": "Acessibilidade para o gráfico de radar"
+  },
+  "statsAttackMapSemantics": "Mapa de ataques por zona da quadra adversária",
+  "@statsAttackMapSemantics": {
+    "description": "Acessibilidade para o mapa de ataque"
+  },
+  "statsAttackEfficiencySemantics": "Eficiência de ataque subiu de 24% para 38% nos últimos 8 jogos",
+  "@statsAttackEfficiencySemantics": {
+    "description": "Acessibilidade para a curva de eficiência de ataque"
+  },
+  "onboardingBack": "Voltar",
+  "@onboardingBack": {
+    "description": "Ação de voltar no fluxo de onboarding"
+  },
+  "onboardingProgressAria": "Passo {step} de {total}",
+  "@onboardingProgressAria": {
+    "description": "Progresso acessível do onboarding",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingHeroTitle": "O VÔLEI DA SUA TURMA, ORGANIZADO.",
+  "@onboardingHeroTitle": {
+    "description": "Título principal de boas-vindas do onboarding"
+  },
+  "onboardingFeature1Num": "01",
+  "@onboardingFeature1Num": {
+    "description": "Número do primeiro destaque"
+  },
+  "onboardingFeature1Text": "Lista de presença e times equilibrados em segundos",
+  "@onboardingFeature1Text": {
+    "description": "Texto do primeiro destaque"
+  },
+  "onboardingFeature2Num": "02",
+  "@onboardingFeature2Num": {
+    "description": "Número do segundo destaque"
+  },
+  "onboardingFeature2Text": "Placar, fila e scout direto no celular",
+  "@onboardingFeature2Text": {
+    "description": "Texto do segundo destaque"
+  },
+  "onboardingFeature3Num": "03",
+  "@onboardingFeature3Num": {
+    "description": "Número do terceiro destaque"
+  },
+  "onboardingFeature3Text": "Treinos com exercícios animados e regras na mão",
+  "@onboardingFeature3Text": {
+    "description": "Texto do terceiro destaque"
+  },
+  "onboardingBtnStart": "COMEÇAR",
+  "@onboardingBtnStart": {
+    "description": "Botão para começar o onboarding"
+  },
+  "onboardingDisclaimer": "Funciona sem internet. Sem anúncios, sem pagamentos.",
+  "@onboardingDisclaimer": {
+    "description": "Aviso de gratuidade e funcionamento offline"
+  },
+  "onboardingUseTitle": "COMO VOCÊ VAI USAR?",
+  "@onboardingUseTitle": {
+    "description": "Título da etapa de seleção de perfil de uso"
+  },
+  "onboardingUseSubtitle": "Dá para mudar depois.",
+  "@onboardingUseSubtitle": {
+    "description": "Subtítulo da etapa de seleção de perfil de uso"
+  },
+  "onboardingUseCreateTitle": "Criar uma turma",
+  "@onboardingUseCreateTitle": {
+    "description": "Opção: criar turma"
+  },
+  "onboardingUseCreateDesc": "Sou quem organiza a pelada ou o time",
+  "@onboardingUseCreateDesc": {
+    "description": "Descrição da opção de criar turma"
+  },
+  "onboardingUseCreateGlyph": "+",
+  "@onboardingUseCreateGlyph": {
+    "description": "Glifo da opção de criar turma"
+  },
+  "onboardingUseJoinTitle": "Entrar com convite",
+  "@onboardingUseJoinTitle": {
+    "description": "Opção: entrar com convite"
+  },
+  "onboardingUseJoinDesc": "Recebi um link ou código da turma",
+  "@onboardingUseJoinDesc": {
+    "description": "Descrição da opção de entrar com convite"
+  },
+  "onboardingUseJoinGlyph": "→",
+  "@onboardingUseJoinGlyph": {
+    "description": "Glifo da opção de entrar com convite"
+  },
+  "onboardingUseSoloTitle": "Só marcar placar",
+  "@onboardingUseSoloTitle": {
+    "description": "Opção: uso individual para placar"
+  },
+  "onboardingUseSoloDesc": "Sem turma: placar, scout e regras",
+  "@onboardingUseSoloDesc": {
+    "description": "Descrição da opção de uso individual"
+  },
+  "onboardingUseSoloGlyph": "#",
+  "@onboardingUseSoloGlyph": {
+    "description": "Glifo da opção de uso individual"
+  },
+  "onboardingInviteCodeLabel": "CÓDIGO OU LINK DO CONVITE",
+  "@onboardingInviteCodeLabel": {
+    "description": "Rótulo do campo de convite"
+  },
+  "onboardingInviteCodePlaceholder": "Ex.: VQ-7K2P",
+  "@onboardingInviteCodePlaceholder": {
+    "description": "Placeholder do campo de convite"
+  },
+  "onboardingBtnContinue": "CONTINUAR",
+  "@onboardingBtnContinue": {
+    "description": "Botão de continuar para a próxima etapa"
+  },
+  "onboardingPermsTitle": "DUAS PERMISSÕES",
+  "@onboardingPermsTitle": {
+    "description": "Título da etapa de permissões"
+  },
+  "onboardingPermsSubtitle": "Pedimos só o necessário, e cada uma explica para quê.",
+  "@onboardingPermsSubtitle": {
+    "description": "Subtítulo explicativo sobre permissões"
+  },
+  "onboardingPermNotifTitle": "Notificações",
+  "@onboardingPermNotifTitle": {
+    "description": "Título da permissão de notificações"
+  },
+  "onboardingPermNotifWhy": "Avisar quando a lista abrir, quando você sair da espera e lembrar do jogo.",
+  "@onboardingPermNotifWhy": {
+    "description": "Motivo do pedido de notificações"
+  },
+  "onboardingPermNotifGlyph": "!",
+  "@onboardingPermNotifGlyph": {
+    "description": "Glifo da permissão de notificações"
+  },
+  "onboardingPermMicTitle": "Microfone",
+  "@onboardingPermMicTitle": {
+    "description": "Título da permissão de microfone"
+  },
+  "onboardingPermMicWhy": "Só para mandar feedback em áudio. Nunca grava sem você tocar.",
+  "@onboardingPermMicWhy": {
+    "description": "Motivo do pedido de microfone"
+  },
+  "onboardingPermMicGlyph": "◉",
+  "@onboardingPermMicGlyph": {
+    "description": "Glifo da permissão de microfone"
+  },
+  "onboardingBtnAllow": "Permitir",
+  "@onboardingBtnAllow": {
+    "description": "Botão para permitir uma permissão"
+  },
+  "onboardingBtnAllowed": "Permitido ✓",
+  "@onboardingBtnAllowed": {
+    "description": "Estado concedido de permissão"
+  },
+  "onboardingBtnLater": "Agora não",
+  "@onboardingBtnLater": {
+    "description": "Botão para adiar concessão de permissão"
+  },
+  "onboardingBtnDone": "TUDO PRONTO",
+  "@onboardingBtnDone": {
+    "description": "Botão de conclusão do onboarding"
+  },
+  "turmaName": "Vôlei de Quinta",
+  "@turmaName": {
+    "description": "Nome padrão da turma de vôlei"
+  },
+  "turmaAvatarInitials": "VQ",
+  "@turmaAvatarInitials": {
+    "description": "Iniciais do avatar da turma"
+  },
+  "turmaHeaderSubtitle": "22 membros · 9 fixos · você é admin",
+  "@turmaHeaderSubtitle": {
+    "description": "Subtítulo do cabeçalho da turma"
+  },
+  "turmaSettingsAria": "Configurações da turma",
+  "@turmaSettingsAria": {
+    "description": "Rótulo acessível do botão de configurações da turma"
+  },
+  "turmaInfoQuandoLabel": "QUANDO",
+  "@turmaInfoQuandoLabel": {
+    "description": "Rótulo da informação Quando"
+  },
+  "turmaInfoQuandoVal": "Toda quinta · 19:30–21:30",
+  "@turmaInfoQuandoVal": {
+    "description": "Valor da informação Quando"
+  },
+  "turmaInfoOndeLabel": "ONDE",
+  "@turmaInfoOndeLabel": {
+    "description": "Rótulo da informação Onde"
+  },
+  "turmaInfoOndeVal": "Ginásio [LOCAL]",
+  "@turmaInfoOndeVal": {
+    "description": "Valor da informação Onde"
+  },
+  "turmaInfoListaAbreLabel": "LISTA ABRE",
+  "@turmaInfoListaAbreLabel": {
+    "description": "Rótulo da informação Lista Abre"
+  },
+  "turmaInfoListaAbreVal": "48 h antes (ter 19:30)",
+  "@turmaInfoListaAbreVal": {
+    "description": "Valor da informação Lista Abre"
+  },
+  "turmaInfoVagasLabel": "VAGAS",
+  "@turmaInfoVagasLabel": {
+    "description": "Rótulo da informação Vagas"
+  },
+  "turmaInfoVagasVal": "18 + espera automática",
+  "@turmaInfoVagasVal": {
+    "description": "Valor da informação Vagas"
+  },
+  "turmaInfoFixedPriorityNote": "Membros fixos têm vaga garantida até 24 h antes; depois disso a vaga vai para a espera.",
+  "@turmaInfoFixedPriorityNote": {
+    "description": "Nota explicativa sobre prioridade de membros fixos"
+  },
+  "turmaStatusOpen": "LISTA ABERTA",
+  "@turmaStatusOpen": {
+    "description": "Status da lista de presença quando aberta"
+  },
+  "turmaDefaultDateHeader": "QUI 19 NOV",
+  "@turmaDefaultDateHeader": {
+    "description": "Data padrão exibida no cabeçalho da sessão"
+  },
+  "turmaBtnBuildTeams": "Montar times",
+  "@turmaBtnBuildTeams": {
+    "description": "Ação de montar os times da pelada"
+  },
+  "turmaBtnVou": "Vou ✓ (toque p/ sair)",
+  "@turmaBtnVou": {
+    "description": "Estado e ação de presença confirmada"
+  },
+  "turmaBtnInWait": "Na espera",
+  "@turmaBtnInWait": {
+    "description": "Estado do usuário na fila de espera"
+  },
+  "turmaBtnJoinWait": "Entrar na espera",
+  "@turmaBtnJoinWait": {
+    "description": "Ação para entrar na lista de espera"
+  },
+  "turmaBtnConfirmPresence": "Confirmar presença",
+  "@turmaBtnConfirmPresence": {
+    "description": "Ação para confirmar presença na lista"
+  },
+  "turmaWaitingCountText": "{count} na espera",
+  "@turmaWaitingCountText": {
+    "description": "Contador de jogadores na lista de espera",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "turmaCapacityText": "/{capacity}",
+  "@turmaCapacityText": {
+    "description": "Capacidade máxima da turma",
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "turmaSectionConfirmed": "CONFIRMADOS",
+  "@turmaSectionConfirmed": {
+    "description": "Título da seção de confirmados"
+  },
+  "turmaBtnAddGuest": "+ convidado",
+  "@turmaBtnAddGuest": {
+    "description": "Botão para adicionar convidado à lista"
+  },
+  "turmaFixedBadge": "F",
+  "@turmaFixedBadge": {
+    "description": "Badge identificador de membro fixo"
+  },
+  "turmaAriaYou": "Você",
+  "@turmaAriaYou": {
+    "description": "Acessibilidade para o chip do usuário logado"
+  },
+  "turmaAriaDrop": "Simular desistência de {name}",
+  "@turmaAriaDrop": {
+    "description": "Acessibilidade para simular desistência de um jogador",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "turmaSectionWaiting": "LISTA DE ESPERA · SOBE SOZINHA QUANDO ABRE VAGA",
+  "@turmaSectionWaiting": {
+    "description": "Título da seção de espera"
+  },
+  "turmaEmptyWaiting": "Ninguém na espera",
+  "@turmaEmptyWaiting": {
+    "description": "Texto quando não há ninguém na espera"
+  },
+  "turmaNoteYouJoinedWaiting": "Lista cheia: você entrou na espera",
+  "@turmaNoteYouJoinedWaiting": {
+    "description": "Aviso quando o usuário entra na espera"
+  },
+  "turmaNoteYouLeftWaiting": "Você saiu da espera",
+  "@turmaNoteYouLeftWaiting": {
+    "description": "Aviso quando o usuário sai da espera"
+  },
+  "turmaNoteYouLeft": "{promoted, select, none{Você saiu da lista} other{Você saiu da lista → {promoted} subiu da espera}}",
+  "@turmaNoteYouLeft": {
+    "description": "Aviso quando o usuário sai da lista com ou sem promoção",
+    "placeholders": {
+      "promoted": {
+        "type": "String"
+      }
+    }
+  },
+  "turmaNotePlayerDropped": "{promoted, select, none{{name} desistiu} other{{name} desistiu → {promoted} saiu da espera e foi avisado}}",
+  "@turmaNotePlayerDropped": {
+    "description": "Aviso quando um jogador desiste com ou sem promoção",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "promoted": {
+        "type": "String"
+      }
+    }
+  },
+  "turmaSectionNextDates": "PRÓXIMAS DATAS",
+  "@turmaSectionNextDates": {
+    "description": "Título da seção de próximas datas"
+  },
+  "turmaStatusCancelled": "cancelada",
+  "@turmaStatusCancelled": {
+    "description": "Status de data cancelada"
+  },
+  "turmaStatusOpensTuesday": "abre ter",
+  "@turmaStatusOpensTuesday": {
+    "description": "Status indicando abertura na terça"
+  },
+  "turmaStatusScheduled": "agendada",
+  "@turmaStatusScheduled": {
+    "description": "Status de data normalmente agendada"
+  },
+  "confrontosKicker": "VÔLEI DE QUINTA · TEMPORADA 2026",
+  "@confrontosKicker": {
+    "description": "Kicker da tela de confrontos"
+  },
+  "confrontosTitle": "CONFRONTOS",
+  "@confrontosTitle": {
+    "description": "Título da tela de confrontos"
+  },
+  "confrontosBack": "Voltar",
+  "@confrontosBack": {
+    "description": "Ação de voltar na tela de confrontos"
+  },
+  "confrontosTabGroupLabel": "Ver",
+  "@confrontosTabGroupLabel": {
+    "description": "Rótulo acessível das abas de confrontos"
+  },
+  "confrontosTabTeams": "Times",
+  "@confrontosTabTeams": {
+    "description": "Aba de confrontos entre times"
+  },
+  "confrontosTabPlayers": "Com e contra",
+  "@confrontosTabPlayers": {
+    "description": "Aba de química entre jogadores"
+  },
+  "confrontosLabelVictories": "VITÓRIAS",
+  "@confrontosLabelVictories": {
+    "description": "Rótulo de vitórias"
+  },
+  "confrontosVictoriesInGames": "VITÓRIAS\nEM {games} JOGOS",
+  "@confrontosVictoriesInGames": {
+    "description": "Placar de vitórias no total de jogos",
+    "placeholders": {
+      "games": {
+        "type": "int"
+      }
+    }
+  },
+  "confrontosStatSets": "SETS",
+  "@confrontosStatSets": {
+    "description": "Rótulo da estatística de sets"
+  },
+  "confrontosStatPointsPerSet": "PONTOS/SET",
+  "@confrontosStatPointsPerSet": {
+    "description": "Rótulo da estatística de pontos por set"
+  },
+  "confrontosStatLongestStreak": "MAIOR SEQUÊNCIA",
+  "@confrontosStatLongestStreak": {
+    "description": "Rótulo da maior sequência de vitórias"
+  },
+  "confrontosLabelRecent": "ÚLTIMOS",
+  "@confrontosLabelRecent": {
+    "description": "Rótulo dos últimos confrontos"
+  },
+  "confrontosAllMatchupsHeader": "TODOS OS CONFRONTOS",
+  "@confrontosAllMatchupsHeader": {
+    "description": "Título da seção com todos os confrontos"
+  },
+  "confrontosPlayerGroupLabel": "Jogador",
+  "@confrontosPlayerGroupLabel": {
+    "description": "Rótulo acessível do seletor de jogadores"
+  },
+  "confrontosCuriosity": "CURIOSIDADE",
+  "@confrontosCuriosity": {
+    "description": "Título do card de curiosidade"
+  },
+  "confrontosBestPartnersHeader": "MELHORES PARCEIROS · VITÓRIAS JUNTOS",
+  "@confrontosBestPartnersHeader": {
+    "description": "Título da seção de melhores parceiros"
+  },
+  "confrontosToughestRivalsHeader": "RIVAIS MAIS DUROS · SUAS VITÓRIAS CONTRA",
+  "@confrontosToughestRivalsHeader": {
+    "description": "Título da seção de rivais mais duros"
+  },
+  "confrontosChemistryFootnote": "Só aparecem duplas com 5+ jogos juntos ou contra. A química também pode ser usada no sorteio para separar “panelinhas”.",
+  "@confrontosChemistryFootnote": {
+    "description": "Nota explicativa sobre o cálculo de química"
+  },
+  "confrontosGamesCount": "{count} j",
+  "@confrontosGamesCount": {
+    "description": "Quantidade de jogos de uma dupla",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confrontosPercentage": "{pct}%",
+  "@confrontosPercentage": {
+    "description": "Percentual de vitórias de uma dupla",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingKicker": "TIME LARANJA",
+  "@trainingKicker": {
+    "description": "Kicker da tela de treinos"
+  },
+  "trainingTitle": "TREINOS",
+  "@trainingTitle": {
+    "description": "Título da tela de treinos"
+  },
+  "trainingNewDrill": "Exercício",
+  "@trainingNewDrill": {
+    "description": "Ação de adicionar novo exercício"
+  },
+  "trainingSoloTitle": "Treino sozinho",
+  "@trainingSoloTitle": {
+    "description": "Título do card de treino solo"
+  },
+  "trainingSoloSubtitle": "Em casa ou na parede, com ou sem bola",
+  "@trainingSoloSubtitle": {
+    "description": "Subtítulo do card de treino solo"
+  },
+  "trainingTabSessions": "Sessões",
+  "@trainingTabSessions": {
+    "description": "Aba de sessões de treino"
+  },
+  "trainingTabLibrary": "Biblioteca",
+  "@trainingTabLibrary": {
+    "description": "Aba de biblioteca de treinos"
+  },
+  "trainingTabAttendance": "Presença",
+  "@trainingTabAttendance": {
+    "description": "Aba de presença nos treinos"
+  },
+  "trainingNextSessionKicker": "PRÓXIMA SESSÃO",
+  "@trainingNextSessionKicker": {
+    "description": "Kicker da próxima sessão de treino"
+  },
+  "trainingNextSessionTitle": "TER 17 · 19:00",
+  "@trainingNextSessionTitle": {
+    "description": "Título e horário da próxima sessão"
+  },
+  "trainingNextSessionSubtitle": "90 min · foco: recepção e transição",
+  "@trainingNextSessionSubtitle": {
+    "description": "Duração e foco da próxima sessão"
+  },
+  "trainingConfirmedBadge": "12/14 confirmados",
+  "@trainingConfirmedBadge": {
+    "description": "Badge com contagem de confirmados no treino"
+  },
+  "trainingStartTraining": "INICIAR TREINO",
+  "@trainingStartTraining": {
+    "description": "Botão para iniciar a sessão de treino"
+  },
+  "trainingScoutKicker": "SUGESTÃO DO SCOUT",
+  "@trainingScoutKicker": {
+    "description": "Kicker do card de sugestão do scout"
+  },
+  "trainingScoutSuggestion": "Recepção do time caiu 3 pts e R4 tem 41% de side-out. Adicionar “Recepção em 3 na R4”?",
+  "@trainingScoutSuggestion": {
+    "description": "Texto da sugestão do scout para a sessão de treino"
+  },
+  "trainingAdd": "Adicionar",
+  "@trainingAdd": {
+    "description": "Ação para adicionar exercício sugerido"
+  },
+  "trainingAdded": "Adicionado",
+  "@trainingAdded": {
+    "description": "Estado indicando que o exercício foi adicionado"
+  },
+  "trainingFilterAll": "Todos",
+  "@trainingFilterAll": {
+    "description": "Filtro para exibir todos os exercícios"
+  },
+  "trainingAttendanceKicker": "Chamada · terça 17 · toque para marcar",
+  "@trainingAttendanceKicker": {
+    "description": "Instrução para a lista de presença da sessão de treino"
+  },
+  "playerKickerGuest": "CONVIDADO · VÔLEI DE QUINTA",
+  "@playerKickerGuest": {
+    "description": "Kicker para jogador convidado"
+  },
+  "playerKickerMember": "MEMBRO · VÔLEI DE QUINTA",
+  "@playerKickerMember": {
+    "description": "Kicker para jogador membro"
+  },
+  "playerBack": "Voltar",
+  "@playerBack": {
+    "description": "Ação de voltar no perfil do jogador"
+  },
+  "playerChangePhoto": "Trocar foto",
+  "@playerChangePhoto": {
+    "description": "Ação de trocar foto do jogador"
+  },
+  "playerNameLabel": "NOME",
+  "@playerNameLabel": {
+    "description": "Rótulo do campo de nome"
+  },
+  "playerNicknameLabel": "APELIDO NO PLACAR",
+  "@playerNicknameLabel": {
+    "description": "Rótulo do campo de apelido no placar"
+  },
+  "playerTypeSection": "TIPO",
+  "@playerTypeSection": {
+    "description": "Título da seção de tipo de jogador"
+  },
+  "playerTypeApp": "Tem o app",
+  "@playerTypeApp": {
+    "description": "Opção de tipo de jogador com app instalado"
+  },
+  "playerTypeGuest": "Convidado (sem app)",
+  "@playerTypeGuest": {
+    "description": "Opção de jogador convidado sem app"
+  },
+  "playerGuestNotice": "Convidado não precisa instalar nada: o admin confirma a presença por ele e ele entra no sorteio, na fila e no scout normalmente.",
+  "@playerGuestNotice": {
+    "description": "Aviso informativo sobre jogador convidado"
+  },
+  "playerInviteToApp": "Convidar para o app (leva o histórico junto)",
+  "@playerInviteToApp": {
+    "description": "Ação de convidar jogador para o app"
+  },
+  "playerPreferredPositionSection": "POSIÇÃO PREFERIDA",
+  "@playerPreferredPositionSection": {
+    "description": "Título da seção de posição preferida"
+  },
+  "playerDominantHandSection": "MÃO DOMINANTE",
+  "@playerDominantHandSection": {
+    "description": "Título da seção de mão dominante"
+  },
+  "playerPositionSetter": "Levantador",
+  "@playerPositionSetter": {
+    "description": "Posição levantador"
+  },
+  "playerPositionOpposite": "Oposto",
+  "@playerPositionOpposite": {
+    "description": "Posição oposto"
+  },
+  "playerPositionMiddle": "Central",
+  "@playerPositionMiddle": {
+    "description": "Posição central"
+  },
+  "playerPositionOutside": "Ponteiro",
+  "@playerPositionOutside": {
+    "description": "Posição ponteiro"
+  },
+  "playerPositionLibero": "Líbero",
+  "@playerPositionLibero": {
+    "description": "Posição líbero"
+  },
+  "playerPositionAny": "Qualquer",
+  "@playerPositionAny": {
+    "description": "Posição qualquer"
+  },
+  "playerHandRight": "Destro",
+  "@playerHandRight": {
+    "description": "Mão dominante destra"
+  },
+  "playerHandLeft": "Canhoto",
+  "@playerHandLeft": {
+    "description": "Mão dominante canhota"
+  },
+  "playerSkillsSection": "NOTAS POR FUNDAMENTO",
+  "@playerSkillsSection": {
+    "description": "Título da seção de notas por fundamento"
+  },
+  "playerScoutHint": "scout entre parênteses",
+  "@playerScoutHint": {
+    "description": "Dica explicativa do scout entre parênteses"
+  },
+  "playerSkillServe": "Saque",
+  "@playerSkillServe": {
+    "description": "Fundamento saque"
+  },
+  "playerSkillReception": "Recepção",
+  "@playerSkillReception": {
+    "description": "Fundamento recepção"
+  },
+  "playerSkillSet": "Levant.",
+  "@playerSkillSet": {
+    "description": "Fundamento levantamento"
+  },
+  "playerSkillAttack": "Ataque",
+  "@playerSkillAttack": {
+    "description": "Fundamento ataque"
+  },
+  "playerSkillBlock": "Bloqueio",
+  "@playerSkillBlock": {
+    "description": "Fundamento bloqueio"
+  },
+  "playerSkillDig": "Defesa",
+  "@playerSkillDig": {
+    "description": "Fundamento defesa"
+  },
+  "playerSkillsFootnote": "A nota final mistura a sua com o scout: quanto mais jogos com scout, mais peso para os números.",
+  "@playerSkillsFootnote": {
+    "description": "Nota de rodapé sobre o cálculo da nota final"
+  },
+  "playerPrivacyTitle": "Notas: admins e o próprio jogador",
+  "@playerPrivacyTitle": {
+    "description": "Título do aviso de privacidade de notas"
+  },
+  "playerPrivacySubtitle": "O jogador vê as próprias; ninguém vê a nota dos outros",
+  "@playerPrivacySubtitle": {
+    "description": "Subtítulo do aviso de privacidade de notas"
+  },
+  "playerPrivacyAction": "Alterar",
+  "@playerPrivacyAction": {
+    "description": "Ação de alterar privacidade de notas"
+  },
+  "playerSave": "SALVAR",
+  "@playerSave": {
+    "description": "Botão salvar perfil do jogador"
+  },
+  "playerSaved": "Salvo ✓",
+  "@playerSaved": {
+    "description": "Texto indicando perfil salvo com sucesso"
+  },
+  "playerSkillRatingAria": "Nota de {skillName}",
+  "@playerSkillRatingAria": {
+    "description": "Acessibilidade: nota de um fundamento",
+    "placeholders": {
+      "skillName": {
+        "type": "String",
+        "example": "Saque"
+      }
+    }
+  },
+  "playerSkillDotAria": "{skillName} {rating}",
+  "@playerSkillDotAria": {
+    "description": "Acessibilidade: nota específica do fundamento",
+    "placeholders": {
+      "skillName": {
+        "type": "String",
+        "example": "Saque"
+      },
+      "rating": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "soloKicker": "EM CASA, NA PRAÇA OU NA PAREDE",
+  "@soloKicker": {
+    "description": "Kicker da tela de treino sozinho"
+  },
+  "soloTitle": "TREINO SOZINHO",
+  "@soloTitle": {
+    "description": "Título da tela de treino sozinho"
+  },
+  "soloBack": "Voltar",
+  "@soloBack": {
+    "description": "Ação de voltar no treino sozinho"
+  },
+  "soloSectionWhere": "ONDE",
+  "@soloSectionWhere": {
+    "description": "Título da seção de local de treino"
+  },
+  "soloPlaceHome": "Casa",
+  "@soloPlaceHome": {
+    "description": "Local casa"
+  },
+  "soloPlaceWall": "Muro / parede",
+  "@soloPlaceWall": {
+    "description": "Local muro ou parede"
+  },
+  "soloPlaceSquare": "Praça / rua",
+  "@soloPlaceSquare": {
+    "description": "Local praça ou rua"
+  },
+  "soloPlaceCourt": "Quadra vazia",
+  "@soloPlaceCourt": {
+    "description": "Local quadra vazia"
+  },
+  "soloSectionGear": "O QUE VOCÊ TEM · TOQUE PARA MARCAR",
+  "@soloSectionGear": {
+    "description": "Título da seção de equipamentos"
+  },
+  "soloGearBall": "Bola",
+  "@soloGearBall": {
+    "description": "Equipamento bola"
+  },
+  "soloGearWall": "Parede",
+  "@soloGearWall": {
+    "description": "Equipamento parede"
+  },
+  "soloGearElastic": "Elástico",
+  "@soloGearElastic": {
+    "description": "Equipamento elástico"
+  },
+  "soloGearRope": "Corda",
+  "@soloGearRope": {
+    "description": "Equipamento corda"
+  },
+  "soloGearChair": "Cadeira",
+  "@soloGearChair": {
+    "description": "Equipamento cadeira"
+  },
+  "soloGearNone": "Nada",
+  "@soloGearNone": {
+    "description": "Equipamento nenhum"
+  },
+  "soloSectionGoal": "OBJETIVO",
+  "@soloSectionGoal": {
+    "description": "Título da seção de objetivo do treino"
+  },
+  "soloGoalFundamentals": "Fundamentos com bola",
+  "@soloGoalFundamentals": {
+    "description": "Objetivo fundamentos com bola"
+  },
+  "soloGoalJump": "Salto e explosão",
+  "@soloGoalJump": {
+    "description": "Objetivo salto e explosão"
+  },
+  "soloGoalPhysical": "Físico e agilidade",
+  "@soloGoalPhysical": {
+    "description": "Objetivo físico e agilidade"
+  },
+  "soloGoalPrevention": "Prevenção de lesão",
+  "@soloGoalPrevention": {
+    "description": "Objetivo prevenção de lesão"
+  },
+  "soloTimeUnit": "min",
+  "@soloTimeUnit": {
+    "description": "Unidade de tempo em minutos"
+  },
+  "soloApartmentMode": "Modo\napartamento",
+  "@soloApartmentMode": {
+    "description": "Botão modo apartamento com quebra de linha"
+  },
+  "soloApartmentModeDesc": "Sem saltos, sem bola batendo no chão e sem impacto: só controle, força e mobilidade.",
+  "@soloApartmentModeDesc": {
+    "description": "Descrição do modo apartamento"
+  },
+  "soloSectionSession": "SUA SESSÃO",
+  "@soloSectionSession": {
+    "description": "Título da seção da sessão de treino"
+  },
+  "soloSessionTitleFundamentals": "Bola na mão",
+  "@soloSessionTitleFundamentals": {
+    "description": "Título de sessão para fundamentos"
+  },
+  "soloSessionTitleJump": "Explosão",
+  "@soloSessionTitleJump": {
+    "description": "Título de sessão para salto"
+  },
+  "soloSessionTitlePhysical": "Motor ligado",
+  "@soloSessionTitlePhysical": {
+    "description": "Título de sessão para físico"
+  },
+  "soloSessionTitlePrevention": "Ombro e joelho em dia",
+  "@soloSessionTitlePrevention": {
+    "description": "Título de sessão para prevenção"
+  },
+  "soloStartSession": "COMEÇAR · COM TIMER E VOZ",
+  "@soloStartSession": {
+    "description": "Botão iniciar sessão de treino"
+  },
+  "soloRecordReps": "47",
+  "@soloRecordReps": {
+    "description": "Recorde de repetições na parede"
+  },
+  "soloRecordDesc": "toques seguidos na parede: seu recorde. O app conta pelo microfone (som da bola) ou você marca no fim.",
+  "@soloRecordDesc": {
+    "description": "Descrição do recorde na parede"
+  },
+  "soloNeedsNone": "nada",
+  "@soloNeedsNone": {
+    "description": "Requisito nenhum equipamento"
+  },
+  "soloNeedsBall": "bola",
+  "@soloNeedsBall": {
+    "description": "Requisito bola"
+  },
+  "soloNeedsBallWall": "bola + parede",
+  "@soloNeedsBallWall": {
+    "description": "Requisito bola e parede"
+  },
+  "soloNeedsRope": "corda",
+  "@soloNeedsRope": {
+    "description": "Requisito corda"
+  },
+  "soloNeedsElastic": "elástico",
+  "@soloNeedsElastic": {
+    "description": "Requisito elástico"
+  },
+  "soloNeedsChair": "cadeira",
+  "@soloNeedsChair": {
+    "description": "Requisito cadeira"
+  },
+  "drillEditorScreenKicker": "EDITOR DE EXERCÍCIO",
+  "@drillEditorScreenKicker": {
+    "description": "Kicker da tela de editor de exercício"
+  },
+  "drillEditorDefaultTitle": "Recepção + ataque de entrada",
+  "@drillEditorDefaultTitle": {
+    "description": "Título padrão do exercício"
+  },
+  "drillEditorBack": "Voltar",
+  "@drillEditorBack": {
+    "description": "Ação de voltar no editor de exercício"
+  },
+  "drillEditorSave": "Salvar",
+  "@drillEditorSave": {
+    "description": "Ação de salvar no editor de exercício"
+  },
+  "drillEditorOpponentSide": "LADO ADVERSÁRIO",
+  "@drillEditorOpponentSide": {
+    "description": "Rótulo do lado adversário na quadra"
+  },
+  "drillEditorFreeZoneStations": "ZONA LIVRE · ESTAÇÕES",
+  "@drillEditorFreeZoneStations": {
+    "description": "Rótulo da zona livre na quadra"
+  },
+  "drillEditorCourtSemantics": "Quadra: toque para posicionar itens e definir movimentos",
+  "@drillEditorCourtSemantics": {
+    "description": "Semântica de acessibilidade da quadra"
+  },
+  "drillEditorToolItem": "Item",
+  "@drillEditorToolItem": {
+    "description": "Ferramenta item"
+  },
+  "drillEditorToolMove": "Mover",
+  "@drillEditorToolMove": {
+    "description": "Ferramenta mover"
+  },
+  "drillEditorToolRun": "Corrida",
+  "@drillEditorToolRun": {
+    "description": "Ferramenta corrida"
+  },
+  "drillEditorToolBall": "Bola",
+  "@drillEditorToolBall": {
+    "description": "Ferramenta bola"
+  },
+  "drillEditorToolErase": "Apagar",
+  "@drillEditorToolErase": {
+    "description": "Ferramenta apagar"
+  },
+  "drillEditorSnap": "Ímã",
+  "@drillEditorSnap": {
+    "description": "Controle de alinhamento ímã"
+  },
+  "drillEditorPlay": "Reproduzir animação",
+  "@drillEditorPlay": {
+    "description": "Ação de reproduzir animação"
+  },
+  "drillEditorPause": "Pausar animação",
+  "@drillEditorPause": {
+    "description": "Ação de pausar animação"
+  },
+  "drillEditorAddStep": "Adicionar passo",
+  "@drillEditorAddStep": {
+    "description": "Ação de adicionar passo"
+  },
+  "drillEditorDuration": "8 min",
+  "@drillEditorDuration": {
+    "description": "Duração padrão do exercício"
+  },
+  "drillEditorReps": "3 × 10 rep.",
+  "@drillEditorReps": {
+    "description": "Repetições padrão do exercício"
+  },
+  "drillEditorLevel": "Intermediário",
+  "@drillEditorLevel": {
+    "description": "Nível padrão do exercício"
+  },
+  "drillEditorFocus": "Recepção · Ataque",
+  "@drillEditorFocus": {
+    "description": "Foco padrão do exercício"
+  },
+  "drillEditorHintAdd": "Toque na quadra para colocar: {label}",
+  "@drillEditorHintAdd": {
+    "description": "Dica para posicionar item",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Cone"
+      }
+    }
+  },
+  "drillEditorHintMoveSelected": "Toque na quadra para mover {name} (posição inicial)",
+  "@drillEditorHintMoveSelected": {
+    "description": "Dica para mover item selecionado",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Atleta A"
+      }
+    }
+  },
+  "drillEditorHintMoveNone": "Toque num item para selecionar",
+  "@drillEditorHintMoveNone": {
+    "description": "Dica de mover sem item selecionado"
+  },
+  "drillEditorHintRunSelected": "Passo {step}: toque no destino da corrida de {name}",
+  "@drillEditorHintRunSelected": {
+    "description": "Dica para definir corrida de atleta",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "example": "1"
+      },
+      "name": {
+        "type": "String",
+        "example": "Atleta A"
+      }
+    }
+  },
+  "drillEditorHintRunNone": "Toque num atleta para definir a corrida",
+  "@drillEditorHintRunNone": {
+    "description": "Dica de corrida sem atleta selecionado"
+  },
+  "drillEditorHintBall": "Passo {step}: toque onde a bola deve chegar",
+  "@drillEditorHintBall": {
+    "description": "Dica para trajetória da bola",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "drillEditorHintErase": "Toque num item para apagar (e seus movimentos)",
+  "@drillEditorHintErase": {
+    "description": "Dica para apagar item"
+  },
+  "drillEditorDefaultStepNote": "Toque na quadra para definir movimentos deste passo.",
+  "@drillEditorDefaultStepNote": {
+    "description": "Nota padrão do passo do exercício"
+  },
+  "rulesKicker": "BASEADO NAS REGRAS OFICIAIS FIVB",
+  "@rulesKicker": {
+    "description": "Kicker da tela de regras"
+  },
+  "rulesTitle": "REGRAS",
+  "@rulesTitle": {
+    "description": "Título da tela de regras"
+  },
+  "rulesBack": "Voltar",
+  "@rulesBack": {
+    "description": "Ação de voltar na tela de regras"
+  },
+  "rulesCourtKind": "Quadra",
+  "@rulesCourtKind": {
+    "description": "Modalidade quadra"
+  },
+  "rulesBeachKind": "Praia",
+  "@rulesBeachKind": {
+    "description": "Modalidade praia"
+  },
+  "rulesSearchPlaceholder": "Ex.: líbero pode sacar? bola na linha?",
+  "@rulesSearchPlaceholder": {
+    "description": "Placeholder do campo de busca de regras"
+  },
+  "rulesSearchAriaLabel": "Buscar regra",
+  "@rulesSearchAriaLabel": {
+    "description": "Acessibilidade do campo de busca de regras"
+  },
+  "rulesClearSearch": "Limpar busca",
+  "@rulesClearSearch": {
+    "description": "Ação de limpar busca de regras"
+  },
+  "rulesEmptySearch": "Nada encontrado. Tente “saque”, “rede”, “líbero”…",
+  "@rulesEmptySearch": {
+    "description": "Mensagem de busca sem resultados"
+  },
+  "rulesQuizKicker": "QUIZ DO DIA · {current}/{total}",
+  "@rulesQuizKicker": {
+    "description": "Kicker do quiz do dia",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "rulesQuizScore": "{score, plural, =0{{score} acertos} =1{{score} acerto} other{{score} acertos}}",
+  "@rulesQuizScore": {
+    "description": "Placar de acertos do quiz",
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "rulesQuizCorrect": "✓ certo",
+  "@rulesQuizCorrect": {
+    "description": "Feedback de resposta correta no quiz"
+  },
+  "rulesQuizWrong": "✗",
+  "@rulesQuizWrong": {
+    "description": "Feedback de resposta errada no quiz"
+  },
+  "rulesQuizNext": "Próxima →",
+  "@rulesQuizNext": {
+    "description": "Botão para avançar pergunta no quiz"
+  },
+  "rulesCourtSectionTitle": "CAPÍTULOS · QUADRA 6x6",
+  "@rulesCourtSectionTitle": {
+    "description": "Título da seção de capítulos de quadra"
+  },
+  "rulesBeachSectionTitle": "CAPÍTULOS · PRAIA 2x2",
+  "@rulesBeachSectionTitle": {
+    "description": "Título da seção de capítulos de praia"
+  },
+  "rulesSearchResultsTitle": "RESULTADOS",
+  "@rulesSearchResultsTitle": {
+    "description": "Título da seção de resultados de busca"
+  },
+  "rulesReadCount": "{read}/{total} lidas",
+  "@rulesReadCount": {
+    "description": "Contador de regras lidas",
+    "placeholders": {
+      "read": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "rulesReadSemanticsLabel": "lida",
+  "@rulesReadSemanticsLabel": {
+    "description": "Semântica de regra lida"
+  },
+  "rulesInPractice": "NA PRÁTICA",
+  "@rulesInPractice": {
+    "description": "Rótulo da seção na prática da regra"
+  },
+  "rulesDisclaimer": "Resumos em linguagem simples, escritos pelo app. Em caso de dúvida vale o texto oficial da FIVB (e da CBV no Brasil); o app abre o documento oficial atualizado.",
+  "@rulesDisclaimer": {
+    "description": "Aviso legal sobre as regras oficiais"
+  },
+  "rulesCourtBadge": "REGRA",
+  "@rulesCourtBadge": {
+    "description": "Badge de capítulo de quadra"
+  },
+  "rulesBeachBadge": "PRAIA",
+  "@rulesBeachBadge": {
+    "description": "Badge de capítulo de praia"
+  },
+  "drawAppSubtitle": "QUI 19 NOV · 12 PRESENTES · 6x6",
+  "@drawAppSubtitle": {
+    "description": "Subtítulo da tela de sorteio de times"
+  },
+  "drawTitle": "MONTAR TIMES",
+  "@drawTitle": {
+    "description": "Título da tela de sorteio"
+  },
+  "drawRestart": "Recomeçar",
+  "@drawRestart": {
+    "description": "Ação de recomeçar sorteio"
+  },
+  "drawBack": "Voltar",
+  "@drawBack": {
+    "description": "Ação de voltar no sorteio"
+  },
+  "drawModeLiveDraw": "Sorteio ao vivo",
+  "@drawModeLiveDraw": {
+    "description": "Modo sorteio ao vivo"
+  },
+  "drawModeCaptains": "Capitães escolhem",
+  "@drawModeCaptains": {
+    "description": "Modo capitães escolhem"
+  },
+  "drawCodeTitle": "CÓDIGO DO SORTEIO",
+  "@drawCodeTitle": {
+    "description": "Título do código do sorteio"
+  },
+  "drawNewCode": "Novo código",
+  "@drawNewCode": {
+    "description": "Ação de gerar novo código de sorteio"
+  },
+  "drawExplanation": "Com o mesmo código e a mesma lista de presentes, qualquer pessoa refaz o sorteio e chega ao mesmo resultado. Ninguém “arma” os times.",
+  "@drawExplanation": {
+    "description": "Explicação sobre a reprodutibilidade do sorteio"
+  },
+  "drawBtnDrawLive": "SORTEAR AO VIVO",
+  "@drawBtnDrawLive": {
+    "description": "Botão para iniciar sorteio ao vivo"
+  },
+  "drawBtnDrawing": "SORTEANDO…",
+  "@drawBtnDrawing": {
+    "description": "Botão durante animação de sorteio"
+  },
+  "drawBtnDrawAgain": "SORTEAR DE NOVO (MESMO CÓDIGO)",
+  "@drawBtnDrawAgain": {
+    "description": "Botão para sortear de novo com mesmo código"
+  },
+  "drawCaptainsSetters": "Capitães: levantadores (Bruno × Gui)",
+  "@drawCaptainsSetters": {
+    "description": "Modo capitães levantadores"
+  },
+  "drawCaptainsManual": "Capitães: escolhidos à mão",
+  "@drawCaptainsManual": {
+    "description": "Modo capitães manuais"
+  },
+  "drawSnakeOrderBadge": "Ordem em cobra · 20 s",
+  "@drawSnakeOrderBadge": {
+    "description": "Badge indicando escolha em ordem de cobra"
+  },
+  "drawTeamsComplete": "Times completos",
+  "@drawTeamsComplete": {
+    "description": "Texto indicando times completos"
+  },
+  "drawCheckBalanceAndConfirm": "Confira o equilíbrio e confirme",
+  "@drawCheckBalanceAndConfirm": {
+    "description": "Instrução para conferir equilíbrio e confirmar times"
+  },
+  "drawTurnOf": "Vez de {captain} ({team})",
+  "@drawTurnOf": {
+    "description": "Indicação da vez de escolha do capitão",
+    "placeholders": {
+      "captain": {
+        "type": "String",
+        "example": "BRUNO"
+      },
+      "team": {
+        "type": "String",
+        "example": "Laranja"
+      }
+    }
+  },
+  "drawNextOrder": "Próximas: {sequence} · se o tempo acabar, o app escolhe a maior nota",
+  "@drawNextOrder": {
+    "description": "Sequência das próximas escolhas",
+    "placeholders": {
+      "sequence": {
+        "type": "String",
+        "example": "A B B A"
+      }
+    }
+  },
+  "drawTeamA": "LARANJA",
+  "@drawTeamA": {
+    "description": "Nome do time A em caixa alta"
+  },
+  "drawTeamB": "AZUL",
+  "@drawTeamB": {
+    "description": "Nome do time B em caixa alta"
+  },
+  "drawTeamAName": "Laranja",
+  "@drawTeamAName": {
+    "description": "Nome do time A"
+  },
+  "drawTeamBName": "Azul",
+  "@drawTeamBName": {
+    "description": "Nome do time B"
+  },
+  "drawPredictedBalance": "equilíbrio previsto",
+  "@drawPredictedBalance": {
+    "description": "Rótulo de equilíbrio previsto entre os times"
+  },
+  "drawAvailableTitle": "DISPONÍVEIS · {count}",
+  "@drawAvailableTitle": {
+    "description": "Título da seção de jogadores disponíveis",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "drawConfirmTeams": "CONFIRMAR TIMES",
+  "@drawConfirmTeams": {
+    "description": "Botão de confirmação de times"
+  },
+  "queueKicker": "PELADA DE QUINTA · 4 TIMES DE 6",
+  "@queueKicker": {
+    "description": "Kicker da tela de fila"
+  },
+  "queueTitle": "FILA",
+  "@queueTitle": {
+    "description": "Título da tela de fila"
+  },
+  "queueReset": "Reiniciar",
+  "@queueReset": {
+    "description": "Ação de reiniciar fila"
+  },
+  "queueBack": "Voltar",
+  "@queueBack": {
+    "description": "Ação de voltar na fila"
+  },
+  "queueRuleWinnerStays": "QUEM GANHA FICA",
+  "@queueRuleWinnerStays": {
+    "description": "Regra quem ganha fica"
+  },
+  "queueRuleTwoWinsRest": "2 VITÓRIAS SEGUIDAS → DESCANSA",
+  "@queueRuleTwoWinsRest": {
+    "description": "Regra 2 vitórias seguidas descansa"
+  },
+  "queueRuleGameTo15": "JOGO ATÉ 15",
+  "@queueRuleGameTo15": {
+    "description": "Regra jogo até 15 pontos"
+  },
+  "queueInCourtGame": "EM QUADRA · JOGO {gameNo}",
+  "@queueInCourtGame": {
+    "description": "Identificação do jogo atual em quadra",
+    "placeholders": {
+      "gameNo": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "queueChallengerTitle": "VALE VAGA CONTRA O CAMPEÃO",
+  "@queueChallengerTitle": {
+    "description": "Título da partida desafiante contra campeão"
+  },
+  "queueVs": "×",
+  "@queueVs": {
+    "description": "Separador de confronto entre times"
+  },
+  "queueNoStreak": "sem sequência",
+  "@queueNoStreak": {
+    "description": "Indicador de nenhuma vitória seguida"
+  },
+  "queueOneWinStreak": "1 vitória seguida",
+  "@queueOneWinStreak": {
+    "description": "Indicador de uma vitória seguida"
+  },
+  "queueNWinsStreak": "{n} seguidas",
+  "@queueNWinsStreak": {
+    "description": "Indicador de n vitórias seguidas",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "queueTeamWon": "{teamName} venceu",
+  "@queueTeamWon": {
+    "description": "Botão indicando vitória de um time",
+    "placeholders": {
+      "teamName": {
+        "type": "String",
+        "example": "Laranja"
+      }
+    }
+  },
+  "queueRestingHeader": "DESCANSANDO · CAMPEÃO",
+  "@queueRestingHeader": {
+    "description": "Cabeçalho do time campeão descansando"
+  },
+  "queueRestingSubtitle": "{teamName} enfrenta o vencedor deste jogo. A sequência zera quando voltar.",
+  "@queueRestingSubtitle": {
+    "description": "Descrição do time descansando",
+    "placeholders": {
+      "teamName": {
+        "type": "String",
+        "example": "Laranja"
+      }
+    }
+  },
+  "queueSection": "FILA",
+  "@queueSection": {
+    "description": "Título da seção de fila de espera"
+  },
+  "queueNextInQueue": "próximo",
+  "@queueNextInQueue": {
+    "description": "Indicador do próximo time na fila"
+  },
+  "queueHistorySection": "HISTÓRICO",
+  "@queueHistorySection": {
+    "description": "Título da seção de histórico de partidas"
+  },
+  "queueEmptyHistoryPlaceholder": "—",
+  "@queueEmptyHistoryPlaceholder": {
+    "description": "Placeholder de histórico vazio"
+  },
+  "queueEmptyHistoryMessage": "Toque em quem venceu para avançar a fila",
+  "@queueEmptyHistoryMessage": {
+    "description": "Mensagem de histórico vazio instruindo como avançar"
+  },
+  "queueRestTag": "DESCANSA",
+  "@queueRestTag": {
+    "description": "Tag de descanso no histórico"
+  },
+  "queueMatchLog": "{winner} venceu {loser}",
+  "@queueMatchLog": {
+    "description": "Registro no histórico de vitória normal",
+    "placeholders": {
+      "winner": {
+        "type": "String",
+        "example": "Laranja"
+      },
+      "loser": {
+        "type": "String",
+        "example": "Azul"
+      }
+    }
+  },
+  "queueMatchLogConsecutive": "{winner} venceu {loser} (2ª seguida)",
+  "@queueMatchLogConsecutive": {
+    "description": "Registro no histórico de 2 vitórias consecutivas",
+    "placeholders": {
+      "winner": {
+        "type": "String",
+        "example": "Laranja"
+      },
+      "loser": {
+        "type": "String",
+        "example": "Verde"
+      }
+    }
   }
 }

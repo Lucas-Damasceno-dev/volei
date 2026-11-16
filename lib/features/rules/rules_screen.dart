@@ -7,7 +7,7 @@ import '../../app/theme.dart';
 import 'content.dart';
 import 'rules_provider.dart';
 import 'rules_state.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de regras oficiais do vôlei (quadra e praia).
 ///
@@ -125,7 +125,7 @@ class _RulesHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Semantics(
-          label: RulesStrings.back,
+          label: context.l10n.rulesBack,
           button: true,
           child: SizedBox(
             width: 44,
@@ -151,7 +151,7 @@ class _RulesHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                RulesStrings.kicker,
+                context.l10n.rulesKicker,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -162,7 +162,7 @@ class _RulesHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                RulesStrings.title,
+                context.l10n.rulesTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -207,7 +207,7 @@ class _KindSelector extends StatelessWidget {
         children: [
           for (final kind in RulesKind.values)
             _KindOptionButton(
-              label: kind.label,
+              label: _kindLabel(context.l10n, kind),
               isSelected: kind == selectedKind,
               onTap: () => onKindChanged(kind),
             ),
@@ -285,7 +285,7 @@ class _SearchBar extends StatelessWidget {
     final c = context.colors;
 
     return Semantics(
-      label: RulesStrings.searchAriaLabel,
+      label: context.l10n.rulesSearchAriaLabel,
       child: Container(
         height: 48,
         padding: const EdgeInsets.only(left: 12, right: 4),
@@ -308,7 +308,7 @@ class _SearchBar extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
-                  hintText: RulesStrings.searchPlaceholder,
+                  hintText: context.l10n.rulesSearchPlaceholder,
                   hintStyle: TextStyle(
                     color: c.muted,
                     fontSize: 14,
@@ -325,7 +325,7 @@ class _SearchBar extends StatelessWidget {
                 width: 44,
                 height: 44,
                 child: IconButton(
-                  tooltip: RulesStrings.clearSearch,
+                  tooltip: context.l10n.rulesClearSearch,
                   icon: Icon(Icons.close_rounded, size: 18, color: c.muted),
                   onPressed: onClear,
                 ),
@@ -396,7 +396,7 @@ class _QuizCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        RulesStrings.quizKicker(
+                        context.l10n.rulesQuizKicker(
                           state.quizIndex + 1,
                           quizQuestions.length,
                         ),
@@ -421,7 +421,7 @@ class _QuizCard extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          RulesStrings.quizScore(state.score),
+                          context.l10n.rulesQuizScore(state.score),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -499,11 +499,11 @@ class _QuizOptionButton extends StatelessWidget {
     if (isAnswered && isCorrect) {
       bg = c.onTeam;
       fg = c.success;
-      mark = RulesStrings.quizCorrect;
+      mark = context.l10n.rulesQuizCorrect;
     } else if (isAnswered && isChosen) {
       bg = c.onTeam.withValues(alpha: 0.28);
       fg = c.onTeam;
-      mark = RulesStrings.quizWrong;
+      mark = context.l10n.rulesQuizWrong;
     } else {
       bg = c.onTeam.withValues(alpha: 0.10);
       fg = c.onTeam;
@@ -617,9 +617,12 @@ class _QuizExplanationBox extends StatelessWidget {
                     ),
                   ),
                   onPressed: onNextQuiz,
-                  child: const Text(
-                    RulesStrings.quizNext,
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  child: Text(
+                    context.l10n.rulesQuizNext,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
@@ -652,7 +655,7 @@ class _ChaptersSection extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
-              state.listTitle,
+              state.localizedListTitle(context.l10n),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -661,7 +664,7 @@ class _ChaptersSection extends StatelessWidget {
               ),
             ),
             Text(
-              state.readCountText,
+              state.localizedReadCountText(context.l10n),
               style: TextStyle(fontSize: 11, color: c.muted),
             ),
           ],
@@ -671,7 +674,7 @@ class _ChaptersSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              RulesStrings.emptySearch,
+              context.l10n.rulesEmptySearch,
               style: TextStyle(fontSize: 13, color: c.muted),
             ),
           )
@@ -741,7 +744,7 @@ class _ChapterCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            chapter.badgeLabel,
+                            _chapterBadgeLabel(context.l10n, chapter.kind),
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
@@ -785,7 +788,7 @@ class _ChapterCard extends StatelessWidget {
                     ),
                     if (isRead)
                       Semantics(
-                        label: RulesStrings.readSemanticsLabel,
+                        label: context.l10n.rulesReadSemanticsLabel,
                         container: true,
                         child: Text(
                           '✓',
@@ -847,7 +850,7 @@ class _ChapterCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            RulesStrings.inPractice,
+                            context.l10n.rulesInPractice,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -886,8 +889,19 @@ class _DisclaimerText extends StatelessWidget {
     final c = context.colors;
 
     return Text(
-      RulesStrings.disclaimer,
+      context.l10n.rulesDisclaimer,
       style: TextStyle(fontSize: 11, height: 1.5, color: c.muted),
     );
   }
 }
+
+String _kindLabel(AppLocalizations l10n, RulesKind kind) => switch (kind) {
+  RulesKind.court => l10n.rulesCourtKind,
+  RulesKind.beach => l10n.rulesBeachKind,
+};
+
+String _chapterBadgeLabel(AppLocalizations l10n, RulesKind kind) =>
+    switch (kind) {
+      RulesKind.court => l10n.rulesCourtBadge,
+      RulesKind.beach => l10n.rulesBeachBadge,
+    };

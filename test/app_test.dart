@@ -4,34 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
 import 'package:volei/features/confrontos/confrontos_screen.dart';
-import 'package:volei/features/confrontos/strings.dart';
-import 'package:volei/features/draw/strings.dart';
 import 'package:volei/features/drill_editor/drill_editor_screen.dart';
-import 'package:volei/features/drill_editor/strings.dart';
 import 'package:volei/features/drill_player/drill_player_controller.dart';
 import 'package:volei/features/drill_player/drill_player_screen.dart';
 import 'package:volei/features/drill_player/strings.dart';
-import 'package:volei/features/feedback/strings.dart';
 import 'package:volei/features/match_admin/match_admin_screen.dart';
 import 'package:volei/features/match_admin/strings.dart';
 import 'package:volei/features/notifications/strings.dart';
-import 'package:volei/features/onboarding/strings.dart';
-import 'package:volei/features/player/strings.dart';
-import 'package:volei/features/queue/strings.dart';
 import 'package:volei/features/rotation/rotation_screen.dart';
 import 'package:volei/features/rotation/strings.dart';
-import 'package:volei/features/rules/strings.dart';
 import 'package:volei/features/scout/scout_screen.dart';
 import 'package:volei/features/scout/strings.dart';
 import 'package:volei/features/settings/strings.dart';
 import 'package:volei/features/solo/solo_screen.dart';
-import 'package:volei/features/solo/strings.dart';
 import 'package:volei/features/stats/stats_screen.dart';
-import 'package:volei/features/stats/strings.dart';
-import 'package:volei/features/training/strings.dart';
 import 'package:volei/features/training/training_screen.dart';
-import 'package:volei/features/turma/strings.dart';
 import 'package:volei/main.dart';
+
+import 'helpers/l10n.dart';
 
 Future<ProviderContainer> pumpApp(WidgetTester tester) async {
   final container = ProviderContainer(
@@ -93,7 +83,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(QueueStrings.kicker), findsOneWidget);
+    expect(find.text(ptL10n.queueKicker), findsOneWidget);
   });
 
   testWidgets('na aba Turma, toca em Montar times e abre a DrawScreen', (
@@ -109,7 +99,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.title), findsOneWidget);
+    expect(find.text(ptL10n.drawTitle), findsOneWidget);
   });
 
   testWidgets('na aba Turma, toca em Turma recorrente e abre a TurmaScreen', (
@@ -125,7 +115,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(TurmaStrings.turmaName.toUpperCase()), findsOneWidget);
+    expect(find.text(ptL10n.turmaName.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('na aba Jogo, toca em Rotação e abre a RotationScreen', (
@@ -166,7 +156,7 @@ void main() {
       await tester.tap(rulesLink);
       await tester.pumpAndSettle();
 
-      expect(find.text(RulesStrings.title), findsOneWidget);
+      expect(find.text(ptL10n.rulesTitle), findsOneWidget);
     },
   );
 
@@ -195,7 +185,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(PlayerStrings.skillsSection), findsOneWidget);
+    expect(find.text(ptL10n.playerSkillsSection), findsOneWidget);
   });
 
   testWidgets(
@@ -224,7 +214,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(FeedbackStrings.title), findsOneWidget);
+    expect(find.text(ptL10n.feedbackTitle), findsOneWidget);
   });
 
   testWidgets('na aba Início, toca em Primeiro uso e abre a OnboardingScreen', (
@@ -238,7 +228,7 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(OnboardingStrings.heroTitle), findsOneWidget);
+    expect(find.text(ptL10n.onboardingHeroTitle), findsOneWidget);
   });
 
   testWidgets('em TurmaScreen, tocar em Montar times abre a DrawScreen', (
@@ -253,14 +243,14 @@ void main() {
     await tester.tap(link);
     await tester.pumpAndSettle();
 
-    expect(find.text(TurmaStrings.turmaName.toUpperCase()), findsOneWidget);
+    expect(find.text(ptL10n.turmaName.toUpperCase()), findsOneWidget);
 
-    final buildTeamsBtn = find.text(TurmaStrings.btnBuildTeams);
+    final buildTeamsBtn = find.text(ptL10n.turmaBtnBuildTeams);
     await tester.scrollUntilVisible(buildTeamsBtn, 200);
     await tester.tap(buildTeamsBtn);
     await tester.pumpAndSettle();
 
-    expect(find.text(DrawStrings.title), findsOneWidget);
+    expect(find.text(ptL10n.drawTitle), findsOneWidget);
   });
 
   testWidgets(
@@ -383,16 +373,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StatsScreen), findsOneWidget);
 
-      final banner = find.text(StatsStrings.confrontosBanner);
+      final banner = find.text(ptL10n.statsConfrontosBanner);
       await tester.scrollUntilVisible(banner, 200);
       await tester.tap(banner);
       await tester.pumpAndSettle();
 
       expect(find.byType(ConfrontosScreen), findsOneWidget);
-      expect(find.text(ConfrontosStrings.title), findsOneWidget);
+      expect(find.text(ptL10n.confrontosTitle), findsOneWidget);
 
       // Volta para StatsScreen
-      final backBtn = find.bySemanticsLabel(ConfrontosStrings.back);
+      final backBtn = find.bySemanticsLabel(ptL10n.confrontosBack);
       await tester.tap(backBtn);
       await tester.pumpAndSettle();
       expect(find.byType(StatsScreen), findsOneWidget);
@@ -408,7 +398,7 @@ void main() {
       expect(find.byType(StatsScreen), findsOneWidget);
 
       final trainingFinder = find.textContaining(
-        StatsStrings.trainingSuggestedPrefix,
+        ptL10n.statsTrainingSuggestedPrefix,
       );
       await tester.scrollUntilVisible(trainingFinder, 200);
       await tester.tap(trainingFinder);
@@ -426,16 +416,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TrainingScreen), findsOneWidget);
 
-    final soloCard = find.text(TrainingStrings.soloTitle);
+    final soloCard = find.text(ptL10n.trainingSoloTitle);
     await tester.scrollUntilVisible(soloCard, 200);
     await tester.tap(soloCard);
     await tester.pumpAndSettle();
 
     expect(find.byType(SoloScreen), findsOneWidget);
-    expect(find.text(SoloStrings.title), findsOneWidget);
+    expect(find.text(ptL10n.soloTitle), findsOneWidget);
 
     // Em SoloScreen, toca em COMEÇAR e abre DrillPlayerScreen (/treinos/execucao)
-    final startSession = find.text(SoloStrings.startSession);
+    final startSession = find.text(ptL10n.soloStartSession);
     await tester.scrollUntilVisible(
       startSession,
       200,
@@ -455,16 +445,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TrainingScreen), findsOneWidget);
 
-    final newDrillBtn = find.text(TrainingStrings.newDrill);
+    final newDrillBtn = find.text(ptL10n.trainingNewDrill);
     await tester.scrollUntilVisible(newDrillBtn, 200);
     await tester.tap(newDrillBtn);
     await tester.pumpAndSettle();
 
     expect(find.byType(DrillEditorScreen), findsOneWidget);
-    expect(find.text(DrillEditorStrings.screenKicker), findsOneWidget);
+    expect(find.text(ptL10n.drillEditorScreenKicker), findsOneWidget);
 
     // Voltar retorna para TrainingScreen
-    final backBtn = find.bySemanticsLabel(DrillEditorStrings.back);
+    final backBtn = find.bySemanticsLabel(ptL10n.drillEditorBack);
     await tester.tap(backBtn);
     await tester.pumpAndSettle();
     expect(find.byType(TrainingScreen), findsOneWidget);
@@ -478,7 +468,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TrainingScreen), findsOneWidget);
 
-      final startBtn = find.text(TrainingStrings.startTraining);
+      final startBtn = find.text(ptL10n.trainingStartTraining);
       await tester.scrollUntilVisible(startBtn, 200);
       await tester.tap(startBtn);
       await tester.pumpAndSettle();

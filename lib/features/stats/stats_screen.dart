@@ -7,7 +7,7 @@ import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'stats_painters.dart';
 import 'stats_provider.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de estatísticas e desempenho do jogador.
 ///
@@ -196,7 +196,7 @@ class _ConfrontosBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  StatsStrings.confrontosBanner,
+                  context.l10n.statsConfrontosBanner,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -225,16 +225,30 @@ class _PeriodSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
-      label: StatsStrings.periodGroupLabel,
+      label: l10n.statsPeriodGroupLabel,
       child: VSegmented<StatsPeriod>(
-        options: [for (final p in StatsPeriod.values) (p, p.label)],
+        options: [
+          (StatsPeriod.game, l10n.statsPeriodLastGame),
+          (StatsPeriod.month, l10n.statsPeriodMonth),
+          (StatsPeriod.season, l10n.statsPeriodSeason),
+        ],
         value: selectedPeriod,
         onChanged: onChanged,
       ),
     );
   }
 }
+
+String _kpiLabel(String label, AppLocalizations l10n) => switch (label) {
+  'ATAQUE' => l10n.statsKpiAttack,
+  'PONTOS' => l10n.statsKpiPoints,
+  'PTS/SET' => l10n.statsKpiPointsPerSet,
+  'RECEP. +' => l10n.statsKpiReceptionPlus,
+  'ERRO SAQ.' => l10n.statsKpiServeError,
+  _ => label,
+};
 
 class _KpisRow extends StatelessWidget {
   const _KpisRow({required this.kpis});
@@ -264,7 +278,7 @@ class _KpisRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    kpis[i].label,
+                    _kpiLabel(kpis[i].label, context.l10n),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -365,7 +379,7 @@ class _TechnicalProfileCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            StatsStrings.technicalProfile,
+            context.l10n.statsTechnicalProfile,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -375,7 +389,7 @@ class _TechnicalProfileCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Semantics(
-            label: StatsStrings.radarSemantics,
+            label: context.l10n.statsRadarSemantics,
             child: SizedBox(
               height: 150,
               child: FittedBox(
@@ -416,7 +430,7 @@ class _TechnicalProfileCard extends StatelessWidget {
                 Container(width: 10, height: 3, color: colors.teamA),
                 const SizedBox(width: 4),
                 Text(
-                  StatsStrings.scoutLegend,
+                  context.l10n.statsScoutLegend,
                   style: TextStyle(fontSize: 10, color: colors.muted),
                 ),
                 const SizedBox(width: 10),
@@ -426,7 +440,7 @@ class _TechnicalProfileCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  StatsStrings.manualLegend,
+                  context.l10n.statsManualLegend,
                   style: TextStyle(fontSize: 10, color: colors.muted),
                 ),
               ],
@@ -453,7 +467,7 @@ class _RadarLabel extends StatelessWidget {
       child: FractionalTranslation(
         translation: const Offset(-0.5, -0.5),
         child: Text(
-          StatsStrings.skillShort(skill),
+          context.l10n.statsSkillShort(skill.name),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 11,
@@ -494,7 +508,7 @@ class _WhereAttacksCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            StatsStrings.whereAttacks,
+            context.l10n.statsWhereAttacks,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -504,7 +518,7 @@ class _WhereAttacksCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Semantics(
-            label: StatsStrings.attackMapSemantics,
+            label: context.l10n.statsAttackMapSemantics,
             child: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
@@ -547,7 +561,7 @@ class _WhereAttacksCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            StatsStrings.attackZoneInsight,
+            context.l10n.statsAttackZoneInsight,
             style: TextStyle(fontSize: 11, color: colors.muted),
           ),
         ],
@@ -640,7 +654,7 @@ class _AttackEfficiencyCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  StatsStrings.attackEfficiency8Games,
+                  context.l10n.statsAttackEfficiency8Games,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -665,7 +679,7 @@ class _AttackEfficiencyCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Semantics(
-            label: StatsStrings.attackEfficiencySemantics,
+            label: context.l10n.statsAttackEfficiencySemantics,
             child: SizedBox(
               height: 70,
               width: double.infinity,
@@ -725,7 +739,7 @@ class _TrainingSuggestionBanner extends StatelessWidget {
                     children: [
                       TextSpan(
                         text:
-                            '${StatsStrings.skillFull(suggestion.skill)} ${_formatRating(suggestion.scoutRating)}',
+                            '${context.l10n.statsSkillFull(suggestion.skill.name)} ${_formatRating(suggestion.scoutRating)}',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: colors.text,
@@ -733,7 +747,7 @@ class _TrainingSuggestionBanner extends StatelessWidget {
                       ),
                       TextSpan(
                         text:
-                            ' (manual ${_formatRating(suggestion.manualRating)}) → ${StatsStrings.trainingSuggestedPrefix} ',
+                            ' (manual ${_formatRating(suggestion.manualRating)}) → ${context.l10n.statsTrainingSuggestedPrefix} ',
                       ),
                       TextSpan(
                         text: suggestion.suggestedDrill,

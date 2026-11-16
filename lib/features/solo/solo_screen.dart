@@ -5,7 +5,7 @@ import '../../app/theme.dart';
 import 'fixtures.dart';
 import 'solo_controller.dart';
 import 'solo_state.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de treino sozinho (Solo).
 ///
@@ -61,7 +61,7 @@ class SoloScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Semantics(
-          label: SoloStrings.back,
+          label: context.l10n.soloBack,
           button: true,
           child: Material(
             color: c.surface,
@@ -93,7 +93,7 @@ class SoloScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                SoloStrings.kicker,
+                context.l10n.soloKicker,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -103,7 +103,7 @@ class SoloScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                SoloStrings.title,
+                context.l10n.soloTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontSize: 28,
@@ -130,7 +130,7 @@ class SoloScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          SoloStrings.sectionWhere,
+          context.l10n.soloSectionWhere,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -164,7 +164,7 @@ class SoloScreen extends ConsumerWidget {
     final isSelected = state.place == place.id;
 
     return Semantics(
-      label: place.label,
+      label: _placeLabel(context.l10n, place.id),
       button: true,
       selected: isSelected,
       child: Material(
@@ -184,7 +184,7 @@ class SoloScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             child: Text(
-              place.label,
+              _placeLabel(context.l10n, place.id),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -208,7 +208,7 @@ class SoloScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          SoloStrings.sectionGear,
+          context.l10n.soloSectionGear,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -239,7 +239,7 @@ class SoloScreen extends ConsumerWidget {
     final isSelected = state.isGearActive(gear.id);
 
     return Semantics(
-      label: gear.label,
+      label: _gearLabel(context.l10n, gear.id),
       button: true,
       selected: isSelected,
       child: Material(
@@ -259,7 +259,7 @@ class SoloScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
             child: Text(
-              '${isSelected ? "✓ " : ""}${gear.label}',
+              '${isSelected ? "✓ " : ""}${_gearLabel(context.l10n, gear.id)}',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -283,7 +283,7 @@ class SoloScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          SoloStrings.sectionGoal,
+          context.l10n.soloSectionGoal,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -349,7 +349,7 @@ class SoloScreen extends ConsumerWidget {
     final isSelected = state.goal == goal.id;
 
     return Semantics(
-      label: goal.label,
+      label: _goalLabel(context.l10n, goal.id),
       button: true,
       selected: isSelected,
       child: Material(
@@ -406,7 +406,7 @@ class SoloScreen extends ConsumerWidget {
                 for (final t in defaultSoloTimes)
                   Expanded(
                     child: Semantics(
-                      label: '$t ${SoloStrings.timeUnit}',
+                      label: '$t ${context.l10n.soloTimeUnit}',
                       button: true,
                       selected: state.time == t,
                       child: Material(
@@ -423,7 +423,7 @@ class SoloScreen extends ConsumerWidget {
                             height: 44,
                             alignment: Alignment.center,
                             child: Text(
-                              '$t ${SoloStrings.timeUnit}',
+                              '$t ${context.l10n.soloTimeUnit}',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -441,7 +441,7 @@ class SoloScreen extends ConsumerWidget {
         ),
         const SizedBox(width: 8),
         Semantics(
-          label: SoloStrings.apartmentMode.replaceAll('\n', ' '),
+          label: context.l10n.soloApartmentMode.replaceAll('\n', ' '),
           button: true,
           selected: state.quiet,
           child: Material(
@@ -461,7 +461,7 @@ class SoloScreen extends ConsumerWidget {
                 height: 50,
                 alignment: Alignment.center,
                 child: Text(
-                  SoloStrings.apartmentMode,
+                  context.l10n.soloApartmentMode,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -482,7 +482,7 @@ class SoloScreen extends ConsumerWidget {
     final c = context.colors;
 
     return Text(
-      SoloStrings.apartmentModeDesc,
+      context.l10n.soloApartmentModeDesc,
       style: TextStyle(fontSize: 12, height: 1.3, color: c.teamB),
     );
   }
@@ -511,7 +511,7 @@ class SoloScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      SoloStrings.sectionSession,
+                      context.l10n.soloSectionSession,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -521,7 +521,7 @@ class SoloScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      state.sessionTitle,
+                      state.localizedSessionTitle(context.l10n),
                       style: TextStyle(
                         fontFamily: displayFont,
                         fontSize: 26,
@@ -611,7 +611,7 @@ class SoloScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      drill.needsLabel,
+                      _drillNeedsLabel(context.l10n, drill.needs),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
@@ -625,7 +625,7 @@ class SoloScreen extends ConsumerWidget {
           ],
           const SizedBox(height: 12),
           Semantics(
-            label: SoloStrings.startSession,
+            label: context.l10n.soloStartSession,
             button: true,
             child: Material(
               color: c.teamA,
@@ -644,7 +644,7 @@ class SoloScreen extends ConsumerWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          SoloStrings.startSession,
+                          context.l10n.soloStartSession,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -693,7 +693,7 @@ class SoloScreen extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              SoloStrings.recordDesc,
+              context.l10n.soloRecordDesc,
               style: TextStyle(fontSize: 13, height: 1.3, color: c.text),
             ),
           ),
@@ -701,4 +701,40 @@ class SoloScreen extends ConsumerWidget {
       ),
     );
   }
+
+  String _placeLabel(AppLocalizations l10n, String id) => switch (id) {
+    'casa' => l10n.soloPlaceHome,
+    'parede' => l10n.soloPlaceWall,
+    'praca' => l10n.soloPlaceSquare,
+    'quadra' => l10n.soloPlaceCourt,
+    _ => id,
+  };
+
+  String _gearLabel(AppLocalizations l10n, String id) => switch (id) {
+    'bola' => l10n.soloGearBall,
+    'parede' => l10n.soloGearWall,
+    'elastico' => l10n.soloGearElastic,
+    'corda' => l10n.soloGearRope,
+    'cadeira' => l10n.soloGearChair,
+    'nada' => l10n.soloGearNone,
+    _ => id,
+  };
+
+  String _goalLabel(AppLocalizations l10n, String id) => switch (id) {
+    'fund' => l10n.soloGoalFundamentals,
+    'salto' => l10n.soloGoalJump,
+    'fis' => l10n.soloGoalPhysical,
+    'prev' => l10n.soloGoalPrevention,
+    _ => id,
+  };
+
+  String _drillNeedsLabel(AppLocalizations l10n, String? needs) =>
+      switch (needs) {
+        'bola' => l10n.soloNeedsBall,
+        'bola+parede' => l10n.soloNeedsBallWall,
+        'corda' => l10n.soloNeedsRope,
+        'elastico' => l10n.soloNeedsElastic,
+        'cadeira' => l10n.soloNeedsChair,
+        _ => l10n.soloNeedsNone,
+      };
 }

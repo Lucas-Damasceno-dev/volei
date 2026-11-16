@@ -5,14 +5,20 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import 'drill_editor_state.dart';
 import 'drill_model.dart';
-import 'strings.dart';
 
 /// Pintor customizado que renderiza a quadra de vôlei, linhas, malha e trajetórias táticas.
 class DrillCourtPainter extends CustomPainter {
-  const DrillCourtPainter({required this.colors, required this.state});
+  const DrillCourtPainter({
+    required this.colors,
+    required this.state,
+    this.opponentSideText = 'LADO ADVERSÁRIO',
+    this.freeZoneStationsText = 'ZONA LIVRE · ESTAÇÕES',
+  });
 
   final VoleiColors colors;
   final DrillEditorState state;
+  final String opponentSideText;
+  final String freeZoneStationsText;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -32,7 +38,7 @@ class DrillCourtPainter extends CustomPainter {
     // Texto LADO ADVERSÁRIO
     _drawText(
       canvas: canvas,
-      text: DrillEditorStrings.opponentSide,
+      text: opponentSideText,
       offset: const Offset(179, 10),
       fontSize: 9,
       fontWeight: FontWeight.w800,
@@ -151,7 +157,7 @@ class DrillCourtPainter extends CustomPainter {
     // 6. Rótulo da zona livre inferior
     _drawText(
       canvas: canvas,
-      text: DrillEditorStrings.freeZoneStations,
+      text: freeZoneStationsText,
       offset: const Offset(179, 415),
       fontSize: 9,
       fontWeight: FontWeight.w800,

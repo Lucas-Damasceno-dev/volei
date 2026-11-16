@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import '../../core/rating/rating.dart';
-import 'strings.dart';
 
 /// Períodos de análise de estatísticas.
 enum StatsPeriod {
@@ -10,9 +9,9 @@ enum StatsPeriod {
   season;
 
   String get label => switch (this) {
-    StatsPeriod.game => StatsStrings.periodLastGame,
-    StatsPeriod.month => StatsStrings.periodMonth,
-    StatsPeriod.season => StatsStrings.periodSeason,
+    StatsPeriod.game => 'Último jogo',
+    StatsPeriod.month => 'Mês',
+    StatsPeriod.season => 'Temporada',
   };
 }
 
@@ -127,82 +126,22 @@ const defaultScoutRatingsGeneral = <Skill, double>{
 /// KPIs por período segundo o protótipo.
 const defaultKpisByPeriod = <StatsPeriod, List<KpiData>>{
   StatsPeriod.game: [
-    KpiData(
-      label: StatsStrings.kpiAttack,
-      value: '45%',
-      delta: '11/20',
-      isPositive: true,
-    ),
-    KpiData(
-      label: StatsStrings.kpiPoints,
-      value: '12',
-      delta: 'MVP',
-      isPositive: true,
-    ),
-    KpiData(
-      label: StatsStrings.kpiReceptionPlus,
-      value: '40%',
-      delta: '4/10',
-      isPositive: false,
-    ),
-    KpiData(
-      label: StatsStrings.kpiServeError,
-      value: '1',
-      delta: 'de 9',
-      isPositive: true,
-    ),
+    KpiData(label: 'ATAQUE', value: '45%', delta: '11/20', isPositive: true),
+    KpiData(label: 'PONTOS', value: '12', delta: 'MVP', isPositive: true),
+    KpiData(label: 'RECEP. +', value: '40%', delta: '4/10', isPositive: false),
+    KpiData(label: 'ERRO SAQ.', value: '1', delta: 'de 9', isPositive: true),
   ],
   StatsPeriod.month: [
-    KpiData(
-      label: StatsStrings.kpiAttack,
-      value: '41%',
-      delta: '+3',
-      isPositive: true,
-    ),
-    KpiData(
-      label: StatsStrings.kpiPointsPerSet,
-      value: '4,6',
-      delta: '+0,4',
-      isPositive: true,
-    ),
-    KpiData(
-      label: StatsStrings.kpiReceptionPlus,
-      value: '42%',
-      delta: '−2',
-      isPositive: false,
-    ),
-    KpiData(
-      label: StatsStrings.kpiServeError,
-      value: '8%',
-      delta: '−1',
-      isPositive: true,
-    ),
+    KpiData(label: 'ATAQUE', value: '41%', delta: '+3', isPositive: true),
+    KpiData(label: 'PTS/SET', value: '4,6', delta: '+0,4', isPositive: true),
+    KpiData(label: 'RECEP. +', value: '42%', delta: '−2', isPositive: false),
+    KpiData(label: 'ERRO SAQ.', value: '8%', delta: '−1', isPositive: true),
   ],
   StatsPeriod.season: [
-    KpiData(
-      label: StatsStrings.kpiAttack,
-      value: '38%',
-      delta: '+6',
-      isPositive: true,
-    ),
-    KpiData(
-      label: StatsStrings.kpiPointsPerSet,
-      value: '4,2',
-      delta: '+0,5',
-      isPositive: true,
-    ),
-    KpiData(
-      label: StatsStrings.kpiReceptionPlus,
-      value: '44%',
-      delta: '−3',
-      isPositive: false,
-    ),
-    KpiData(
-      label: StatsStrings.kpiServeError,
-      value: '9%',
-      delta: '−2',
-      isPositive: true,
-    ),
+    KpiData(label: 'ATAQUE', value: '38%', delta: '+6', isPositive: true),
+    KpiData(label: 'PTS/SET', value: '4,2', delta: '+0,5', isPositive: true),
+    KpiData(label: 'RECEP. +', value: '44%', delta: '−3', isPositive: false),
+    KpiData(label: 'ERRO SAQ.', value: '9%', delta: '−2', isPositive: true),
   ],
 };
 

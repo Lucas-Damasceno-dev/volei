@@ -1,36 +1,34 @@
 import 'package:flutter/foundation.dart';
 
-import 'strings.dart';
-
 /// Tipos de reporte disponíveis para feedback.
 enum FeedbackKind {
   bug(
     id: 'bug',
     icon: '!',
-    label: FeedbackStrings.kindBug,
-    prompt: FeedbackStrings.kindBugPrompt,
-    placeholder: FeedbackStrings.kindBugPlaceholder,
+    label: 'Bug',
+    prompt: 'O QUE ACONTECEU?',
+    placeholder: 'Ex.: marquei ponto e o placar não mudou. O que você esperava que acontecesse?',
   ),
   idea(
     id: 'sug',
     icon: '+',
-    label: FeedbackStrings.kindIdea,
-    prompt: FeedbackStrings.kindIdeaPrompt,
-    placeholder: FeedbackStrings.kindIdeaPlaceholder,
+    label: 'Ideia',
+    prompt: 'QUAL A SUA IDEIA?',
+    placeholder: 'Ex.: poder escolher a cor dos times',
   ),
   praise(
     id: 'elo',
     icon: '♥',
-    label: FeedbackStrings.kindPraise,
-    prompt: FeedbackStrings.kindPraisePrompt,
-    placeholder: FeedbackStrings.kindPraisePlaceholder,
+    label: 'Elogio',
+    prompt: 'O QUE VOCÊ CURTIU?',
+    placeholder: 'Conta pra gente!',
   ),
   other(
     id: 'out',
     icon: '?',
-    label: FeedbackStrings.kindOther,
-    prompt: FeedbackStrings.kindOtherPrompt,
-    placeholder: FeedbackStrings.kindOtherPlaceholder,
+    label: 'Outro',
+    prompt: 'MENSAGEM',
+    placeholder: 'Escreva aqui',
   );
 
   const FeedbackKind({
@@ -63,9 +61,9 @@ enum FeedbackAudioState {
 
 /// Status de acompanhamento do feedback.
 enum FeedbackStatus {
-  inAnalysis(FeedbackStrings.statusInAnalysis),
-  resolved(FeedbackStrings.statusResolved),
-  sent(FeedbackStrings.statusSent);
+  inAnalysis('em análise'),
+  resolved('resolvido'),
+  sent('enviado');
 
   const FeedbackStatus(this.label);
   final String label;

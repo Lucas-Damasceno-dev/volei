@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/features/turma/turma.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onBuildTeams,
@@ -12,6 +14,9 @@ Widget _buildTestApp({
 }) {
   return ProviderScope(
     child: MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: testDelegates,
+      supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
         body: TurmaScreen(

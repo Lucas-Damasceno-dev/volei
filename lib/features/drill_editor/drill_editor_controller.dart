@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'drill_editor_state.dart';
 import 'drill_model.dart';
 import 'fixtures.dart';
-import 'strings.dart';
 
 /// Provider que controla se os timers de animação rodam automaticamente.
 /// Em testes de widget, pode ser sobreposto para false para controle determinístico.
@@ -77,7 +76,7 @@ class DrillEditorNotifier extends Notifier<DrillEditorState> {
     newSteps.add(
       DrillStep(
         name: 'Passo $newIndex',
-        note: DrillEditorStrings.defaultStepNote,
+        note: 'Toque na quadra para definir movimentos deste passo.',
         moves: const [],
       ),
     );
@@ -239,7 +238,7 @@ class DrillEditorNotifier extends Notifier<DrillEditorState> {
       steps.add(
         DrillStep(
           name: 'Passo ${steps.length}',
-          note: DrillEditorStrings.defaultStepNote,
+          note: 'Toque na quadra para definir movimentos deste passo.',
           moves: const [],
         ),
       );

@@ -7,7 +7,7 @@ import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'onboarding_controller.dart';
 import 'onboarding_state.dart';
-import 'strings.dart';
+import '../../l10n/l10n.dart';
 
 /// Tela pública de onboarding (primeiro uso do app).
 ///
@@ -16,6 +16,32 @@ import 'strings.dart';
 /// - Passo 1: Como você vai usar? (Criar turma, entrar com convite, só marcar)
 /// - Passo 2: Duas permissões (Notificações e Microfone, com estados visuais)
 /// - Funciona em modo Night e Sol, com suporte a alvos de toque ≥ 44 px.
+String _optionTitle(OnboardingUseMode mode, AppLocalizations l10n) =>
+    switch (mode) {
+      OnboardingUseMode.create => l10n.onboardingUseCreateTitle,
+      OnboardingUseMode.join => l10n.onboardingUseJoinTitle,
+      OnboardingUseMode.solo => l10n.onboardingUseSoloTitle,
+    };
+
+String _optionDesc(OnboardingUseMode mode, AppLocalizations l10n) =>
+    switch (mode) {
+      OnboardingUseMode.create => l10n.onboardingUseCreateDesc,
+      OnboardingUseMode.join => l10n.onboardingUseJoinDesc,
+      OnboardingUseMode.solo => l10n.onboardingUseSoloDesc,
+    };
+
+String _permTitle(String key, AppLocalizations l10n) => switch (key) {
+  'notif' => l10n.onboardingPermNotifTitle,
+  'mic' => l10n.onboardingPermMicTitle,
+  _ => key,
+};
+
+String _permWhy(String key, AppLocalizations l10n) => switch (key) {
+  'notif' => l10n.onboardingPermNotifWhy,
+  'mic' => l10n.onboardingPermMicWhy,
+  _ => '',
+};
+
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key, this.onDone, this.onBack});
 
@@ -99,12 +125,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     OnboardingNotifier notifier,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Semantics(
-          label: OnboardingStrings.progressAria(state.step + 1, 3),
+          label: l10n.onboardingProgressAria(state.step + 1, 3),
           child: Row(
             children: [
               for (int i = 0; i < 3; i++) ...[
@@ -124,7 +151,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         if (state.canBack)
           Semantics(
-            label: OnboardingStrings.back,
+            label: l10n.onboardingBack,
             button: true,
             child: Material(
               color: Colors.transparent,
@@ -136,7 +163,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
-                    OnboardingStrings.back,
+                    l10n.onboardingBack,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -149,7 +176,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           )
         else if (widget.onBack != null)
           Semantics(
-            label: OnboardingStrings.back,
+            label: l10n.onboardingBack,
             button: true,
             child: Material(
               color: Colors.transparent,
@@ -161,7 +188,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
-                    OnboardingStrings.back,
+                    l10n.onboardingBack,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -180,6 +207,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buildStep0(BuildContext context, OnboardingNotifier notifier) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -201,7 +229,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 18),
         Text(
-          OnboardingStrings.heroTitle,
+          l10n.onboardingHeroTitle,
           style: TextStyle(
             fontFamily: displayFont,
             fontWeight: FontWeight.w800,
@@ -213,32 +241,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 14),
         _buildFeatureItem(
           c,
-          OnboardingStrings.feature1Num,
-          OnboardingStrings.feature1Text,
+          l10n.onboardingFeature1Num,
+          l10n.onboardingFeature1Text,
         ),
         const SizedBox(height: 10),
         _buildFeatureItem(
           c,
-          OnboardingStrings.feature2Num,
-          OnboardingStrings.feature2Text,
+          l10n.onboardingFeature2Num,
+          l10n.onboardingFeature2Text,
         ),
         const SizedBox(height: 10),
         _buildFeatureItem(
           c,
-          OnboardingStrings.feature3Num,
-          OnboardingStrings.feature3Text,
+          l10n.onboardingFeature3Num,
+          l10n.onboardingFeature3Text,
         ),
         const Spacer(),
         const SizedBox(height: 16),
         _buildActionButton(
-          label: OnboardingStrings.btnStart,
+          label: l10n.onboardingBtnStart,
           backgroundColor: c.teamA,
           textColor: c.onTeam,
           onTap: notifier.next,
         ),
         const SizedBox(height: 8),
         Text(
-          OnboardingStrings.disclaimer,
+          l10n.onboardingDisclaimer,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: c.muted),
         ),
@@ -272,11 +300,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     OnboardingNotifier notifier,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          OnboardingStrings.useTitle,
+          l10n.onboardingUseTitle,
           style: TextStyle(
             fontFamily: displayFont,
             fontWeight: FontWeight.w800,
@@ -287,7 +316,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          OnboardingStrings.useSubtitle,
+          l10n.onboardingUseSubtitle,
           style: TextStyle(fontSize: 14, color: c.muted),
         ),
         const SizedBox(height: 16),
@@ -302,7 +331,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
         if (state.showInviteCode) ...[
           const SizedBox(height: 6),
-          SectionLabel(OnboardingStrings.inviteCodeLabel),
+          SectionLabel(l10n.onboardingInviteCodeLabel),
           const SizedBox(height: 6),
           SizedBox(
             height: 52,
@@ -318,7 +347,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 color: c.text,
               ),
               decoration: InputDecoration(
-                hintText: OnboardingStrings.inviteCodePlaceholder,
+                hintText: l10n.onboardingInviteCodePlaceholder,
                 hintStyle: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w700,
@@ -347,7 +376,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const Spacer(),
         const SizedBox(height: 16),
         _buildActionButton(
-          label: OnboardingStrings.btnContinue,
+          label: l10n.onboardingBtnContinue,
           backgroundColor: c.teamA,
           textColor: c.onTeam,
           onTap: notifier.next,
@@ -363,6 +392,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     required VoidCallback onTap,
   }) {
     final c = context.colors;
+    final l10n = context.l10n;
     final borderColor = isSelected ? c.teamA : c.line;
     final borderWidth = isSelected ? 2.0 : c.borderWidth;
     final bgColor = isSelected ? c.teamA.withValues(alpha: 0.12) : c.surface;
@@ -370,7 +400,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '${option.title}, ${option.desc}',
+      label:
+          '${_optionTitle(option.mode, l10n)}, ${_optionDesc(option.mode, l10n)}',
       child: Material(
         color: bgColor,
         shape: RoundedRectangleBorder(
@@ -410,7 +441,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        option.title,
+                        _optionTitle(option.mode, l10n),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -419,7 +450,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        option.desc,
+                        _optionDesc(option.mode, l10n),
                         style: TextStyle(fontSize: 13, color: c.muted),
                       ),
                     ],
@@ -439,11 +470,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     OnboardingNotifier notifier,
   ) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          OnboardingStrings.permsTitle,
+          l10n.onboardingPermsTitle,
           style: TextStyle(
             fontFamily: displayFont,
             fontWeight: FontWeight.w800,
@@ -454,7 +486,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          OnboardingStrings.permsSubtitle,
+          l10n.onboardingPermsSubtitle,
           style: TextStyle(fontSize: 14, color: c.muted),
         ),
         const SizedBox(height: 16),
@@ -471,7 +503,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const Spacer(),
         const SizedBox(height: 16),
         _buildActionButton(
-          label: OnboardingStrings.btnDone,
+          label: l10n.onboardingBtnDone,
           backgroundColor: c.text,
           textColor: c.bg,
           onTap: widget.onDone,
@@ -488,6 +520,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     required VoidCallback onLater,
   }) {
     final c = context.colors;
+    final l10n = context.l10n;
     final isAllowed = status == true;
 
     return Container(
@@ -525,7 +558,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      perm.title,
+                      _permTitle(perm.key, l10n),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -534,7 +567,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      perm.why,
+                      _permWhy(perm.key, l10n),
                       style: TextStyle(fontSize: 13, color: c.muted),
                     ),
                   ],
@@ -557,8 +590,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       alignment: Alignment.center,
                       child: Text(
                         isAllowed
-                            ? OnboardingStrings.btnAllowed
-                            : OnboardingStrings.btnAllow,
+                            ? l10n.onboardingBtnAllowed
+                            : l10n.onboardingBtnAllow,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -584,7 +617,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     alignment: Alignment.center,
                     child: Text(
-                      OnboardingStrings.btnLater,
+                      l10n.onboardingBtnLater,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
