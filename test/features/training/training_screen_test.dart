@@ -1,12 +1,21 @@
-import '../../helpers/l10n.dart';
-
+import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/attendance_repository.dart';
+import 'package:volei/data/repositories/drill_repository.dart';
+import 'package:volei/data/repositories/player_repository.dart';
+import 'package:volei/data/repositories/turma_repository.dart';
+import 'package:volei/features/drill_editor/drill_model.dart';
 import 'package:volei/features/training/training.dart';
 
+import '../../helpers/db.dart';
+import '../../helpers/l10n.dart';
+
 Widget _buildTestApp({
+  AppDatabase? db,
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onSolo,
   VoidCallback? onNewDrill,
@@ -15,6 +24,7 @@ Widget _buildTestApp({
   VoidCallback? onAddScoutSuggestion,
 }) {
   return ProviderScope(
+    overrides: [if (db != null) dbOverride(db)],
     child: MaterialApp(
       locale: testLocale,
       localizationsDelegates: testDelegates,
@@ -29,6 +39,57 @@ Widget _buildTestApp({
           onAddScoutSuggestion: onAddScoutSuggestion,
         ),
       ),
+    ),
+  );
+}
+
+Future<void> _populateTestTurma(AppDatabase db) async {
+  final turmaRepo = TurmaRepository(db);
+  final playerRepo = PlayerRepository(db);
+  final attendanceRepo = AttendanceRepository(db);
+
+  await turmaRepo.createTurma(
+    const TurmasCompanion(
+      id: Value('t-1'),
+      nome: Value('Pelada Terça'),
+      weekday: Value(2),
+      hour: Value(19),
+    ),
+  );
+  await turmaRepo.createOccurrence(
+    OccurrencesCompanion.insert(
+      id: 'occ-1',
+      turmaId: 't-1',
+      data: DateTime.now(),
+    ),
+  );
+
+  await playerRepo.createPlayer(
+    const PlayersCompanion(
+      id: Value('p-1'),
+      nome: Value('Rafael'),
+      posicao: Value('any'),
+      mao: Value('right'),
+      jogos: Value(9),
+    ),
+  );
+  await playerRepo.createPlayer(
+    const PlayersCompanion(
+      id: Value('p-2'),
+      nome: Value('Diego'),
+      posicao: Value('any'),
+      mao: Value('right'),
+      jogos: Value(6),
+    ),
+  );
+
+  await attendanceRepo.setAttendance(
+    const AttendanceCompanion(
+      id: Value('att-1'),
+      occurrenceId: Value('occ-1'),
+      playerId: Value('p-1'),
+      status: Value('confirmed'),
+      ordem: Value(1),
     ),
   );
 }
@@ -179,7 +240,11 @@ void main() {
     testWidgets(
       'alternar para aba Presença permite marcar e desmarcar chamada',
       (tester) async {
-        await tester.pumpWidget(_buildTestApp());
+        final db = memoryDb();
+        addTearDown(db.close);
+        await _populateTestTurma(db);
+
+        await tester.pumpWidget(_buildTestApp(db: db));
         await tester.pumpAndSettle();
 
         // Alterna para Presença
@@ -188,13 +253,12 @@ void main() {
 
         expect(find.text(ptL10n.trainingAttendanceKicker), findsOneWidget);
         expect(find.text('Rafael'), findsOneWidget);
-        expect(find.text('92%'), findsOneWidget);
+        expect(find.text('90%'), findsOneWidget);
         expect(find.text('Diego'), findsOneWidget);
-        expect(find.text('62%'), findsOneWidget);
+        expect(find.text('60%'), findsOneWidget);
 
-        // Diego começa ausente (sem check ✓)
-        // O número de checks iniciais é 7 (dos 8 jogadores, 7 presentes e 1 ausente)
-        expect(find.text('✓'), findsNWidgets(7));
+        // Rafael começa presente (1 checkmark)
+        expect(find.text('✓'), findsOneWidget);
 
         // Tocar em Diego marca presença
         await tester.ensureVisible(find.text('Diego'));
@@ -202,19 +266,23 @@ void main() {
         await tester.tap(find.text('Diego'));
         await tester.pumpAndSettle();
 
-        // Agora todos os 8 estão presentes
-        expect(find.text('✓'), findsNWidgets(8));
+        // Agora ambos estão presentes
+        expect(find.text('✓'), findsNWidgets(2));
 
         // Tocar em Diego novamente desmarca
         await tester.tap(find.text('Diego'));
         await tester.pumpAndSettle();
 
-        expect(find.text('✓'), findsNWidgets(7));
+        expect(find.text('✓'), findsOneWidget);
       },
     );
 
     testWidgets('renderiza sem erros no tema Modo Sol (sun)', (tester) async {
-      await tester.pumpWidget(_buildTestApp(colors: VoleiColors.sun));
+      final db = memoryDb();
+      addTearDown(db.close);
+      await _populateTestTurma(db);
+
+      await tester.pumpWidget(_buildTestApp(db: db, colors: VoleiColors.sun));
       await tester.pumpAndSettle();
 
       expect(find.text(ptL10n.trainingTitle), findsOneWidget);
@@ -228,5 +296,115 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Rafael'), findsOneWidget);
     });
+
+    testWidgets(
+      'com banco vazio, aba Presença mostra aviso sem turma e link para turmaSetup',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text(ptL10n.trainingTabAttendance));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.trainingNoTurmaNoticeTitle), findsOneWidget);
+        expect(find.text(ptL10n.trainingNoTurmaNoticeAction), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'com banco vazio, aba Biblioteca mostra estado vazio em Meus Exercícios',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text(ptL10n.trainingTabLibrary));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.trainingMyDrillsSection), findsOneWidget);
+        expect(find.text(ptL10n.trainingMyDrillsEmptyTitle), findsOneWidget);
+        expect(find.text(ptL10n.trainingMyDrillsEmptyAction), findsOneWidget);
+        expect(find.text(ptL10n.trainingCatalogSection), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'com dados inseridos antes do pump, exercícios salvos aparecem em Meus Exercícios',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        final repo = DrillRepository(db);
+        const drill = Drill(
+          id: 'meu-drill-1',
+          title: 'Defesa Rápida 4x4',
+          duration: '12 min',
+          focus: 'Defesa',
+        );
+        await repo.saveDrill(drill);
+
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text(ptL10n.trainingTabLibrary));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Defesa Rápida 4x4'), findsOneWidget);
+        expect(find.text('12 min'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'recriar ProviderScope com o mesmo db preserva presenças marcadas',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        final turmaRepo = TurmaRepository(db);
+        final playerRepo = PlayerRepository(db);
+
+        await turmaRepo.createTurma(
+          const TurmasCompanion(
+            id: Value('t-persist'),
+            nome: Value('Quinta'),
+            weekday: Value(4),
+            hour: Value(19),
+          ),
+        );
+        await playerRepo.createPlayer(
+          const PlayersCompanion(
+            id: Value('p-carlos'),
+            nome: Value('Carlos'),
+            posicao: Value('any'),
+            mao: Value('right'),
+          ),
+        );
+
+        // 1. Abre tela e marca presença de Carlos
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ptL10n.trainingTabAttendance));
+        await tester.pumpAndSettle();
+
+        expect(find.text('✓'), findsNothing);
+        await tester.tap(find.text('Carlos'));
+        await tester.pumpAndSettle();
+        expect(find.text('✓'), findsOneWidget);
+
+        // 2. Recria ProviderScope com o mesmo banco
+        await tester.pumpWidget(_buildTestApp(db: db));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ptL10n.trainingTabAttendance));
+        await tester.pumpAndSettle();
+
+        // Carlos continua presente
+        expect(find.text('✓'), findsOneWidget);
+      },
+    );
   });
 }

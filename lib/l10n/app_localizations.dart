@@ -3864,6 +3864,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Time B'**
   String get scoutDefaultTeamB;
+
+  /// Título da seção de exercícios personalizados criados pelo usuário
+  ///
+  /// In pt, this message translates to:
+  /// **'MEUS EXERCÍCIOS'**
+  String get trainingMyDrillsSection;
+
+  /// Título da seção de exercícios do catálogo padrão
+  ///
+  /// In pt, this message translates to:
+  /// **'CATÁLOGO'**
+  String get trainingCatalogSection;
+
+  /// Título do estado vazio de exercícios personalizados
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum exercício criado'**
+  String get trainingMyDrillsEmptyTitle;
+
+  /// Mensagem do estado vazio de exercícios personalizados
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie suas próprias pranchetas táticas no editor de exercícios.'**
+  String get trainingMyDrillsEmptyMessage;
+
+  /// Ação para criar um novo exercício no editor
+  ///
+  /// In pt, this message translates to:
+  /// **'+ Criar exercício'**
+  String get trainingMyDrillsEmptyAction;
+
+  /// Título do aviso quando não há turma cadastrada
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma turma ativa'**
+  String get trainingNoTurmaNoticeTitle;
+
+  /// Mensagem do aviso quando não há turma cadastrada
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie uma turma para gerenciar a chamada de presença nos treinos.'**
+  String get trainingNoTurmaNoticeMessage;
+
+  /// Botão para abrir configuração de nova turma
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurar turma'**
+  String get trainingNoTurmaNoticeAction;
+
+  /// Título do aviso quando a turma não tem jogadores
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum jogador cadastrado'**
+  String get trainingNoPlayersNoticeTitle;
+
+  /// Mensagem do aviso quando a turma não tem jogadores
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre jogadores na turma para realizar a chamada de presença.'**
+  String get trainingNoPlayersNoticeMessage;
+
+  /// Feedback de sucesso ao salvar exercício no editor
+  ///
+  /// In pt, this message translates to:
+  /// **'Exercício salvo com sucesso'**
+  String get drillEditorSavedSuccess;
 }
 
 class _AppLocalizationsDelegate

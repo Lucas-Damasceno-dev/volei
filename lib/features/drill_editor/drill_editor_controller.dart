@@ -4,6 +4,7 @@ import 'dart:ui' show Offset;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/providers.dart';
 import 'drill_editor_state.dart';
 import 'drill_model.dart';
 import 'fixtures.dart';
@@ -25,6 +26,27 @@ class DrillEditorNotifier extends Notifier<DrillEditorState> {
   void _cancelTimer() {
     _playbackTimer?.cancel();
     _playbackTimer = null;
+  }
+
+  /// Salva o exercício atual no banco de dados SQLite drift.
+  Future<Drill> saveDrill() async {
+    final repo = ref.read(drillRepositoryProvider);
+    var d = state.drill;
+    if (d.id.trim().isEmpty) {
+      d = d.copyWith(id: DateTime.now().microsecondsSinceEpoch.toString());
+    }
+    await repo.saveDrill(d);
+    state = state.copyWith(drill: d);
+    return d;
+  }
+
+  /// Carrega um exercício do banco de dados pelo seu id.
+  Future<void> loadDrill(String drillId) async {
+    final repo = ref.read(drillRepositoryProvider);
+    final loaded = await repo.getDrill(drillId);
+    if (loaded != null) {
+      setDrill(loaded);
+    }
   }
 
   /// Define um exercício específico para edição.

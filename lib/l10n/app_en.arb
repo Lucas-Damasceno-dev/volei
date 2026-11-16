@@ -626,5 +626,16 @@
   "matchAdminEmptyGoToScout": "Go to Live Scout",
   "matchAdminEmptyBackToGame": "Back to Game",
   "scoutDefaultTeamA": "Team A",
-  "scoutDefaultTeamB": "Team B"
+  "scoutDefaultTeamB": "Team B",
+  "trainingMyDrillsSection": "MY DRILLS",
+  "trainingCatalogSection": "CATALOG",
+  "trainingMyDrillsEmptyTitle": "No drills created yet",
+  "trainingMyDrillsEmptyMessage": "Create your own tactical drills in the drill editor.",
+  "trainingMyDrillsEmptyAction": "+ Create drill",
+  "trainingNoTurmaNoticeTitle": "No active group",
+  "trainingNoTurmaNoticeMessage": "Create a group to manage attendance for training sessions.",
+  "trainingNoTurmaNoticeAction": "Set up group",
+  "trainingNoPlayersNoticeTitle": "No players registered",
+  "trainingNoPlayersNoticeMessage": "Register players in the group to take attendance.",
+  "drillEditorSavedSuccess": "Drill saved successfully"
 }

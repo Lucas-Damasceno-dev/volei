@@ -2103,4 +2103,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scoutDefaultTeamB => 'Time B';
+
+  @override
+  String get trainingMyDrillsSection => 'MEUS EXERCÍCIOS';
+
+  @override
+  String get trainingCatalogSection => 'CATÁLOGO';
+
+  @override
+  String get trainingMyDrillsEmptyTitle => 'Nenhum exercício criado';
+
+  @override
+  String get trainingMyDrillsEmptyMessage =>
+      'Crie suas próprias pranchetas táticas no editor de exercícios.';
+
+  @override
+  String get trainingMyDrillsEmptyAction => '+ Criar exercício';
+
+  @override
+  String get trainingNoTurmaNoticeTitle => 'Nenhuma turma ativa';
+
+  @override
+  String get trainingNoTurmaNoticeMessage =>
+      'Crie uma turma para gerenciar a chamada de presença nos treinos.';
+
+  @override
+  String get trainingNoTurmaNoticeAction => 'Configurar turma';
+
+  @override
+  String get trainingNoPlayersNoticeTitle => 'Nenhum jogador cadastrado';
+
+  @override
+  String get trainingNoPlayersNoticeMessage =>
+      'Cadastre jogadores na turma para realizar a chamada de presença.';
+
+  @override
+  String get drillEditorSavedSuccess => 'Exercício salvo com sucesso';
 }
