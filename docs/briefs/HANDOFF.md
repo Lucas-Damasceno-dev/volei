@@ -1,26 +1,26 @@
-# Handoff — passo 2 (telas ligadas ao banco), 2026-11-16 ~01:10
+# Handoff — 2026-11-16 (tarde)
 
-Decisão do usuário: app abre VAZIO + onboarding cria turma (sem semente demo).
-Contrato commitado em `cfa9629` (AppRoutes, session.dart, test/helpers/db.dart, briefs db-*.md).
+Receita de workers: `docs/briefs/RECEITA.md`. Lacunas e lotes: `docs/AUDITORIA-F1-F3.md`.
 
-## Estado dos workers (`agy-delegate list`)
-| id | telas | estado ao sair |
+## Feito hoje (main, sem push)
+- Passo 2: todas as telas ligadas ao banco drift; app abre vazio + onboarding cria turma.
+- Ícone do app (adaptive icon), varredura de textos fixos (A e B), helper de teste `test/helpers/screen.dart`,
+  gate com timeout/concurrency, auditoria F1–F3.
+
+## Em andamento (`agy-delegate list`)
+| id | lote | gate |
 |---|---|---|
-| volei-db-a..f (exceto c) | — | APLICADOS em 2e7ced1 |
-| volei-db-c | treinos | em branch wip/db-c; fix rodando como volei-db-c-fix (base wip/db-c) |
+| volei-presets1 | presets de regras no domínio (`lib/core/match`) | `just gate-mod match` |
+| volei-l1-abas | abas Turma/Jogo abrem telas reais + hub de Jogo | gate-feature game_hub turma + app_test |
+| volei-l3-elo | Elo e jogos atualizados ao finalizar partida | gate-feature match_admin |
 
-## Como retomar
-1. Revisar diff de cada `ready` (`agy-delegate diff <id> --stat`; checar asserções removidas).
-2. Aplicar UM por vez: b primeiro (router), depois a, e, f, c, d.
-   Conflitos esperados em `lib/l10n/app_{pt,en}.arb`, `app_localizations*.dart`, `test/app_test.dart`:
-   ARB = união de chaves (`git show :2:` / `:3:` + json merge), depois `.toolchain/bin/flutter gen-l10n`;
-   app_test = juntar à mão.
-3. `just gate` no repo após cada apply (ou no fim) → commit com Co-Authored-By.
-4. d/c com `tests_failed` por travamento: rodar o arquivo de teste com `--timeout 60s` para achar o culpado.
+## Próximos (da auditoria), depois destes
+- Lote 2: compartilhar no WhatsApp (texto formatado; core puro + botões em turma/draw/fila).
+- Lote 4b: UI de escolha de preset antes do jogo (depende de presets1).
+- Lote 5: stats/confrontos calculados dos eventos reais (hoje usam números fixos).
+- Lote 6: lista de jogadores com busca e exclusão.
+- Lote 7: biblioteca ≥ 30 drills. Lote 8: wakelock + sons.
 
-## Fora do volei (não commitado)
-- `tools/agy-hub`: `AGY_HUB_SEEDER=off` (daemon.go) e worktrees/runtime em `~/.cache` (workspace, scheduler).
-  Binário com seeder-off instalado; o de ~/.cache ainda NÃO (instalar + restart do daemon).
-- `/etc/nixos/home/lucas/home.nix`: `Environment = [ "AGY_HUB_SEEDER=off" ]` → rodar `just homeup-fast`.
-- Lição: `/tmp` é tmpfs (RAM). 6 workers Flutter + autopilots esgotaram RAM; earlyoom matou compiladores e
-  deixou `flutter test` pendurados (matar órfãos > 8 min). Preferir ≤ 4 workers Flutter simultâneos.
+## Integração
+Aplicar um por vez; ARB = união de chaves (script em scratchpad `merge_arb.py`; se clash, a versão do
+grupo dono da chave vence) + `.toolchain/bin/flutter gen-l10n`; `just gate` completo antes do commit.
