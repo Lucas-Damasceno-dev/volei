@@ -3,6 +3,8 @@ export LD_LIBRARY_PATH := env_var_or_default("LD_LIBRARY_PATH", "") + (if path_e
 export FLUTTER_ROOT := env_var_or_default("FLUTTER_ROOT", if path_exists(justfile_directory() / ".toolchain") == "true" { "" + (justfile_directory() / ".toolchain") } else { "" })
 flutter := if path_exists(".toolchain/bin/flutter") == "true" { ".toolchain/bin/flutter" } else { "flutter" }
 dart := if path_exists(".toolchain/bin/dart") == "true" { ".toolchain/bin/dart" } else { "dart" }
+# teste travado vira falha em 60 s; 2 processos de teste por vez (RAM)
+test_flags := "--timeout 60s --concurrency 2"
 
 default:
     @just --list
@@ -32,7 +34,7 @@ fmt:
 gate:
     {{dart}} format --output=none --set-exit-if-changed lib test
     {{flutter}} analyze
-    {{flutter}} test
+    {{flutter}} test {{test_flags}}
 
 # roda no celular conectado (requer devShell android)
 run:
@@ -54,10 +56,10 @@ svg-gate:
 gate-mod mod:
     {{dart}} format --output=none --set-exit-if-changed lib test
     {{flutter}} analyze
-    {{flutter}} test test/core/{{mod}}
+    {{flutter}} test {{test_flags}} test/core/{{mod}}
 
-# gate de uma tela: format + analyze + testes de test/features/<f>
-gate-feature f:
+# gate de telas: format + analyze + testes de test/features/<f> (aceita várias; gate dos workers)
+gate-feature +fs:
     {{dart}} format --output=none --set-exit-if-changed lib test
     {{flutter}} analyze
-    {{flutter}} test test/features/{{f}}
+    {{flutter}} test {{test_flags}} $(for f in {{fs}}; do printf 'test/features/%s ' "$f"; done)
