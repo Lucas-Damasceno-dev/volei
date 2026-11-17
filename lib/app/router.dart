@@ -6,6 +6,7 @@ import '../features/draw/draw_screen.dart';
 import '../features/drill_editor/drill_editor_screen.dart';
 import '../features/drill_player/drill_player_screen.dart';
 import '../features/feedback/feedback_screen.dart';
+import '../features/game_hub/game_hub_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/match_admin/match_admin_screen.dart';
 import '../features/notifications/notifications_screen.dart';
@@ -22,8 +23,6 @@ import '../features/stats/stats_screen.dart';
 import '../features/training/training_screen.dart';
 import '../features/turma/turma_screen.dart';
 import '../features/turma_setup/turma_setup_screen.dart';
-import '../l10n/app_localizations.dart';
-import '../ui/widgets.dart';
 import 'routes.dart';
 import 'shell.dart';
 
@@ -85,64 +84,57 @@ GoRouter buildRouter() => GoRouter(
             ),
           ],
         ),
-        _branch(
-          '/turma',
-          (l) => l.navGroup,
-          'waitlist',
-          links: [
-            ((l) => l.routerLinkRecurringTurma, '/turma/turma'),
-            ((l) => l.routerLinkDrawTeams, '/turma/montar-times'),
-            ((l) => l.routerLinkQueue, '/turma/fila'),
-          ],
+        StatefulShellBranch(
           routes: [
             GoRoute(
-              path: 'turma',
+              path: '/turma',
               builder: (context, _) => Scaffold(
                 body: SafeArea(
                   child: TurmaScreen(
                     onBuildTeams: () => context.go('/turma/montar-times'),
                     onSettings: () => context.go('/config'),
+                    onQueue: () => context.go('/turma/fila'),
                   ),
                 ),
               ),
-            ),
-            GoRoute(
-              path: 'montar-times',
-              builder: (_, _) =>
-                  const Scaffold(body: SafeArea(child: DrawScreen())),
-            ),
-            GoRoute(
-              path: 'fila',
-              builder: (_, _) =>
-                  const Scaffold(body: SafeArea(child: QueueScreen())),
+              routes: [
+                GoRoute(
+                  path: 'montar-times',
+                  builder: (_, _) =>
+                      const Scaffold(body: SafeArea(child: DrawScreen())),
+                ),
+                GoRoute(
+                  path: 'fila',
+                  builder: (_, _) =>
+                      const Scaffold(body: SafeArea(child: QueueScreen())),
+                ),
+              ],
             ),
           ],
         ),
-        _branch(
-          '/jogo',
-          (l) => l.navGame,
-          'team_draw',
-          links: [
-            ((l) => l.routerLinkScoutLive, '/jogo/scout'),
-            ((l) => l.routerLinkManageMatch, '/jogo/partida'),
-            ((l) => l.routerLinkRotation, '/jogo/rotacao'),
-          ],
+        StatefulShellBranch(
           routes: [
             GoRoute(
-              path: 'rotacao',
-              builder: (_, _) =>
-                  const Scaffold(body: SafeArea(child: RotationScreen())),
-            ),
-            GoRoute(
-              path: 'partida',
-              builder: (context, _) => Scaffold(
-                body: SafeArea(
-                  child: MatchAdminScreen(
-                    onBack: () => context.go('/jogo'),
-                    onEndMatch: (_) => context.go('/jogo'),
+              path: '/jogo',
+              builder: (context, _) => const GameHubScreen(),
+              routes: [
+                GoRoute(
+                  path: 'rotacao',
+                  builder: (_, _) =>
+                      const Scaffold(body: SafeArea(child: RotationScreen())),
+                ),
+                GoRoute(
+                  path: 'partida',
+                  builder: (context, _) => Scaffold(
+                    body: SafeArea(
+                      child: MatchAdminScreen(
+                        onBack: () => context.go('/jogo'),
+                        onEndMatch: (_) => context.go('/jogo'),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
@@ -278,33 +270,6 @@ GoRouter buildRouter() => GoRouter(
           ),
         ),
       ),
-    ),
-  ],
-);
-
-StatefulShellBranch _branch(
-  String path,
-  String Function(AppLocalizations) title,
-  String illustration, {
-  List<(String Function(AppLocalizations), String)> links = const [],
-  List<RouteBase> routes = const [],
-}) => StatefulShellBranch(
-  routes: [
-    GoRoute(
-      path: path,
-      routes: routes,
-      builder: (context, state) {
-        final l10n = AppLocalizations.of(context)!;
-        return Scaffold(
-          body: UnderConstruction(
-            kicker: l10n.appTitle,
-            title: title(l10n),
-            message: l10n.underConstructionBody,
-            illustration: 'assets/illustrations/$illustration.svg',
-            links: links.map((l) => (l.$1(l10n), l.$2)).toList(),
-          ),
-        );
-      },
     ),
   ],
 );

@@ -64,11 +64,13 @@ class TurmaScreen extends ConsumerWidget {
     this.onBuildTeams,
     this.onSettings,
     this.onAddGuest,
+    this.onQueue,
   });
 
   final VoidCallback? onBuildTeams;
   final VoidCallback? onSettings;
   final VoidCallback? onAddGuest;
+  final VoidCallback? onQueue;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -188,6 +190,32 @@ class TurmaScreen extends ConsumerWidget {
             ],
           ),
         ),
+        Semantics(
+          label: context.l10n.queueTitle,
+          button: true,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Material(
+              color: c.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: c.line, width: c.borderWidth),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: onQueue ?? () => context.go('/turma/fila'),
+                child: Icon(
+                  Icons.format_list_numbered,
+                  size: 20,
+                  color: c.text,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
         Semantics(
           label: context.l10n.turmaSettingsAria,
           button: true,

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../core/match/match.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
 import 'draw_controller.dart';
@@ -782,20 +784,20 @@ class _AvailablePlayersPool extends StatelessWidget {
   }
 }
 
-class _ConfirmButton extends StatelessWidget {
+class _ConfirmButton extends ConsumerWidget {
   const _ConfirmButton({this.onConfirm});
 
   final VoidCallback? onConfirm;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
 
     return Semantics(
       button: true,
       label: context.l10n.drawConfirmTeams,
       child: InkWell(
-        onTap: onConfirm,
+        onTap: () => _handleConfirm(context, ref),
         borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 52,
@@ -815,5 +817,71 @@ class _ConfirmButton extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _handleConfirm(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final chosenPreset = await showModalBottomSheet<MatchRules>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: MatchRules.presets.map((preset) {
+              final title = _presetTitle(preset, l10n);
+              final subtitle = l10n.matchPresetSummary(
+                preset.setsToWin,
+                preset.pointsPerSet,
+              );
+              return ListTile(
+                key: Key('preset_${preset.id}'),
+                title: Text(title),
+                subtitle: Text(subtitle),
+                onTap: () => Navigator.of(sheetContext).pop(preset),
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+
+    if (chosenPreset == null || !context.mounted) return;
+
+    final success = await ref
+        .read(drawControllerProvider.notifier)
+        .startMatch(chosenPreset, l10n);
+
+    if (!context.mounted) return;
+
+    if (success) {
+      if (onConfirm != null) {
+        onConfirm!();
+      } else {
+        GoRouter.maybeOf(context)?.go('/jogo/scout');
+      }
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.drawStartActiveMatchError)));
+    }
+  }
+
+  String _presetTitle(MatchRules preset, AppLocalizations l10n) {
+    switch (preset.id) {
+      case 'official6x6':
+        return l10n.matchPresetOfficial6x6;
+      case 'pelada25':
+        return l10n.matchPresetPelada25;
+      case 'pelada21':
+        return l10n.matchPresetPelada21;
+      case 'pelada15':
+        return l10n.matchPresetPelada15;
+      case 'quarteto4x4':
+        return l10n.matchPresetQuarteto4x4;
+      case 'dupla2x2':
+        return l10n.matchPresetDupla2x2;
+      default:
+        return preset.id ?? '';
+    }
   }
 }

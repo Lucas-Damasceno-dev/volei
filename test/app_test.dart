@@ -6,15 +6,19 @@ import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/confrontos/confrontos_screen.dart';
+import 'package:volei/features/draw/draw_screen.dart';
 import 'package:volei/features/drill_editor/drill_editor_screen.dart';
 import 'package:volei/features/drill_player/drill_player_controller.dart';
 import 'package:volei/features/drill_player/drill_player_screen.dart';
+import 'package:volei/features/game_hub/game_hub.dart';
 import 'package:volei/features/match_admin/match_admin_screen.dart';
+import 'package:volei/features/queue/queue_screen.dart';
 import 'package:volei/features/rotation/rotation_screen.dart';
 import 'package:volei/features/scout/scout_screen.dart';
 import 'package:volei/features/solo/solo_screen.dart';
 import 'package:volei/features/stats/stats_screen.dart';
 import 'package:volei/features/training/training_screen.dart';
+import 'package:volei/features/turma/turma_screen.dart';
 import 'package:volei/main.dart';
 
 import 'helpers/db.dart';
@@ -106,52 +110,44 @@ void main() {
     expect(ctx().colors.borderWidth, 2);
   });
 
-  testWidgets('na aba Turma, toca em Fila da pelada e abre a QueueScreen', (
+  testWidgets(
+    'tocar na aba Turma mostra TurmaScreen vazia e não mostra Em construção',
+    (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Turma'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TurmaScreen), findsOneWidget);
+      expect(find.text(ptL10n.turmaEmptyTitle.toUpperCase()), findsOneWidget);
+      expect(find.text(ptL10n.underConstruction), findsNothing);
+      expect(find.text(ptL10n.underConstructionBody), findsNothing);
+    },
+  );
+
+  testWidgets('na aba Turma com turma, toca na fila e abre a QueueScreen', (
     tester,
   ) async {
-    await pumpApp(tester);
+    final container = await pumpApp(tester);
+    await container
+        .read(turmaRepositoryProvider)
+        .createTurma(
+          TurmasCompanion.insert(
+            id: 't1',
+            nome: ptL10n.turmaName,
+            weekday: 4,
+            hour: 19,
+          ),
+        );
     await tester.tap(find.text('Turma'));
     await tester.pumpAndSettle();
-    expect(find.text('TURMA'), findsOneWidget);
+    expect(find.byType(TurmaScreen), findsOneWidget);
 
-    final link = find.text('Fila da pelada');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.tap(link);
+    final queueBtn = find.byIcon(Icons.format_list_numbered);
+    await tester.tap(queueBtn);
     await tester.pumpAndSettle();
 
+    expect(find.byType(QueueScreen), findsOneWidget);
     expect(find.text(ptL10n.queueKicker), findsOneWidget);
-  });
-
-  testWidgets('na aba Turma, toca em Montar times e abre a DrawScreen', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('Turma'));
-    await tester.pumpAndSettle();
-    expect(find.text('TURMA'), findsOneWidget);
-
-    final link = find.text('Montar times');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-
-    expect(find.text(ptL10n.drawTitle), findsOneWidget);
-  });
-
-  testWidgets('na aba Turma, toca em Turma recorrente e abre a TurmaScreen', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('Turma'));
-    await tester.pumpAndSettle();
-    expect(find.text('TURMA'), findsOneWidget);
-
-    final link = find.text('Turma recorrente');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-
-    expect(find.text(ptL10n.turmaEmptyTitle.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('na aba Jogo, toca em Rotação e abre a RotationScreen', (
@@ -160,14 +156,50 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Jogo'));
     await tester.pumpAndSettle();
-    expect(find.text('JOGO'), findsOneWidget);
+    expect(find.byType(GameHubScreen), findsOneWidget);
 
-    final link = find.text(ptL10n.rotationNavTitle);
+    final link = find.text(ptL10n.gameHubRotation);
     await tester.scrollUntilVisible(link, 200);
     await tester.tap(link);
     await tester.pumpAndSettle();
 
+    expect(find.byType(RotationScreen), findsOneWidget);
     expect(find.text(ptL10n.rotationSemSobreposicao), findsOneWidget);
+  });
+
+  testWidgets(
+    'tocar na aba Jogo mostra o hub e tocar em Marcar placar abre o scout',
+    (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Jogo'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GameHubScreen), findsOneWidget);
+      expect(find.text(ptL10n.gameHubKicker), findsOneWidget);
+      expect(find.text(ptL10n.underConstruction), findsNothing);
+
+      final scoutBtn = find.text(ptL10n.gameHubMarkScore);
+      await tester.tap(scoutBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ScoutScreen), findsOneWidget);
+      expect(find.text(ptL10n.scoutManageButton), findsOneWidget);
+    },
+  );
+
+  testWidgets('na aba Jogo, toca em Fila e abre a QueueScreen', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Jogo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GameHubScreen), findsOneWidget);
+
+    final link = find.text(ptL10n.gameHubQueue);
+    await tester.scrollUntilVisible(link, 200);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QueueScreen), findsOneWidget);
+    expect(find.text(ptL10n.queueKicker), findsOneWidget);
   });
 
   testWidgets(
@@ -314,11 +346,6 @@ void main() {
     await tester.tap(find.text('Turma'));
     await tester.pumpAndSettle();
 
-    final link = find.text('Turma recorrente');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-
     expect(find.text(ptL10n.turmaName.toUpperCase()), findsOneWidget);
 
     final buildTeamsBtn = find.text(ptL10n.turmaBtnBuildTeams);
@@ -326,6 +353,7 @@ void main() {
     await tester.tap(buildTeamsBtn);
     await tester.pumpAndSettle();
 
+    expect(find.byType(DrawScreen), findsOneWidget);
     expect(find.text(ptL10n.drawTitle), findsOneWidget);
   });
 
@@ -354,14 +382,14 @@ void main() {
   );
 
   testWidgets(
-    'na aba Jogo, toca em Scout ao vivo e abre a ScoutScreen fora do shell',
+    'na aba Jogo, toca em Marcar placar e abre a ScoutScreen fora do shell',
     (tester) async {
       await pumpApp(tester);
       await tester.tap(find.text('Jogo'));
       await tester.pumpAndSettle();
-      expect(find.text('JOGO'), findsOneWidget);
+      expect(find.byType(GameHubScreen), findsOneWidget);
 
-      final link = find.text('Scout ao vivo');
+      final link = find.text(ptL10n.gameHubMarkScore);
       await tester.scrollUntilVisible(link, 200);
       await tester.tap(link);
       await tester.pumpAndSettle();
@@ -383,7 +411,7 @@ void main() {
       await tester.tap(find.text('Jogo'));
       await tester.pumpAndSettle();
 
-      final link = find.text('Scout ao vivo');
+      final link = find.text(ptL10n.gameHubMarkScore);
       await tester.scrollUntilVisible(link, 200);
       await tester.tap(link);
       await tester.pumpAndSettle();
@@ -403,7 +431,7 @@ void main() {
     await tester.tap(find.text('Jogo'));
     await tester.pumpAndSettle();
 
-    final link = find.text('Scout ao vivo');
+    final link = find.text(ptL10n.gameHubMarkScore);
     await tester.scrollUntilVisible(link, 200);
     await tester.tap(link);
     await tester.pumpAndSettle();
@@ -413,7 +441,7 @@ void main() {
     await tester.tap(exitBtn);
     await tester.pumpAndSettle();
 
-    expect(find.text('JOGO'), findsOneWidget);
+    expect(find.byType(GameHubScreen), findsOneWidget);
   });
 
   testWidgets(
@@ -422,9 +450,9 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.text('Jogo'));
       await tester.pumpAndSettle();
-      expect(find.text('JOGO'), findsOneWidget);
+      expect(find.byType(GameHubScreen), findsOneWidget);
 
-      final link = find.text('Gerenciar partida');
+      final link = find.text(ptL10n.gameHubManageMatch);
       await tester.scrollUntilVisible(link, 200);
       await tester.tap(link);
       await tester.pumpAndSettle();
@@ -437,7 +465,7 @@ void main() {
       await tester.tap(backBtn);
       await tester.pumpAndSettle();
       expect(find.byType(MatchAdminScreen), findsNothing);
-      expect(find.text('Gerenciar partida'), findsOneWidget);
+      expect(find.text(ptL10n.gameHubManageMatch), findsOneWidget);
     },
   );
 

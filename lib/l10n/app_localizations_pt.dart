@@ -2316,20 +2316,61 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get routerLinkRecurringTurma => 'Turma recorrente';
+  String get gameHubKicker => 'JOGO';
 
   @override
-  String get routerLinkDrawTeams => 'Montar times';
+  String get gameHubMarkScore => 'Marcar placar';
 
   @override
-  String get routerLinkQueue => 'Fila da pelada';
+  String get gameHubContinue => 'Continuar';
 
   @override
-  String get routerLinkScoutLive => 'Scout ao vivo';
+  String get gameHubManageMatch => 'Gerenciar partida';
 
   @override
-  String get routerLinkManageMatch => 'Gerenciar partida';
+  String get gameHubQueue => 'Fila';
 
   @override
-  String get routerLinkRotation => 'Rotação';
+  String get gameHubRotation => 'Rotação';
+
+  @override
+  String get gameHubActiveMatch => 'Partida em andamento';
+
+  @override
+  String get gameHubQuickLinksTitle => 'AÇÕES RÁPIDAS';
+
+  @override
+  String get drawStartPresetTitle => 'Regras da partida';
+
+  @override
+  String get drawStartActiveMatchError => 'Já existe uma partida em andamento';
+
+  @override
+  String get matchPresetOfficial6x6 => 'Oficial 6x6';
+
+  @override
+  String get matchPresetPelada25 => 'Pelada 25';
+
+  @override
+  String get matchPresetPelada21 => 'Pelada 21';
+
+  @override
+  String get matchPresetPelada15 => 'Pelada 15';
+
+  @override
+  String get matchPresetQuarteto4x4 => 'Quarteto 4x4';
+
+  @override
+  String get matchPresetDupla2x2 => 'Dupla 2x2';
+
+  @override
+  String matchPresetSummary(int sets, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sets,
+      locale: localeName,
+      other: '$sets sets · $points pts',
+      one: '1 set · $points pts',
+    );
+    return '$_temp0';
+  }
 }

@@ -4189,41 +4189,107 @@ abstract class AppLocalizations {
   /// **'Registrar {label}'**
   String scoutQualityAria(String label);
 
-  /// Link da branch turma para tela recorrente
+  /// Kicker do cabeçalho da aba Jogo
   ///
   /// In pt, this message translates to:
-  /// **'Turma recorrente'**
-  String get routerLinkRecurringTurma;
+  /// **'JOGO'**
+  String get gameHubKicker;
 
-  /// Link da branch turma para sorteio de times
+  /// Ação de marcar placar ou iniciar scout no hub do jogo
   ///
   /// In pt, this message translates to:
-  /// **'Montar times'**
-  String get routerLinkDrawTeams;
+  /// **'Marcar placar'**
+  String get gameHubMarkScore;
 
-  /// Link da branch turma para fila da pelada
+  /// Ação de continuar partida em andamento no hub do jogo
   ///
   /// In pt, this message translates to:
-  /// **'Fila da pelada'**
-  String get routerLinkQueue;
+  /// **'Continuar'**
+  String get gameHubContinue;
 
-  /// Link da branch jogo para tela de scout
-  ///
-  /// In pt, this message translates to:
-  /// **'Scout ao vivo'**
-  String get routerLinkScoutLive;
-
-  /// Link da branch jogo para gerenciamento de partida
+  /// Atalho para tela de gerenciamento da partida
   ///
   /// In pt, this message translates to:
   /// **'Gerenciar partida'**
-  String get routerLinkManageMatch;
+  String get gameHubManageMatch;
 
-  /// Link da branch jogo para tela de rotação
+  /// Atalho para tela de fila de times
+  ///
+  /// In pt, this message translates to:
+  /// **'Fila'**
+  String get gameHubQueue;
+
+  /// Atalho para tela de rotação tática
   ///
   /// In pt, this message translates to:
   /// **'Rotação'**
-  String get routerLinkRotation;
+  String get gameHubRotation;
+
+  /// Rótulo de partida em andamento no hub
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida em andamento'**
+  String get gameHubActiveMatch;
+
+  /// Título da seção de atalhos do hub do jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'AÇÕES RÁPIDAS'**
+  String get gameHubQuickLinksTitle;
+
+  /// Título do bottom sheet de escolha de preset de regras
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras da partida'**
+  String get drawStartPresetTitle;
+
+  /// Erro exibido ao tentar iniciar partida com outra já ativa
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe uma partida em andamento'**
+  String get drawStartActiveMatchError;
+
+  /// Preset oficial 6x6
+  ///
+  /// In pt, this message translates to:
+  /// **'Oficial 6x6'**
+  String get matchPresetOfficial6x6;
+
+  /// Preset pelada 25
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelada 25'**
+  String get matchPresetPelada25;
+
+  /// Preset pelada 21
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelada 21'**
+  String get matchPresetPelada21;
+
+  /// Preset pelada 15
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelada 15'**
+  String get matchPresetPelada15;
+
+  /// Preset quarteto 4x4
+  ///
+  /// In pt, this message translates to:
+  /// **'Quarteto 4x4'**
+  String get matchPresetQuarteto4x4;
+
+  /// Preset dupla 2x2
+  ///
+  /// In pt, this message translates to:
+  /// **'Dupla 2x2'**
+  String get matchPresetDupla2x2;
+
+  /// Resumo das regras do preset
+  ///
+  /// In pt, this message translates to:
+  /// **'{sets, plural, =1{1 set · {points} pts} other{{sets} sets · {points} pts}}'**
+  String matchPresetSummary(int sets, int points);
 }
 
 class _AppLocalizationsDelegate

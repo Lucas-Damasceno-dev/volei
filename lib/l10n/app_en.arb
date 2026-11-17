@@ -681,10 +681,58 @@
   "scoutQualityBad": "poor",
   "scoutQualityError": "error",
   "scoutQualityAria": "Record {label}",
-  "routerLinkRecurringTurma": "Recurring group",
-  "routerLinkDrawTeams": "Draft teams",
-  "routerLinkQueue": "Scrimmage queue",
-  "routerLinkScoutLive": "Live Scout",
-  "routerLinkManageMatch": "Manage match",
-  "routerLinkRotation": "Rotation"
+  "gameHubKicker": "GAME",
+  "gameHubMarkScore": "Keep score",
+  "gameHubContinue": "Continue",
+  "gameHubManageMatch": "Manage match",
+  "gameHubQueue": "Queue",
+  "gameHubRotation": "Rotation",
+  "gameHubActiveMatch": "Match in progress",
+  "gameHubQuickLinksTitle": "QUICK ACTIONS",
+  "drawStartPresetTitle": "Match rules",
+  "@drawStartPresetTitle": {
+    "description": "Title of preset rules selection bottom sheet"
+  },
+  "drawStartActiveMatchError": "There is already a match in progress",
+  "@drawStartActiveMatchError": {
+    "description": "Error displayed when trying to start a match with another active"
+  },
+  "matchPresetOfficial6x6": "Official 6x6",
+  "@matchPresetOfficial6x6": {
+    "description": "Official 6x6 preset"
+  },
+  "matchPresetPelada25": "Casual 25",
+  "@matchPresetPelada25": {
+    "description": "Casual 25 preset"
+  },
+  "matchPresetPelada21": "Casual 21",
+  "@matchPresetPelada21": {
+    "description": "Casual 21 preset"
+  },
+  "matchPresetPelada15": "Casual 15",
+  "@matchPresetPelada15": {
+    "description": "Casual 15 preset"
+  },
+  "matchPresetQuarteto4x4": "Quartet 4x4",
+  "@matchPresetQuarteto4x4": {
+    "description": "Quartet 4x4 preset"
+  },
+  "matchPresetDupla2x2": "Doubles 2x2",
+  "@matchPresetDupla2x2": {
+    "description": "Doubles 2x2 preset"
+  },
+  "matchPresetSummary": "{sets, plural, =1{1 set · {points} pts} other{{sets} sets · {points} pts}}",
+  "@matchPresetSummary": {
+    "description": "Preset rules summary",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "1"
+      },
+      "points": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  }
 }

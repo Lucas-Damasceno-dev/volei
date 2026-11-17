@@ -18,6 +18,7 @@ Widget _buildTestApp({
   VoidCallback? onBuildTeams,
   VoidCallback? onSettings,
   VoidCallback? onAddGuest,
+  VoidCallback? onQueue,
 }) {
   return UncontrolledProviderScope(
     container: container,
@@ -31,6 +32,7 @@ Widget _buildTestApp({
           onBuildTeams: onBuildTeams,
           onSettings: onSettings,
           onAddGuest: onAddGuest,
+          onQueue: onQueue,
         ),
       ),
     ),
@@ -44,6 +46,7 @@ Future<ProviderContainer> _pumpScreen(
   VoidCallback? onBuildTeams,
   VoidCallback? onSettings,
   VoidCallback? onAddGuest,
+  VoidCallback? onQueue,
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1.0;
@@ -60,6 +63,7 @@ Future<ProviderContainer> _pumpScreen(
       onBuildTeams: onBuildTeams,
       onSettings: onSettings,
       onAddGuest: onAddGuest,
+      onQueue: onQueue,
     ),
   );
   await tester.pumpAndSettle();
@@ -248,6 +252,7 @@ void main() {
       expect(find.text('VQ'), findsOneWidget);
       expect(find.text('VÔLEI DE QUINTA'), findsOneWidget);
       expect(find.text(ptL10n.turmaHeaderSubtitle(22, 9)), findsOneWidget);
+      expect(find.byIcon(Icons.format_list_numbered), findsOneWidget);
       expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
 
       // Card de Informações e Regras
@@ -455,5 +460,21 @@ void main() {
         expect(find.text('Bia'), findsOneWidget);
       },
     );
+
+    testWidgets('tocar no botão de fila aciona callback onQueue', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      await _seedTurmaData(db);
+
+      var queueCalled = false;
+      await _pumpScreen(tester, db: db, onQueue: () => queueCalled = true);
+
+      await tester.tap(find.byIcon(Icons.format_list_numbered));
+      await tester.pumpAndSettle();
+
+      expect(queueCalled, isTrue);
+    });
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/match/match.dart';
+import '../../core/match/teams.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/session.dart';
@@ -39,6 +40,22 @@ final matchEventsStreamProvider =
 
 /// Gerenciador de estado para a tela de Scout conectado ao banco Drift.
 class ScoutNotifier extends Notifier<ScoutState> {
+  MatchRules _rules = MatchRules.official6x6;
+
+  static MatchRules _parseRules(String? raw) {
+    if (raw == null || raw.isEmpty) return MatchRules.official6x6;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return MatchRules.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return MatchRules.fromJson(decoded.cast<String, dynamic>());
+      }
+    } catch (_) {}
+    return MatchRules.official6x6;
+  }
+
   @override
   ScoutState build() {
     final activeMatchAsync = ref.watch(activeMatchProvider);
@@ -51,11 +68,14 @@ class ScoutNotifier extends Notifier<ScoutState> {
     final previous = stateOrNull;
 
     if (activeMatch == null) {
+      _rules = MatchRules.official6x6;
       if (previous != null && previous.matchId == null) {
         return previous.copyWith(roster: roster);
       }
       return ScoutState.initial(roster: roster);
     }
+
+    _rules = _parseRules(activeMatch.regras);
 
     final eventsAsync = ref.watch(matchEventsStreamProvider(activeMatch.id));
     final events = eventsAsync.value ?? const [];
@@ -120,18 +140,11 @@ class ScoutNotifier extends Notifier<ScoutState> {
     List<ScoutPlayer> roster, {
     ScoutState? previous,
   }) {
-    String teamA = '';
-    String teamB = '';
-    try {
-      if (match.times.isNotEmpty) {
-        final Map<String, dynamic> parsed =
-            jsonDecode(match.times) as Map<String, dynamic>;
-        teamA = parsed['home'] as String? ?? '';
-        teamB = parsed['away'] as String? ?? '';
-      }
-    } catch (_) {}
+    final teams = MatchTeams.tryParse(match.times);
+    final teamA = teams.homeName;
+    final teamB = teams.awayName;
 
-    final score = projectMatch(events);
+    final score = projectMatch(events, rules: _rules);
 
     final mom = <String>[];
     for (final e in events) {
@@ -337,8 +350,10 @@ class ScoutNotifier extends Notifier<ScoutState> {
       final active = ref.read(activeMatchProvider).value;
       if (active != null) {
         currentMatchId = active.id;
+        _rules = _parseRules(active.regras);
       } else {
         currentMatchId = DateTime.now().microsecondsSinceEpoch.toString();
+        _rules = MatchRules.official6x6;
         final teamA = state.teamAName.isNotEmpty
             ? state.teamAName
             : loc.scoutTeamA;
@@ -350,13 +365,15 @@ class ScoutNotifier extends Notifier<ScoutState> {
             .createMatch(
               MatchesCompanion.insert(
                 id: currentMatchId,
-                regras: jsonEncode(const {
-                  'setsToWin': 3,
-                  'pointsPerSet': 25,
-                  'tieBreakPoints': 15,
-                  'minLead': 2,
-                }),
-                times: jsonEncode({'home': teamA, 'away': teamB}),
+                regras: jsonEncode(MatchRules.official6x6.toJson()),
+                times: jsonEncode(
+                  MatchTeams(
+                    homeName: teamA,
+                    awayName: teamB,
+                    homePlayerIds: const [],
+                    awayPlayerIds: const [],
+                  ).toJson(),
+                ),
                 status: 'em_andamento',
                 createdAt: Value(DateTime.now()),
               ),
@@ -374,7 +391,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
         .appendEvent(matchId: currentMatchId, event: event);
 
     final newMatchEvents = [...state.matchEvents, event];
-    final newScore = projectMatch(newMatchEvents);
+    final newScore = projectMatch(newMatchEvents, rules: _rules);
 
     final touches = extra != null
         ? [...state.rallyTouches, extra]
@@ -448,7 +465,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
     }
 
     final newMatchEvents = [...state.matchEvents, event];
-    final newScore = projectMatch(newMatchEvents);
+    final newScore = projectMatch(newMatchEvents, rules: _rules);
 
     state = state.copyWith(
       matchEvents: newMatchEvents,
@@ -472,6 +489,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
 
   /// Reinicia o estado do scout para os padrões limpos.
   void reset() {
+    _rules = MatchRules.official6x6;
     state = ScoutState.initial(roster: state.roster);
   }
 }

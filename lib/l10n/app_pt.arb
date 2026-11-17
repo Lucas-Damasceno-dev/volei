@@ -3261,28 +3261,82 @@
       }
     }
   },
-  "routerLinkRecurringTurma": "Turma recorrente",
-  "@routerLinkRecurringTurma": {
-    "description": "Link da branch turma para tela recorrente"
+  "gameHubKicker": "JOGO",
+  "@gameHubKicker": {
+    "description": "Kicker do cabeçalho da aba Jogo"
   },
-  "routerLinkDrawTeams": "Montar times",
-  "@routerLinkDrawTeams": {
-    "description": "Link da branch turma para sorteio de times"
+  "gameHubMarkScore": "Marcar placar",
+  "@gameHubMarkScore": {
+    "description": "Ação de marcar placar ou iniciar scout no hub do jogo"
   },
-  "routerLinkQueue": "Fila da pelada",
-  "@routerLinkQueue": {
-    "description": "Link da branch turma para fila da pelada"
+  "gameHubContinue": "Continuar",
+  "@gameHubContinue": {
+    "description": "Ação de continuar partida em andamento no hub do jogo"
   },
-  "routerLinkScoutLive": "Scout ao vivo",
-  "@routerLinkScoutLive": {
-    "description": "Link da branch jogo para tela de scout"
+  "gameHubManageMatch": "Gerenciar partida",
+  "@gameHubManageMatch": {
+    "description": "Atalho para tela de gerenciamento da partida"
   },
-  "routerLinkManageMatch": "Gerenciar partida",
-  "@routerLinkManageMatch": {
-    "description": "Link da branch jogo para gerenciamento de partida"
+  "gameHubQueue": "Fila",
+  "@gameHubQueue": {
+    "description": "Atalho para tela de fila de times"
   },
-  "routerLinkRotation": "Rotação",
-  "@routerLinkRotation": {
-    "description": "Link da branch jogo para tela de rotação"
+  "gameHubRotation": "Rotação",
+  "@gameHubRotation": {
+    "description": "Atalho para tela de rotação tática"
+  },
+  "gameHubActiveMatch": "Partida em andamento",
+  "@gameHubActiveMatch": {
+    "description": "Rótulo de partida em andamento no hub"
+  },
+  "gameHubQuickLinksTitle": "AÇÕES RÁPIDAS",
+  "@gameHubQuickLinksTitle": {
+    "description": "Título da seção de atalhos do hub do jogo"
+  },
+  "drawStartPresetTitle": "Regras da partida",
+  "@drawStartPresetTitle": {
+    "description": "Título do bottom sheet de escolha de preset de regras"
+  },
+  "drawStartActiveMatchError": "Já existe uma partida em andamento",
+  "@drawStartActiveMatchError": {
+    "description": "Erro exibido ao tentar iniciar partida com outra já ativa"
+  },
+  "matchPresetOfficial6x6": "Oficial 6x6",
+  "@matchPresetOfficial6x6": {
+    "description": "Preset oficial 6x6"
+  },
+  "matchPresetPelada25": "Pelada 25",
+  "@matchPresetPelada25": {
+    "description": "Preset pelada 25"
+  },
+  "matchPresetPelada21": "Pelada 21",
+  "@matchPresetPelada21": {
+    "description": "Preset pelada 21"
+  },
+  "matchPresetPelada15": "Pelada 15",
+  "@matchPresetPelada15": {
+    "description": "Preset pelada 15"
+  },
+  "matchPresetQuarteto4x4": "Quarteto 4x4",
+  "@matchPresetQuarteto4x4": {
+    "description": "Preset quarteto 4x4"
+  },
+  "matchPresetDupla2x2": "Dupla 2x2",
+  "@matchPresetDupla2x2": {
+    "description": "Preset dupla 2x2"
+  },
+  "matchPresetSummary": "{sets, plural, =1{1 set · {points} pts} other{{sets} sets · {points} pts}}",
+  "@matchPresetSummary": {
+    "description": "Resumo das regras do preset",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "1"
+      },
+      "points": {
+        "type": "int",
+        "example": "25"
+      }
+    }
   }
 }
