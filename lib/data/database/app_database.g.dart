@@ -3193,6 +3193,513 @@ class FeedbacksCompanion extends UpdateCompanion<FeedbackEntry> {
   }
 }
 
+class $PeladaSessionsTable extends PeladaSessions
+    with TableInfo<$PeladaSessionsTable, PeladaSessionEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PeladaSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  @override
+  late final GeneratedColumn<String> occurrenceId = GeneratedColumn<String>(
+    'occurrence_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _teamsMeta = const VerificationMeta('teams');
+  @override
+  late final GeneratedColumn<String> teams = GeneratedColumn<String>(
+    'teams',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _benchMeta = const VerificationMeta('bench');
+  @override
+  late final GeneratedColumn<String> bench = GeneratedColumn<String>(
+    'bench',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _queueMeta = const VerificationMeta('queue');
+  @override
+  late final GeneratedColumn<String> queue = GeneratedColumn<String>(
+    'queue',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gameNumberMeta = const VerificationMeta(
+    'gameNumber',
+  );
+  @override
+  late final GeneratedColumn<int> gameNumber = GeneratedColumn<int>(
+    'game_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurrenceId,
+    teams,
+    bench,
+    queue,
+    gameNumber,
+    status,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pelada_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PeladaSessionEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('teams')) {
+      context.handle(
+        _teamsMeta,
+        teams.isAcceptableOrUnknown(data['teams']!, _teamsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_teamsMeta);
+    }
+    if (data.containsKey('bench')) {
+      context.handle(
+        _benchMeta,
+        bench.isAcceptableOrUnknown(data['bench']!, _benchMeta),
+      );
+    }
+    if (data.containsKey('queue')) {
+      context.handle(
+        _queueMeta,
+        queue.isAcceptableOrUnknown(data['queue']!, _queueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_queueMeta);
+    }
+    if (data.containsKey('game_number')) {
+      context.handle(
+        _gameNumberMeta,
+        gameNumber.isAcceptableOrUnknown(data['game_number']!, _gameNumberMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PeladaSessionEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PeladaSessionEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_id'],
+      ),
+      teams: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}teams'],
+      )!,
+      bench: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bench'],
+      )!,
+      queue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}queue'],
+      )!,
+      gameNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}game_number'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PeladaSessionsTable createAlias(String alias) {
+    return $PeladaSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class PeladaSessionEntry extends DataClass
+    implements Insertable<PeladaSessionEntry> {
+  final String id;
+  final String? occurrenceId;
+  final String teams;
+  final String bench;
+  final String queue;
+  final int gameNumber;
+  final String status;
+  final DateTime createdAt;
+  const PeladaSessionEntry({
+    required this.id,
+    this.occurrenceId,
+    required this.teams,
+    required this.bench,
+    required this.queue,
+    required this.gameNumber,
+    required this.status,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || occurrenceId != null) {
+      map['occurrence_id'] = Variable<String>(occurrenceId);
+    }
+    map['teams'] = Variable<String>(teams);
+    map['bench'] = Variable<String>(bench);
+    map['queue'] = Variable<String>(queue);
+    map['game_number'] = Variable<int>(gameNumber);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PeladaSessionsCompanion toCompanion(bool nullToAbsent) {
+    return PeladaSessionsCompanion(
+      id: Value(id),
+      occurrenceId: occurrenceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(occurrenceId),
+      teams: Value(teams),
+      bench: Value(bench),
+      queue: Value(queue),
+      gameNumber: Value(gameNumber),
+      status: Value(status),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PeladaSessionEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PeladaSessionEntry(
+      id: serializer.fromJson<String>(json['id']),
+      occurrenceId: serializer.fromJson<String?>(json['occurrenceId']),
+      teams: serializer.fromJson<String>(json['teams']),
+      bench: serializer.fromJson<String>(json['bench']),
+      queue: serializer.fromJson<String>(json['queue']),
+      gameNumber: serializer.fromJson<int>(json['gameNumber']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurrenceId': serializer.toJson<String?>(occurrenceId),
+      'teams': serializer.toJson<String>(teams),
+      'bench': serializer.toJson<String>(bench),
+      'queue': serializer.toJson<String>(queue),
+      'gameNumber': serializer.toJson<int>(gameNumber),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PeladaSessionEntry copyWith({
+    String? id,
+    Value<String?> occurrenceId = const Value.absent(),
+    String? teams,
+    String? bench,
+    String? queue,
+    int? gameNumber,
+    String? status,
+    DateTime? createdAt,
+  }) => PeladaSessionEntry(
+    id: id ?? this.id,
+    occurrenceId: occurrenceId.present ? occurrenceId.value : this.occurrenceId,
+    teams: teams ?? this.teams,
+    bench: bench ?? this.bench,
+    queue: queue ?? this.queue,
+    gameNumber: gameNumber ?? this.gameNumber,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PeladaSessionEntry copyWithCompanion(PeladaSessionsCompanion data) {
+    return PeladaSessionEntry(
+      id: data.id.present ? data.id.value : this.id,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      teams: data.teams.present ? data.teams.value : this.teams,
+      bench: data.bench.present ? data.bench.value : this.bench,
+      queue: data.queue.present ? data.queue.value : this.queue,
+      gameNumber: data.gameNumber.present
+          ? data.gameNumber.value
+          : this.gameNumber,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeladaSessionEntry(')
+          ..write('id: $id, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('teams: $teams, ')
+          ..write('bench: $bench, ')
+          ..write('queue: $queue, ')
+          ..write('gameNumber: $gameNumber, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurrenceId,
+    teams,
+    bench,
+    queue,
+    gameNumber,
+    status,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PeladaSessionEntry &&
+          other.id == this.id &&
+          other.occurrenceId == this.occurrenceId &&
+          other.teams == this.teams &&
+          other.bench == this.bench &&
+          other.queue == this.queue &&
+          other.gameNumber == this.gameNumber &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt);
+}
+
+class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
+  final Value<String> id;
+  final Value<String?> occurrenceId;
+  final Value<String> teams;
+  final Value<String> bench;
+  final Value<String> queue;
+  final Value<int> gameNumber;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PeladaSessionsCompanion({
+    this.id = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.teams = const Value.absent(),
+    this.bench = const Value.absent(),
+    this.queue = const Value.absent(),
+    this.gameNumber = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PeladaSessionsCompanion.insert({
+    required String id,
+    this.occurrenceId = const Value.absent(),
+    required String teams,
+    this.bench = const Value.absent(),
+    required String queue,
+    this.gameNumber = const Value.absent(),
+    required String status,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       teams = Value(teams),
+       queue = Value(queue),
+       status = Value(status);
+  static Insertable<PeladaSessionEntry> custom({
+    Expression<String>? id,
+    Expression<String>? occurrenceId,
+    Expression<String>? teams,
+    Expression<String>? bench,
+    Expression<String>? queue,
+    Expression<int>? gameNumber,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (teams != null) 'teams': teams,
+      if (bench != null) 'bench': bench,
+      if (queue != null) 'queue': queue,
+      if (gameNumber != null) 'game_number': gameNumber,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PeladaSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? occurrenceId,
+    Value<String>? teams,
+    Value<String>? bench,
+    Value<String>? queue,
+    Value<int>? gameNumber,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PeladaSessionsCompanion(
+      id: id ?? this.id,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      teams: teams ?? this.teams,
+      bench: bench ?? this.bench,
+      queue: queue ?? this.queue,
+      gameNumber: gameNumber ?? this.gameNumber,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<String>(occurrenceId.value);
+    }
+    if (teams.present) {
+      map['teams'] = Variable<String>(teams.value);
+    }
+    if (bench.present) {
+      map['bench'] = Variable<String>(bench.value);
+    }
+    if (queue.present) {
+      map['queue'] = Variable<String>(queue.value);
+    }
+    if (gameNumber.present) {
+      map['game_number'] = Variable<int>(gameNumber.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeladaSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('teams: $teams, ')
+          ..write('bench: $bench, ')
+          ..write('queue: $queue, ')
+          ..write('gameNumber: $gameNumber, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3204,6 +3711,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MatchEventsTable matchEvents = $MatchEventsTable(this);
   late final $DrillsTable drills = $DrillsTable(this);
   late final $FeedbacksTable feedbacks = $FeedbacksTable(this);
+  late final $PeladaSessionsTable peladaSessions = $PeladaSessionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3217,6 +3725,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     matchEvents,
     drills,
     feedbacks,
+    peladaSessions,
   ];
 }
 
@@ -4929,6 +5438,273 @@ typedef $$FeedbacksTableProcessedTableManager =
       FeedbackEntry,
       PrefetchHooks Function()
     >;
+typedef $$PeladaSessionsTableCreateCompanionBuilder =
+    PeladaSessionsCompanion Function({
+      required String id,
+      Value<String?> occurrenceId,
+      required String teams,
+      Value<String> bench,
+      required String queue,
+      Value<int> gameNumber,
+      required String status,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$PeladaSessionsTableUpdateCompanionBuilder =
+    PeladaSessionsCompanion Function({
+      Value<String> id,
+      Value<String?> occurrenceId,
+      Value<String> teams,
+      Value<String> bench,
+      Value<String> queue,
+      Value<int> gameNumber,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PeladaSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PeladaSessionsTable> {
+  $$PeladaSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get teams => $composableBuilder(
+    column: $table.teams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bench => $composableBuilder(
+    column: $table.bench,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get queue => $composableBuilder(
+    column: $table.queue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gameNumber => $composableBuilder(
+    column: $table.gameNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PeladaSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PeladaSessionsTable> {
+  $$PeladaSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get teams => $composableBuilder(
+    column: $table.teams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bench => $composableBuilder(
+    column: $table.bench,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get queue => $composableBuilder(
+    column: $table.queue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gameNumber => $composableBuilder(
+    column: $table.gameNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PeladaSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PeladaSessionsTable> {
+  $$PeladaSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get occurrenceId => $composableBuilder(
+    column: $table.occurrenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get teams =>
+      $composableBuilder(column: $table.teams, builder: (column) => column);
+
+  GeneratedColumn<String> get bench =>
+      $composableBuilder(column: $table.bench, builder: (column) => column);
+
+  GeneratedColumn<String> get queue =>
+      $composableBuilder(column: $table.queue, builder: (column) => column);
+
+  GeneratedColumn<int> get gameNumber => $composableBuilder(
+    column: $table.gameNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PeladaSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PeladaSessionsTable,
+          PeladaSessionEntry,
+          $$PeladaSessionsTableFilterComposer,
+          $$PeladaSessionsTableOrderingComposer,
+          $$PeladaSessionsTableAnnotationComposer,
+          $$PeladaSessionsTableCreateCompanionBuilder,
+          $$PeladaSessionsTableUpdateCompanionBuilder,
+          (
+            PeladaSessionEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $PeladaSessionsTable,
+              PeladaSessionEntry
+            >,
+          ),
+          PeladaSessionEntry,
+          PrefetchHooks Function()
+        > {
+  $$PeladaSessionsTableTableManager(
+    _$AppDatabase db,
+    $PeladaSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PeladaSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeladaSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeladaSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> occurrenceId = const Value.absent(),
+                Value<String> teams = const Value.absent(),
+                Value<String> bench = const Value.absent(),
+                Value<String> queue = const Value.absent(),
+                Value<int> gameNumber = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PeladaSessionsCompanion(
+                id: id,
+                occurrenceId: occurrenceId,
+                teams: teams,
+                bench: bench,
+                queue: queue,
+                gameNumber: gameNumber,
+                status: status,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> occurrenceId = const Value.absent(),
+                required String teams,
+                Value<String> bench = const Value.absent(),
+                required String queue,
+                Value<int> gameNumber = const Value.absent(),
+                required String status,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PeladaSessionsCompanion.insert(
+                id: id,
+                occurrenceId: occurrenceId,
+                teams: teams,
+                bench: bench,
+                queue: queue,
+                gameNumber: gameNumber,
+                status: status,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PeladaSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PeladaSessionsTable,
+      PeladaSessionEntry,
+      $$PeladaSessionsTableFilterComposer,
+      $$PeladaSessionsTableOrderingComposer,
+      $$PeladaSessionsTableAnnotationComposer,
+      $$PeladaSessionsTableCreateCompanionBuilder,
+      $$PeladaSessionsTableUpdateCompanionBuilder,
+      (
+        PeladaSessionEntry,
+        BaseReferences<_$AppDatabase, $PeladaSessionsTable, PeladaSessionEntry>,
+      ),
+      PeladaSessionEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4949,4 +5725,6 @@ class $AppDatabaseManager {
       $$DrillsTableTableManager(_db, _db.drills);
   $$FeedbacksTableTableManager get feedbacks =>
       $$FeedbacksTableTableManager(_db, _db.feedbacks);
+  $$PeladaSessionsTableTableManager get peladaSessions =>
+      $$PeladaSessionsTableTableManager(_db, _db.peladaSessions);
 }

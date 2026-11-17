@@ -30,5 +30,9 @@ void main() {
       container.read(feedbackRepositoryProvider),
       isA<FeedbackRepository>(),
     );
+    expect(
+      container.read(peladaSessionRepositoryProvider),
+      isA<PeladaSessionRepository>(),
+    );
   });
 }

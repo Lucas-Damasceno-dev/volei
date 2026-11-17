@@ -138,6 +138,26 @@ class Feedbacks extends Table {
 
 typedef FeedbackCompanion = FeedbacksCompanion;
 
+@DataClassName('PeladaSessionEntry')
+class PeladaSessions extends Table {
+  @override
+  String get tableName => 'pelada_sessions';
+
+  TextColumn get id => text()();
+  TextColumn get occurrenceId => text().nullable()();
+  TextColumn get teams => text()();
+  TextColumn get bench => text().withDefault(const Constant('[]'))();
+  TextColumn get queue => text()();
+  IntColumn get gameNumber => integer().withDefault(const Constant(1))();
+  TextColumn get status => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+typedef PeladaSessionCompanion = PeladaSessionsCompanion;
+
 @DriftDatabase(
   tables: [
     Players,
@@ -148,11 +168,24 @@ typedef FeedbackCompanion = FeedbacksCompanion;
     MatchEvents,
     Drills,
     Feedbacks,
+    PeladaSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'volei'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(peladaSessions);
+      }
+    },
+  );
 }

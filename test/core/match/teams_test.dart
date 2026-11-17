@@ -150,5 +150,38 @@ void main() {
       expect(updated.homePlayerIds, ['1', '3']);
       expect(updated.awayPlayerIds, ['2']);
     });
+
+    test('homeTeamId e awayTeamId: ida e volta JSON e serialização', () {
+      const teams = MatchTeams(
+        homeName: 'Time 1',
+        awayName: 'Time 2',
+        homePlayerIds: ['p1'],
+        awayPlayerIds: ['p2'],
+        homeTeamId: 't-home',
+        awayTeamId: 't-away',
+      );
+
+      final json = teams.toJson();
+      expect(json['homeTeamId'], equals('t-home'));
+      expect(json['awayTeamId'], equals('t-away'));
+
+      final reconstructed = MatchTeams.fromJson(json);
+      expect(reconstructed, equals(teams));
+      expect(reconstructed.homeTeamId, equals('t-home'));
+      expect(reconstructed.awayTeamId, equals('t-away'));
+    });
+
+    test('homeTeamId e awayTeamId: ausência no JSON é tolerada e omitida no toJson', () {
+      const withoutIds = MatchTeams(homeName: 'Time 1', awayName: 'Time 2');
+
+      final json = withoutIds.toJson();
+      expect(json.containsKey('homeTeamId'), isFalse);
+      expect(json.containsKey('awayTeamId'), isFalse);
+
+      final parsed = MatchTeams.fromJson({'home': 'Time 1', 'away': 'Time 2'});
+      expect(parsed.homeTeamId, isNull);
+      expect(parsed.awayTeamId, isNull);
+      expect(parsed, equals(withoutIds));
+    });
   });
 }

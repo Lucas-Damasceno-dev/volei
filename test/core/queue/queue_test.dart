@@ -117,4 +117,62 @@ void main() {
       expect(off.streakOf('A'), 5);
     });
   });
+
+  group('QueueState JSON serialization', () {
+    test('ida e volta com resting null', () {
+      const state = QueueState(
+        playing: ['A', 'B'],
+        waiting: ['C', 'D'],
+        resting: null,
+        streak: {'A': 1, 'B': 0},
+        winsToRest: 2,
+      );
+
+      final json = state.toJson();
+      expect(json['resting'], isNull);
+      expect(json['playing'], ['A', 'B']);
+      expect(json['waiting'], ['C', 'D']);
+      expect(json['streak'], {'A': 1, 'B': 0});
+      expect(json['winsToRest'], 2);
+
+      final parsed = QueueState.fromJson(json);
+      expect(parsed, equals(state));
+      expect(parsed.resting, isNull);
+      expect(parsed.playing, ['A', 'B']);
+      expect(parsed.waiting, ['C', 'D']);
+      expect(parsed.streak, {'A': 1, 'B': 0});
+      expect(parsed.winsToRest, 2);
+    });
+
+    test('ida e volta com resting não-null', () {
+      const state = QueueState(
+        playing: ['C', 'D'],
+        waiting: ['B'],
+        resting: 'A',
+        streak: {'A': 0, 'B': 0, 'C': 1},
+        winsToRest: 3,
+      );
+
+      final json = state.toJson();
+      expect(json['resting'], equals('A'));
+      expect(json['winsToRest'], 3);
+
+      final parsed = QueueState.fromJson(json);
+      expect(parsed, equals(state));
+      expect(parsed.resting, equals('A'));
+      expect(parsed.playing, ['C', 'D']);
+      expect(parsed.waiting, ['B']);
+      expect(parsed.streakOf('C'), 1);
+      expect(parsed.winsToRest, 3);
+    });
+
+    test('fromJson com valores ausentes usa defaults seguros', () {
+      final parsed = QueueState.fromJson(const {});
+      expect(parsed.playing, isEmpty);
+      expect(parsed.waiting, isEmpty);
+      expect(parsed.resting, isNull);
+      expect(parsed.streak, isEmpty);
+      expect(parsed.winsToRest, 2);
+    });
+  });
 }

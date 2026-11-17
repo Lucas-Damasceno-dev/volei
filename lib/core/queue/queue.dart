@@ -40,6 +40,85 @@ class QueueState {
 
   /// Vitórias seguidas de [team] (0 se não houver registro).
   int streakOf(String team) => streak[team] ?? 0;
+
+  Map<String, dynamic> toJson() => {
+    'playing': playing,
+    'waiting': waiting,
+    'resting': resting,
+    'streak': streak,
+    'winsToRest': winsToRest,
+  };
+
+  factory QueueState.fromJson(Map<String, dynamic> json) {
+    final rawPlaying = json['playing'];
+    final rawWaiting = json['waiting'];
+    final rawStreak = json['streak'];
+
+    final playing = rawPlaying is List
+        ? rawPlaying.map((e) => e?.toString() ?? '').toList()
+        : const <String>[];
+    final waiting = rawWaiting is List
+        ? rawWaiting.map((e) => e?.toString() ?? '').toList()
+        : const <String>[];
+
+    final streak = <String, int>{};
+    if (rawStreak is Map) {
+      for (final entry in rawStreak.entries) {
+        final val = entry.value;
+        if (val is num) {
+          streak[entry.key.toString()] = val.toInt();
+        }
+      }
+    }
+
+    final resting = json['resting']?.toString();
+    final winsToRest = (json['winsToRest'] as num?)?.toInt() ?? 2;
+
+    return QueueState(
+      playing: List.unmodifiable(playing),
+      waiting: List.unmodifiable(waiting),
+      resting: resting,
+      streak: Map.unmodifiable(streak),
+      winsToRest: winsToRest,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QueueState &&
+          _listEquals(other.playing, playing) &&
+          _listEquals(other.waiting, waiting) &&
+          other.resting == resting &&
+          _mapEquals(other.streak, streak) &&
+          other.winsToRest == winsToRest;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(playing),
+    Object.hashAll(waiting),
+    resting,
+    Object.hashAll(streak.entries.map((e) => Object.hash(e.key, e.value))),
+    winsToRest,
+  );
+}
+
+bool _listEquals(List<String> a, List<String> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _mapEquals(Map<String, int> a, Map<String, int> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (final key in a.keys) {
+    if (!b.containsKey(key) || b[key] != a[key]) return false;
+  }
+  return true;
 }
 
 /// Inicia a fila: os dois primeiros de [teams] jogam, o resto aguarda.

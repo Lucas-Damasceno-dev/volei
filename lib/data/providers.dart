@@ -6,6 +6,7 @@ import 'repositories/drill_repository.dart';
 import 'repositories/feedback_repository.dart';
 import 'repositories/match_event_repository.dart';
 import 'repositories/match_repository.dart';
+import 'repositories/pelada_session_repository.dart';
 import 'repositories/player_repository.dart';
 import 'repositories/turma_repository.dart';
 
@@ -49,4 +50,11 @@ final drillRepositoryProvider = Provider<DrillRepository>((ref) {
 /// Provider do repositório de feedbacks.
 final feedbackRepositoryProvider = Provider<FeedbackRepository>((ref) {
   return FeedbackRepository(ref.watch(databaseProvider));
+});
+
+/// Provider do repositório de sessões da pelada.
+final peladaSessionRepositoryProvider = Provider<PeladaSessionRepository>((
+  ref,
+) {
+  return PeladaSessionRepository(ref.watch(databaseProvider));
 });
