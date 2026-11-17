@@ -18,6 +18,13 @@ Máquina: 11 GB RAM, `/tmp` é tmpfs. Cada `flutter test` ≈ 1 GB.
 - Textos: `ptL10n.<chave>` (`test/helpers/l10n.dart`).
 - `just` aplica `--timeout 60s --concurrency 2`: teste travado vira falha em 1 min.
 
+## Design (obrigatório em brief que mexe em tela)
+- Cite a prancheta: "Visual: siga `docs/design/v2/<Tela>-v2.dc.html`" (snapshot do canvas "Vôlei App — UI").
+  Layout, textos, cores e hierarquia vêm dela; dados de exemplo do protótipo viram dados reais do banco.
+- Elemento novo sem prancheta: use os tokens de `docs/design/README.md` e o padrão visual da tela vizinha.
+- Desvio necessário → listar em "Dúvidas e riscos" do relatório.
+- Revisão do orquestrador: captura PNG da tela (golden em scratchpad, fontes reais) comparada à prancheta.
+
 ## Integração
 - Aplicar um por vez. Conflitos em `lib/l10n/app_{pt,en}.arb` + gerados: união de chaves
   (`git show :2:`/`:3:` + merge JSON) e `.toolchain/bin/flutter gen-l10n`; `test/app_test.dart` à mão.
