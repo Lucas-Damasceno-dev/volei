@@ -13,7 +13,7 @@ Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lac
 ## Em andamento
 | id | o quê | próximo passo |
 |---|---|---|
-| volei-fila-c2 | Fila e hub de Jogo lendo a sessão real; "Começar próximo jogo"; "Encerrar pelada" | `agy-delegate report volei-fila-c2` → revisar (comparar com `docs/design/v2/Fila-v2.dc.html`) → gate no worktree → apply (ARB: merge 3-way, script em scratchpad antigo ou refazer: base + chaves novas de theirs) |
+| volei-fila-c2 | Fila e hub de Jogo lendo a sessão real; "Começar próximo jogo"; "Encerrar pelada" | **terminou TESTS_FAILED** (timeout do agente, diff parcial de 11 arquivos, gate exit 1): ver `agy-delegate report volei-fila-c2 --full`, decidir revise (1 de 2) ou terminar à mão → revisar (comparar com `docs/design/v2/Fila-v2.dc.html`) → gate no worktree → apply (ARB: merge 3-way, script em scratchpad antigo ou refazer: base + chaves novas de theirs) |
 
 A C2 partiu antes do commit do L2b: o botão de compartilhar da Fila (`queueText` + `textSharerProvider`) não está nela — adicionar na integração.
 
