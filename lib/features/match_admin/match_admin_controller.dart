@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/match/match.dart';
+import '../../core/rating/rating.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/session.dart';
@@ -374,11 +375,17 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
   }
 
   /// Encerra a partida com uma das 3 opções e atualiza o status final no Drift.
+  /// Caso a partida seja finalizada com resultado, recalcula o Elo dos jogadores
+  /// de ambos os times e incrementa seus jogos.
   Future<void> endMatch(String status) async {
     final memento = _createMemento();
 
     final matchId = state.matchId;
     if (matchId != null) {
+      if (_isFinishedWithResult(status)) {
+        await _applyEloAndGamesUpdate(matchId);
+      }
+
       await ref
           .read(matchRepositoryProvider)
           .updateMatchStatus(matchId, status.toLowerCase());
@@ -390,6 +397,148 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
       paused: false,
       undoStack: [...state.undoStack, memento],
     );
+  }
+
+  /// Verifica se o status indica encerramento com resultado (não anulação nem pausa/salvamento).
+  bool _isFinishedWithResult(String status) {
+    final s = status.trim().toLowerCase();
+    if (s == 'anulada' ||
+        s == 'cancelled' ||
+        s == 'void' ||
+        s == 'salva' ||
+        s == 'saved' ||
+        s == 'pausada' ||
+        s == 'paused') {
+      return false;
+    }
+    return s == 'finalizada' ||
+        s == 'encerrada' ||
+        s == 'finished' ||
+        s == 'ended' ||
+        s == 'concluida' ||
+        s == 'concluída';
+  }
+
+  /// Recalcula o Elo dos jogadores e incrementa os jogos disputados quando há resultado.
+  Future<void> _applyEloAndGamesUpdate(String matchId) async {
+    final matchRepo = ref.read(matchRepositoryProvider);
+    final match = await matchRepo.getMatch(matchId);
+    if (match == null) return;
+
+    final (rawIdsA, rawIdsB) = _parseTeamPlayerIds(match.times);
+    if (rawIdsA.isEmpty || rawIdsB.isEmpty) return;
+
+    final playerRepo = ref.read(playerRepositoryProvider);
+
+    final playersA = <PlayerEntry>[];
+    final seenA = <String>{};
+    for (final id in rawIdsA) {
+      if (seenA.add(id)) {
+        final p = await playerRepo.getPlayer(id);
+        if (p != null) {
+          playersA.add(p);
+        }
+      }
+    }
+
+    final playersB = <PlayerEntry>[];
+    final seenB = <String>{};
+    for (final id in rawIdsB) {
+      if (seenB.add(id)) {
+        final p = await playerRepo.getPlayer(id);
+        if (p != null) {
+          playersB.add(p);
+        }
+      }
+    }
+
+    if (playersA.isEmpty || playersB.isEmpty) return;
+
+    final eventRepo = ref.read(matchEventRepositoryProvider);
+    final events = await eventRepo.getEvents(matchId);
+
+    MatchRules rules = const MatchRules();
+    if (match.regras.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(match.regras);
+        if (decoded is Map<String, dynamic>) {
+          rules = MatchRules.fromJson(decoded);
+        }
+      } catch (_) {}
+    }
+
+    final score = projectMatch(events, rules: rules);
+
+    final bool aWon;
+    if (score.winner != null) {
+      aWon = score.winner == Side.home;
+    } else if (score.setsHome != score.setsAway) {
+      aWon = score.setsHome > score.setsAway;
+    } else if (score.home != score.away) {
+      aWon = score.home > score.away;
+    } else {
+      return;
+    }
+
+    final eloResult = updateElo(
+      a: playersA.map((p) => p.elo).toList(),
+      b: playersB.map((p) => p.elo).toList(),
+      gamesA: playersA.map((p) => p.jogos).toList(),
+      gamesB: playersB.map((p) => p.jogos).toList(),
+      aWon: aWon,
+    );
+
+    for (var i = 0; i < playersA.length; i++) {
+      await playerRepo.updateEloAndGames(
+        id: playersA[i].id,
+        newElo: eloResult.a[i],
+        gamesPlayed: playersA[i].jogos + 1,
+      );
+    }
+
+    for (var i = 0; i < playersB.length; i++) {
+      await playerRepo.updateEloAndGames(
+        id: playersB[i].id,
+        newElo: eloResult.b[i],
+        gamesPlayed: playersB[i].jogos + 1,
+      );
+    }
+  }
+
+  /// Extrai as listas de IDs dos jogadores dos times home e away a partir do JSON de `times`.
+  /// Formato esperado: `{"home": "<nome>", "away": "<nome>", "homePlayers": ["<id>", ...], "awayPlayers": ["<id>", ...]}`.
+  (List<String>, List<String>) _parseTeamPlayerIds(String timesJson) {
+    if (timesJson.trim().isEmpty) return (const [], const []);
+    try {
+      final decoded = jsonDecode(timesJson);
+      if (decoded is Map) {
+        final homeRaw = decoded['homePlayers'];
+        final awayRaw = decoded['awayPlayers'];
+
+        final homeIds = <String>[];
+        if (homeRaw is List) {
+          for (final item in homeRaw) {
+            if (item is String) {
+              final trimmed = item.trim();
+              if (trimmed.isNotEmpty) homeIds.add(trimmed);
+            }
+          }
+        }
+
+        final awayIds = <String>[];
+        if (awayRaw is List) {
+          for (final item in awayRaw) {
+            if (item is String) {
+              final trimmed = item.trim();
+              if (trimmed.isNotEmpty) awayIds.add(trimmed);
+            }
+          }
+        }
+
+        return (homeIds, awayIds);
+      }
+    } catch (_) {}
+    return (const [], const []);
   }
 
   /// Alterna a expansão da linha de um rali no histórico para correções.
