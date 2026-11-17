@@ -4314,6 +4314,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'POR LADO'**
   String get drawNPlayersPerSide;
+
+  /// Rótulo de acessibilidade do botão de compartilhar lista de presença
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar presença'**
+  String get shareAttendance;
+
+  /// Rótulo de acessibilidade do botão de compartilhar times sorteados
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar times'**
+  String get shareTeams;
 }
 
 class _AppLocalizationsDelegate

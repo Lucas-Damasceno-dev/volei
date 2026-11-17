@@ -2391,4 +2391,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawNPlayersPerSide => 'PER SIDE';
+
+  @override
+  String get shareAttendance => 'Share attendance';
+
+  @override
+  String get shareTeams => 'Share teams';
 }

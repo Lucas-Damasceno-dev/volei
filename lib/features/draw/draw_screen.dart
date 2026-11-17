@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/match/match.dart';
+import '../../core/share/share_text.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/share.dart';
 import '../../ui/widgets.dart';
 import 'draw_controller.dart';
 import 'draw_state.dart';
@@ -51,6 +53,11 @@ class DrawScreen extends ConsumerWidget {
         final state = ref.watch(drawControllerProvider);
         final notifier = ref.read(drawControllerProvider.notifier);
 
+        final currentTeams = _currentTeams(state, context);
+        final hasTeams =
+            currentTeams.isNotEmpty &&
+            currentTeams.any((t) => t.players.isNotEmpty);
+
         return Scaffold(
           body: SafeArea(
             child: SingleChildScrollView(
@@ -67,6 +74,12 @@ class DrawScreen extends ConsumerWidget {
                           }
                         },
                     onRestart: notifier.restart,
+                    onShare: hasTeams
+                        ? () {
+                            final text = teamsText(teams: currentTeams);
+                            ref.read(textSharerProvider).share(text);
+                          }
+                        : null,
                   ),
                   const SizedBox(height: 10),
                   VSegmented<DrawMode>(
@@ -105,13 +118,49 @@ class DrawScreen extends ConsumerWidget {
       },
     );
   }
+
+  List<({String name, List<String> players})> _currentTeams(
+    DrawState state,
+    BuildContext context,
+  ) {
+    if (state.mode == DrawMode.liveDraw) {
+      return [
+        for (var i = 0; i < state.liveDrawResult.teams.length; i++)
+          (
+            name: context.l10n.drawNTeamName(String.fromCharCode(65 + i)),
+            players: [
+              for (final id in state.liveDrawResult.teams[i])
+                state.playerById(id)?.name ?? id,
+            ],
+          ),
+      ];
+    } else {
+      return [
+        (
+          name: context.l10n.drawNTeamName('A'),
+          players: [
+            for (final id in state.draftTeamAPlayerIds)
+              state.playerById(id)?.name ?? id,
+          ],
+        ),
+        (
+          name: context.l10n.drawNTeamName('B'),
+          players: [
+            for (final id in state.draftTeamBPlayerIds)
+              state.playerById(id)?.name ?? id,
+          ],
+        ),
+      ];
+    }
+  }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onBack, required this.onRestart});
+  const _Header({required this.onBack, required this.onRestart, this.onShare});
 
   final VoidCallback onBack;
   final VoidCallback onRestart;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +211,43 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        Semantics(
+          label: context.l10n.shareTeams,
+          button: true,
+          enabled: onShare != null,
+          child: Tooltip(
+            message: context.l10n.shareTeams,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Material(
+                color: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: onShare != null
+                        ? colors.line
+                        : colors.line.withValues(alpha: 0.5),
+                    width: colors.borderWidth,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: onShare,
+                  child: Icon(
+                    Icons.share,
+                    size: 20,
+                    color: onShare != null
+                        ? colors.text
+                        : colors.muted.withValues(alpha: 0.4),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
         Semantics(
           button: true,
           label: context.l10n.drawRestart,

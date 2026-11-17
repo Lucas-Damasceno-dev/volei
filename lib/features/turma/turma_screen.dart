@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../core/share/share_text.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/share.dart';
 import '../../ui/widgets.dart';
 import 'turma_provider.dart';
 import 'turma_state.dart';
@@ -103,7 +105,7 @@ class TurmaScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildHeader(context, state),
+                _buildHeader(context, ref, state),
                 const SizedBox(height: 10),
                 _buildInfoCard(context, state),
                 const SizedBox(height: 10),
@@ -126,7 +128,7 @@ class TurmaScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, TurmaState state) {
+  Widget _buildHeader(BuildContext context, WidgetRef ref, TurmaState state) {
     final c = context.colors;
     final parts = state.turma.nome
         .split(' ')
@@ -190,6 +192,44 @@ class TurmaScreen extends ConsumerWidget {
             ],
           ),
         ),
+        Semantics(
+          label: context.l10n.shareAttendance,
+          button: true,
+          child: Tooltip(
+            message: context.l10n.shareAttendance,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Material(
+                color: c.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: c.line, width: c.borderWidth),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    final text = attendanceText(
+                      turmaName: state.turma.nome,
+                      date: state.occurrenceDate,
+                      confirmed: state.roster.confirmed
+                          .map(state.playerName)
+                          .toList(),
+                      waitlist: state.roster.waiting
+                          .map(state.playerName)
+                          .toList(),
+                      capacity: state.capacity,
+                    );
+                    ref.read(textSharerProvider).share(text);
+                  },
+                  child: Icon(Icons.share, size: 20, color: c.text),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
         Semantics(
           label: context.l10n.queueTitle,
           button: true,

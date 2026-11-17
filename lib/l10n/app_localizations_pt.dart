@@ -2389,4 +2389,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get drawNPlayersPerSide => 'POR LADO';
+
+  @override
+  String get shareAttendance => 'Compartilhar presença';
+
+  @override
+  String get shareTeams => 'Compartilhar times';
 }

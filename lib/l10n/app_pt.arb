@@ -3366,5 +3366,13 @@
   "drawNPlayersPerSide": "POR LADO",
   "@drawNPlayersPerSide": {
     "description": "Rótulo do seletor de jogadores por lado"
+  },
+  "shareAttendance": "Compartilhar presença",
+  "@shareAttendance": {
+    "description": "Rótulo de acessibilidade do botão de compartilhar lista de presença"
+  },
+  "shareTeams": "Compartilhar times",
+  "@shareTeams": {
+    "description": "Rótulo de acessibilidade do botão de compartilhar times sorteados"
   }
 }

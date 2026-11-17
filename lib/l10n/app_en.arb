@@ -762,5 +762,13 @@
   "drawNPlayersPerSide": "PER SIDE",
   "@drawNPlayersPerSide": {
     "description": "Players per side selector label"
+  },
+  "shareAttendance": "Share attendance",
+  "@shareAttendance": {
+    "description": "Accessibility label for sharing attendance list"
+  },
+  "shareTeams": "Share teams",
+  "@shareTeams": {
+    "description": "Accessibility label for sharing drawn teams"
   }
 }
