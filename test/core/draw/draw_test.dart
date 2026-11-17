@@ -142,4 +142,121 @@ void main() {
       expect(o.where((t) => t == 'B').length, 5);
     });
   });
+
+  group('drawPeladaTeams', () {
+    test('20 jogadores / 6 por lado -> 4 times [6, 6, 6, 2] e incompleto com 2 últimos', () {
+      final players20 = [
+        for (var i = 0; i < 20; i++)
+          DrawPlayer('P$i', 3.0 + (i % 5) * 0.2, isSetter: i % 6 == 0),
+      ];
+
+      final result = drawPeladaTeams(players20, seed: 12345, playersPerSide: 6);
+
+      expect(result.teams.length, 4);
+      expect(result.teams.map((t) => t.length).toList(), [6, 6, 6, 2]);
+
+      // Time incompleto é o último e contém exatamente os 2 últimos da ordem de chegada
+      expect(result.teams.last, ['P18', 'P19']);
+
+      // Strengths tem o mesmo comprimento de teams
+      expect(result.strengths.length, 4);
+      final expectedLastStrength = players20[18].rating + players20[19].rating;
+      expect(result.strengths.last, closeTo(expectedLastStrength, 1e-9));
+
+      // Todos os 20 jogadores foram alocados exatamente uma vez
+      final allIds = result.teams.expand((t) => t).toList()..sort();
+      final expectedIds = players20.map((p) => p.id).toList()..sort();
+      expect(allIds, expectedIds);
+    });
+
+    test('18 jogadores / 6 por lado -> 3 x 6 (resto zero)', () {
+      final players18 = [
+        for (var i = 0; i < 18; i++)
+          DrawPlayer('P$i', 3.0 + (i % 5) * 0.2, isSetter: i % 6 == 0),
+      ];
+
+      final result = drawPeladaTeams(players18, seed: 42, playersPerSide: 6);
+
+      expect(result.teams.length, 3);
+      expect(result.teams.map((t) => t.length).toList(), [6, 6, 6]);
+      expect(result.strengths.length, 3);
+    });
+
+    test('10 jogadores / 6 por lado -> 2 x 5 (n < 2 * playersPerSide)', () {
+      final players10 = [
+        for (var i = 0; i < 10; i++)
+          DrawPlayer('P$i', 3.0 + (i % 4) * 0.3, isSetter: i == 0 || i == 1),
+      ];
+
+      final result = drawPeladaTeams(players10, seed: 99, playersPerSide: 6);
+
+      expect(result.teams.length, 2);
+      expect(result.teams.map((t) => t.length).toList(), [5, 5]);
+      expect(result.strengths.length, 2);
+    });
+
+    test('12 jogadores / 4 por lado -> 3 x 4', () {
+      final players12 = [
+        for (var i = 0; i < 12; i++)
+          DrawPlayer('P$i', 3.5, isSetter: i % 4 == 0),
+      ];
+
+      final result = drawPeladaTeams(players12, seed: 777, playersPerSide: 4);
+
+      expect(result.teams.length, 3);
+      expect(result.teams.map((t) => t.length).toList(), [4, 4, 4]);
+      expect(result.strengths.length, 3);
+    });
+
+    test('determinismo: mesmo seed => mesmo resultado', () {
+      final players = [
+        for (var i = 0; i < 15; i++)
+          DrawPlayer('P$i', 3.0 + (i % 3) * 0.5, isSetter: i % 5 == 0),
+      ];
+
+      final a = drawPeladaTeams(players, seed: 0xA1B2C3D4, playersPerSide: 6);
+      final b = drawPeladaTeams(
+        List.of(players),
+        seed: 0xA1B2C3D4,
+        playersPerSide: 6,
+      );
+
+      expect(a.teams, b.teams);
+      expect(a.strengths, b.strengths);
+      expect(a.seed, b.seed);
+    });
+
+    test('validações de erro', () {
+      final players = [const DrawPlayer('A', 3.0), const DrawPlayer('B', 3.0)];
+
+      expect(
+        () => drawPeladaTeams(players, seed: 1, playersPerSide: 0),
+        throwsArgumentError,
+      );
+      expect(
+        () => drawPeladaTeams(players, seed: 1, playersPerSide: -1),
+        throwsArgumentError,
+      );
+      expect(
+        () => drawPeladaTeams(
+          [const DrawPlayer('A', 3.0)],
+          seed: 1,
+          playersPerSide: 6,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => drawPeladaTeams(
+          [const DrawPlayer('A', 3.0), const DrawPlayer('A', 3.5)],
+          seed: 1,
+          playersPerSide: 6,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => drawPeladaTeams(players, seed: -1, playersPerSide: 6),
+        throwsArgumentError,
+      );
+    });
+  });
 }

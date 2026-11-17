@@ -3338,5 +3338,33 @@
         "example": "25"
       }
     }
+  },
+  "drawNTeamName": "Time {letter}",
+  "@drawNTeamName": {
+    "description": "Nome do time no sorteio com N times",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "A"
+      }
+    }
+  },
+  "drawNIncomplete": "incompleto",
+  "@drawNIncomplete": {
+    "description": "Selo de time incompleto"
+  },
+  "drawNSpread": "Diferença entre times completos: {diff}",
+  "@drawNSpread": {
+    "description": "Diferença maior-menor entre times completos",
+    "placeholders": {
+      "diff": {
+        "type": "String",
+        "example": "0,3"
+      }
+    }
+  },
+  "drawNPlayersPerSide": "POR LADO",
+  "@drawNPlayersPerSide": {
+    "description": "Rótulo do seletor de jogadores por lado"
   }
 }

@@ -2375,4 +2375,20 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String drawNTeamName(String letter) {
+    return 'Team $letter';
+  }
+
+  @override
+  String get drawNIncomplete => 'incomplete';
+
+  @override
+  String drawNSpread(String diff) {
+    return 'Difference between complete teams: $diff';
+  }
+
+  @override
+  String get drawNPlayersPerSide => 'PER SIDE';
 }

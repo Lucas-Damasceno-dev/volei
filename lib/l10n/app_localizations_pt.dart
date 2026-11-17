@@ -2373,4 +2373,20 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String drawNTeamName(String letter) {
+    return 'Time $letter';
+  }
+
+  @override
+  String get drawNIncomplete => 'incompleto';
+
+  @override
+  String drawNSpread(String diff) {
+    return 'Diferença entre times completos: $diff';
+  }
+
+  @override
+  String get drawNPlayersPerSide => 'POR LADO';
 }

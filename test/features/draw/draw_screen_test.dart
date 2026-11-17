@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/data/database/app_database.dart';
+import 'package:volei/data/repositories/attendance_repository.dart';
 import 'package:volei/data/repositories/player_repository.dart';
+import 'package:volei/data/repositories/turma_repository.dart';
 import 'package:volei/features/draw/draw.dart';
 
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
+import '../../helpers/screen.dart';
 
 Widget _buildTestApp({
   required ProviderContainer container,
@@ -245,6 +248,161 @@ void main() {
         await _pumpScreen(tester, db: db);
         expect(find.text(ptL10n.drawTitle), findsOneWidget);
         expect(find.text('4F2A-91C3'), findsOneWidget);
+      },
+    );
+
+    testScreen(
+      'com 14 confirmados semeados e 6 por lado -> 3 times visíveis (A, B, C) e selo incompleto no C; trocar para 4 por lado -> 4 times',
+      (tester) async {
+        await pumpScreen(
+          tester,
+          const DrawScreen(),
+          seed: (db) async {
+            final playerRepo = PlayerRepository(db);
+            final turmaRepo = TurmaRepository(db);
+            final attRepo = AttendanceRepository(db);
+
+            await turmaRepo.createTurma(
+              TurmasCompanion.insert(
+                id: 't1',
+                nome: 'Pelada 14',
+                weekday: 3,
+                hour: 19,
+              ),
+            );
+
+            final occDate = DateTime.now().add(const Duration(hours: 1));
+            await turmaRepo.createOccurrence(
+              OccurrencesCompanion.insert(
+                id: 'occ1',
+                turmaId: 't1',
+                data: occDate,
+                cancelada: const Value(false),
+              ),
+            );
+
+            for (var i = 1; i <= 14; i++) {
+              final id = 'P${i.toString().padLeft(2, '0')}';
+              await playerRepo.createPlayer(
+                PlayersCompanion.insert(
+                  id: id,
+                  nome: 'Jogador $id',
+                  posicao: i <= 3 ? 'setter' : 'outside',
+                  mao: 'destro',
+                  elo: Value(3.5 * 400),
+                  notas: const Value('{}'),
+                ),
+              );
+            }
+
+            for (var i = 1; i <= 14; i++) {
+              final id = 'P${i.toString().padLeft(2, '0')}';
+              await attRepo.setAttendance(
+                AttendanceCompanion.insert(
+                  id: 'att_$id',
+                  occurrenceId: 'occ1',
+                  playerId: id,
+                  status: 'confirmed',
+                  ordem: i,
+                ),
+              );
+            }
+          },
+        );
+
+        // 6 por lado: 14 confirmados -> 3 times visíveis (A, B, C) e selo incompleto no C
+        expect(find.text(ptL10n.drawNTeamName('A')), findsOneWidget);
+        expect(find.text(ptL10n.drawNTeamName('B')), findsOneWidget);
+        expect(find.text(ptL10n.drawNTeamName('C')), findsOneWidget);
+        expect(find.text(ptL10n.drawNIncomplete), findsOneWidget);
+
+        // Trocar para 4 por lado
+        final chip4 = find.byKey(const Key('chip_players_4'));
+        expect(chip4, findsOneWidget);
+        await tester.tap(chip4);
+        await settle(tester);
+
+        // 4 por lado: 14 confirmados -> 4 times visíveis (A, B, C, D)
+        expect(find.text(ptL10n.drawNTeamName('A')), findsOneWidget);
+        expect(find.text(ptL10n.drawNTeamName('B')), findsOneWidget);
+        expect(find.text(ptL10n.drawNTeamName('C')), findsOneWidget);
+        expect(find.text(ptL10n.drawNTeamName('D')), findsOneWidget);
+        expect(find.text(ptL10n.drawNIncomplete), findsOneWidget);
+      },
+    );
+
+    testScreen(
+      'ordem de chegada: confirmados respeitam ordem da attendance e não a ordem dos jogadores',
+      (tester) async {
+        await pumpScreen(
+          tester,
+          const DrawScreen(),
+          seed: (db) async {
+            final playerRepo = PlayerRepository(db);
+            final turmaRepo = TurmaRepository(db);
+            final attRepo = AttendanceRepository(db);
+
+            await turmaRepo.createTurma(
+              TurmasCompanion.insert(
+                id: 't_ordem',
+                nome: 'Turma Ordem',
+                weekday: 2,
+                hour: 20,
+              ),
+            );
+
+            await turmaRepo.createOccurrence(
+              OccurrencesCompanion.insert(
+                id: 'occ_ordem',
+                turmaId: 't_ordem',
+                data: DateTime.now().add(const Duration(hours: 1)),
+                cancelada: const Value(false),
+              ),
+            );
+
+            // Inseridos no banco como P01..P06
+            for (var i = 1; i <= 6; i++) {
+              final id = 'P0$i';
+              await playerRepo.createPlayer(
+                PlayersCompanion.insert(
+                  id: id,
+                  nome: 'Jogador $id',
+                  posicao: 'outside',
+                  mao: 'destro',
+                  elo: Value(3.0 * 400),
+                  notas: const Value('{}'),
+                ),
+              );
+            }
+
+            // Presença com ordem invertida: P06 chegou em 1º, P01 em 6º
+            for (var i = 1; i <= 6; i++) {
+              final id = 'P0$i';
+              await attRepo.setAttendance(
+                AttendanceCompanion.insert(
+                  id: 'att_$id',
+                  occurrenceId: 'occ_ordem',
+                  playerId: id,
+                  status: 'confirmed',
+                  ordem: 7 - i,
+                ),
+              );
+            }
+          },
+        );
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(DrawScreen)),
+        );
+        final state = container.read(drawControllerProvider);
+        expect(state.allPlayers.map((p) => p.id).toList(), [
+          'P06',
+          'P05',
+          'P04',
+          'P03',
+          'P02',
+          'P01',
+        ]);
       },
     );
   });

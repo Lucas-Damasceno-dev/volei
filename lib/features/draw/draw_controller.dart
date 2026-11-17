@@ -83,19 +83,25 @@ final drawPlayersProvider = StreamProvider<List<DrawPlayerInfo>>((ref) async* {
       final attendances = await ref
           .watch(attendanceRepositoryProvider)
           .getAttendance(currentOcc.id);
-      final confirmedIds = attendances
-          .where(
-            (a) =>
-                a.status.toLowerCase() == 'confirmed' ||
-                a.status.toLowerCase() == 'confirmado',
-          )
-          .map((a) => a.playerId)
-          .toSet();
+      final confirmedAttendances =
+          attendances
+              .where(
+                (a) =>
+                    a.status.toLowerCase() == 'confirmed' ||
+                    a.status.toLowerCase() == 'confirmado',
+              )
+              .toList()
+            ..sort((a, b) => a.ordem.compareTo(b.ordem));
 
-      if (confirmedIds.isNotEmpty) {
-        final confirmedPlayers = players
-            .where((p) => confirmedIds.contains(p.id))
-            .toList();
+      if (confirmedAttendances.isNotEmpty) {
+        final playerMap = {for (final p in players) p.id: p};
+        final seenPlayerIds = <String>{};
+        final confirmedPlayers = <PlayerEntry>[];
+        for (final a in confirmedAttendances) {
+          if (!seenPlayerIds.add(a.playerId)) continue;
+          final p = playerMap[a.playerId];
+          if (p != null) confirmedPlayers.add(p);
+        }
         if (confirmedPlayers.isNotEmpty) {
           yield confirmedPlayers.map(_toDrawPlayerInfo).toList();
           return;
@@ -162,6 +168,7 @@ class DrawNotifier extends Notifier<DrawState> {
       initialMode: state.mode,
       seed: state.seed,
       players: state.allPlayers,
+      playersPerSide: state.playersPerSide,
     );
     state = fresh;
 
@@ -181,25 +188,39 @@ class DrawNotifier extends Notifier<DrawState> {
         ((math.Random().nextInt(0x7FFFFFFF) * 2 + math.Random().nextInt(2)) &
             0xFFFFFFFF);
 
-    final drawRes = drawTeams(
+    final drawRes = drawPeladaTeams(
       state.allPlayers.map((p) => p.toDrawPlayer()).toList(),
       seed: nextSeed,
-      teamCount: 2,
+      playersPerSide: state.playersPerSide,
     );
-
-    final seq = <(String team, String playerId)>[];
-    final team0 = drawRes.teams.isNotEmpty ? drawRes.teams[0] : <String>[];
-    final team1 = drawRes.teams.length > 1 ? drawRes.teams[1] : <String>[];
-    final maxLen = math.max(team0.length, team1.length);
-    for (var i = 0; i < maxLen; i++) {
-      if (i < team0.length) seq.add(('A', team0[i]));
-      if (i < team1.length) seq.add(('B', team1[i]));
-    }
+    final seq = DrawState.buildSequence(drawRes);
 
     state = state.copyWith(
       seed: nextSeed,
       liveDrawResult: drawRes,
-      liveDrawSequence: List.unmodifiable(seq),
+      liveDrawSequence: seq,
+      drawnCount: 0,
+      isDrawing: false,
+    );
+  }
+
+  /// Altera o número de jogadores por lado no sorteio e recalcula os times.
+  void setPlayersPerSide(int count) {
+    if (state.playersPerSide == count) return;
+    _drawTimer?.cancel();
+    _drawTimer = null;
+
+    final drawRes = drawPeladaTeams(
+      state.allPlayers.map((p) => p.toDrawPlayer()).toList(),
+      seed: state.seed,
+      playersPerSide: count,
+    );
+    final seq = DrawState.buildSequence(drawRes);
+
+    state = state.copyWith(
+      playersPerSide: count,
+      liveDrawResult: drawRes,
+      liveDrawSequence: seq,
       drawnCount: 0,
       isDrawing: false,
     );

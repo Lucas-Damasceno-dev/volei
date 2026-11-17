@@ -734,5 +734,33 @@
         "example": "25"
       }
     }
+  },
+  "drawNTeamName": "Team {letter}",
+  "@drawNTeamName": {
+    "description": "Team name in N-team draw",
+    "placeholders": {
+      "letter": {
+        "type": "String",
+        "example": "A"
+      }
+    }
+  },
+  "drawNIncomplete": "incomplete",
+  "@drawNIncomplete": {
+    "description": "Incomplete team badge"
+  },
+  "drawNSpread": "Difference between complete teams: {diff}",
+  "@drawNSpread": {
+    "description": "Difference between highest and lowest complete team strength",
+    "placeholders": {
+      "diff": {
+        "type": "String",
+        "example": "0.3"
+      }
+    }
+  },
+  "drawNPlayersPerSide": "PER SIDE",
+  "@drawNPlayersPerSide": {
+    "description": "Players per side selector label"
   }
 }

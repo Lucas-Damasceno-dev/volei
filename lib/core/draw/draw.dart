@@ -278,6 +278,95 @@ DrawResult drawTeams(
   return DrawResult(seed: seed, teams: finalTeams, strengths: finalStrengths);
 }
 
+/// Sorteia [playersInArrivalOrder] em times de [playersPerSide] jogadores,
+/// mantendo os últimos excedentes como um time incompleto na fila.
+///
+/// Regras:
+/// - Lança [ArgumentError] se [playersPerSide] < 1 ou se houver menos de 2 jogadores.
+/// - Se `n < 2 * playersPerSide`: recorre a [drawTeams] com `teamCount: 2`.
+/// - Se `n >= 2 * playersPerSide`:
+///   - `full = n ~/ playersPerSide`, `rest = n % playersPerSide`.
+///   - Se `rest == 0`: [drawTeams] com `teamCount: full`.
+///   - Se `rest > 0`: os últimos `rest` da ordem de chegada formam o time incompleto;
+///     [drawTeams] nos primeiros `full * playersPerSide` com `teamCount: full`;
+///     o resultado é composto pelos times completos seguidos pelo time incompleto,
+///     com suas respectivas forças calculadas.
+DrawResult drawPeladaTeams(
+  List<DrawPlayer> playersInArrivalOrder, {
+  required int seed,
+  int playersPerSide = 6,
+}) {
+  if (playersPerSide < 1) {
+    throw ArgumentError.value(
+      playersPerSide,
+      'playersPerSide',
+      'playersPerSide deve ser >= 1',
+    );
+  }
+  if (playersInArrivalOrder.length < 2) {
+    throw ArgumentError.value(
+      playersInArrivalOrder.length,
+      'playersInArrivalOrder',
+      'Número de jogadores (${playersInArrivalOrder.length}) deve ser >= 2',
+    );
+  }
+  if (seed < 0 || seed > 0xFFFFFFFF) {
+    throw ArgumentError.value(
+      seed,
+      'seed',
+      'seed deve estar entre 0 e 0xFFFFFFFF',
+    );
+  }
+
+  final seenIds = <String>{};
+  for (final p in playersInArrivalOrder) {
+    if (!seenIds.add(p.id)) {
+      throw ArgumentError.value(
+        p.id,
+        'playersInArrivalOrder',
+        'Jogadores com id repetido: "${p.id}"',
+      );
+    }
+  }
+
+  final n = playersInArrivalOrder.length;
+  if (n < 2 * playersPerSide) {
+    return drawTeams(playersInArrivalOrder, seed: seed, teamCount: 2);
+  }
+
+  final full = n ~/ playersPerSide;
+  final rest = n % playersPerSide;
+
+  if (rest == 0) {
+    return drawTeams(playersInArrivalOrder, seed: seed, teamCount: full);
+  }
+
+  final fullCount = full * playersPerSide;
+  final fullPlayers = playersInArrivalOrder.sublist(0, fullCount);
+  final incompletePlayers = playersInArrivalOrder.sublist(fullCount);
+
+  final fullResult = drawTeams(fullPlayers, seed: seed, teamCount: full);
+  final incompleteIds = List<String>.unmodifiable(
+    incompletePlayers.map((p) => p.id),
+  );
+  final incompleteStrength = incompletePlayers.fold<double>(
+    0.0,
+    (acc, p) => acc + p.rating,
+  );
+
+  return DrawResult(
+    seed: seed,
+    teams: List<List<String>>.unmodifiable([
+      ...fullResult.teams,
+      incompleteIds,
+    ]),
+    strengths: List<double>.unmodifiable([
+      ...fullResult.strengths,
+      incompleteStrength,
+    ]),
+  );
+}
+
 /// Código legível do sorteio: 8 dígitos hex maiúsculos `XXXX-XXXX`.
 /// Ex.: `0x4F2A91C3` → `'4F2A-91C3'`.
 String seedCode(int seed) {

@@ -282,6 +282,11 @@ class _LiveDrawCard extends StatelessWidget {
             style: TextStyle(fontSize: 12, color: colors.muted, height: 1.4),
           ),
           const SizedBox(height: 10),
+          _PlayersPerSideSelector(
+            selected: state.playersPerSide,
+            onChanged: notifier.setPlayersPerSide,
+          ),
+          const SizedBox(height: 10),
           Semantics(
             button: true,
             label: state.localizedDrawButtonLabel(context.l10n),
@@ -309,6 +314,83 @@ class _LiveDrawCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PlayersPerSideSelector extends StatelessWidget {
+  const _PlayersPerSideSelector({
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    const options = [2, 4, 5, 6];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.drawNPlayersPerSide,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+            color: colors.muted,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            for (var i = 0; i < options.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: options[i] == selected,
+                  label: '${options[i]}',
+                  child: InkWell(
+                    key: Key('chip_players_${options[i]}'),
+                    onTap: () => onChanged(options[i]),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: options[i] == selected
+                            ? colors.teamA.withValues(alpha: 0.18)
+                            : colors.surface2,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: options[i] == selected
+                              ? colors.teamA
+                              : colors.line,
+                          width: colors.borderWidth,
+                        ),
+                      ),
+                      child: Text(
+                        '${options[i]}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: options[i] == selected
+                              ? colors.teamA
+                              : colors.text,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }
@@ -481,38 +563,92 @@ class _TeamsGrid extends StatelessWidget {
 
   final DrawState state;
 
+  Color _teamColor(int index, VoleiColors colors) {
+    final palette = [
+      colors.teamA,
+      colors.teamB,
+      colors.success,
+      colors.purple,
+      colors.warning,
+      colors.danger,
+    ];
+    return palette[index % palette.length];
+  }
+
+  String _teamName(int index, BuildContext context) {
+    if (state.mode == DrawMode.captains || state.teamCount == 2) {
+      return index == 0 ? context.l10n.drawTeamA : context.l10n.drawTeamB;
+    }
+    final letter = String.fromCharCode(65 + index);
+    return context.l10n.drawNTeamName(letter);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final teamCount = state.teamCount;
 
     final isTeamATurn =
         state.mode == DrawMode.captains && state.currentDraftTeam == 'A';
     final isTeamBTurn =
         state.mode == DrawMode.captains && state.currentDraftTeam == 'B';
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _TeamBox(
-            teamName: context.l10n.drawTeamA,
-            teamColor: colors.teamA,
-            isActive: isTeamATurn,
-            players: state.teamAPlayers,
-            totalStrength: state.strengthAFormatted,
-          ),
+    final rows = <Widget>[];
+    for (var i = 0; i < teamCount; i += 2) {
+      final team1Index = i;
+      final team2Index = i + 1;
+
+      final isTeam1Active =
+          state.mode == DrawMode.captains &&
+          (team1Index == 0 ? isTeamATurn : isTeamBTurn);
+      final isTeam2Active =
+          state.mode == DrawMode.captains &&
+          (team2Index == 0 ? isTeamATurn : isTeamBTurn);
+
+      final box1 = _TeamBox(
+        teamName: _teamName(team1Index, context),
+        teamColor: _teamColor(team1Index, colors),
+        isActive: isTeam1Active,
+        players: state.teamPlayers(team1Index),
+        totalStrength: state.teamStrengthFormatted(team1Index),
+        isIncomplete: state.isTeamIncomplete(team1Index),
+        targetSize: state.playersPerSide,
+      );
+
+      Widget box2;
+      if (team2Index < teamCount) {
+        box2 = _TeamBox(
+          teamName: _teamName(team2Index, context),
+          teamColor: _teamColor(team2Index, colors),
+          isActive: isTeam2Active,
+          players: state.teamPlayers(team2Index),
+          totalStrength: state.teamStrengthFormatted(team2Index),
+          isIncomplete: state.isTeamIncomplete(team2Index),
+          targetSize: state.playersPerSide,
+        );
+      } else {
+        box2 = const SizedBox.shrink();
+      }
+
+      if (rows.isNotEmpty) {
+        rows.add(const SizedBox(height: 8));
+      }
+
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: box1),
+            const SizedBox(width: 8),
+            Expanded(child: box2),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _TeamBox(
-            teamName: context.l10n.drawTeamB,
-            teamColor: colors.teamB,
-            isActive: isTeamBTurn,
-            players: state.teamBPlayers,
-            totalStrength: state.strengthBFormatted,
-          ),
-        ),
-      ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
     );
   }
 }
@@ -524,6 +660,8 @@ class _TeamBox extends StatelessWidget {
     required this.isActive,
     required this.players,
     required this.totalStrength,
+    this.isIncomplete = false,
+    this.targetSize = 6,
   });
 
   final String teamName;
@@ -531,6 +669,8 @@ class _TeamBox extends StatelessWidget {
   final bool isActive;
   final List<DrawPlayerInfo> players;
   final String totalStrength;
+  final bool isIncomplete;
+  final int targetSize;
 
   @override
   Widget build(BuildContext context) {
@@ -553,17 +693,50 @@ class _TeamBox extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                teamName,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
-                  color: teamColor,
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      teamName,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                        color: teamColor,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (isIncomplete)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.warning.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: colors.warning.withValues(alpha: 0.4),
+                            width: colors.borderWidth,
+                          ),
+                        ),
+                        child: Text(
+                          context.l10n.drawNIncomplete,
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            color: colors.warning,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 4),
               Text(
-                '${players.length}/6 · $totalStrength',
+                '${players.length}/$targetSize · $totalStrength',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -644,6 +817,26 @@ class _BalanceBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+
+    if (state.mode == DrawMode.liveDraw && state.teamCount > 2) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: colors.surface2,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: colors.line, width: colors.borderWidth),
+        ),
+        child: Text(
+          context.l10n.drawNSpread(state.completeTeamsSpreadFormatted),
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: colors.muted,
+          ),
+        ),
+      );
+    }
 
     return Column(
       children: [

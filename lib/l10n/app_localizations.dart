@@ -4290,6 +4290,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{sets, plural, =1{1 set · {points} pts} other{{sets} sets · {points} pts}}'**
   String matchPresetSummary(int sets, int points);
+
+  /// Nome do time no sorteio com N times
+  ///
+  /// In pt, this message translates to:
+  /// **'Time {letter}'**
+  String drawNTeamName(String letter);
+
+  /// Selo de time incompleto
+  ///
+  /// In pt, this message translates to:
+  /// **'incompleto'**
+  String get drawNIncomplete;
+
+  /// Diferença maior-menor entre times completos
+  ///
+  /// In pt, this message translates to:
+  /// **'Diferença entre times completos: {diff}'**
+  String drawNSpread(String diff);
+
+  /// Rótulo do seletor de jogadores por lado
+  ///
+  /// In pt, this message translates to:
+  /// **'POR LADO'**
+  String get drawNPlayersPerSide;
 }
 
 class _AppLocalizationsDelegate
