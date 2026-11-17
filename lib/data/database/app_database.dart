@@ -150,6 +150,7 @@ class PeladaSessions extends Table {
   TextColumn get queue => text()();
   IntColumn get gameNumber => integer().withDefault(const Constant(1))();
   TextColumn get status => text()();
+  TextColumn get regras => text().withDefault(const Constant('{}'))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

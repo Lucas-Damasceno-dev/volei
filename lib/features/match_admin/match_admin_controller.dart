@@ -10,6 +10,7 @@ import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/session.dart';
 import '../../l10n/l10n.dart';
+import '../pelada/pelada.dart';
 import '../scout/scout_provider.dart';
 import 'fixtures.dart';
 import 'match_admin_state.dart';
@@ -384,6 +385,19 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
     if (matchId != null) {
       if (_isFinishedWithResult(status)) {
         await _applyEloAndGamesUpdate(matchId);
+
+        final matchRepo = ref.read(matchRepositoryProvider);
+        final match = await matchRepo.getMatch(matchId);
+        if (match != null) {
+          final eventRepo = ref.read(matchEventRepositoryProvider);
+          final events = await eventRepo.getEvents(matchId);
+          final winner = _calculateWinner(match, events);
+          if (winner != null) {
+            await ref
+                .read(peladaControllerProvider)
+                .recordResult(match, winner);
+          }
+        }
       }
 
       await ref
@@ -397,6 +411,33 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
       paused: false,
       undoStack: [...state.undoStack, memento],
     );
+  }
+
+  /// Calcula o lado vencedor da partida projetada a partir das regras e eventos.
+  /// Retorna null em caso de empate ou sem vencedor definido.
+  Side? _calculateWinner(MatchEntry match, List<MatchEvent> events) {
+    MatchRules rules = const MatchRules();
+    if (match.regras.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(match.regras);
+        if (decoded is Map<String, dynamic>) {
+          rules = MatchRules.fromJson(decoded);
+        } else if (decoded is Map) {
+          rules = MatchRules.fromJson(decoded.cast<String, dynamic>());
+        }
+      } catch (_) {}
+    }
+
+    final score = projectMatch(events, rules: rules);
+
+    if (score.winner != null) {
+      return score.winner;
+    } else if (score.setsHome != score.setsAway) {
+      return score.setsHome > score.setsAway ? Side.home : Side.away;
+    } else if (score.home != score.away) {
+      return score.home > score.away ? Side.home : Side.away;
+    }
+    return null;
   }
 
   /// Verifica se o status indica encerramento com resultado (não anulação nem pausa/salvamento).
@@ -457,28 +498,9 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
     final eventRepo = ref.read(matchEventRepositoryProvider);
     final events = await eventRepo.getEvents(matchId);
 
-    MatchRules rules = const MatchRules();
-    if (match.regras.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(match.regras);
-        if (decoded is Map<String, dynamic>) {
-          rules = MatchRules.fromJson(decoded);
-        }
-      } catch (_) {}
-    }
-
-    final score = projectMatch(events, rules: rules);
-
-    final bool aWon;
-    if (score.winner != null) {
-      aWon = score.winner == Side.home;
-    } else if (score.setsHome != score.setsAway) {
-      aWon = score.setsHome > score.setsAway;
-    } else if (score.home != score.away) {
-      aWon = score.home > score.away;
-    } else {
-      return;
-    }
+    final winner = _calculateWinner(match, events);
+    if (winner == null) return;
+    final bool aWon = winner == Side.home;
 
     final eloResult = updateElo(
       a: playersA.map((p) => p.elo).toList(),

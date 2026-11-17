@@ -1,20 +1,18 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/draw/draw.dart';
 import '../../core/match/match.dart';
-import '../../core/match/teams.dart';
+import '../../core/queue/pelada_team.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/player_repository.dart';
 import '../../data/session.dart';
 import '../../l10n/l10n.dart';
-import '../scout/scout_provider.dart';
+import '../pelada/pelada.dart';
 import 'draw_state.dart';
 import 'fixtures.dart';
 
@@ -352,59 +350,43 @@ class DrawNotifier extends Notifier<DrawState> {
     );
   }
 
-  /// Inicia uma nova partida no banco a partir da formação atual e do preset de regras.
-  /// Retorna false sem criar partida caso já exista uma em andamento ou pausada.
+  /// Inicia uma nova pelada (sessão e 1ª partida) a partir da formação atual e do preset de regras.
+  /// Retorna false sem criar sessão nem partida caso já exista uma em andamento ou pausada.
   Future<bool> startMatch(MatchRules preset, [AppLocalizations? l10n]) async {
-    final active = ref.read(activeMatchProvider).value;
-    if (active != null) {
-      return false;
-    }
-
-    final matchRepo = ref.read(matchRepositoryProvider);
-    final allMatches = await matchRepo.getAllMatches();
-    final hasActive = allMatches.any((m) {
-      final s = m.status.toLowerCase();
-      return s == 'em_andamento' || s == 'pausada';
-    });
-    if (hasActive) {
-      return false;
-    }
-
-    final List<String> homePlayerIds;
-    final List<String> awayPlayerIds;
+    final loc = l10n ?? lookupAppLocalizations(const Locale('pt'));
+    final List<PeladaTeam> teams = [];
 
     if (state.mode == DrawMode.liveDraw) {
-      homePlayerIds = state.liveDrawResult.teams.isNotEmpty
-          ? state.liveDrawResult.teams[0]
-          : const <String>[];
-      awayPlayerIds = state.liveDrawResult.teams.length > 1
-          ? state.liveDrawResult.teams[1]
-          : const <String>[];
+      final drawnTeams = state.liveDrawResult.teams;
+      for (var i = 0; i < drawnTeams.length; i++) {
+        final letter = String.fromCharCode('A'.codeUnitAt(0) + i);
+        teams.add(
+          PeladaTeam(
+            id: 'T${i + 1}',
+            name: loc.drawNTeamName(letter),
+            playerIds: drawnTeams[i],
+          ),
+        );
+      }
     } else {
-      homePlayerIds = state.draftTeamAPlayerIds;
-      awayPlayerIds = state.draftTeamBPlayerIds;
+      teams.add(
+        PeladaTeam(
+          id: 'T1',
+          name: loc.drawNTeamName('A'),
+          playerIds: state.draftTeamAPlayerIds,
+        ),
+      );
+      teams.add(
+        PeladaTeam(
+          id: 'T2',
+          name: loc.drawNTeamName('B'),
+          playerIds: state.draftTeamBPlayerIds,
+        ),
+      );
     }
 
-    final loc = l10n ?? lookupAppLocalizations(const Locale('pt'));
-    final teams = MatchTeams(
-      homeName: loc.scoutTeamA,
-      awayName: loc.scoutTeamB,
-      homePlayerIds: homePlayerIds,
-      awayPlayerIds: awayPlayerIds,
-    );
-
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
-    await matchRepo.createMatch(
-      MatchesCompanion.insert(
-        id: id,
-        regras: jsonEncode(preset.toJson()),
-        times: jsonEncode(teams.toJson()),
-        status: 'em_andamento',
-        createdAt: Value(DateTime.now()),
-      ),
-    );
-
-    return true;
+    final peladaController = ref.read(peladaControllerProvider);
+    return await peladaController.startPelada(teams: teams, rules: preset);
   }
 }
 

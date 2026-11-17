@@ -3268,6 +3268,16 @@ class $PeladaSessionsTable extends PeladaSessions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _regrasMeta = const VerificationMeta('regras');
+  @override
+  late final GeneratedColumn<String> regras = GeneratedColumn<String>(
+    'regras',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3289,6 +3299,7 @@ class $PeladaSessionsTable extends PeladaSessions
     queue,
     gameNumber,
     status,
+    regras,
     createdAt,
   ];
   @override
@@ -3353,6 +3364,12 @@ class $PeladaSessionsTable extends PeladaSessions
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
+    if (data.containsKey('regras')) {
+      context.handle(
+        _regrasMeta,
+        regras.isAcceptableOrUnknown(data['regras']!, _regrasMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3396,6 +3413,10 @@ class $PeladaSessionsTable extends PeladaSessions
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      regras: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}regras'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3418,6 +3439,7 @@ class PeladaSessionEntry extends DataClass
   final String queue;
   final int gameNumber;
   final String status;
+  final String regras;
   final DateTime createdAt;
   const PeladaSessionEntry({
     required this.id,
@@ -3427,6 +3449,7 @@ class PeladaSessionEntry extends DataClass
     required this.queue,
     required this.gameNumber,
     required this.status,
+    required this.regras,
     required this.createdAt,
   });
   @override
@@ -3441,6 +3464,7 @@ class PeladaSessionEntry extends DataClass
     map['queue'] = Variable<String>(queue);
     map['game_number'] = Variable<int>(gameNumber);
     map['status'] = Variable<String>(status);
+    map['regras'] = Variable<String>(regras);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3456,6 +3480,7 @@ class PeladaSessionEntry extends DataClass
       queue: Value(queue),
       gameNumber: Value(gameNumber),
       status: Value(status),
+      regras: Value(regras),
       createdAt: Value(createdAt),
     );
   }
@@ -3473,6 +3498,7 @@ class PeladaSessionEntry extends DataClass
       queue: serializer.fromJson<String>(json['queue']),
       gameNumber: serializer.fromJson<int>(json['gameNumber']),
       status: serializer.fromJson<String>(json['status']),
+      regras: serializer.fromJson<String>(json['regras']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3487,6 +3513,7 @@ class PeladaSessionEntry extends DataClass
       'queue': serializer.toJson<String>(queue),
       'gameNumber': serializer.toJson<int>(gameNumber),
       'status': serializer.toJson<String>(status),
+      'regras': serializer.toJson<String>(regras),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3499,6 +3526,7 @@ class PeladaSessionEntry extends DataClass
     String? queue,
     int? gameNumber,
     String? status,
+    String? regras,
     DateTime? createdAt,
   }) => PeladaSessionEntry(
     id: id ?? this.id,
@@ -3508,6 +3536,7 @@ class PeladaSessionEntry extends DataClass
     queue: queue ?? this.queue,
     gameNumber: gameNumber ?? this.gameNumber,
     status: status ?? this.status,
+    regras: regras ?? this.regras,
     createdAt: createdAt ?? this.createdAt,
   );
   PeladaSessionEntry copyWithCompanion(PeladaSessionsCompanion data) {
@@ -3523,6 +3552,7 @@ class PeladaSessionEntry extends DataClass
           ? data.gameNumber.value
           : this.gameNumber,
       status: data.status.present ? data.status.value : this.status,
+      regras: data.regras.present ? data.regras.value : this.regras,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3537,6 +3567,7 @@ class PeladaSessionEntry extends DataClass
           ..write('queue: $queue, ')
           ..write('gameNumber: $gameNumber, ')
           ..write('status: $status, ')
+          ..write('regras: $regras, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3551,6 +3582,7 @@ class PeladaSessionEntry extends DataClass
     queue,
     gameNumber,
     status,
+    regras,
     createdAt,
   );
   @override
@@ -3564,6 +3596,7 @@ class PeladaSessionEntry extends DataClass
           other.queue == this.queue &&
           other.gameNumber == this.gameNumber &&
           other.status == this.status &&
+          other.regras == this.regras &&
           other.createdAt == this.createdAt);
 }
 
@@ -3575,6 +3608,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
   final Value<String> queue;
   final Value<int> gameNumber;
   final Value<String> status;
+  final Value<String> regras;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PeladaSessionsCompanion({
@@ -3585,6 +3619,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
     this.queue = const Value.absent(),
     this.gameNumber = const Value.absent(),
     this.status = const Value.absent(),
+    this.regras = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3596,6 +3631,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
     required String queue,
     this.gameNumber = const Value.absent(),
     required String status,
+    this.regras = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3610,6 +3646,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
     Expression<String>? queue,
     Expression<int>? gameNumber,
     Expression<String>? status,
+    Expression<String>? regras,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3621,6 +3658,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
       if (queue != null) 'queue': queue,
       if (gameNumber != null) 'game_number': gameNumber,
       if (status != null) 'status': status,
+      if (regras != null) 'regras': regras,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3634,6 +3672,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
     Value<String>? queue,
     Value<int>? gameNumber,
     Value<String>? status,
+    Value<String>? regras,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -3645,6 +3684,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
       queue: queue ?? this.queue,
       gameNumber: gameNumber ?? this.gameNumber,
       status: status ?? this.status,
+      regras: regras ?? this.regras,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3674,6 +3714,9 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (regras.present) {
+      map['regras'] = Variable<String>(regras.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3693,6 +3736,7 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
           ..write('queue: $queue, ')
           ..write('gameNumber: $gameNumber, ')
           ..write('status: $status, ')
+          ..write('regras: $regras, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5447,6 +5491,7 @@ typedef $$PeladaSessionsTableCreateCompanionBuilder =
       required String queue,
       Value<int> gameNumber,
       required String status,
+      Value<String> regras,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -5459,6 +5504,7 @@ typedef $$PeladaSessionsTableUpdateCompanionBuilder =
       Value<String> queue,
       Value<int> gameNumber,
       Value<String> status,
+      Value<String> regras,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -5504,6 +5550,11 @@ class $$PeladaSessionsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get regras => $composableBuilder(
+    column: $table.regras,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5557,6 +5608,11 @@ class $$PeladaSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get regras => $composableBuilder(
+    column: $table.regras,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5596,6 +5652,9 @@ class $$PeladaSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get regras =>
+      $composableBuilder(column: $table.regras, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -5645,6 +5704,7 @@ class $$PeladaSessionsTableTableManager
                 Value<String> queue = const Value.absent(),
                 Value<int> gameNumber = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String> regras = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PeladaSessionsCompanion(
@@ -5655,6 +5715,7 @@ class $$PeladaSessionsTableTableManager
                 queue: queue,
                 gameNumber: gameNumber,
                 status: status,
+                regras: regras,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -5667,6 +5728,7 @@ class $$PeladaSessionsTableTableManager
                 required String queue,
                 Value<int> gameNumber = const Value.absent(),
                 required String status,
+                Value<String> regras = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PeladaSessionsCompanion.insert(
@@ -5677,6 +5739,7 @@ class $$PeladaSessionsTableTableManager
                 queue: queue,
                 gameNumber: gameNumber,
                 status: status,
+                regras: regras,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

@@ -61,6 +61,7 @@ class PeladaSessionRepository {
     List<String> bench = const [],
     int winsToRest = 2,
     String? occurrenceId,
+    String regras = '{}',
   }) async {
     final teamIds = teams.map((t) => t.id).toList();
     final initialQueue = core.startQueue(teamIds, winsToRest: winsToRest);
@@ -83,6 +84,7 @@ class PeladaSessionRepository {
               gameNumber: const Value(1),
               status: 'ativa',
               createdAt: Value(DateTime.now()),
+              regras: Value(regras),
             ),
           );
     });

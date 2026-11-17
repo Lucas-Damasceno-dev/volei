@@ -38,6 +38,7 @@ void main() {
         expect(active!.id, equals(sessionId));
         expect(active.status, equals('ativa'));
         expect(active.gameNumber, equals(1));
+        expect(active.regras, equals('{}'));
 
         final teams = PeladaSessionRepository.decodeTeams(active.teams);
         expect(teams.length, equals(4));
