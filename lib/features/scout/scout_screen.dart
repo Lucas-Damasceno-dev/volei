@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../app/theme_mode.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/keep_screen_on.dart';
 import 'fixtures.dart';
 import 'scout_provider.dart';
 import 'scout_state.dart';
@@ -40,97 +41,99 @@ class ScoutScreen extends ConsumerWidget {
         themePref == ThemePref.sun ||
         Theme.of(context).brightness == Brightness.light;
 
-    return SafeArea(
-      child: ScrollConfiguration(
-        behavior: const VoleiScrollBehavior(),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ScoreHeader(
-                state: state,
-                isSun: isSun,
-                onExit:
-                    onExit ??
-                    () {
-                      if (Navigator.canPop(context)) {
-                        Navigator.pop(context);
-                      }
-                    },
-                onRotation: onRotation,
-                onManage: onManage,
-                onToggleSun: () =>
-                    ref.read(themePrefProvider.notifier).toggleSun(),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _ModeSelector(
-                      mode: state.mode,
-                      onModeChanged: notifier.setMode,
-                    ),
-                    const SizedBox(height: 8),
-                    if (state.isFullMode) ...[
-                      _RallyChain(
-                        serveA: state.serveA,
-                        touches: state.rallyTouches,
-                        nextLabel: state.nextSkillLabel,
-                        isSun: isSun,
-                      ),
-                      const SizedBox(height: 8),
-                      _SkillsGrid(
-                        selectedSkill: state.selectedSkill,
-                        onSkillSelected: notifier.selectSkill,
-                      ),
-                      const SizedBox(height: 8),
-                      _PlayersGrid(
-                        roster: state.roster,
-                        selectedIndex: state.selectedPlayerIndex,
-                        onPlayerSelected: notifier.selectPlayer,
-                        ariaLabel: l10n.scoutPlayerGroupAria,
-                      ),
-                      const SizedBox(height: 8),
-                      _QualitiesGrid(
-                        onQualityPicked: (q) => notifier.recordTouch(q, l10n),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.scoutHelperNote,
-                        style: TextStyle(fontSize: 11, color: c.muted),
-                      ),
-                    ] else ...[
-                      _PlayersGrid(
-                        roster: state.roster,
-                        selectedIndex: state.selectedPlayerIndex,
-                        onPlayerSelected: notifier.selectPlayer,
-                        ariaLabel: l10n.scoutPlayerGroupQuickAria,
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    _ActionButtons(
-                      onOurPoint: () => notifier.recordOurPoint(l10n),
-                      onOppError: () => notifier.recordOppError(l10n),
-                      onOurError: notifier.toggleErrorMenu,
-                      onOppPoint: () => notifier.recordOppPoint(l10n),
-                    ),
-                    if (state.errorMenuOpen) ...[
-                      const SizedBox(height: 8),
-                      _ErrorTypeSelector(
-                        onTypePicked: (type) =>
-                            notifier.recordOurError(type, l10n),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    _RecentRalliesLog(
-                      log: state.rallyLog,
-                      onUndo: notifier.undo,
-                    ),
-                  ],
+    return KeepScreenOn(
+      child: SafeArea(
+        child: ScrollConfiguration(
+          behavior: const VoleiScrollBehavior(),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ScoreHeader(
+                  state: state,
+                  isSun: isSun,
+                  onExit:
+                      onExit ??
+                      () {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+                      },
+                  onRotation: onRotation,
+                  onManage: onManage,
+                  onToggleSun: () =>
+                      ref.read(themePrefProvider.notifier).toggleSun(),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _ModeSelector(
+                        mode: state.mode,
+                        onModeChanged: notifier.setMode,
+                      ),
+                      const SizedBox(height: 8),
+                      if (state.isFullMode) ...[
+                        _RallyChain(
+                          serveA: state.serveA,
+                          touches: state.rallyTouches,
+                          nextLabel: state.nextSkillLabel,
+                          isSun: isSun,
+                        ),
+                        const SizedBox(height: 8),
+                        _SkillsGrid(
+                          selectedSkill: state.selectedSkill,
+                          onSkillSelected: notifier.selectSkill,
+                        ),
+                        const SizedBox(height: 8),
+                        _PlayersGrid(
+                          roster: state.roster,
+                          selectedIndex: state.selectedPlayerIndex,
+                          onPlayerSelected: notifier.selectPlayer,
+                          ariaLabel: l10n.scoutPlayerGroupAria,
+                        ),
+                        const SizedBox(height: 8),
+                        _QualitiesGrid(
+                          onQualityPicked: (q) => notifier.recordTouch(q, l10n),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.scoutHelperNote,
+                          style: TextStyle(fontSize: 11, color: c.muted),
+                        ),
+                      ] else ...[
+                        _PlayersGrid(
+                          roster: state.roster,
+                          selectedIndex: state.selectedPlayerIndex,
+                          onPlayerSelected: notifier.selectPlayer,
+                          ariaLabel: l10n.scoutPlayerGroupQuickAria,
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      _ActionButtons(
+                        onOurPoint: () => notifier.recordOurPoint(l10n),
+                        onOppError: () => notifier.recordOppError(l10n),
+                        onOurError: notifier.toggleErrorMenu,
+                        onOppPoint: () => notifier.recordOppPoint(l10n),
+                      ),
+                      if (state.errorMenuOpen) ...[
+                        const SizedBox(height: 8),
+                        _ErrorTypeSelector(
+                          onTypePicked: (type) =>
+                              notifier.recordOurError(type, l10n),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      _RecentRalliesLog(
+                        log: state.rallyLog,
+                        onUndo: notifier.undo,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

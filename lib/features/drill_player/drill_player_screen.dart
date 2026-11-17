@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/keep_screen_on.dart';
 import '../drill_editor/drill_model.dart';
 import 'drill_court_view.dart';
 import 'drill_player_controller.dart';
@@ -93,42 +94,44 @@ class _DrillPlayerScreenState extends ConsumerState<DrillPlayerScreen> {
     final notifier = ref.read(drillPlayerControllerProvider.notifier);
     final colors = context.colors;
 
-    return Container(
-      color: colors.bg,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 1. Cabeçalho de progresso do treino
-                  _buildHeader(context, state, colors),
-                  const SizedBox(height: 10),
+    return KeepScreenOn(
+      child: Container(
+        color: colors.bg,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. Cabeçalho de progresso do treino
+                    _buildHeader(context, state, colors),
+                    const SizedBox(height: 10),
 
-                  // 2. Título do exercício
-                  _buildDrillTitle(state, colors),
-                  const SizedBox(height: 10),
+                    // 2. Título do exercício
+                    _buildDrillTitle(state, colors),
+                    const SizedBox(height: 10),
 
-                  // 3. Quadra animada com atletas, bola e trajetórias
-                  Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: DrillCourtView(state: state),
+                    // 3. Quadra animada com atletas, bola e trajetórias
+                    Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: DrillCourtView(state: state),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
-                  // 4. Seção do cronômetro, séries e botões de controle
-                  _buildControlsRow(context, state, notifier, colors),
-                  const SizedBox(height: 12),
+                    // 4. Seção do cronômetro, séries e botões de controle
+                    _buildControlsRow(context, state, notifier, colors),
+                    const SizedBox(height: 12),
 
-                  // 5. Card do próximo exercício ("A SEGUIR")
-                  _buildNextDrillCard(context, state, colors),
-                ],
+                    // 5. Card do próximo exercício ("A SEGUIR")
+                    _buildNextDrillCard(context, state, colors),
+                  ],
+                ),
               ),
             ),
           ),
