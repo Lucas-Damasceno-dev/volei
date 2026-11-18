@@ -1940,11 +1940,11 @@ abstract class AppLocalizations {
   /// **'PRAIA'**
   String get rulesBeachBadge;
 
-  /// Subtítulo da tela de sorteio de times
+  /// Subtítulo da tela de sorteio de times (a data da ocorrência é prefixada no código)
   ///
   /// In pt, this message translates to:
-  /// **'QUI 19 NOV · 12 PRESENTES · 6x6'**
-  String get drawAppSubtitle;
+  /// **'{count} PRESENTES · {perSide}x{perSide}'**
+  String drawAppSubtitle(int count, int perSide);
 
   /// Título da tela de sorteio
   ///
@@ -4404,6 +4404,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Compartilhar fila'**
   String get shareQueue;
+
+  /// Nome do time pela cor (ordem do sorteio: laranja, azul, verde, roxo, amarelo, vermelho)
+  ///
+  /// In pt, this message translates to:
+  /// **'{color, select, orange{Laranja} blue{Azul} green{Verde} purple{Roxo} yellow{Amarelo} other{Vermelho}}'**
+  String teamColorName(String color);
 }
 
 class _AppLocalizationsDelegate

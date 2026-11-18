@@ -1423,9 +1423,13 @@
   "@rulesBeachBadge": {
     "description": "Badge de capítulo de praia"
   },
-  "drawAppSubtitle": "QUI 19 NOV · 12 PRESENTES · 6x6",
+  "drawAppSubtitle": "{count} PRESENTES · {perSide}x{perSide}",
   "@drawAppSubtitle": {
-    "description": "Subtítulo da tela de sorteio de times"
+    "description": "Subtítulo da tela de sorteio de times (a data da ocorrência é prefixada no código)",
+    "placeholders": {
+      "count": {"type": "int"},
+      "perSide": {"type": "int"}
+    }
   },
   "drawTitle": "MONTAR TIMES",
   "@drawTitle": {
@@ -3436,5 +3440,12 @@
   "shareQueue": "Compartilhar fila",
   "@shareQueue": {
     "description": "Botão de compartilhar a fila da pelada"
+  },
+  "teamColorName": "{color, select, orange{Laranja} blue{Azul} green{Verde} purple{Roxo} yellow{Amarelo} other{Vermelho}}",
+  "@teamColorName": {
+    "description": "Nome do time pela cor (ordem do sorteio: laranja, azul, verde, roxo, amarelo, vermelho)",
+    "placeholders": {
+      "color": {"type": "String"}
+    }
   }
 }

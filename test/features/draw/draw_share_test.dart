@@ -85,7 +85,7 @@ Future<void> _seed12ConfirmedPlayers(AppDatabase db) async {
 
 void main() {
   testScreen(
-    'Sorteio com 12 confirmados semeados: tocar em compartilhar -> texto começa com 🏐 *Times sorteados* e contém *Time A* e *Time B*',
+    'Sorteio com 12 confirmados semeados: tocar em compartilhar -> texto começa com 🏐 *Times sorteados* e contém *Laranja* e *Azul*',
     (tester) async {
       final fakeSharer = FakeTextSharer();
 
@@ -107,8 +107,8 @@ void main() {
       expect(fakeSharer.callCount, 1);
       final text = fakeSharer.lastSharedText!;
       expect(text.startsWith('🏐 *Times sorteados*'), isTrue);
-      expect(text, contains('*Time A*'));
-      expect(text, contains('*Time B*'));
+      expect(text, contains('*Laranja*'));
+      expect(text, contains('*Azul*'));
     },
   );
 }

@@ -14,6 +14,7 @@ import '../../data/session.dart';
 import '../../l10n/l10n.dart';
 import '../pelada/pelada.dart';
 import 'draw_state.dart';
+import 'team_names.dart';
 import 'fixtures.dart';
 
 PlayerPosition _parsePlayerPosition(String pos) {
@@ -359,11 +360,10 @@ class DrawNotifier extends Notifier<DrawState> {
     if (state.mode == DrawMode.liveDraw) {
       final drawnTeams = state.liveDrawResult.teams;
       for (var i = 0; i < drawnTeams.length; i++) {
-        final letter = String.fromCharCode('A'.codeUnitAt(0) + i);
         teams.add(
           PeladaTeam(
             id: 'T${i + 1}',
-            name: loc.drawNTeamName(letter),
+            name: teamColorName(loc, i),
             playerIds: drawnTeams[i],
           ),
         );
@@ -372,14 +372,14 @@ class DrawNotifier extends Notifier<DrawState> {
       teams.add(
         PeladaTeam(
           id: 'T1',
-          name: loc.drawNTeamName('A'),
+          name: teamColorName(loc, 0),
           playerIds: state.draftTeamAPlayerIds,
         ),
       );
       teams.add(
         PeladaTeam(
           id: 'T2',
-          name: loc.drawNTeamName('B'),
+          name: teamColorName(loc, 1),
           playerIds: state.draftTeamBPlayerIds,
         ),
       );

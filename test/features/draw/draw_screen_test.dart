@@ -11,6 +11,8 @@ import 'package:volei/data/repositories/player_repository.dart';
 import 'package:volei/data/repositories/turma_repository.dart';
 import 'package:volei/features/draw/draw.dart';
 
+import 'package:volei/features/draw/team_names.dart';
+
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 import '../../helpers/screen.dart';
@@ -126,7 +128,10 @@ void main() {
         await _pumpScreen(tester, db: db);
 
         expect(find.text(ptL10n.drawTitle), findsOneWidget);
-        expect(find.text(ptL10n.drawAppSubtitle), findsOneWidget);
+        expect(
+          find.textContaining(ptL10n.drawAppSubtitle(12, 6)),
+          findsOneWidget,
+        );
         expect(find.text(ptL10n.drawRestart), findsOneWidget);
         expect(find.text(ptL10n.drawModeLiveDraw), findsOneWidget);
         expect(find.text(ptL10n.drawModeCaptains), findsOneWidget);
@@ -311,9 +316,18 @@ void main() {
         );
 
         // 6 por lado: 14 confirmados -> 3 times visíveis (A, B, C) e selo incompleto no C
-        expect(find.text(ptL10n.drawNTeamName('A')), findsOneWidget);
-        expect(find.text(ptL10n.drawNTeamName('B')), findsOneWidget);
-        expect(find.text(ptL10n.drawNTeamName('C')), findsOneWidget);
+        expect(
+          find.text(teamColorName(ptL10n, 0).toUpperCase()),
+          findsOneWidget,
+        );
+        expect(
+          find.text(teamColorName(ptL10n, 1).toUpperCase()),
+          findsOneWidget,
+        );
+        expect(
+          find.text(teamColorName(ptL10n, 2).toUpperCase()),
+          findsOneWidget,
+        );
         expect(find.text(ptL10n.drawNIncomplete), findsOneWidget);
 
         // Trocar para 4 por lado
@@ -323,10 +337,22 @@ void main() {
         await settle(tester);
 
         // 4 por lado: 14 confirmados -> 4 times visíveis (A, B, C, D)
-        expect(find.text(ptL10n.drawNTeamName('A')), findsOneWidget);
-        expect(find.text(ptL10n.drawNTeamName('B')), findsOneWidget);
-        expect(find.text(ptL10n.drawNTeamName('C')), findsOneWidget);
-        expect(find.text(ptL10n.drawNTeamName('D')), findsOneWidget);
+        expect(
+          find.text(teamColorName(ptL10n, 0).toUpperCase()),
+          findsOneWidget,
+        );
+        expect(
+          find.text(teamColorName(ptL10n, 1).toUpperCase()),
+          findsOneWidget,
+        );
+        expect(
+          find.text(teamColorName(ptL10n, 2).toUpperCase()),
+          findsOneWidget,
+        );
+        expect(
+          find.text(teamColorName(ptL10n, 3).toUpperCase()),
+          findsOneWidget,
+        );
         expect(find.text(ptL10n.drawNIncomplete), findsOneWidget);
       },
     );

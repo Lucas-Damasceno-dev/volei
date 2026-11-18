@@ -17,9 +17,10 @@ class QueueTeam {
   final List<String> playerIds;
 }
 
-/// Cores por índice: teamA, teamB, success, purple, depois cicla.
+/// Cores por índice (mesma ordem do sorteio): teamA, teamB, success, purple,
+/// warning, danger; depois cicla.
 Color Function(VoleiColors colors) teamColorSelector(int index) {
-  switch (index % 4) {
+  switch (index % 6) {
     case 0:
       return (c) => c.teamA;
     case 1:
@@ -28,6 +29,10 @@ Color Function(VoleiColors colors) teamColorSelector(int index) {
       return (c) => c.success;
     case 3:
       return (c) => c.purple;
+    case 4:
+      return (c) => c.warning;
+    case 5:
+      return (c) => c.danger;
     default:
       return (c) => c.teamA;
   }

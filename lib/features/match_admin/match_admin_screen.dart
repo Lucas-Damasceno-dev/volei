@@ -107,7 +107,17 @@ class MatchAdminScreen extends ConsumerWidget {
       badgeBorder,
       badgeTextColor,
     ) = switch (state.endedStatus) {
-      final status? => (status, c.surface2, c.line, c.text),
+      final status? => (
+        switch (status) {
+          'finalizada' => l10n.matchAdminStatusEnded,
+          'salva' => l10n.matchAdminStatusSaved,
+          'anulada' => l10n.matchAdminStatusVoid,
+          _ => status,
+        },
+        c.surface2,
+        c.line,
+        c.text,
+      ),
       null when state.paused => (
         l10n.matchAdminStatusPaused,
         c.warning.withValues(alpha: 0.16),
@@ -733,7 +743,7 @@ class MatchAdminScreen extends ConsumerWidget {
             desc: l10n.matchAdminEndOption1Desc,
             titleColor: c.success,
             onTap: () {
-              controller.endMatch(l10n.matchAdminStatusEnded);
+              controller.endMatch('finalizada');
               if (onEndMatch != null) {
                 onEndMatch!(l10n.matchAdminStatusEnded);
               } else {
@@ -748,7 +758,7 @@ class MatchAdminScreen extends ConsumerWidget {
             desc: l10n.matchAdminEndOption2Desc,
             titleColor: c.warning,
             onTap: () {
-              controller.endMatch(l10n.matchAdminStatusSaved);
+              controller.endMatch('salva');
               if (onEndMatch != null) {
                 onEndMatch!(l10n.matchAdminStatusSaved);
               } else {
@@ -763,7 +773,7 @@ class MatchAdminScreen extends ConsumerWidget {
             desc: l10n.matchAdminEndOption3Desc,
             titleColor: c.danger,
             onTap: () {
-              controller.endMatch(l10n.matchAdminStatusVoid);
+              controller.endMatch('anulada');
               if (onEndMatch != null) {
                 onEndMatch!(l10n.matchAdminStatusVoid);
               } else {

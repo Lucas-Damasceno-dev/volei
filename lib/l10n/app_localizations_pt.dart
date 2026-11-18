@@ -1058,7 +1058,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rulesBeachBadge => 'PRAIA';
 
   @override
-  String get drawAppSubtitle => 'QUI 19 NOV · 12 PRESENTES · 6x6';
+  String drawAppSubtitle(int count, int perSide) {
+    return '$count PRESENTES · ${perSide}x$perSide';
+  }
 
   @override
   String get drawTitle => 'MONTAR TIMES';
@@ -2438,4 +2440,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shareQueue => 'Compartilhar fila';
+
+  @override
+  String teamColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'orange': 'Laranja',
+      'blue': 'Azul',
+      'green': 'Verde',
+      'purple': 'Roxo',
+      'yellow': 'Amarelo',
+      'other': 'Vermelho',
+    });
+    return '$_temp0';
+  }
 }

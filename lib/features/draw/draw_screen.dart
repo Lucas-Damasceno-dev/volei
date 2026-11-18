@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme.dart';
@@ -9,9 +10,11 @@ import '../../core/share/share_text.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/share.dart';
 import '../../ui/widgets.dart';
+import '../turma/turma_provider.dart';
 import 'draw_controller.dart';
 import 'draw_state.dart';
 import 'fixtures.dart';
+import 'team_names.dart';
 
 /// Tela pública de sorteio e escolha de times.
 ///
@@ -19,6 +22,18 @@ import 'fixtures.dart';
 /// - Modo Sorteio ao vivo (determinístico via PRNG e seed legível)
 /// - Modo Capitães escolhem (ordem em cobra, timer de 20s, escolha automática)
 /// - Barra de equilíbrio dinâmico e suporte aos temas Night e Sol.
+/// "QUI 19 NOV · 12 PRESENTES · 6x6" — data da ocorrência atual da turma (se houver).
+String _subtitle(BuildContext context, DateTime? date, int count, int perSide) {
+  final rest = context.l10n.drawAppSubtitle(count, perSide);
+  if (date == null) return rest;
+  final locale = Localizations.localeOf(context).toString();
+  final day = DateFormat(
+    'EEE dd MMM',
+    locale,
+  ).format(date).replaceAll('.', '').replaceAll(',', '').toUpperCase();
+  return '$day · $rest';
+}
+
 class DrawScreen extends ConsumerWidget {
   const DrawScreen({super.key, this.onBack, this.onConfirm});
 
@@ -66,6 +81,12 @@ class DrawScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Header(
+                    subtitle: _subtitle(
+                      context,
+                      ref.watch(turmaProvider).value?.occurrenceDate,
+                      players.length,
+                      state.playersPerSide,
+                    ),
                     onBack:
                         onBack ??
                         () {
@@ -127,7 +148,7 @@ class DrawScreen extends ConsumerWidget {
       return [
         for (var i = 0; i < state.liveDrawResult.teams.length; i++)
           (
-            name: context.l10n.drawNTeamName(String.fromCharCode(65 + i)),
+            name: teamColorName(context.l10n, i),
             players: [
               for (final id in state.liveDrawResult.teams[i])
                 state.playerById(id)?.name ?? id,
@@ -137,14 +158,14 @@ class DrawScreen extends ConsumerWidget {
     } else {
       return [
         (
-          name: context.l10n.drawNTeamName('A'),
+          name: teamColorName(context.l10n, 0),
           players: [
             for (final id in state.draftTeamAPlayerIds)
               state.playerById(id)?.name ?? id,
           ],
         ),
         (
-          name: context.l10n.drawNTeamName('B'),
+          name: teamColorName(context.l10n, 1),
           players: [
             for (final id in state.draftTeamBPlayerIds)
               state.playerById(id)?.name ?? id,
@@ -156,7 +177,14 @@ class DrawScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onBack, required this.onRestart, this.onShare});
+  const _Header({
+    required this.subtitle,
+    required this.onBack,
+    required this.onRestart,
+    this.onShare,
+  });
+
+  final String subtitle;
 
   final VoidCallback onBack;
   final VoidCallback onRestart;
@@ -190,7 +218,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.l10n.drawAppSubtitle,
+                subtitle,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -662,11 +690,7 @@ class _TeamsGrid extends StatelessWidget {
   }
 
   String _teamName(int index, BuildContext context) {
-    if (state.mode == DrawMode.captains || state.teamCount == 2) {
-      return index == 0 ? context.l10n.drawTeamA : context.l10n.drawTeamB;
-    }
-    final letter = String.fromCharCode(65 + index);
-    return context.l10n.drawNTeamName(letter);
+    return teamColorName(context.l10n, index).toUpperCase();
   }
 
   @override

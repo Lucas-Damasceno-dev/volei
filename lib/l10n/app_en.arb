@@ -307,7 +307,7 @@
   "rulesDisclaimer": "Plain language summaries, written by the app. When in doubt, the official FIVB text prevails (and CBV in Brazil); the app opens the updated official document.",
   "rulesCourtBadge": "RULE",
   "rulesBeachBadge": "BEACH",
-  "drawAppSubtitle": "THU NOV 19 · 12 ATTENDEES · 6x6",
+  "drawAppSubtitle": "{count} ATTENDEES · {perSide}x{perSide}",
   "drawTitle": "BUILD TEAMS",
   "drawRestart": "Restart",
   "drawBack": "Back",
@@ -832,5 +832,6 @@
   "shareQueue": "Share queue",
   "@shareQueue": {
     "description": "Button to share the pelada queue"
-  }
+  },
+  "teamColorName": "{color, select, orange{Orange} blue{Blue} green{Green} purple{Purple} yellow{Yellow} other{Red}}"
 }
