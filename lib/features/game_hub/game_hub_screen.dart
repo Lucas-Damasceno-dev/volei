@@ -9,6 +9,7 @@ import '../../core/match/match.dart';
 import '../../data/data.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
+import '../pelada/pelada_controller.dart';
 
 /// Provider que observa a partida atualmente em andamento ou ativa no banco SQLite Drift.
 final gameHubActiveMatchProvider = StreamProvider<MatchEntry?>((ref) {
@@ -24,6 +25,11 @@ final gameHubActiveMatchProvider = StreamProvider<MatchEntry?>((ref) {
     }
     return null;
   });
+});
+
+/// Provider que observa a sessão ativa da pelada.
+final gameHubActiveSessionProvider = StreamProvider<PeladaSessionEntry?>((ref) {
+  return ref.watch(peladaSessionRepositoryProvider).watchActiveSession();
 });
 
 /// Provider que observa os eventos da partida ativa e projeta o placar.
@@ -62,6 +68,10 @@ class GameHubScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     final activeMatchAsync = ref.watch(gameHubActiveMatchProvider);
+    final activeSessionAsync = ref.watch(gameHubActiveSessionProvider);
+
+    final activeMatch = activeMatchAsync.value;
+    final activeSession = activeSessionAsync.value;
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -82,16 +92,14 @@ class GameHubScreen extends ConsumerWidget {
             const SizedBox(height: 16),
 
             // Card principal de partida / scout
-            activeMatchAsync.when(
-              loading: () => const SizedBox.shrink(),
-              error: (_, _) => _buildNoMatchCard(context, l10n),
-              data: (activeMatch) {
-                if (activeMatch == null) {
-                  return _buildNoMatchCard(context, l10n);
-                }
-                return _buildActiveMatchCard(context, ref, l10n, activeMatch);
-              },
-            ),
+            if (activeMatch != null)
+              _buildActiveMatchCard(context, ref, l10n, activeMatch)
+            else if (activeSession != null)
+              _buildNextMatchCard(context, ref, l10n, activeSession)
+            else if (activeMatchAsync.isLoading || activeSessionAsync.isLoading)
+              const SizedBox.shrink()
+            else
+              _buildNoMatchCard(context, l10n),
 
             const SizedBox(height: 28),
 
@@ -175,6 +183,86 @@ class GameHubScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNextMatchCard(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    PeladaSessionEntry session,
+  ) {
+    final c = context.colors;
+    final theme = Theme.of(context);
+
+    final teams = PeladaSessionRepository.decodeTeams(session.teams);
+    final queue = PeladaSessionRepository.decodeQueue(session.queue);
+    final teamMap = {for (final t in teams) t.id: t.name};
+
+    final teamA = queue.playing.isNotEmpty
+        ? (teamMap[queue.playing[0]] ?? queue.playing[0])
+        : '';
+    final teamB = queue.playing.length > 1
+        ? (teamMap[queue.playing[1]] ?? queue.playing[1])
+        : '';
+
+    Future<void> onStartNext() async {
+      final matchId = await ref.read(peladaControllerProvider).startNextMatch();
+      if (onScout != null) {
+        onScout!();
+      } else if (context.mounted && matchId != null) {
+        GoRouter.maybeOf(context)?.go('/jogo/scout');
+      }
+    }
+
+    return VCard(
+      padding: const EdgeInsets.all(18),
+      onTap: onStartNext,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.gameHubNextMatch(teamA, teamB),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFamily: displayFont,
+                    fontWeight: FontWeight.w800,
+                    color: c.text,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: c.teamA,
+                borderRadius: BorderRadius.circular(8),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onStartNext,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      l10n.gameHubNextStart,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: c.onTeam,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

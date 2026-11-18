@@ -2395,4 +2395,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shareTeams => 'Compartilhar times';
+
+  @override
+  String get queueSessionEmptyTitle => 'Nenhuma pelada em andamento';
+
+  @override
+  String get queueSessionEmptyMessage =>
+      'Sorteie os times para iniciar a pelada e acompanhar a fila em tempo real.';
+
+  @override
+  String get queueSessionDrawTeams => 'Sortear times';
+
+  @override
+  String get queueSessionOpenScoreboard => 'Abrir placar';
+
+  @override
+  String get queueSessionStartNextMatch => 'Começar próximo jogo';
+
+  @override
+  String get queueSessionEnd => 'Encerrar pelada';
+
+  @override
+  String get queueSessionEndConfirmTitle => 'Encerrar pelada?';
+
+  @override
+  String get queueSessionEndConfirmMessage =>
+      'A sessão atual será finalizada e a fila será reiniciada.';
+
+  @override
+  String get queueSessionEndConfirmAction => 'Encerrar';
+
+  @override
+  String get queueSessionCancel => 'Cancelar';
+
+  @override
+  String gameHubNextMatch(String teamA, String teamB) {
+    return 'Próximo jogo: $teamA × $teamB';
+  }
+
+  @override
+  String get gameHubNextStart => 'Começar próximo jogo';
+
+  @override
+  String get shareQueue => 'Compartilhar fila';
 }

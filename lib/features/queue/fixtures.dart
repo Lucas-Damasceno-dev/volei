@@ -8,28 +8,27 @@ class QueueTeam {
     required this.id,
     required this.name,
     required this.colorSelector,
+    this.playerIds = const [],
   });
 
   final String id;
   final String name;
   final Color Function(VoleiColors colors) colorSelector;
+  final List<String> playerIds;
 }
 
-/// Times de exemplo do protótipo (Fila-v2.dc.html).
-const defaultQueueTeams = [
-  QueueTeam(id: 'A', name: 'Laranja', colorSelector: _teamAColor),
-  QueueTeam(id: 'B', name: 'Azul', colorSelector: _teamBColor),
-  QueueTeam(id: 'C', name: 'Verde', colorSelector: _teamCColor),
-  QueueTeam(id: 'D', name: 'Roxo', colorSelector: _teamDColor),
-];
-
-Color _teamAColor(VoleiColors c) => c.teamA;
-Color _teamBColor(VoleiColors c) => c.teamB;
-Color _teamCColor(VoleiColors c) => c.success;
-Color _teamDColor(VoleiColors c) => c.purple;
-
-final defaultQueueTeamMap = {for (final t in defaultQueueTeams) t.id: t};
-
-QueueTeam getQueueTeam(String id) =>
-    defaultQueueTeamMap[id] ??
-    QueueTeam(id: id, name: id, colorSelector: (c) => c.text);
+/// Cores por índice: teamA, teamB, success, purple, depois cicla.
+Color Function(VoleiColors colors) teamColorSelector(int index) {
+  switch (index % 4) {
+    case 0:
+      return (c) => c.teamA;
+    case 1:
+      return (c) => c.teamB;
+    case 2:
+      return (c) => c.success;
+    case 3:
+      return (c) => c.purple;
+    default:
+      return (c) => c.teamA;
+  }
+}

@@ -770,5 +770,67 @@
   "shareTeams": "Share teams",
   "@shareTeams": {
     "description": "Accessibility label for sharing drawn teams"
+  },
+  "queueSessionEmptyTitle": "No active session",
+  "@queueSessionEmptyTitle": {
+    "description": "Empty state title when no session is active"
+  },
+  "queueSessionEmptyMessage": "Draw teams to start the session and track the queue in real time.",
+  "@queueSessionEmptyMessage": {
+    "description": "Empty state message for queue"
+  },
+  "queueSessionDrawTeams": "Draw teams",
+  "@queueSessionDrawTeams": {
+    "description": "Button to draw teams"
+  },
+  "queueSessionOpenScoreboard": "Open scoreboard",
+  "@queueSessionOpenScoreboard": {
+    "description": "Button to open active match scout"
+  },
+  "queueSessionStartNextMatch": "Start next match",
+  "@queueSessionStartNextMatch": {
+    "description": "Button to start next match in queue"
+  },
+  "queueSessionEnd": "End session",
+  "@queueSessionEnd": {
+    "description": "Button to end active session"
+  },
+  "queueSessionEndConfirmTitle": "End session?",
+  "@queueSessionEndConfirmTitle": {
+    "description": "Session end confirmation title"
+  },
+  "queueSessionEndConfirmMessage": "The active session will be ended and the queue will be reset.",
+  "@queueSessionEndConfirmMessage": {
+    "description": "Session end confirmation message"
+  },
+  "queueSessionEndConfirmAction": "End",
+  "@queueSessionEndConfirmAction": {
+    "description": "Confirm button for ending session"
+  },
+  "queueSessionCancel": "Cancel",
+  "@queueSessionCancel": {
+    "description": "Cancel button for dialog"
+  },
+  "gameHubNextMatch": "Next match: {teamA} × {teamB}",
+  "@gameHubNextMatch": {
+    "description": "Hub card showing next match teams",
+    "placeholders": {
+      "teamA": {
+        "type": "String",
+        "example": "Orange"
+      },
+      "teamB": {
+        "type": "String",
+        "example": "Blue"
+      }
+    }
+  },
+  "gameHubNextStart": "Start next match",
+  "@gameHubNextStart": {
+    "description": "Hub button to start next match"
+  },
+  "shareQueue": "Share queue",
+  "@shareQueue": {
+    "description": "Button to share the pelada queue"
   }
 }

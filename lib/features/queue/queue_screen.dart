@@ -1,31 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../data/database/app_database.dart';
+import '../../data/providers.dart';
+import '../../features/pelada/pelada_controller.dart';
+import '../../core/share/share_text.dart';
+import '../../l10n/l10n.dart';
+import '../../ui/share.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'queue_provider.dart';
-import '../../l10n/l10n.dart';
 
-/// Tela pública de fila da pelada ("quem ganha fica" + descanso do campeão).
+Color _fallbackColor(VoleiColors c) => c.text;
+
+/// Tela de fila da pelada integrada com a sessão ativa no banco SQLite.
 class QueueScreen extends ConsumerWidget {
   const QueueScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(queueProvider);
+    final queueAsync = ref.watch(queueProvider);
+    final state = queueAsync.value;
+
+    if (state == null) {
+      return SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            _buildHeader(context, ref),
+            const SizedBox(height: 24),
+            _buildEmptyState(context),
+          ],
+        ),
+      );
+    }
+
     final queueState = state.queueState;
-    final leftTeam = getQueueTeam(queueState.playing[0]);
-    final rightTeam = getQueueTeam(queueState.playing[1]);
+    final leftTeam = queueState.playing.isNotEmpty
+        ? state.getTeam(queueState.playing[0])
+        : const QueueTeam(id: '', name: '', colorSelector: _fallbackColor);
+    final rightTeam = queueState.playing.length > 1
+        ? state.getTeam(queueState.playing[1])
+        : const QueueTeam(id: '', name: '', colorSelector: _fallbackColor);
     final restingTeam = queueState.resting != null
-        ? getQueueTeam(queueState.resting!)
+        ? state.getTeam(queueState.resting!)
         : null;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          _buildHeader(context, ref),
+          _buildHeader(
+            context,
+            ref,
+            session: state.session,
+            onShare: () =>
+                ref.read(textSharerProvider).share(_queueShareText(state)),
+          ),
           const SizedBox(height: 12),
           _buildRuleChips(context),
           const SizedBox(height: 12),
@@ -42,7 +75,7 @@ class QueueScreen extends ConsumerWidget {
             _buildRestingCard(context, restingTeam),
           ],
           const SizedBox(height: 12),
-          _buildQueueSection(context, queueState.waiting),
+          _buildQueueSection(context, state, queueState.waiting),
           const SizedBox(height: 12),
           _buildHistorySection(context, state.history),
         ],
@@ -50,13 +83,81 @@ class QueueScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, WidgetRef ref) {
+  Widget _buildEmptyState(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.sports_volleyball, size: 48, color: c.muted),
+          const SizedBox(height: 16),
+          Text(
+            l10n.queueSessionEmptyTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: displayFont,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.queueSessionEmptyMessage,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: c.muted),
+          ),
+          const SizedBox(height: 20),
+          Material(
+            color: c.teamA,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                GoRouter.maybeOf(context)?.go('/turma/montar-times');
+              },
+              child: Container(
+                height: 46,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                alignment: Alignment.center,
+                child: Text(
+                  l10n.queueSessionDrawTeams,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: c.onTeam,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(
+    BuildContext context,
+    WidgetRef ref, {
+    PeladaSessionEntry? session,
+    VoidCallback? onShare,
+  }) {
+    final c = context.colors;
+    final l10n = context.l10n;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Semantics(
-          label: context.l10n.queueBack,
+          label: l10n.queueBack,
           button: true,
           child: SizedBox(
             width: 44,
@@ -85,9 +186,9 @@ class QueueScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SectionLabel(context.l10n.queueKicker),
+              SectionLabel(l10n.queueKicker),
               Text(
-                context.l10n.queueTitle,
+                l10n.queueTitle,
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontWeight: FontWeight.w800,
@@ -99,32 +200,103 @@ class QueueScreen extends ConsumerWidget {
             ],
           ),
         ),
-        Material(
-          color: c.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: c.line, width: c.borderWidth),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => ref.read(queueProvider.notifier).reset(),
-            child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              alignment: Alignment.center,
-              child: Text(
-                context.l10n.queueReset,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
+        if (onShare != null) ...[
+          Semantics(
+            label: l10n.shareQueue,
+            button: true,
+            child: Tooltip(
+              message: l10n.shareQueue,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Material(
+                  color: c.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: c.line, width: c.borderWidth),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: onShare,
+                    child: Icon(Icons.share, size: 20, color: c.text),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+          const SizedBox(width: 8),
+        ],
+        if (session != null)
+          Material(
+            color: c.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: c.line, width: c.borderWidth),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => _confirmEndSession(context, ref, session.id),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: Alignment.center,
+                child: Text(
+                  l10n.queueSessionEnd,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: c.danger,
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
+  }
+
+  /// Texto da fila de espera (WhatsApp): times aguardando, em ordem, com jogadores.
+  String _queueShareText(QueueFeatureState state) => queueText(
+    queue: [
+      for (final id in state.queueState.waiting)
+        (
+          name: state.getTeam(id).name,
+          players: [
+            for (final p in state.getTeam(id).playerIds)
+              state.playerNames[p] ?? p,
+          ],
+        ),
+    ],
+  );
+
+  Future<void> _confirmEndSession(
+    BuildContext context,
+    WidgetRef ref,
+    String sessionId,
+  ) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.queueSessionEndConfirmTitle),
+        content: Text(l10n.queueSessionEndConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.queueSessionCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.queueSessionEndConfirmAction),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(peladaSessionRepositoryProvider).endSession(sessionId);
+    }
   }
 
   Widget _buildRuleChips(BuildContext context) {
@@ -271,30 +443,57 @@ class QueueScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _buildWinButton(
-                  context,
-                  team: leftTeam,
-                  onPressed: () => ref
-                      .read(queueProvider.notifier)
-                      .recordMatchWin(leftTeam.id),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildWinButton(
-                  context,
-                  team: rightTeam,
-                  onPressed: () => ref
-                      .read(queueProvider.notifier)
-                      .recordMatchWin(rightTeam.id),
-                ),
-              ),
-            ],
-          ),
+          _buildMatchAction(context, ref, state),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMatchAction(
+    BuildContext context,
+    WidgetRef ref,
+    QueueFeatureState state,
+  ) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final hasActiveMatch = state.activeMatch != null;
+
+    return Material(
+      color: hasActiveMatch ? c.surface2 : c.teamA,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: hasActiveMatch
+            ? BorderSide(color: c.line, width: c.borderWidth)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () async {
+          if (hasActiveMatch) {
+            GoRouter.maybeOf(context)?.go('/jogo/scout');
+          } else {
+            final matchId = await ref
+                .read(peladaControllerProvider)
+                .startNextMatch();
+            if (context.mounted && matchId != null) {
+              GoRouter.maybeOf(context)?.go('/jogo/scout');
+            }
+          }
+        },
+        child: Container(
+          height: 48,
+          alignment: Alignment.center,
+          child: Text(
+            hasActiveMatch
+                ? l10n.queueSessionOpenScoreboard
+                : l10n.queueSessionStartNextMatch,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: hasActiveMatch ? c.text : c.onTeam,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -347,105 +546,94 @@ class QueueScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildWinButton(
-    BuildContext context, {
-    required QueueTeam team,
-    required VoidCallback onPressed,
-  }) {
-    final c = context.colors;
-    final teamColor = team.colorSelector(c);
-
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: teamColor, width: 2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: Container(
-          height: 52,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(
-            context.l10n.queueTeamWon(team.name),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: c.text,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRestingCard(BuildContext context, QueueTeam restingTeam) {
+  Widget _buildRestingCard(BuildContext context, QueueTeam team) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: c.warning.withValues(alpha: 0.12),
+        color: c.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: c.warning.withValues(alpha: 0.45),
+          color: c.warning.withValues(alpha: 0.35),
           width: c.borderWidth,
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildBadge(team: restingTeam, size: 44, colors: c),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: c.warning.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
                   context.l10n.queueRestingHeader,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
                     color: c.warning,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  context.l10n.queueRestingSubtitle(restingTeam.name),
-                  style: TextStyle(fontSize: 13, color: c.text),
+              ),
+              const SizedBox(width: 8),
+              _buildBadge(team: team, size: 22, colors: c),
+              const SizedBox(width: 6),
+              Text(
+                team.name,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: c.text,
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.queueRestingSubtitle(team.name),
+            style: TextStyle(fontSize: 12, color: c.muted),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildQueueSection(BuildContext context, List<String> waitingTeamIds) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionLabel(context.l10n.queueSection),
-        const SizedBox(height: 6),
-        for (int i = 0; i < waitingTeamIds.length; i++) ...[
-          if (i > 0) const SizedBox(height: 6),
-          _buildQueueItem(
-            context,
-            position: i + 1,
-            team: getQueueTeam(waitingTeamIds[i]),
-            note: i == 0 ? context.l10n.queueNextInQueue : null,
-          ),
+  Widget _buildQueueSection(
+    BuildContext context,
+    QueueFeatureState state,
+    List<String> waiting,
+  ) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionLabel(context.l10n.queueSection),
+          const SizedBox(height: 8),
+          for (int i = 0; i < waiting.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            _buildQueueRow(
+              context,
+              position: i + 1,
+              team: state.getTeam(waiting[i]),
+              note: i == 0 ? context.l10n.queueNextInQueue : null,
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  Widget _buildQueueItem(
+  Widget _buildQueueRow(
     BuildContext context, {
     required int position,
     required QueueTeam team,
@@ -453,17 +641,16 @@ class QueueScreen extends ConsumerWidget {
   }) {
     final c = context.colors;
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(14),
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: c.line, width: c.borderWidth),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 22,
+            width: 24,
             child: Text(
               '$position',
               style: TextStyle(
@@ -597,6 +784,10 @@ class QueueScreen extends ConsumerWidget {
     required double size,
     required VoleiColors colors,
   }) {
+    final label = team.id.length > 2
+        ? team.id.substring(0, 2).toUpperCase()
+        : team.id.toUpperCase();
+
     return Container(
       width: size,
       height: size,
@@ -606,11 +797,11 @@ class QueueScreen extends ConsumerWidget {
       ),
       alignment: Alignment.center,
       child: Text(
-        team.id,
+        label,
         style: TextStyle(
           fontFamily: displayFont,
           fontWeight: FontWeight.w800,
-          fontSize: size * 0.55,
+          fontSize: size * 0.5,
           color: colors.onTeam,
           height: 1.0,
         ),

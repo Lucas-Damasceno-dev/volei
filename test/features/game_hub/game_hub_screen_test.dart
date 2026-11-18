@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/core/match/match.dart';
+import 'package:volei/core/queue/pelada_team.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/game_hub/game_hub_screen.dart';
 
@@ -8,7 +9,7 @@ import '../../helpers/screen.dart';
 
 void main() {
   group('GameHubScreen', () {
-    testScreen('sem partida ativa exibe Marcar placar e atalhos', (
+    testScreen('sem partida ativa e sem sessão exibe Marcar placar e atalhos', (
       tester,
     ) async {
       await pumpScreen(tester, const GameHubScreen());
@@ -57,6 +58,45 @@ void main() {
       expect(find.text('Time B'), findsOneWidget);
       expect(find.text(ptL10n.gameHubMarkScore), findsNothing);
     });
+
+    testScreen(
+      'Hub: sessão ativa sem partida → Próximo jogo com os nomes dos 2 times',
+      (tester) async {
+        final sampleTeams = [
+          PeladaTeam(id: 'T1', name: 'Laranja', playerIds: ['p1']),
+          PeladaTeam(id: 'T2', name: 'Azul', playerIds: ['p2']),
+          PeladaTeam(id: 'T3', name: 'Verde', playerIds: ['p3']),
+        ];
+
+        final db = await pumpScreen(
+          tester,
+          const GameHubScreen(),
+          seed: (database) async {
+            await PeladaSessionRepository(database)
+                .startSession(teams: sampleTeams);
+          },
+        );
+
+        // Card principal exibe "Próximo jogo: Laranja × Azul"
+        expect(
+          find.text(ptL10n.gameHubNextMatch('Laranja', 'Azul')),
+          findsOneWidget,
+        );
+        expect(find.text(ptL10n.gameHubNextStart), findsOneWidget);
+        expect(find.text(ptL10n.gameHubMarkScore), findsNothing);
+        expect(find.text(ptL10n.gameHubContinue), findsNothing);
+
+        // Tocar em Começar próximo jogo cria a partida no banco
+        await tester.runAsync(() async {
+          await tester.tap(find.text(ptL10n.gameHubNextStart));
+        });
+        await settle(tester);
+
+        final matches = await MatchRepository(db).getAllMatches();
+        expect(matches.length, 1);
+        expect(matches.first.status, 'em_andamento');
+      },
+    );
 
     testScreen('tocar em Marcar placar chama callback onScout', (tester) async {
       var scoutCalled = false;

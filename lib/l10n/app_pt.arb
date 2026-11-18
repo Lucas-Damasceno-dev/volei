@@ -3374,5 +3374,67 @@
   "shareTeams": "Compartilhar times",
   "@shareTeams": {
     "description": "Rótulo de acessibilidade do botão de compartilhar times sorteados"
+  },
+  "queueSessionEmptyTitle": "Nenhuma pelada em andamento",
+  "@queueSessionEmptyTitle": {
+    "description": "Título do estado vazio da fila quando não há sessão ativa"
+  },
+  "queueSessionEmptyMessage": "Sorteie os times para iniciar a pelada e acompanhar a fila em tempo real.",
+  "@queueSessionEmptyMessage": {
+    "description": "Mensagem do estado vazio da fila"
+  },
+  "queueSessionDrawTeams": "Sortear times",
+  "@queueSessionDrawTeams": {
+    "description": "Botão para navegar até o sorteio de times"
+  },
+  "queueSessionOpenScoreboard": "Abrir placar",
+  "@queueSessionOpenScoreboard": {
+    "description": "Botão para abrir o scout da partida ativa"
+  },
+  "queueSessionStartNextMatch": "Começar próximo jogo",
+  "@queueSessionStartNextMatch": {
+    "description": "Botão para iniciar a próxima partida da fila"
+  },
+  "queueSessionEnd": "Encerrar pelada",
+  "@queueSessionEnd": {
+    "description": "Botão para encerrar a sessão ativa da pelada"
+  },
+  "queueSessionEndConfirmTitle": "Encerrar pelada?",
+  "@queueSessionEndConfirmTitle": {
+    "description": "Título da confirmação de encerramento da pelada"
+  },
+  "queueSessionEndConfirmMessage": "A sessão atual será finalizada e a fila será reiniciada.",
+  "@queueSessionEndConfirmMessage": {
+    "description": "Mensagem da confirmação de encerramento da pelada"
+  },
+  "queueSessionEndConfirmAction": "Encerrar",
+  "@queueSessionEndConfirmAction": {
+    "description": "Ação de confirmação para encerrar a pelada"
+  },
+  "queueSessionCancel": "Cancelar",
+  "@queueSessionCancel": {
+    "description": "Ação para cancelar o diálogo"
+  },
+  "gameHubNextMatch": "Próximo jogo: {teamA} × {teamB}",
+  "@gameHubNextMatch": {
+    "description": "Card principal do hub com os times da próxima partida",
+    "placeholders": {
+      "teamA": {
+        "type": "String",
+        "example": "Laranja"
+      },
+      "teamB": {
+        "type": "String",
+        "example": "Azul"
+      }
+    }
+  },
+  "gameHubNextStart": "Começar próximo jogo",
+  "@gameHubNextStart": {
+    "description": "Botão do hub para iniciar o próximo jogo"
+  },
+  "shareQueue": "Compartilhar fila",
+  "@shareQueue": {
+    "description": "Botão de compartilhar a fila da pelada"
   }
 }

@@ -2397,4 +2397,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareTeams => 'Share teams';
+
+  @override
+  String get queueSessionEmptyTitle => 'No active session';
+
+  @override
+  String get queueSessionEmptyMessage =>
+      'Draw teams to start the session and track the queue in real time.';
+
+  @override
+  String get queueSessionDrawTeams => 'Draw teams';
+
+  @override
+  String get queueSessionOpenScoreboard => 'Open scoreboard';
+
+  @override
+  String get queueSessionStartNextMatch => 'Start next match';
+
+  @override
+  String get queueSessionEnd => 'End session';
+
+  @override
+  String get queueSessionEndConfirmTitle => 'End session?';
+
+  @override
+  String get queueSessionEndConfirmMessage =>
+      'The active session will be ended and the queue will be reset.';
+
+  @override
+  String get queueSessionEndConfirmAction => 'End';
+
+  @override
+  String get queueSessionCancel => 'Cancel';
+
+  @override
+  String gameHubNextMatch(String teamA, String teamB) {
+    return 'Next match: $teamA × $teamB';
+  }
+
+  @override
+  String get gameHubNextStart => 'Start next match';
+
+  @override
+  String get shareQueue => 'Share queue';
 }

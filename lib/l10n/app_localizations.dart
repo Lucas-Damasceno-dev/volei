@@ -4326,6 +4326,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Compartilhar times'**
   String get shareTeams;
+
+  /// Título do estado vazio da fila quando não há sessão ativa
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma pelada em andamento'**
+  String get queueSessionEmptyTitle;
+
+  /// Mensagem do estado vazio da fila
+  ///
+  /// In pt, this message translates to:
+  /// **'Sorteie os times para iniciar a pelada e acompanhar a fila em tempo real.'**
+  String get queueSessionEmptyMessage;
+
+  /// Botão para navegar até o sorteio de times
+  ///
+  /// In pt, this message translates to:
+  /// **'Sortear times'**
+  String get queueSessionDrawTeams;
+
+  /// Botão para abrir o scout da partida ativa
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir placar'**
+  String get queueSessionOpenScoreboard;
+
+  /// Botão para iniciar a próxima partida da fila
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar próximo jogo'**
+  String get queueSessionStartNextMatch;
+
+  /// Botão para encerrar a sessão ativa da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar pelada'**
+  String get queueSessionEnd;
+
+  /// Título da confirmação de encerramento da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar pelada?'**
+  String get queueSessionEndConfirmTitle;
+
+  /// Mensagem da confirmação de encerramento da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'A sessão atual será finalizada e a fila será reiniciada.'**
+  String get queueSessionEndConfirmMessage;
+
+  /// Ação de confirmação para encerrar a pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get queueSessionEndConfirmAction;
+
+  /// Ação para cancelar o diálogo
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get queueSessionCancel;
+
+  /// Card principal do hub com os times da próxima partida
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo jogo: {teamA} × {teamB}'**
+  String gameHubNextMatch(String teamA, String teamB);
+
+  /// Botão do hub para iniciar o próximo jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar próximo jogo'**
+  String get gameHubNextStart;
+
+  /// Botão de compartilhar a fila da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar fila'**
+  String get shareQueue;
 }
 
 class _AppLocalizationsDelegate

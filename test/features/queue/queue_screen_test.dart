@@ -1,214 +1,193 @@
-import '../../helpers/l10n.dart';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:volei/app/theme.dart';
+import 'package:volei/core/queue/pelada_team.dart';
+import 'package:volei/data/data.dart';
 import 'package:volei/features/queue/queue.dart';
 
-Widget createTestApp({VoleiColors colors = VoleiColors.night, Widget? home}) {
-  return ProviderScope(
-    child: MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: testDelegates,
-      supportedLocales: testSupportedLocales,
-      theme: buildTheme(colors),
-      home: home ?? const Scaffold(body: QueueScreen()),
-    ),
-  );
-}
+import '../../helpers/l10n.dart';
+import '../../helpers/screen.dart';
 
 void main() {
   group('QueueScreen', () {
-    testWidgets('renderiza estado inicial com times, fila e histórico vazio', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+    testScreen('Fila sem sessão → estado vazio', (tester) async {
+      await pumpScreen(tester, const QueueScreen());
 
-      // Cabeçalho e regras
-      expect(find.text('PELADA DE QUINTA · 4 TIMES DE 6'), findsOneWidget);
-      expect(find.text('FILA'), findsWidgets); // Título e seção de fila
-      expect(find.text('Reiniciar'), findsOneWidget);
-      expect(find.text('QUEM GANHA FICA'), findsWidgets);
-      expect(find.text('2 VITÓRIAS SEGUIDAS → DESCANSA'), findsOneWidget);
-      expect(find.text('JOGO ATÉ 15'), findsOneWidget);
-
-      // Em quadra (Jogo 1: Laranja × Azul)
-      expect(find.text('EM QUADRA · JOGO 1'), findsOneWidget);
-      expect(find.text('Laranja'), findsWidgets);
-      expect(find.text('Azul'), findsWidgets);
-      expect(find.text('sem sequência'), findsNWidgets(2));
-      expect(find.text('Laranja venceu'), findsOneWidget);
-      expect(find.text('Azul venceu'), findsOneWidget);
-
-      // Fila de espera (C = Verde, D = Roxo)
-      expect(find.text('Verde'), findsOneWidget);
-      expect(find.text('Roxo'), findsOneWidget);
-      expect(find.text('próximo'), findsOneWidget);
-
-      // Sem campeão descansando inicialmente
-      expect(find.text('DESCANSANDO · CAMPEÃO'), findsNothing);
-
-      // Histórico vazio com placeholder
-      expect(find.text('HISTÓRICO'), findsOneWidget);
-      expect(
-        find.text('Toque em quem venceu para avançar a fila'),
-        findsOneWidget,
-      );
+      expect(find.text(ptL10n.queueSessionEmptyTitle), findsOneWidget);
+      expect(find.text(ptL10n.queueSessionEmptyMessage), findsOneWidget);
+      expect(find.text(ptL10n.queueSessionDrawTeams), findsOneWidget);
+      expect(find.text(ptL10n.queueSessionStartNextMatch), findsNothing);
+      expect(find.text(ptL10n.queueSessionOpenScoreboard), findsNothing);
     });
 
-    testWidgets('vitória da Laranja atualiza quadra, fila e histórico', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
-
-      // Laranja vence o jogo 1 contra Azul
-      await tester.tap(find.text('Laranja venceu'));
-      await tester.pumpAndSettle();
-
-      // Agora jogo 2: Laranja (1 vitória seguida) × Verde
-      expect(find.text('EM QUADRA · JOGO 2'), findsOneWidget);
-      expect(find.text('1 vitória seguida'), findsOneWidget);
-      expect(find.text('sem sequência'), findsOneWidget); // Verde
-
-      // Fila agora tem Roxo (próximo) e Azul (perdedor foi pro fim)
-      expect(find.text('Roxo'), findsOneWidget);
-      expect(find.text('Azul'), findsOneWidget);
-      expect(find.text('próximo'), findsOneWidget);
-
-      // Histórico registra jogo 1
-      expect(find.text('Laranja venceu Azul'), findsOneWidget);
-      expect(find.text('1'), findsWidgets);
-    });
-
-    testWidgets(
-      'duas vitórias seguidas aciona descanso do campeão com tag DESCANSA',
+    testScreen(
+      'Sessão com 3 times e sem partida ativa → mostra os 2 em quadra e o 3º na fila; tocar Começar próximo jogo cria 1 partida em_andamento',
       (tester) async {
-        await tester.pumpWidget(createTestApp());
-        await tester.pumpAndSettle();
-
-        // Jogo 1: Laranja vence
-        await tester.tap(find.text('Laranja venceu'));
-        await tester.pumpAndSettle();
-
-        // Jogo 2: Laranja vence de novo (2ª seguida)
-        await tester.tap(find.text('Laranja venceu'));
-        await tester.pumpAndSettle();
-
-        // Agora Laranja descansa!
-        expect(find.text('DESCANSANDO · CAMPEÃO'), findsOneWidget);
-        expect(
-          find.text(
-            'Laranja enfrenta o vencedor deste jogo. A sequência zera quando voltar.',
+        final sampleTeams = [
+          PeladaTeam(
+            id: 'T1',
+            name: 'Laranja',
+            playerIds: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'],
           ),
-          findsOneWidget,
+          PeladaTeam(
+            id: 'T2',
+            name: 'Azul',
+            playerIds: ['p7', 'p8', 'p9', 'p10', 'p11', 'p12'],
+          ),
+          PeladaTeam(id: 'T3', name: 'Verde', playerIds: ['p13', 'p14']),
+        ];
+
+        final db = await pumpScreen(
+          tester,
+          const QueueScreen(),
+          seed: (database) async {
+            final sessionRepo = PeladaSessionRepository(database);
+            await sessionRepo.startSession(teams: sampleTeams);
+          },
         );
 
-        // Jogo 3 entre os dois primeiros da fila: Roxo × Azul
-        expect(find.text('EM QUADRA · JOGO 3'), findsOneWidget);
-        expect(find.text('VALE VAGA CONTRA O CAMPEÃO'), findsOneWidget);
-        expect(find.text('Roxo venceu'), findsOneWidget);
-        expect(find.text('Azul venceu'), findsOneWidget);
-
-        // Fila tem Verde
+        // Mostra os 2 em quadra (Laranja e Azul) e o 3º na fila (Verde)
+        expect(find.text('Laranja'), findsWidgets);
+        expect(find.text('Azul'), findsWidgets);
         expect(find.text('Verde'), findsOneWidget);
 
-        // Histórico tem registro da 2ª seguida com tag DESCANSA
-        expect(find.text('Laranja venceu Verde (2ª seguida)'), findsOneWidget);
-        expect(find.text('DESCANSA'), findsOneWidget);
+        // Botão Começar próximo jogo visível, Abrir placar invisível
+        expect(find.text(ptL10n.queueSessionStartNextMatch), findsOneWidget);
+        expect(find.text(ptL10n.queueSessionOpenScoreboard), findsNothing);
+
+        // Toca em "Começar próximo jogo"
+        await tester.runAsync(() async {
+          await tester.tap(find.text(ptL10n.queueSessionStartNextMatch));
+        });
+        await settle(tester);
+
+        // Verifica no banco se 1 partida em_andamento foi criada
+        final matches = await MatchRepository(db).getAllMatches();
+        expect(matches.length, 1);
+        expect(matches.first.status, 'em_andamento');
       },
     );
 
-    testWidgets('desafiante vence jogo e enfrenta campeão descansando', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+    testScreen(
+      'Com partida ativa → mostra Abrir placar, não Começar próximo jogo',
+      (tester) async {
+        final sampleTeams = [
+          PeladaTeam(id: 'T1', name: 'Laranja', playerIds: ['p1']),
+          PeladaTeam(id: 'T2', name: 'Azul', playerIds: ['p2']),
+          PeladaTeam(id: 'T3', name: 'Verde', playerIds: ['p3']),
+        ];
 
-      // Laranja vence 2 seguidas
-      await tester.tap(find.text('Laranja venceu'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Laranja venceu'));
-      await tester.pumpAndSettle();
+        await pumpScreen(
+          tester,
+          const QueueScreen(),
+          seed: (database) async {
+            final sessionRepo = PeladaSessionRepository(database);
+            await sessionRepo.startSession(teams: sampleTeams);
 
-      // Jogo 3: Roxo vence Azul
-      await tester.tap(find.text('Roxo venceu'));
-      await tester.pumpAndSettle();
-
-      // Agora Jogo 4: Laranja (campeão) × Roxo (desafiante vencedor)
-      expect(find.text('EM QUADRA · JOGO 4'), findsOneWidget);
-      expect(find.text('QUEM GANHA FICA'), findsWidgets);
-      expect(find.text('DESCANSANDO · CAMPEÃO'), findsNothing);
-
-      // Histórico registra jogo 3
-      expect(find.text('Roxo venceu Azul'), findsOneWidget);
-    });
-
-    testWidgets('botão Reiniciar restaura estado inicial da fila', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
-
-      // Avança a fila com uma vitória
-      await tester.tap(find.text('Laranja venceu'));
-      await tester.pumpAndSettle();
-      expect(find.text('EM QUADRA · JOGO 2'), findsOneWidget);
-
-      // Toca em Reiniciar
-      await tester.tap(find.text('Reiniciar'));
-      await tester.pumpAndSettle();
-
-      // Volta ao jogo 1
-      expect(find.text('EM QUADRA · JOGO 1'), findsOneWidget);
-      expect(
-        find.text('Toque em quem venceu para avançar a fila'),
-        findsOneWidget,
-      );
-      expect(find.text('DESCANSANDO · CAMPEÃO'), findsNothing);
-    });
-
-    testWidgets('renderiza no Modo Sol sem quebrar', (tester) async {
-      await tester.pumpWidget(createTestApp(colors: VoleiColors.sun));
-      await tester.pumpAndSettle();
-
-      expect(find.text('PELADA DE QUINTA · 4 TIMES DE 6'), findsOneWidget);
-      expect(find.text('EM QUADRA · JOGO 1'), findsOneWidget);
-      expect(find.text('Laranja venceu'), findsOneWidget);
-    });
-
-    testWidgets('botão voltar realiza pop quando há tela anterior', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        createTestApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const Scaffold(body: QueueScreen()),
-                    ),
-                  );
-                },
-                child: const Text('Abrir Fila'),
+            final matchRepo = MatchRepository(database);
+            await matchRepo.createMatch(
+              MatchesCompanion.insert(
+                id: 'match-live-1',
+                regras: '{}',
+                times: '{"home": "Laranja", "away": "Azul", "homeTeamId": "T1", "awayTeamId": "T2"}',
+                status: 'em_andamento',
               ),
-            ),
-          ),
-        ),
+            );
+          },
+        );
+
+        expect(find.text(ptL10n.queueSessionOpenScoreboard), findsOneWidget);
+        expect(find.text(ptL10n.queueSessionStartNextMatch), findsNothing);
+      },
+    );
+
+    testScreen('Encerrar pelada com diálogo de confirmação encerra a sessão', (
+      tester,
+    ) async {
+      final sampleTeams = [
+        PeladaTeam(id: 'T1', name: 'Laranja', playerIds: ['p1']),
+        PeladaTeam(id: 'T2', name: 'Azul', playerIds: ['p2']),
+      ];
+
+      final db = await pumpScreen(
+        tester,
+        const QueueScreen(),
+        seed: (database) async {
+          await PeladaSessionRepository(database)
+              .startSession(teams: sampleTeams);
+        },
       );
-      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Abrir Fila'));
-      await tester.pumpAndSettle();
-      expect(find.byType(QueueScreen), findsOneWidget);
+      expect(find.text(ptL10n.queueSessionEnd), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Voltar'));
-      await tester.pumpAndSettle();
-      expect(find.byType(QueueScreen), findsNothing);
+      // Toca no botão Encerrar pelada
+      await tester.tap(find.text(ptL10n.queueSessionEnd));
+      await settle(tester);
+
+      // Diálogo aberto
+      expect(find.text(ptL10n.queueSessionEndConfirmTitle), findsOneWidget);
+
+      // Confirma encerramento
+      await tester.runAsync(() async {
+        await tester.tap(find.text(ptL10n.queueSessionEndConfirmAction));
+      });
+      await settle(tester);
+
+      // Sessão encerrada no banco
+      final activeSession = await PeladaSessionRepository(db)
+          .getActiveSession();
+      expect(activeSession, isNull);
+
+      // Tela volta para estado vazio
+      expect(find.text(ptL10n.queueSessionEmptyTitle), findsOneWidget);
     });
+
+    testScreen(
+      'Histórico mostra partidas encerradas da sessão mais recentes primeiro',
+      (tester) async {
+        final sampleTeams = [
+          PeladaTeam(id: 'T1', name: 'Laranja', playerIds: ['p1']),
+          PeladaTeam(id: 'T2', name: 'Azul', playerIds: ['p2']),
+          PeladaTeam(id: 'T3', name: 'Verde', playerIds: ['p3']),
+        ];
+
+        await pumpScreen(
+          tester,
+          const QueueScreen(),
+          seed: (database) async {
+            await PeladaSessionRepository(database)
+                .startSession(teams: sampleTeams);
+
+            final matchRepo = MatchRepository(database);
+            await matchRepo.createMatch(
+              MatchesCompanion.insert(
+                id: 'm1',
+                regras: '{}',
+                times: '{"home": "Laranja", "away": "Azul", "homeTeamId": "T1", "awayTeamId": "T2"}',
+                status: 'finalizada',
+                createdAt: Value(
+                  DateTime.now().subtract(const Duration(minutes: 10)),
+                ),
+              ),
+            );
+            await matchRepo.createMatch(
+              MatchesCompanion.insert(
+                id: 'm2',
+                regras: '{}',
+                times: '{"home": "Laranja", "away": "Verde", "homeTeamId": "T1", "awayTeamId": "T3"}',
+                status: 'finalizada',
+                createdAt: Value(DateTime.now()),
+              ),
+            );
+          },
+        );
+
+        expect(find.text('HISTÓRICO'), findsOneWidget);
+        expect(
+          find.text(ptL10n.queueMatchLogConsecutive('Laranja', 'Verde')),
+          findsOneWidget,
+        );
+        expect(find.text('Laranja venceu Azul'), findsOneWidget);
+      },
+    );
   });
 }
