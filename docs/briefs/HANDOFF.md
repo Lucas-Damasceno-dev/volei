@@ -1,4 +1,4 @@
-# Handoff — 2026-11-17 (manhã)
+# Handoff — 2026-11-17 (noite)
 
 Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lacunas: `docs/AUDITORIA-F1-F3.md`.
 
@@ -17,6 +17,18 @@ Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lac
 - 0e5324d: status de partida com código estável (`finalizada`/`salva`/`anulada`); subtítulo do sorteio com
   data real + presentes + NxN; times nomeados pela cor em todo lugar (`lib/features/draw/team_names.dart`).
 - Gate: 447 testes ok.
+
+## Feito em 2026-11-17 (noite) — 3 workers carbon (Ultra agy-2/5/8)
+- 431e727 Início fiel ao `Inicio-v2` (dados reais; atalhos num bottom sheet pelo avatar). Métricas ATAQUE/TREINOS
+  mostram "—" (sem persistência); NxN deduzido da capacidade quando não há sessão.
+- 2a1aa4e Turma fiel ao `Turma-v2` (barra verde, datas em chips, espera tracejada).
+- 9abd601 Pelada: `pelada_flow_test.dart` + bugs corrigidos (endMatch encerrava partida errada/duplicava Elo,
+  ids colidindo, placar ignorando regras salvas); Fila fiel ao `Fila-v2` com chips das regras da sessão.
+- Gate: 457 testes ok.
+
+## Riscos conhecidos
+- `matches` não tem `sessionId`: histórico da Fila filtra por ids de time da sessão (`T1..`); sessões antigas com
+  os mesmos ids podem aparecer no histórico. Resolver com migração de schema (coluna `session_id`).
 
 ## Próximos (ordem combinada)
 1. `just apk-debug` e teste real no celular (turma, ~14 confirmados, sortear, 2–3 jogos, fila, compartilhar).
