@@ -32,15 +32,33 @@ final gameHubActiveSessionProvider = StreamProvider<PeladaSessionEntry?>((ref) {
   return ref.watch(peladaSessionRepositoryProvider).watchActiveSession();
 });
 
+MatchRules _parseHubMatchRules(String raw) {
+  if (raw.trim().isEmpty) return const MatchRules();
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic> && decoded.isNotEmpty) {
+      return MatchRules.fromJson(decoded);
+    }
+    if (decoded is Map && decoded.isNotEmpty) {
+      return MatchRules.fromJson(decoded.cast<String, dynamic>());
+    }
+  } catch (_) {}
+  return const MatchRules();
+}
+
 /// Provider que observa os eventos da partida ativa e projeta o placar.
 final gameHubMatchScoreProvider = StreamProvider.family<MatchScore, String>((
   ref,
   matchId,
 ) {
+  final activeMatch = ref.watch(gameHubActiveMatchProvider).value;
+  final rules = (activeMatch != null && activeMatch.id == matchId)
+      ? _parseHubMatchRules(activeMatch.regras)
+      : const MatchRules();
   return ref
       .watch(matchEventRepositoryProvider)
       .watchEvents(matchId)
-      .map((events) => projectMatch(events));
+      .map((events) => projectMatch(events, rules: rules));
 });
 
 /// Hub principal da aba Jogo ('/jogo') do shell.
@@ -320,8 +338,12 @@ class GameHubScreen extends ConsumerWidget {
 
     final scoreAsync = ref.watch(gameHubMatchScoreProvider(match.id));
     final score = scoreAsync.value;
-    final homeScore = score?.home ?? 0;
-    final awayScore = score?.away ?? 0;
+    final lastSet =
+        (score != null && score.winner != null && score.sets.isNotEmpty)
+        ? score.sets.last
+        : null;
+    final homeScore = lastSet?.home ?? score?.home ?? 0;
+    final awayScore = lastSet?.away ?? score?.away ?? 0;
 
     String teamA = 'LARANJA';
     String teamB = 'AZUL';

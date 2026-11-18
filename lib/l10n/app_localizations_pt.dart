@@ -2523,4 +2523,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String turmaV2StatusOpensOn(String day) {
     return 'abre $day';
   }
+
+  @override
+  String queueV2KickerWithGroup(
+    String groupName,
+    int teamCount,
+    int playersPerSide,
+  ) {
+    return '$groupName · $teamCount TIMES DE $playersPerSide';
+  }
+
+  @override
+  String queueV2KickerNoGroup(int teamCount, int playersPerSide) {
+    return 'PELADA · $teamCount TIMES DE $playersPerSide';
+  }
+
+  @override
+  String get queueV2RuleOneWinRest => '1 VITÓRIA SEGUIDA → DESCANSA';
+
+  @override
+  String queueV2RuleNWinsRest(int n) {
+    return '$n VITÓRIAS SEGUIDAS → DESCANSA';
+  }
+
+  @override
+  String queueV2RuleGameToPoints(int points) {
+    return 'JOGO ATÉ $points';
+  }
+
+  @override
+  String queueV2RuleSetsToPoints(int sets, int points) {
+    return '$sets SETS ATÉ $points';
+  }
+
+  @override
+  String get queueV2WaitingEmpty => 'Nenhum time aguardando na fila';
+
+  @override
+  String get queueV2EmptyHistory => 'Nenhuma partida encerrada nesta pelada';
+
+  @override
+  String queueV2MatchLogNConsecutive(String winner, String loser, int n) {
+    return '$winner venceu $loser ($nª seguida)';
+  }
 }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
-import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../features/pelada/pelada_controller.dart';
 import '../../core/share/share_text.dart';
@@ -55,12 +54,12 @@ class QueueScreen extends ConsumerWidget {
           _buildHeader(
             context,
             ref,
-            session: state.session,
+            state: state,
             onShare: () =>
                 ref.read(textSharerProvider).share(_queueShareText(state)),
           ),
           const SizedBox(height: 12),
-          _buildRuleChips(context),
+          _buildRuleChips(context, state),
           const SizedBox(height: 12),
           _buildMatchCard(
             context,
@@ -147,11 +146,26 @@ class QueueScreen extends ConsumerWidget {
   Widget _buildHeader(
     BuildContext context,
     WidgetRef ref, {
-    PeladaSessionEntry? session,
+    QueueFeatureState? state,
     VoidCallback? onShare,
   }) {
     final c = context.colors;
     final l10n = context.l10n;
+    final String kicker;
+    if (state == null) {
+      kicker = l10n.queueKicker;
+    } else if (state.groupName != null && state.groupName!.trim().isNotEmpty) {
+      kicker = l10n.queueV2KickerWithGroup(
+        state.groupName!.trim(),
+        state.teams.length,
+        state.rules.playersPerSide,
+      );
+    } else {
+      kicker = l10n.queueV2KickerNoGroup(
+        state.teams.length,
+        state.rules.playersPerSide,
+      );
+    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -186,7 +200,7 @@ class QueueScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SectionLabel(l10n.queueKicker),
+              SectionLabel(kicker),
               Text(
                 l10n.queueTitle,
                 style: TextStyle(
@@ -212,14 +226,14 @@ class QueueScreen extends ConsumerWidget {
                 child: Material(
                   color: c.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     side: BorderSide(color: c.line, width: c.borderWidth),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     onTap: onShare,
-                    child: Icon(Icons.share, size: 20, color: c.text),
+                    child: Icon(Icons.share, size: 18, color: c.text),
                   ),
                 ),
               ),
@@ -227,7 +241,7 @@ class QueueScreen extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
         ],
-        if (session != null)
+        if (state != null)
           Material(
             color: c.surface,
             shape: RoundedRectangleBorder(
@@ -236,10 +250,10 @@ class QueueScreen extends ConsumerWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => _confirmEndSession(context, ref, session.id),
+              onTap: () => _confirmEndSession(context, ref, state.session.id),
               child: Container(
                 height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 child: Text(
                   l10n.queueSessionEnd,
@@ -299,8 +313,28 @@ class QueueScreen extends ConsumerWidget {
     }
   }
 
-  Widget _buildRuleChips(BuildContext context) {
+  Widget _buildRuleChips(BuildContext context, QueueFeatureState state) {
     final c = context.colors;
+    final l10n = context.l10n;
+    final winsToRest = state.queueState.winsToRest;
+    final rules = state.rules;
+    final highContrast = c.borderWidth > 1;
+
+    final String? restChipText;
+    if (winsToRest <= 0) {
+      restChipText = null;
+    } else if (winsToRest == 1) {
+      restChipText = l10n.queueV2RuleOneWinRest;
+    } else if (winsToRest == 2) {
+      restChipText = l10n.queueRuleTwoWinsRest;
+    } else {
+      restChipText = l10n.queueV2RuleNWinsRest(winsToRest);
+    }
+
+    final scoreChipText = rules.setsToWin <= 1
+        ? l10n.queueV2RuleGameToPoints(rules.pointsPerSet)
+        : l10n.queueV2RuleSetsToPoints(rules.setsToWin, rules.pointsPerSet);
+
     return Wrap(
       spacing: 6,
       runSpacing: 6,
@@ -310,10 +344,12 @@ class QueueScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: c.surface2,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: c.line, width: c.borderWidth),
+            border: highContrast
+                ? Border.all(color: c.line, width: c.borderWidth)
+                : null,
           ),
           child: Text(
-            context.l10n.queueRuleWinnerStays,
+            l10n.queueRuleWinnerStays,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -321,34 +357,36 @@ class QueueScreen extends ConsumerWidget {
             ),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          decoration: BoxDecoration(
-            color: c.warning.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: c.warning.withValues(alpha: 0.3),
-              width: c.borderWidth,
+        if (restChipText != null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(
+              color: c.warning.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+              border: highContrast
+                  ? Border.all(color: c.warning, width: c.borderWidth)
+                  : null,
+            ),
+            child: Text(
+              restChipText,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: c.warning,
+              ),
             ),
           ),
-          child: Text(
-            context.l10n.queueRuleTwoWinsRest,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: c.warning,
-            ),
-          ),
-        ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
             color: c.surface2,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: c.line, width: c.borderWidth),
+            border: highContrast
+                ? Border.all(color: c.line, width: c.borderWidth)
+                : null,
           ),
           child: Text(
-            context.l10n.queueRuleGameTo15,
+            scoreChipText,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -369,6 +407,7 @@ class QueueScreen extends ConsumerWidget {
     required bool isChallenger,
   }) {
     final c = context.colors;
+    final highContrast = c.borderWidth > 1;
     final leftStreak = state.queueState.streakOf(leftTeam.id);
     final rightStreak = state.queueState.streakOf(rightTeam.id);
 
@@ -401,12 +440,12 @@ class QueueScreen extends ConsumerWidget {
                       ? c.warning.withValues(alpha: 0.16)
                       : c.surface2,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: isChallenger
-                        ? c.warning.withValues(alpha: 0.3)
-                        : c.line,
-                    width: c.borderWidth,
-                  ),
+                  border: highContrast
+                      ? Border.all(
+                          color: isChallenger ? c.warning : c.line,
+                          width: c.borderWidth,
+                        )
+                      : null,
                 ),
                 child: Text(
                   isChallenger
@@ -442,7 +481,7 @@ class QueueScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _buildMatchAction(context, ref, state),
         ],
       ),
@@ -459,11 +498,11 @@ class QueueScreen extends ConsumerWidget {
     final hasActiveMatch = state.activeMatch != null;
 
     return Material(
-      color: hasActiveMatch ? c.surface2 : c.teamA,
+      color: hasActiveMatch ? Colors.transparent : c.teamA,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: hasActiveMatch
-            ? BorderSide(color: c.line, width: c.borderWidth)
+            ? BorderSide(color: c.teamA, width: 2)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
@@ -481,7 +520,7 @@ class QueueScreen extends ConsumerWidget {
           }
         },
         child: Container(
-          height: 48,
+          height: 52,
           alignment: Alignment.center,
           child: Text(
             hasActiveMatch
@@ -500,6 +539,7 @@ class QueueScreen extends ConsumerWidget {
 
   Widget _buildTeamColumn(BuildContext context, QueueTeam team, int streak) {
     final c = context.colors;
+    final highContrast = c.borderWidth > 1;
     final streakText = streak == 0
         ? context.l10n.queueNoStreak
         : (streak == 1
@@ -528,10 +568,12 @@ class QueueScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: hasStreak ? c.warning.withValues(alpha: 0.16) : c.surface2,
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(
-              color: hasStreak ? c.warning.withValues(alpha: 0.3) : c.line,
-              width: c.borderWidth,
-            ),
+            border: highContrast
+                ? Border.all(
+                    color: hasStreak ? c.warning : c.line,
+                    width: c.borderWidth,
+                  )
+                : null,
           ),
           child: Text(
             streakText,
@@ -548,53 +590,46 @@ class QueueScreen extends ConsumerWidget {
 
   Widget _buildRestingCard(BuildContext context, QueueTeam team) {
     final c = context.colors;
+    final bgBase = c.borderWidth > 1 ? c.surface : c.bg;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: c.surface,
+        color: Color.alphaBlend(c.warning.withValues(alpha: 0.08), bgBase),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: c.warning.withValues(alpha: 0.35),
+          color: c.warning.withValues(alpha: 0.42),
           width: c.borderWidth,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: c.warning.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
+          _buildBadge(team: team, size: 44, colors: c),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
                   context.l10n.queueRestingHeader,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
                     color: c.warning,
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              _buildBadge(team: team, size: 22, colors: c),
-              const SizedBox(width: 6),
-              Text(
-                team.name,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: c.text,
+                const SizedBox(height: 2),
+                Text(
+                  context.l10n.queueRestingSubtitle(team.name),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: c.text.withValues(alpha: 0.92),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            context.l10n.queueRestingSubtitle(team.name),
-            style: TextStyle(fontSize: 12, color: c.muted),
+              ],
+            ),
           ),
         ],
       ),
@@ -607,18 +642,27 @@ class QueueScreen extends ConsumerWidget {
     List<String> waiting,
   ) {
     final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.line, width: c.borderWidth),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionLabel(context.l10n.queueSection),
-          const SizedBox(height: 8),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(context.l10n.queueSection),
+        const SizedBox(height: 6),
+        if (waiting.isEmpty)
+          Container(
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: c.line, width: c.borderWidth),
+            ),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              context.l10n.queueV2WaitingEmpty,
+              style: TextStyle(fontSize: 13, color: c.muted),
+            ),
+          )
+        else
           for (int i = 0; i < waiting.length; i++) ...[
             if (i > 0) const SizedBox(height: 6),
             _buildQueueRow(
@@ -628,8 +672,7 @@ class QueueScreen extends ConsumerWidget {
               note: i == 0 ? context.l10n.queueNextInQueue : null,
             ),
           ],
-        ],
-      ),
+      ],
     );
   }
 
@@ -641,16 +684,17 @@ class QueueScreen extends ConsumerWidget {
   }) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: c.surface2,
-        borderRadius: BorderRadius.circular(12),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: c.line, width: c.borderWidth),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 24,
+            width: 18,
             child: Text(
               '$position',
               style: TextStyle(
@@ -661,7 +705,7 @@ class QueueScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           _buildBadge(team: team, size: 32, colors: c),
           const SizedBox(width: 12),
           Expanded(
@@ -672,6 +716,8 @@ class QueueScreen extends ConsumerWidget {
                 fontWeight: FontWeight.w700,
                 color: c.text,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (note != null)
@@ -686,6 +732,7 @@ class QueueScreen extends ConsumerWidget {
     List<QueueLogEntry> history,
   ) {
     final c = context.colors;
+    final highContrast = c.borderWidth > 1;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -697,7 +744,7 @@ class QueueScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionLabel(context.l10n.queueHistorySection),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           if (history.isEmpty)
             Row(
               children: [
@@ -716,7 +763,7 @@ class QueueScreen extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    context.l10n.queueEmptyHistoryMessage,
+                    context.l10n.queueV2EmptyHistory,
                     style: TextStyle(fontSize: 13, color: c.muted),
                   ),
                 ),
@@ -756,10 +803,9 @@ class QueueScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: c.warning.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: c.warning.withValues(alpha: 0.3),
-                          width: c.borderWidth,
-                        ),
+                        border: highContrast
+                            ? Border.all(color: c.warning, width: c.borderWidth)
+                            : null,
                       ),
                       child: Text(
                         context.l10n.queueRestTag,
@@ -784,9 +830,10 @@ class QueueScreen extends ConsumerWidget {
     required double size,
     required VoleiColors colors,
   }) {
-    final label = team.id.length > 2
-        ? team.id.substring(0, 2).toUpperCase()
-        : team.id.toUpperCase();
+    final raw = team.letter.isNotEmpty ? team.letter : team.id;
+    final label = raw.length > 2
+        ? raw.substring(0, 2).toUpperCase()
+        : raw.toUpperCase();
 
     return Container(
       width: size,
@@ -801,7 +848,7 @@ class QueueScreen extends ConsumerWidget {
         style: TextStyle(
           fontFamily: displayFont,
           fontWeight: FontWeight.w800,
-          fontSize: size * 0.5,
+          fontSize: size * 0.55,
           color: colors.onTeam,
           height: 1.0,
         ),

@@ -18,17 +18,65 @@ final peladaControllerProvider = Provider<PeladaController>((ref) {
 /// Controller não-visual para orquestrar a pelada:
 /// criação da sessão, avanço da fila e criação das partidas correspondentes.
 class PeladaController {
-  const PeladaController(this.ref);
+  PeladaController(this.ref);
 
   final Ref ref;
+  final Set<String> _recordedMatchIds = {};
+
+  static int _lastMatchIdMicros = 0;
+
+  static String _nextMatchId() {
+    final now = DateTime.now().microsecondsSinceEpoch;
+    final next = now > _lastMatchIdMicros ? now : _lastMatchIdMicros + 1;
+    _lastMatchIdMicros = next;
+    return next.toString();
+  }
+
+  static bool isActiveMatchStatus(String status) {
+    final s = status.trim().toLowerCase();
+    return s == 'em_andamento' ||
+        s == 'pausada' ||
+        s == 'ativa' ||
+        s == 'active';
+  }
 
   Future<bool> _hasActiveMatch() async {
     final matchRepo = ref.read(matchRepositoryProvider);
     final allMatches = await matchRepo.getAllMatches();
-    return allMatches.any((m) {
-      final s = m.status.toLowerCase();
-      return s == 'em_andamento' || s == 'pausada';
-    });
+    return allMatches.any((m) => isActiveMatchStatus(m.status));
+  }
+
+  List<String> _collectDonorPlayerIds({
+    required Map<String, PeladaTeam> teamMap,
+    required List<String> waiting,
+    required String? resting,
+    required String rawBench,
+  }) {
+    final donors = <String>[];
+    for (final teamId in waiting.reversed) {
+      final team = teamMap[teamId];
+      if (team != null) {
+        donors.addAll(team.playerIds);
+      }
+    }
+    if (resting != null) {
+      final restingTeam = teamMap[resting];
+      if (restingTeam != null) {
+        donors.addAll(restingTeam.playerIds);
+      }
+    }
+    if (rawBench.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawBench);
+        if (decoded is List) {
+          for (final item in decoded) {
+            final id = item?.toString().trim() ?? '';
+            if (id.isNotEmpty) donors.add(id);
+          }
+        }
+      } catch (_) {}
+    }
+    return donors;
   }
 
   List<String> _fillIncompleteTeam({
@@ -57,6 +105,7 @@ class PeladaController {
     required List<PeladaTeam> teams,
     required MatchRules rules,
     List<String> bench = const [],
+    int winsToRest = 2,
   }) async {
     if (await _hasActiveMatch()) {
       return false;
@@ -66,6 +115,7 @@ class PeladaController {
     await sessionRepo.startSession(
       teams: teams,
       bench: bench,
+      winsToRest: winsToRest,
       regras: jsonEncode(rules.toJson()),
     );
 
@@ -76,7 +126,8 @@ class PeladaController {
   /// Cria a próxima partida com base no topo da fila (playing[0] x playing[1]).
   /// Se não houver sessão ativa ou se houver partida ativa, retorna null.
   /// Caso algum time esteja incompleto (< rules.playersPerSide), completa
-  /// emprestando jogadores do último time de waiting (o perdedor anterior).
+  /// emprestando jogadores do último time de waiting (o perdedor anterior) e,
+  /// se necessário, dos demais times fora de quadra ou banco.
   Future<String?> startNextMatch() async {
     final sessionRepo = ref.read(peladaSessionRepositoryProvider);
     final activeSession = await sessionRepo.getActiveSession();
@@ -114,9 +165,12 @@ class PeladaController {
       } catch (_) {}
     }
 
-    final donorTeamId = queue.waiting.isNotEmpty ? queue.waiting.last : null;
-    final donorTeam = donorTeamId != null ? teamMap[donorTeamId] : null;
-    final donorPlayerIds = donorTeam?.playerIds ?? const <String>[];
+    final donorPlayerIds = _collectDonorPlayerIds(
+      teamMap: teamMap,
+      waiting: queue.waiting,
+      resting: queue.resting,
+      rawBench: activeSession.bench,
+    );
 
     final onCourt = <String>{...homeTeam.playerIds, ...awayTeam.playerIds};
 
@@ -143,7 +197,7 @@ class PeladaController {
       awayPlayerIds: awayPlayerIds,
     );
 
-    final matchId = DateTime.now().microsecondsSinceEpoch.toString();
+    final matchId = _nextMatchId();
     final matchRepo = ref.read(matchRepositoryProvider);
     await matchRepo.createMatch(
       MatchesCompanion.insert(
@@ -164,6 +218,9 @@ class PeladaController {
   /// Caso a partida não tenha identificadores de time da sessão, ou se não
   /// corresponder ao jogo atual em quadra, não faz nada.
   Future<void> recordResult(MatchEntry match, Side winner) async {
+    if (match.id.isNotEmpty && _recordedMatchIds.contains(match.id)) {
+      return;
+    }
     if (match.times.trim().isEmpty) return;
     final MatchTeams teams;
     try {
@@ -183,7 +240,7 @@ class PeladaController {
 
     final homeTeamId = teams.homeTeamId;
     final awayTeamId = teams.awayTeamId;
-    if (homeTeamId == null || awayTeamId == null) {
+    if (homeTeamId == null || awayTeamId == null || homeTeamId == awayTeamId) {
       return;
     }
 
@@ -197,6 +254,9 @@ class PeladaController {
         playing.contains(homeTeamId) && playing.contains(awayTeamId);
     if (!hasBoth) return;
 
+    if (match.id.isNotEmpty) {
+      _recordedMatchIds.add(match.id);
+    }
     final winnerTeamId = winner == Side.home ? homeTeamId : awayTeamId;
     await sessionRepo.recordWin(activeSession.id, winnerTeamId);
   }

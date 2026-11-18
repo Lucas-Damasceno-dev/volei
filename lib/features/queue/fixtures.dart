@@ -8,12 +8,14 @@ class QueueTeam {
     required this.id,
     required this.name,
     required this.colorSelector,
+    this.letter = '',
     this.playerIds = const [],
   });
 
   final String id;
   final String name;
   final Color Function(VoleiColors colors) colorSelector;
+  final String letter;
   final List<String> playerIds;
 }
 

@@ -3571,5 +3571,65 @@
         "example": "ter"
       }
     }
+  },
+  "queueV2KickerWithGroup": "{groupName} · {teamCount} TIMES DE {playersPerSide}",
+  "@queueV2KickerWithGroup": {
+    "description": "Kicker da fila com nome da turma, quantidade de times e jogadores por lado",
+    "placeholders": {
+      "groupName": {"type": "String"},
+      "teamCount": {"type": "int"},
+      "playersPerSide": {"type": "int"}
+    }
+  },
+  "queueV2KickerNoGroup": "PELADA · {teamCount} TIMES DE {playersPerSide}",
+  "@queueV2KickerNoGroup": {
+    "description": "Kicker da fila sem turma cadastrada",
+    "placeholders": {
+      "teamCount": {"type": "int"},
+      "playersPerSide": {"type": "int"}
+    }
+  },
+  "queueV2RuleOneWinRest": "1 VITÓRIA SEGUIDA → DESCANSA",
+  "@queueV2RuleOneWinRest": {
+    "description": "Chip de regra quando 1 vitória seguida aciona descanso"
+  },
+  "queueV2RuleNWinsRest": "{n} VITÓRIAS SEGUIDAS → DESCANSA",
+  "@queueV2RuleNWinsRest": {
+    "description": "Chip de regra quando N vitórias seguidas acionam descanso",
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "queueV2RuleGameToPoints": "JOGO ATÉ {points}",
+  "@queueV2RuleGameToPoints": {
+    "description": "Chip de regra para partida de set único até N pontos",
+    "placeholders": {
+      "points": {"type": "int"}
+    }
+  },
+  "queueV2RuleSetsToPoints": "{sets} SETS ATÉ {points}",
+  "@queueV2RuleSetsToPoints": {
+    "description": "Chip de regra para partida de múltiplos sets até N pontos",
+    "placeholders": {
+      "sets": {"type": "int"},
+      "points": {"type": "int"}
+    }
+  },
+  "queueV2WaitingEmpty": "Nenhum time aguardando na fila",
+  "@queueV2WaitingEmpty": {
+    "description": "Texto exibido na seção Fila quando todos os times estão em quadra ou descansando"
+  },
+  "queueV2EmptyHistory": "Nenhuma partida encerrada nesta pelada",
+  "@queueV2EmptyHistory": {
+    "description": "Mensagem do histórico vazio quando a pelada ainda não tem partidas finalizadas"
+  },
+  "queueV2MatchLogNConsecutive": "{winner} venceu {loser} ({n}ª seguida)",
+  "@queueV2MatchLogNConsecutive": {
+    "description": "Linha do histórico quando um time atinge N vitórias seguidas",
+    "placeholders": {
+      "winner": {"type": "String"},
+      "loser": {"type": "String"},
+      "n": {"type": "int"}
+    }
   }
 }

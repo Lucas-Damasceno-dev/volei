@@ -18,6 +18,8 @@ import 'match_admin_state.dart';
 /// Notifier que gerencia todo o estado da tela de administração da partida,
 /// persistindo eventos de rali e status no banco drift.
 class MatchAdminNotifier extends Notifier<MatchAdminState> {
+  final Set<String> _endingMatchIds = {};
+
   @override
   MatchAdminState build() {
     final activeMatchAsync = ref.watch(activeMatchProvider);
@@ -375,34 +377,63 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
     );
   }
 
+  Future<MatchEntry?> _resolveActiveMatch() async {
+    final matchRepo = ref.read(matchRepositoryProvider);
+    final currentId = state.matchId;
+    if (currentId != null) {
+      final current = await matchRepo.getMatch(currentId);
+      if (current != null &&
+          PeladaController.isActiveMatchStatus(current.status)) {
+        return current;
+      }
+    }
+    final allMatches = await matchRepo.getAllMatches();
+    for (final m in allMatches) {
+      if (PeladaController.isActiveMatchStatus(m.status)) {
+        return m;
+      }
+    }
+    return null;
+  }
+
   /// Encerra a partida com uma das 3 opções e atualiza o status final no Drift.
   /// Caso a partida seja finalizada com resultado, recalcula o Elo dos jogadores
   /// de ambos os times e incrementa seus jogos.
   Future<void> endMatch(String status) async {
     final memento = _createMemento();
 
-    final matchId = state.matchId;
-    if (matchId != null) {
-      if (_isFinishedWithResult(status)) {
-        await _applyEloAndGamesUpdate(matchId);
+    final targetMatch = await _resolveActiveMatch();
+    if (targetMatch != null && _endingMatchIds.add(targetMatch.id)) {
+      final matchId = targetMatch.id;
+      try {
+        if (_isFinishedWithResult(status)) {
+          await _applyEloAndGamesUpdate(matchId);
 
-        final matchRepo = ref.read(matchRepositoryProvider);
-        final match = await matchRepo.getMatch(matchId);
-        if (match != null) {
           final eventRepo = ref.read(matchEventRepositoryProvider);
           final events = await eventRepo.getEvents(matchId);
-          final winner = _calculateWinner(match, events);
+          final winner = _calculateWinner(targetMatch, events);
           if (winner != null) {
             await ref
                 .read(peladaControllerProvider)
-                .recordResult(match, winner);
+                .recordResult(targetMatch, winner);
           }
         }
+
+        await ref
+            .read(matchRepositoryProvider)
+            .updateMatchStatus(matchId, status.toLowerCase());
+      } finally {
+        _endingMatchIds.remove(matchId);
       }
 
-      await ref
-          .read(matchRepositoryProvider)
-          .updateMatchStatus(matchId, status.toLowerCase());
+      state = state.copyWith(
+        matchId: matchId,
+        endedStatus: status,
+        panel: MatchAdminPanel.none,
+        paused: false,
+        undoStack: [...state.undoStack, memento],
+      );
+      return;
     }
 
     state = state.copyWith(
@@ -485,7 +516,7 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
     final playersB = <PlayerEntry>[];
     final seenB = <String>{};
     for (final id in rawIdsB) {
-      if (seenB.add(id)) {
+      if (!seenA.contains(id) && seenB.add(id)) {
         final p = await playerRepo.getPlayer(id);
         if (p != null) {
           playersB.add(p);

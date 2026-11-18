@@ -4530,6 +4530,64 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'abre {day}'**
   String turmaV2StatusOpensOn(String day);
+
+  /// Kicker da fila com nome da turma, quantidade de times e jogadores por lado
+  ///
+  /// In pt, this message translates to:
+  /// **'{groupName} · {teamCount} TIMES DE {playersPerSide}'**
+  String queueV2KickerWithGroup(
+    String groupName,
+    int teamCount,
+    int playersPerSide,
+  );
+
+  /// Kicker da fila sem turma cadastrada
+  ///
+  /// In pt, this message translates to:
+  /// **'PELADA · {teamCount} TIMES DE {playersPerSide}'**
+  String queueV2KickerNoGroup(int teamCount, int playersPerSide);
+
+  /// Chip de regra quando 1 vitória seguida aciona descanso
+  ///
+  /// In pt, this message translates to:
+  /// **'1 VITÓRIA SEGUIDA → DESCANSA'**
+  String get queueV2RuleOneWinRest;
+
+  /// Chip de regra quando N vitórias seguidas acionam descanso
+  ///
+  /// In pt, this message translates to:
+  /// **'{n} VITÓRIAS SEGUIDAS → DESCANSA'**
+  String queueV2RuleNWinsRest(int n);
+
+  /// Chip de regra para partida de set único até N pontos
+  ///
+  /// In pt, this message translates to:
+  /// **'JOGO ATÉ {points}'**
+  String queueV2RuleGameToPoints(int points);
+
+  /// Chip de regra para partida de múltiplos sets até N pontos
+  ///
+  /// In pt, this message translates to:
+  /// **'{sets} SETS ATÉ {points}'**
+  String queueV2RuleSetsToPoints(int sets, int points);
+
+  /// Texto exibido na seção Fila quando todos os times estão em quadra ou descansando
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum time aguardando na fila'**
+  String get queueV2WaitingEmpty;
+
+  /// Mensagem do histórico vazio quando a pelada ainda não tem partidas finalizadas
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma partida encerrada nesta pelada'**
+  String get queueV2EmptyHistory;
+
+  /// Linha do histórico quando um time atinge N vitórias seguidas
+  ///
+  /// In pt, this message translates to:
+  /// **'{winner} venceu {loser} ({n}ª seguida)'**
+  String queueV2MatchLogNConsecutive(String winner, String loser, int n);
 }
 
 class _AppLocalizationsDelegate

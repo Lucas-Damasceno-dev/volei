@@ -853,5 +853,89 @@
   "homeV2MetricNoData": "—",
   "homeV2LastMatchKicker": "LAST MATCH",
   "homeV2LastMatchWithDate": "LAST MATCH · {date}",
-  "turmaV2StatusOpensOn": "opens {day}"
+  "turmaV2StatusOpensOn": "opens {day}",
+  "queueV2KickerWithGroup": "{groupName} · {teamCount} TEAMS OF {playersPerSide}",
+  "@queueV2KickerWithGroup": {
+    "description": "Queue kicker with group name, team count, and players per side",
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      },
+      "teamCount": {
+        "type": "int"
+      },
+      "playersPerSide": {
+        "type": "int"
+      }
+    }
+  },
+  "queueV2KickerNoGroup": "SCRIMMAGE · {teamCount} TEAMS OF {playersPerSide}",
+  "@queueV2KickerNoGroup": {
+    "description": "Queue kicker without registered group",
+    "placeholders": {
+      "teamCount": {
+        "type": "int"
+      },
+      "playersPerSide": {
+        "type": "int"
+      }
+    }
+  },
+  "queueV2RuleOneWinRest": "1 CONSECUTIVE WIN → RESTS",
+  "@queueV2RuleOneWinRest": {
+    "description": "Rule chip when 1 consecutive win triggers rest"
+  },
+  "queueV2RuleNWinsRest": "{n} CONSECUTIVE WINS → RESTS",
+  "@queueV2RuleNWinsRest": {
+    "description": "Rule chip when N consecutive wins trigger rest",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "queueV2RuleGameToPoints": "GAME TO {points}",
+  "@queueV2RuleGameToPoints": {
+    "description": "Rule chip for single-set match to N points",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "queueV2RuleSetsToPoints": "{sets} SETS TO {points}",
+  "@queueV2RuleSetsToPoints": {
+    "description": "Rule chip for multi-set match to N points",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "queueV2WaitingEmpty": "No teams waiting in the queue",
+  "@queueV2WaitingEmpty": {
+    "description": "Text shown in Queue section when no teams are waiting"
+  },
+  "queueV2EmptyHistory": "No finished matches in this session",
+  "@queueV2EmptyHistory": {
+    "description": "Empty history message when session has no finished matches yet"
+  },
+  "queueV2MatchLogNConsecutive": "{winner} beat {loser} ({n} in a row)",
+  "@queueV2MatchLogNConsecutive": {
+    "description": "History row when a team reaches N consecutive wins",
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      },
+      "loser": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

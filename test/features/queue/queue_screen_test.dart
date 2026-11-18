@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:volei/core/match/match.dart';
 import 'package:volei/core/queue/pelada_team.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/queue/queue.dart';
@@ -187,6 +190,88 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Laranja venceu Azul'), findsOneWidget);
+      },
+    );
+
+    testScreen(
+      'Fila-v2: deriva kicker da turma/regras, chips de MatchRules e card de campeão descansando',
+      (tester) async {
+        final sampleTeams = [
+          PeladaTeam(id: 'T1', name: 'Laranja', playerIds: ['p1', 'p2']),
+          PeladaTeam(id: 'T2', name: 'Azul', playerIds: ['p3', 'p4']),
+          PeladaTeam(id: 'T3', name: 'Verde', playerIds: ['p5', 'p6']),
+          PeladaTeam(id: 'T4', name: 'Roxo', playerIds: ['p7', 'p8']),
+        ];
+
+        await pumpScreen(
+          tester,
+          const QueueScreen(),
+          seed: (database) async {
+            await TurmaRepository(database).createTurma(
+              TurmasCompanion.insert(
+                id: 'turma-1',
+                nome: 'Vôlei de Terça',
+                weekday: 2,
+                hour: 20,
+              ),
+            );
+
+            final sessionRepo = PeladaSessionRepository(database);
+            final sessionId = await sessionRepo.startSession(
+              teams: sampleTeams,
+              winsToRest: 2,
+              regras: jsonEncode(MatchRules.quarteto4x4.toJson()),
+            );
+
+            // Laranja vence 2 seguidas e vai descansar
+            await sessionRepo.recordWin(sessionId, 'T1');
+            await sessionRepo.recordWin(sessionId, 'T1');
+          },
+        );
+
+        expect(
+          find.text(
+            ptL10n.queueV2KickerWithGroup('Vôlei de Terça', 4, 4).toUpperCase(),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(ptL10n.queueRuleTwoWinsRest), findsOneWidget);
+        expect(find.text(ptL10n.queueV2RuleGameToPoints(21)), findsOneWidget);
+        expect(find.text(ptL10n.queueRestingHeader), findsOneWidget);
+        expect(
+          find.text(ptL10n.queueRestingSubtitle('Laranja')),
+          findsOneWidget,
+        );
+        expect(find.text(ptL10n.queueChallengerTitle), findsOneWidget);
+      },
+    );
+
+    testScreen(
+      'Fila-v2: regras multi-set (official6x6) e winsToRest desligado (0) atualizam chips',
+      (tester) async {
+        final sampleTeams = [
+          PeladaTeam(id: 'T1', name: 'Laranja', playerIds: ['p1']),
+          PeladaTeam(id: 'T2', name: 'Azul', playerIds: ['p2']),
+        ];
+
+        await pumpScreen(
+          tester,
+          const QueueScreen(),
+          seed: (database) async {
+            await PeladaSessionRepository(database).startSession(
+              teams: sampleTeams,
+              winsToRest: 0,
+              regras: jsonEncode(MatchRules.official6x6.toJson()),
+            );
+          },
+        );
+
+        expect(
+          find.text(ptL10n.queueV2RuleSetsToPoints(3, 25)),
+          findsOneWidget,
+        );
+        expect(find.text(ptL10n.queueRuleTwoWinsRest), findsNothing);
+        expect(find.text(ptL10n.queueV2WaitingEmpty), findsOneWidget);
       },
     );
   });
