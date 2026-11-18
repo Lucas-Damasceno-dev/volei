@@ -207,6 +207,105 @@ class MatchRules {
   );
 }
 
+/// Constantes canônicas e predicados centralizados para o ciclo de vida da partida.
+abstract final class MatchStatus {
+  static const String inProgress = 'em_andamento';
+  static const String paused = 'pausada';
+  static const String finished = 'finalizada';
+  static const String saved = 'salva';
+  static const String cancelled = 'anulada';
+
+  /// Indica partida aberta em quadra (em andamento ou pausada), tolerando legado.
+  static bool isActive(String status) {
+    final s = status.trim().toLowerCase();
+    return s == inProgress ||
+        s == paused ||
+        s == 'ativa' ||
+        s == 'active' ||
+        s == 'ao vivo';
+  }
+
+  /// Indica encerramento válido com resultado esportivo (não anulada/salva/pausada).
+  static bool isFinishedWithResult(String status) {
+    final s = status.trim().toLowerCase();
+    if (s == cancelled ||
+        s == 'cancelled' ||
+        s == 'void' ||
+        s == saved ||
+        s == 'saved' ||
+        s == paused ||
+        s == 'paused') {
+      return false;
+    }
+    return s == finished ||
+        s == 'encerrada' ||
+        s == 'finished' ||
+        s == 'ended' ||
+        s == 'concluida' ||
+        s == 'concluída';
+  }
+
+  /// Indica partida não-ativa que não está mais em curso (finalizada ou salva).
+  static bool isEndedOrSaved(String status) {
+    final s = status.trim().toLowerCase();
+    return isFinishedWithResult(s) || s == saved || s == 'saved';
+  }
+}
+
+/// Registro imutável de um toque dentro de um rali para analytics e scout.
+class RallyTouchRecord {
+  const RallyTouchRecord({
+    this.playerId = '',
+    this.playerName = '',
+    required this.skill,
+    required this.quality,
+    this.zone,
+  });
+
+  final String playerId;
+  final String playerName;
+
+  /// Código estável do fundamento: `serve`, `reception`, `set`, `attack`, `block`, `dig`.
+  final String skill;
+
+  /// Qualidade no padrão DataVolley: `#`, `+`, `!`, `-`, `=`.
+  final String quality;
+
+  /// Zona de quadra (1..6), opcional.
+  final int? zone;
+
+  Map<String, dynamic> toJson() => {
+    if (playerId.isNotEmpty) 'playerId': playerId,
+    if (playerName.isNotEmpty) 'playerName': playerName,
+    'skill': skill,
+    'quality': quality,
+    if (zone != null) 'zone': zone,
+  };
+
+  factory RallyTouchRecord.fromJson(Map<String, dynamic> json) {
+    return RallyTouchRecord(
+      playerId: json['playerId']?.toString() ?? '',
+      playerName: json['playerName']?.toString() ?? '',
+      skill: json['skill']?.toString() ?? '',
+      quality: json['quality']?.toString() ?? '',
+      zone: (json['zone'] as num?)?.toInt(),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RallyTouchRecord &&
+          other.playerId == playerId &&
+          other.playerName == playerName &&
+          other.skill == skill &&
+          other.quality == quality &&
+          other.zone == zone;
+
+  @override
+  int get hashCode => Object.hash(playerId, playerName, skill, quality, zone);
+}
+
 /// Evento do log. `seq` é único e crescente dentro da partida.
 sealed class MatchEvent {
   const MatchEvent(this.seq);
@@ -214,8 +313,9 @@ sealed class MatchEvent {
 }
 
 final class RallyWon extends MatchEvent {
-  const RallyWon(super.seq, this.winner);
+  const RallyWon(super.seq, this.winner, {this.touches = const []});
   final Side winner;
+  final List<RallyTouchRecord> touches;
 }
 
 final class RallyCorrected extends MatchEvent {
@@ -290,6 +390,17 @@ class MatchScore {
   bool get finished => winner != null;
   int get setsHome => sets.where((s) => s.home > s.away).length;
   int get setsAway => sets.where((s) => s.away > s.home).length;
+
+  /// Vencedor; se encerrada antes do fim, quem lidera em sets e depois em
+  /// pontos. `null` em empate.
+  Side? get leader {
+    if (winner != null) return winner;
+    if (setsHome != setsAway) {
+      return setsHome > setsAway ? Side.home : Side.away;
+    }
+    if (home != away) return home > away ? Side.home : Side.away;
+    return null;
+  }
 }
 
 /// Projeta o placar a partir do [log].
@@ -438,6 +549,33 @@ MatchScore projectMatch(
     rotationAway: rotationAway,
     winner: winner,
   );
+}
+
+/// Ralis efetivos do log, em ordem de `seq`: aplica [UndoLast], descarta
+/// [RallyRemoved] e troca o vencedor por [RallyCorrected], preservando os
+/// toques de scout de cada rali.
+List<RallyWon> effectiveRallies(List<MatchEvent> log) {
+  final sorted = List<MatchEvent>.of(log)
+    ..sort((a, b) => a.seq.compareTo(b.seq));
+  final active = <MatchEvent>[];
+  for (final e in sorted) {
+    if (e is UndoLast) {
+      if (active.isNotEmpty) active.removeLast();
+    } else {
+      active.add(e);
+    }
+  }
+  final removed = <int>{
+    for (final e in active.whereType<RallyRemoved>()) e.targetSeq,
+  };
+  final corrections = <int, Side>{
+    for (final e in active.whereType<RallyCorrected>()) e.targetSeq: e.winner,
+  };
+  return [
+    for (final e in active)
+      if (e is RallyWon && !removed.contains(e.seq))
+        RallyWon(e.seq, corrections[e.seq] ?? e.winner, touches: e.touches),
+  ];
 }
 
 Side _other(Side side) => side == Side.home ? Side.away : Side.home;

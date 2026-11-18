@@ -110,10 +110,6 @@
   "@feedbackAttachmentsTitle": {
     "description": "Título da seção de anexos"
   },
-  "feedbackAddImageLabel": "Adicionar imagem",
-  "@feedbackAddImageLabel": {
-    "description": "Rótulo de acessibilidade para adicionar imagem"
-  },
   "feedbackAddImageText": "Imagem",
   "@feedbackAddImageText": {
     "description": "Texto do botão de adicionar imagem"
@@ -125,10 +121,6 @@
   "feedbackRecordAudio": "Gravar áudio",
   "@feedbackRecordAudio": {
     "description": "Ação de gravar áudio"
-  },
-  "feedbackStopRecording": "Parar gravação",
-  "@feedbackStopRecording": {
-    "description": "Ação de parar gravação de áudio"
   },
   "feedbackPlayAudio": "Ouvir áudio",
   "@feedbackPlayAudio": {
@@ -375,10 +367,6 @@
   "@onboardingUseCreateDesc": {
     "description": "Descrição da opção de criar turma"
   },
-  "onboardingUseCreateGlyph": "+",
-  "@onboardingUseCreateGlyph": {
-    "description": "Glifo da opção de criar turma"
-  },
   "onboardingUseJoinTitle": "Entrar com convite",
   "@onboardingUseJoinTitle": {
     "description": "Opção: entrar com convite"
@@ -387,10 +375,6 @@
   "@onboardingUseJoinDesc": {
     "description": "Descrição da opção de entrar com convite"
   },
-  "onboardingUseJoinGlyph": "→",
-  "@onboardingUseJoinGlyph": {
-    "description": "Glifo da opção de entrar com convite"
-  },
   "onboardingUseSoloTitle": "Só marcar placar",
   "@onboardingUseSoloTitle": {
     "description": "Opção: uso individual para placar"
@@ -398,10 +382,6 @@
   "onboardingUseSoloDesc": "Sem turma: placar, scout e regras",
   "@onboardingUseSoloDesc": {
     "description": "Descrição da opção de uso individual"
-  },
-  "onboardingUseSoloGlyph": "#",
-  "@onboardingUseSoloGlyph": {
-    "description": "Glifo da opção de uso individual"
   },
   "onboardingInviteCodeLabel": "CÓDIGO OU LINK DO CONVITE",
   "@onboardingInviteCodeLabel": {
@@ -431,10 +411,6 @@
   "@onboardingPermNotifWhy": {
     "description": "Motivo do pedido de notificações"
   },
-  "onboardingPermNotifGlyph": "!",
-  "@onboardingPermNotifGlyph": {
-    "description": "Glifo da permissão de notificações"
-  },
   "onboardingPermMicTitle": "Microfone",
   "@onboardingPermMicTitle": {
     "description": "Título da permissão de microfone"
@@ -442,10 +418,6 @@
   "onboardingPermMicWhy": "Só para mandar feedback em áudio. Nunca grava sem você tocar.",
   "@onboardingPermMicWhy": {
     "description": "Motivo do pedido de microfone"
-  },
-  "onboardingPermMicGlyph": "◉",
-  "@onboardingPermMicGlyph": {
-    "description": "Glifo da permissão de microfone"
   },
   "onboardingBtnAllow": "Permitir",
   "@onboardingBtnAllow": {
@@ -466,10 +438,6 @@
   "turmaName": "Vôlei de Quinta",
   "@turmaName": {
     "description": "Nome padrão da turma de vôlei"
-  },
-  "turmaAvatarInitials": "VQ",
-  "@turmaAvatarInitials": {
-    "description": "Iniciais do avatar da turma"
   },
   "turmaHeaderSubtitle": "{totalMembers} membros · {fixosCount} fixos · você é admin",
   "@turmaHeaderSubtitle": {
@@ -555,10 +523,6 @@
   "turmaStatusOpen": "LISTA ABERTA",
   "@turmaStatusOpen": {
     "description": "Status da lista de presença quando aberta"
-  },
-  "turmaDefaultDateHeader": "QUI 19 NOV",
-  "@turmaDefaultDateHeader": {
-    "description": "Data padrão exibida no cabeçalho da sessão"
   },
   "turmaBtnBuildTeams": "Montar times",
   "@turmaBtnBuildTeams": {
@@ -668,10 +632,6 @@
   "@turmaStatusCancelled": {
     "description": "Status de data cancelada"
   },
-  "turmaStatusOpensTuesday": "abre ter",
-  "@turmaStatusOpensTuesday": {
-    "description": "Status indicando abertura na terça"
-  },
   "turmaStatusScheduled": "agendada",
   "@turmaStatusScheduled": {
     "description": "Status de data normalmente agendada"
@@ -699,10 +659,6 @@
   "confrontosTabPlayers": "Com e contra",
   "@confrontosTabPlayers": {
     "description": "Aba de química entre jogadores"
-  },
-  "confrontosLabelVictories": "VITÓRIAS",
-  "@confrontosLabelVictories": {
-    "description": "Rótulo de vitórias"
   },
   "confrontosVictoriesInGames": "VITÓRIAS\nEM {games} JOGOS",
   "@confrontosVictoriesInGames": {
@@ -839,10 +795,6 @@
   "@trainingAdded": {
     "description": "Estado indicando que o exercício foi adicionado"
   },
-  "trainingFilterAll": "Todos",
-  "@trainingFilterAll": {
-    "description": "Filtro para exibir todos os exercícios"
-  },
   "trainingAttendanceKicker": "Chamada · {date} · toque para marcar",
   "@trainingAttendanceKicker": {
     "description": "Instrução para a lista de presença da sessão de treino",
@@ -900,10 +852,6 @@
   "playerPreferredPositionSection": "POSIÇÃO PREFERIDA",
   "@playerPreferredPositionSection": {
     "description": "Título da seção de posição preferida"
-  },
-  "playerDominantHandSection": "MÃO DOMINANTE",
-  "@playerDominantHandSection": {
-    "description": "Título da seção de mão dominante"
   },
   "playerPositionSetter": "Levantador",
   "@playerPositionSetter": {
@@ -992,16 +940,6 @@
   "playerSaved": "Salvo ✓",
   "@playerSaved": {
     "description": "Texto indicando perfil salvo com sucesso"
-  },
-  "playerSkillRatingAria": "Nota de {skillName}",
-  "@playerSkillRatingAria": {
-    "description": "Acessibilidade: nota de um fundamento",
-    "placeholders": {
-      "skillName": {
-        "type": "String",
-        "example": "Saque"
-      }
-    }
   },
   "playerSkillDotAria": "{skillName} {rating}",
   "@playerSkillDotAria": {
@@ -1169,10 +1107,6 @@
   "@drillEditorScreenKicker": {
     "description": "Kicker da tela de editor de exercício"
   },
-  "drillEditorDefaultTitle": "Recepção + ataque de entrada",
-  "@drillEditorDefaultTitle": {
-    "description": "Título padrão do exercício"
-  },
   "drillEditorBack": "Voltar",
   "@drillEditorBack": {
     "description": "Ação de voltar no editor de exercício"
@@ -1228,14 +1162,6 @@
   "drillEditorAddStep": "Adicionar passo",
   "@drillEditorAddStep": {
     "description": "Ação de adicionar passo"
-  },
-  "drillEditorDuration": "8 min",
-  "@drillEditorDuration": {
-    "description": "Duração padrão do exercício"
-  },
-  "drillEditorReps": "3 × 10 rep.",
-  "@drillEditorReps": {
-    "description": "Repetições padrão do exercício"
   },
   "drillEditorLevel": "Intermediário",
   "@drillEditorLevel": {
@@ -1565,10 +1491,6 @@
   "@queueTitle": {
     "description": "Título da tela de fila"
   },
-  "queueReset": "Reiniciar",
-  "@queueReset": {
-    "description": "Ação de reiniciar fila"
-  },
   "queueBack": "Voltar",
   "@queueBack": {
     "description": "Ação de voltar na fila"
@@ -1580,10 +1502,6 @@
   "queueRuleTwoWinsRest": "2 VITÓRIAS SEGUIDAS → DESCANSA",
   "@queueRuleTwoWinsRest": {
     "description": "Regra 2 vitórias seguidas descansa"
-  },
-  "queueRuleGameTo15": "JOGO ATÉ 15",
-  "@queueRuleGameTo15": {
-    "description": "Regra jogo até 15 pontos"
   },
   "queueInCourtGame": "EM QUADRA · JOGO {gameNo}",
   "@queueInCourtGame": {
@@ -1621,16 +1539,6 @@
       }
     }
   },
-  "queueTeamWon": "{teamName} venceu",
-  "@queueTeamWon": {
-    "description": "Botão indicando vitória de um time",
-    "placeholders": {
-      "teamName": {
-        "type": "String",
-        "example": "Laranja"
-      }
-    }
-  },
   "queueRestingHeader": "DESCANSANDO · CAMPEÃO",
   "@queueRestingHeader": {
     "description": "Cabeçalho do time campeão descansando"
@@ -1660,10 +1568,6 @@
   "queueEmptyHistoryPlaceholder": "—",
   "@queueEmptyHistoryPlaceholder": {
     "description": "Placeholder de histórico vazio"
-  },
-  "queueEmptyHistoryMessage": "Toque em quem venceu para avançar a fila",
-  "@queueEmptyHistoryMessage": {
-    "description": "Mensagem de histórico vazio instruindo como avançar"
   },
   "queueRestTag": "DESCANSA",
   "@queueRestTag": {
@@ -1697,10 +1601,6 @@
       }
     }
   },
-  "scoutAppTitle": "Scout",
-  "@scoutAppTitle": {
-    "description": "Título do aplicativo na tela de scout"
-  },
   "scoutExitGameAria": "Sair do jogo",
   "@scoutExitGameAria": {
     "description": "Acessibilidade para sair do jogo"
@@ -1721,28 +1621,6 @@
   "@scoutSunAria": {
     "description": "Acessibilidade do botão modo sol"
   },
-  "scoutSetHeader": "SET {setNumber} · SETS {setsHome}–{setsAway} · R{rotationHome} ›",
-  "@scoutSetHeader": {
-    "description": "Cabeçalho com informações do set e rotação",
-    "placeholders": {
-      "setNumber": {
-        "type": "int",
-        "example": "3"
-      },
-      "setsHome": {
-        "type": "int",
-        "example": "1"
-      },
-      "setsAway": {
-        "type": "int",
-        "example": "1"
-      },
-      "rotationHome": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
   "scoutRotationAria": "Ver rotação atual (R{rotation})",
   "@scoutRotationAria": {
     "description": "Acessibilidade da rotação atual",
@@ -1760,14 +1638,6 @@
   "scoutTeamB": "AZUL",
   "@scoutTeamB": {
     "description": "Nome em maiúsculas do time visitante"
-  },
-  "scoutTeamAName": "Laranja",
-  "@scoutTeamAName": {
-    "description": "Nome do time mandante"
-  },
-  "scoutTeamBName": "Azul",
-  "@scoutTeamBName": {
-    "description": "Nome do time visitante"
   },
   "scoutServingBadge": "SACA",
   "@scoutServingBadge": {
@@ -2517,20 +2387,6 @@
       }
     }
   },
-  "drillPlayerStepCounter": "{current}/{total}",
-  "@drillPlayerStepCounter": {
-    "description": "Contador de etapas do exercício",
-    "placeholders": {
-      "current": {
-        "type": "int",
-        "example": "1"
-      },
-      "total": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "rotationHeaderKicker": "TIME LARANJA · 6x6 + LÍBERO",
   "@rotationHeaderKicker": {
     "description": "Subtítulo do cabeçalho da rotação"
@@ -2796,35 +2652,6 @@
   "@homeJoinUnavailableSoon": {
     "description": "Aviso de recurso de convite disponível em breve"
   },
-  "homeChecklistTitle": "AINDA SEM PARTIDAS",
-  "@homeChecklistTitle": {
-    "description": "Título do card de boas-vindas com turma criada"
-  },
-  "homeChecklistDesc": "Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.",
-  "@homeChecklistDesc": {
-    "description": "Descrição do card de boas-vindas com turma criada"
-  },
-  "homeChecklistTurmaCreated": "Turma criada ✓",
-  "@homeChecklistTurmaCreated": {
-    "description": "Item do checklist indicando turma criada"
-  },
-  "homeChecklistPlayersCount": "{count} jogadores cadastrados ✓",
-  "@homeChecklistPlayersCount": {
-    "description": "Item do checklist com contagem de jogadores",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeChecklistFirstGame": "Primeiro jogo ○",
-  "@homeChecklistFirstGame": {
-    "description": "Item do checklist indicando primeiro jogo pendente"
-  },
-  "homeBtnStartFirstGame": "Montar times e começar",
-  "@homeBtnStartFirstGame": {
-    "description": "Botão para montar times e começar o primeiro jogo"
-  },
   "homeQuickLinksTitle": "ATALHOS",
   "@homeQuickLinksTitle": {
     "description": "Título da seção de atalhos rápidos"
@@ -2925,10 +2752,6 @@
   "@settingsClearAllDataConfirm": {
     "description": "Confirmação em segundo toque para apagar todos os dados"
   },
-  "settingsClearAllDataSuccess": "Todos os dados foram apagados",
-  "@settingsClearAllDataSuccess": {
-    "description": "Mensagem de confirmação de que os dados do aparelho foram apagados"
-  },
   "matchAdminEmptyTitle": "SEM PARTIDA EM ANDAMENTO",
   "@matchAdminEmptyTitle": {
     "description": "Título do estado vazio da tela de administração de partida"
@@ -2944,14 +2767,6 @@
   "matchAdminEmptyBackToGame": "Voltar para o Jogo",
   "@matchAdminEmptyBackToGame": {
     "description": "Atalho para voltar à tela principal de jogo"
-  },
-  "scoutDefaultTeamA": "Time A",
-  "@scoutDefaultTeamA": {
-    "description": "Nome padrão da equipe A caso não haja sorteio ou nome configurado"
-  },
-  "scoutDefaultTeamB": "Time B",
-  "@scoutDefaultTeamB": {
-    "description": "Nome padrão da equipe B caso não haja sorteio ou nome configurado"
   },
   "trainingMyDrillsSection": "MEUS EXERCÍCIOS",
   "@trainingMyDrillsSection": {
@@ -3145,10 +2960,6 @@
       }
     }
   },
-  "rotationNavTitle": "Rotação",
-  "@rotationNavTitle": {
-    "description": "Título da tela de rotação no menu ou atalhos de navegação"
-  },
   "rotationPlayerZoneSemantics": "{name}, {role}, Zona {zone}",
   "@rotationPlayerZoneSemantics": {
     "description": "Rótulo de acessibilidade da posição do jogador na quadra de rotação",
@@ -3301,10 +3112,6 @@
   "@gameHubQuickLinksTitle": {
     "description": "Título da seção de atalhos do hub do jogo"
   },
-  "drawStartPresetTitle": "Regras da partida",
-  "@drawStartPresetTitle": {
-    "description": "Título do bottom sheet de escolha de preset de regras"
-  },
   "drawStartActiveMatchError": "Já existe uma partida em andamento",
   "@drawStartActiveMatchError": {
     "description": "Erro exibido ao tentar iniciar partida com outra já ativa"
@@ -3344,16 +3151,6 @@
       "points": {
         "type": "int",
         "example": "25"
-      }
-    }
-  },
-  "drawNTeamName": "Time {letter}",
-  "@drawNTeamName": {
-    "description": "Nome do time no sorteio com N times",
-    "placeholders": {
-      "letter": {
-        "type": "String",
-        "example": "A"
       }
     }
   },
@@ -3552,6 +3349,20 @@
   "@homeV2LastMatchKicker": {
     "description": "Kicker do card de último jogo sem data"
   },
+  "homeV2LastMatchMvp": "MVP · {name} · {points, plural, =1{1 ponto} other{{points} pontos}}",
+  "@homeV2LastMatchMvp": {
+    "description": "Linha do MVP eleito pelo scout no card de último jogo",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "BIA"
+      },
+      "points": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "homeV2LastMatchWithDate": "ÚLTIMO JOGO · {date}",
   "@homeV2LastMatchWithDate": {
     "description": "Kicker do card de último jogo com data",
@@ -3576,17 +3387,27 @@
   "@queueV2KickerWithGroup": {
     "description": "Kicker da fila com nome da turma, quantidade de times e jogadores por lado",
     "placeholders": {
-      "groupName": {"type": "String"},
-      "teamCount": {"type": "int"},
-      "playersPerSide": {"type": "int"}
+      "groupName": {
+        "type": "String"
+      },
+      "teamCount": {
+        "type": "int"
+      },
+      "playersPerSide": {
+        "type": "int"
+      }
     }
   },
   "queueV2KickerNoGroup": "PELADA · {teamCount} TIMES DE {playersPerSide}",
   "@queueV2KickerNoGroup": {
     "description": "Kicker da fila sem turma cadastrada",
     "placeholders": {
-      "teamCount": {"type": "int"},
-      "playersPerSide": {"type": "int"}
+      "teamCount": {
+        "type": "int"
+      },
+      "playersPerSide": {
+        "type": "int"
+      }
     }
   },
   "queueV2RuleOneWinRest": "1 VITÓRIA SEGUIDA → DESCANSA",
@@ -3597,22 +3418,30 @@
   "@queueV2RuleNWinsRest": {
     "description": "Chip de regra quando N vitórias seguidas acionam descanso",
     "placeholders": {
-      "n": {"type": "int"}
+      "n": {
+        "type": "int"
+      }
     }
   },
   "queueV2RuleGameToPoints": "JOGO ATÉ {points}",
   "@queueV2RuleGameToPoints": {
     "description": "Chip de regra para partida de set único até N pontos",
     "placeholders": {
-      "points": {"type": "int"}
+      "points": {
+        "type": "int"
+      }
     }
   },
   "queueV2RuleSetsToPoints": "{sets} SETS ATÉ {points}",
   "@queueV2RuleSetsToPoints": {
     "description": "Chip de regra para partida de múltiplos sets até N pontos",
     "placeholders": {
-      "sets": {"type": "int"},
-      "points": {"type": "int"}
+      "sets": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
     }
   },
   "queueV2WaitingEmpty": "Nenhum time aguardando na fila",
@@ -3627,9 +3456,245 @@
   "@queueV2MatchLogNConsecutive": {
     "description": "Linha do histórico quando um time atinge N vitórias seguidas",
     "placeholders": {
-      "winner": {"type": "String"},
-      "loser": {"type": "String"},
-      "n": {"type": "int"}
+      "winner": {
+        "type": "String"
+      },
+      "loser": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playerRosterButton": "Elenco ({count})",
+  "@playerRosterButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerRosterTitle": "Elenco da turma",
+  "playerRosterSearchHint": "Buscar por nome ou apelido...",
+  "playerFilterAll": "Todos",
+  "playerFilterMembers": "Membros",
+  "playerFilterGuests": "Convidados",
+  "playerAddToggle": "+ Novo atleta",
+  "playerAddNameHint": "Nome do atleta",
+  "playerAddSubmit": "Cadastrar",
+  "playerDeleteButton": "Excluir",
+  "playerDeleteConfirm": "Confirmar exclusão",
+  "playerRosterEmpty": "Nenhum atleta encontrado.",
+  "statsSelectPlayerLabel": "Atleta",
+  "drillEditorExportPng": "Exportar PNG",
+  "drillEditorExportSuccess": "Imagem PNG pronta para compartilhar",
+  "settingsCourtSounds": "Sons e vibração em quadra",
+  "statsSeasonBanner": "Temporada · ranking e conquistas",
+  "@statsSeasonBanner": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonKicker": "TEMPORADA {year}",
+  "@seasonKicker": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "format": "decimalPattern",
+        "optionalParameters": {}
+      }
+    }
+  },
+  "seasonTitle": "Ranking",
+  "@seasonTitle": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonBack": "Voltar",
+  "@seasonBack": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonTabGroupLabel": "Seções da temporada",
+  "@seasonTabGroupLabel": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonTabRanking": "Ranking",
+  "@seasonTabRanking": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonTabAchievements": "Conquistas",
+  "@seasonTabAchievements": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonEmptyTitle": "Temporada sem jogos",
+  "@seasonEmptyTitle": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonEmptyMessage": "Finalize uma partida com placar para abrir o ranking e as conquistas.",
+  "@seasonEmptyMessage": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonEmptyAction": "Marcar placar",
+  "@seasonEmptyAction": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonRowRecord": "{wins}V · {games}J · {rate}%",
+  "@seasonRowRecord": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonRowMvps": "{count}× MVP",
+  "@seasonRowMvps": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonEloLabel": "ELO",
+  "@seasonEloLabel": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonSelectPlayerLabel": "Ver conquistas de",
+  "@seasonSelectPlayerLabel": {
+    "description": "Tela Temporada (ranking e conquistas)"
+  },
+  "seasonUnlockedCount": "{unlocked} de {total} desbloqueadas",
+  "@seasonUnlockedCount": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonAchievementProgress": "{progress}/{target}",
+  "@seasonAchievementProgress": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "progress": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonAchievementTitle": "{id, select, first_game{Estreia} mvp{MVP} streak{Sequência de fogo} ace{Ás do saque} wall{Muralha} golden_libero{Líbero de ouro} dream_duo{Dupla imbatível} attendance{Presença em dia} other{Conquista}}",
+  "@seasonAchievementTitle": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonAchievementGoal": "{id, select, first_game{Jogue a primeira partida} mvp{Seja MVP de uma partida} streak{Vença 3 partidas seguidas} ace{Faça 5 aces} wall{Faça 5 pontos de bloqueio} golden_libero{20 recepções ou defesas perfeitas} dream_duo{Vença 5 vezes com o mesmo parceiro} attendance{Confirme presença em 10 peladas} other{—}}",
+  "@seasonAchievementGoal": {
+    "description": "Tela Temporada (ranking e conquistas)",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsGroupEarlier": "ANTES",
+  "@notificationsGroupEarlier": {
+    "description": "Feed de notificações / lembretes da pelada"
+  },
+  "notifListOpenedTitle": "Lista de {date} abriu",
+  "@notifListOpenedTitle": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notifListOpenedBody": "{turma} · confirme presença na aba Turma.",
+  "@notifListOpenedBody": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "turma": {
+        "type": "String"
+      }
+    }
+  },
+  "notifGameReminderTitle": "Pelada hoje às {time}",
+  "@notifGameReminderTitle": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifGameReminderBody": "{turma} · bora pra quadra!",
+  "@notifGameReminderBody": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "turma": {
+        "type": "String"
+      }
+    }
+  },
+  "notifWaitlistPromotedTitle": "{name} saiu da espera",
+  "@notifWaitlistPromotedTitle": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifWaitlistPromotedBody": "Vaga confirmada para {date}.",
+  "@notifWaitlistPromotedBody": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMatchFinishedTitle": "{home} {score} {away}",
+  "@notifMatchFinishedTitle": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "away": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMatchFinishedBody": "Partida encerrada · Elo atualizado.",
+  "@notifMatchFinishedBody": {
+    "description": "Feed de notificações / lembretes da pelada"
+  },
+  "notifMatchFinishedMvp": "Partida encerrada · MVP: {name}.",
+  "@notifMatchFinishedMvp": {
+    "description": "Feed de notificações / lembretes da pelada",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
     }
   }
 }

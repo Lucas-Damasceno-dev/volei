@@ -98,6 +98,46 @@ class PlayerNotifier extends Notifier<PlayerState> {
     await _persist();
   }
 
+  /// Cria um novo atleta no banco e o seleciona como ativo.
+  Future<String> createNewPlayer({
+    required String name,
+    PlayerPosition position = PlayerPosition.outsideHitter,
+    bool isGuest = false,
+  }) async {
+    final trimmed = name.trim();
+    final safeName = trimmed.isEmpty ? 'Atleta' : trimmed;
+    final id = 'p-${DateTime.now().microsecondsSinceEpoch}';
+    final defaultRatings = <Skill, int>{for (final s in Skill.values) s: 3};
+    await ref
+        .read(playerRepositoryProvider)
+        .createPlayer(
+          PlayersCompanion.insert(
+            id: id,
+            nome: safeName,
+            apelido: Value(safeName),
+            posicao: position.name,
+            mao: DominantHand.right.name,
+            convidado: Value(isGuest),
+            notas: Value(PlayerRepository.encodeRatings(defaultRatings)),
+            elo: const Value(1200.0),
+            jogos: const Value(0),
+          ),
+        );
+    ref.read(activePlayerIdProvider.notifier).set(id);
+    return id;
+  }
+
+  /// Exclui um atleta pelo ID (limpando presenças em transação) e reajusta o ativo.
+  Future<void> deletePlayerById(String id) async {
+    final repo = ref.read(playerRepositoryProvider);
+    await repo.deletePlayer(id);
+    final currentActive = ref.read(activePlayerIdProvider);
+    if (currentActive == id || state.id == id) {
+      final remaining = await repo.getAllPlayers();
+      ref.read(activePlayerIdProvider.notifier).set(remaining.firstOrNull?.id);
+    }
+  }
+
   /// Reinicia o estado a partir do banco.
   void reset() {
     final activeId = ref.read(activePlayerIdProvider);

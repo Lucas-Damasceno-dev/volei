@@ -254,12 +254,6 @@ abstract class AppLocalizations {
   /// **'ANEXOS (OPCIONAL)'**
   String get feedbackAttachmentsTitle;
 
-  /// Rótulo de acessibilidade para adicionar imagem
-  ///
-  /// In pt, this message translates to:
-  /// **'Adicionar imagem'**
-  String get feedbackAddImageLabel;
-
   /// Texto do botão de adicionar imagem
   ///
   /// In pt, this message translates to:
@@ -277,12 +271,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Gravar áudio'**
   String get feedbackRecordAudio;
-
-  /// Ação de parar gravação de áudio
-  ///
-  /// In pt, this message translates to:
-  /// **'Parar gravação'**
-  String get feedbackStopRecording;
 
   /// Ação de ouvir áudio
   ///
@@ -602,12 +590,6 @@ abstract class AppLocalizations {
   /// **'Sou quem organiza a pelada ou o time'**
   String get onboardingUseCreateDesc;
 
-  /// Glifo da opção de criar turma
-  ///
-  /// In pt, this message translates to:
-  /// **'+'**
-  String get onboardingUseCreateGlyph;
-
   /// Opção: entrar com convite
   ///
   /// In pt, this message translates to:
@@ -620,12 +602,6 @@ abstract class AppLocalizations {
   /// **'Recebi um link ou código da turma'**
   String get onboardingUseJoinDesc;
 
-  /// Glifo da opção de entrar com convite
-  ///
-  /// In pt, this message translates to:
-  /// **'→'**
-  String get onboardingUseJoinGlyph;
-
   /// Opção: uso individual para placar
   ///
   /// In pt, this message translates to:
@@ -637,12 +613,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem turma: placar, scout e regras'**
   String get onboardingUseSoloDesc;
-
-  /// Glifo da opção de uso individual
-  ///
-  /// In pt, this message translates to:
-  /// **'#'**
-  String get onboardingUseSoloGlyph;
 
   /// Rótulo do campo de convite
   ///
@@ -686,12 +656,6 @@ abstract class AppLocalizations {
   /// **'Avisar quando a lista abrir, quando você sair da espera e lembrar do jogo.'**
   String get onboardingPermNotifWhy;
 
-  /// Glifo da permissão de notificações
-  ///
-  /// In pt, this message translates to:
-  /// **'!'**
-  String get onboardingPermNotifGlyph;
-
   /// Título da permissão de microfone
   ///
   /// In pt, this message translates to:
@@ -703,12 +667,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Só para mandar feedback em áudio. Nunca grava sem você tocar.'**
   String get onboardingPermMicWhy;
-
-  /// Glifo da permissão de microfone
-  ///
-  /// In pt, this message translates to:
-  /// **'◉'**
-  String get onboardingPermMicGlyph;
 
   /// Botão para permitir uma permissão
   ///
@@ -739,12 +697,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Vôlei de Quinta'**
   String get turmaName;
-
-  /// Iniciais do avatar da turma
-  ///
-  /// In pt, this message translates to:
-  /// **'VQ'**
-  String get turmaAvatarInitials;
 
   /// Subtítulo do cabeçalho da turma
   ///
@@ -817,12 +769,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'LISTA ABERTA'**
   String get turmaStatusOpen;
-
-  /// Data padrão exibida no cabeçalho da sessão
-  ///
-  /// In pt, this message translates to:
-  /// **'QUI 19 NOV'**
-  String get turmaDefaultDateHeader;
 
   /// Ação de montar os times da pelada
   ///
@@ -944,12 +890,6 @@ abstract class AppLocalizations {
   /// **'cancelada'**
   String get turmaStatusCancelled;
 
-  /// Status indicando abertura na terça
-  ///
-  /// In pt, this message translates to:
-  /// **'abre ter'**
-  String get turmaStatusOpensTuesday;
-
   /// Status de data normalmente agendada
   ///
   /// In pt, this message translates to:
@@ -991,12 +931,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Com e contra'**
   String get confrontosTabPlayers;
-
-  /// Rótulo de vitórias
-  ///
-  /// In pt, this message translates to:
-  /// **'VITÓRIAS'**
-  String get confrontosLabelVictories;
 
   /// Placar de vitórias no total de jogos
   ///
@@ -1178,12 +1112,6 @@ abstract class AppLocalizations {
   /// **'Adicionado'**
   String get trainingAdded;
 
-  /// Filtro para exibir todos os exercícios
-  ///
-  /// In pt, this message translates to:
-  /// **'Todos'**
-  String get trainingFilterAll;
-
   /// Instrução para a lista de presença da sessão de treino
   ///
   /// In pt, this message translates to:
@@ -1261,12 +1189,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'POSIÇÃO PREFERIDA'**
   String get playerPreferredPositionSection;
-
-  /// Título da seção de mão dominante
-  ///
-  /// In pt, this message translates to:
-  /// **'MÃO DOMINANTE'**
-  String get playerDominantHandSection;
 
   /// Posição levantador
   ///
@@ -1399,12 +1321,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Salvo ✓'**
   String get playerSaved;
-
-  /// Acessibilidade: nota de um fundamento
-  ///
-  /// In pt, this message translates to:
-  /// **'Nota de {skillName}'**
-  String playerSkillRatingAria(String skillName);
 
   /// Acessibilidade: nota específica do fundamento
   ///
@@ -1640,12 +1556,6 @@ abstract class AppLocalizations {
   /// **'EDITOR DE EXERCÍCIO'**
   String get drillEditorScreenKicker;
 
-  /// Título padrão do exercício
-  ///
-  /// In pt, this message translates to:
-  /// **'Recepção + ataque de entrada'**
-  String get drillEditorDefaultTitle;
-
   /// Ação de voltar no editor de exercício
   ///
   /// In pt, this message translates to:
@@ -1729,18 +1639,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Adicionar passo'**
   String get drillEditorAddStep;
-
-  /// Duração padrão do exercício
-  ///
-  /// In pt, this message translates to:
-  /// **'8 min'**
-  String get drillEditorDuration;
-
-  /// Repetições padrão do exercício
-  ///
-  /// In pt, this message translates to:
-  /// **'3 × 10 rep.'**
-  String get drillEditorReps;
 
   /// Nível padrão do exercício
   ///
@@ -2108,12 +2006,6 @@ abstract class AppLocalizations {
   /// **'FILA'**
   String get queueTitle;
 
-  /// Ação de reiniciar fila
-  ///
-  /// In pt, this message translates to:
-  /// **'Reiniciar'**
-  String get queueReset;
-
   /// Ação de voltar na fila
   ///
   /// In pt, this message translates to:
@@ -2131,12 +2023,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'2 VITÓRIAS SEGUIDAS → DESCANSA'**
   String get queueRuleTwoWinsRest;
-
-  /// Regra jogo até 15 pontos
-  ///
-  /// In pt, this message translates to:
-  /// **'JOGO ATÉ 15'**
-  String get queueRuleGameTo15;
 
   /// Identificação do jogo atual em quadra
   ///
@@ -2174,12 +2060,6 @@ abstract class AppLocalizations {
   /// **'{n} seguidas'**
   String queueNWinsStreak(int n);
 
-  /// Botão indicando vitória de um time
-  ///
-  /// In pt, this message translates to:
-  /// **'{teamName} venceu'**
-  String queueTeamWon(String teamName);
-
   /// Cabeçalho do time campeão descansando
   ///
   /// In pt, this message translates to:
@@ -2216,12 +2096,6 @@ abstract class AppLocalizations {
   /// **'—'**
   String get queueEmptyHistoryPlaceholder;
 
-  /// Mensagem de histórico vazio instruindo como avançar
-  ///
-  /// In pt, this message translates to:
-  /// **'Toque em quem venceu para avançar a fila'**
-  String get queueEmptyHistoryMessage;
-
   /// Tag de descanso no histórico
   ///
   /// In pt, this message translates to:
@@ -2239,12 +2113,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{winner} venceu {loser} (2ª seguida)'**
   String queueMatchLogConsecutive(String winner, String loser);
-
-  /// Título do aplicativo na tela de scout
-  ///
-  /// In pt, this message translates to:
-  /// **'Scout'**
-  String get scoutAppTitle;
 
   /// Acessibilidade para sair do jogo
   ///
@@ -2276,17 +2144,6 @@ abstract class AppLocalizations {
   /// **'Modo Sol (alto contraste)'**
   String get scoutSunAria;
 
-  /// Cabeçalho com informações do set e rotação
-  ///
-  /// In pt, this message translates to:
-  /// **'SET {setNumber} · SETS {setsHome}–{setsAway} · R{rotationHome} ›'**
-  String scoutSetHeader(
-    int setNumber,
-    int setsHome,
-    int setsAway,
-    int rotationHome,
-  );
-
   /// Acessibilidade da rotação atual
   ///
   /// In pt, this message translates to:
@@ -2304,18 +2161,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'AZUL'**
   String get scoutTeamB;
-
-  /// Nome do time mandante
-  ///
-  /// In pt, this message translates to:
-  /// **'Laranja'**
-  String get scoutTeamAName;
-
-  /// Nome do time visitante
-  ///
-  /// In pt, this message translates to:
-  /// **'Azul'**
-  String get scoutTeamBName;
 
   /// Distintivo indicando saque
   ///
@@ -3295,12 +3140,6 @@ abstract class AppLocalizations {
   /// **'Série {set}/{maxSets} · Rep {rep}/{maxReps}'**
   String drillPlayerSetAndRep(int set, int maxSets, int rep, int maxReps);
 
-  /// Contador de etapas do exercício
-  ///
-  /// In pt, this message translates to:
-  /// **'{current}/{total}'**
-  String drillPlayerStepCounter(int current, int total);
-
   /// Subtítulo do cabeçalho da rotação
   ///
   /// In pt, this message translates to:
@@ -3637,42 +3476,6 @@ abstract class AppLocalizations {
   /// **'Disponível em breve'**
   String get homeJoinUnavailableSoon;
 
-  /// Título do card de boas-vindas com turma criada
-  ///
-  /// In pt, this message translates to:
-  /// **'AINDA SEM PARTIDAS'**
-  String get homeChecklistTitle;
-
-  /// Descrição do card de boas-vindas com turma criada
-  ///
-  /// In pt, this message translates to:
-  /// **'Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.'**
-  String get homeChecklistDesc;
-
-  /// Item do checklist indicando turma criada
-  ///
-  /// In pt, this message translates to:
-  /// **'Turma criada ✓'**
-  String get homeChecklistTurmaCreated;
-
-  /// Item do checklist com contagem de jogadores
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} jogadores cadastrados ✓'**
-  String homeChecklistPlayersCount(int count);
-
-  /// Item do checklist indicando primeiro jogo pendente
-  ///
-  /// In pt, this message translates to:
-  /// **'Primeiro jogo ○'**
-  String get homeChecklistFirstGame;
-
-  /// Botão para montar times e começar o primeiro jogo
-  ///
-  /// In pt, this message translates to:
-  /// **'Montar times e começar'**
-  String get homeBtnStartFirstGame;
-
   /// Título da seção de atalhos rápidos
   ///
   /// In pt, this message translates to:
@@ -3823,12 +3626,6 @@ abstract class AppLocalizations {
   /// **'Toque de novo para confirmar'**
   String get settingsClearAllDataConfirm;
 
-  /// Mensagem de confirmação de que os dados do aparelho foram apagados
-  ///
-  /// In pt, this message translates to:
-  /// **'Todos os dados foram apagados'**
-  String get settingsClearAllDataSuccess;
-
   /// Título do estado vazio da tela de administração de partida
   ///
   /// In pt, this message translates to:
@@ -3852,18 +3649,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Voltar para o Jogo'**
   String get matchAdminEmptyBackToGame;
-
-  /// Nome padrão da equipe A caso não haja sorteio ou nome configurado
-  ///
-  /// In pt, this message translates to:
-  /// **'Time A'**
-  String get scoutDefaultTeamA;
-
-  /// Nome padrão da equipe B caso não haja sorteio ou nome configurado
-  ///
-  /// In pt, this message translates to:
-  /// **'Time B'**
-  String get scoutDefaultTeamB;
 
   /// Título da seção de exercícios personalizados criados pelo usuário
   ///
@@ -4081,12 +3866,6 @@ abstract class AppLocalizations {
   /// **'Erro ao carregar dados: {error}'**
   String playerErrorLoading(String error);
 
-  /// Título da tela de rotação no menu ou atalhos de navegação
-  ///
-  /// In pt, this message translates to:
-  /// **'Rotação'**
-  String get rotationNavTitle;
-
   /// Rótulo de acessibilidade da posição do jogador na quadra de rotação
   ///
   /// In pt, this message translates to:
@@ -4237,12 +4016,6 @@ abstract class AppLocalizations {
   /// **'AÇÕES RÁPIDAS'**
   String get gameHubQuickLinksTitle;
 
-  /// Título do bottom sheet de escolha de preset de regras
-  ///
-  /// In pt, this message translates to:
-  /// **'Regras da partida'**
-  String get drawStartPresetTitle;
-
   /// Erro exibido ao tentar iniciar partida com outra já ativa
   ///
   /// In pt, this message translates to:
@@ -4290,12 +4063,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{sets, plural, =1{1 set · {points} pts} other{{sets} sets · {points} pts}}'**
   String matchPresetSummary(int sets, int points);
-
-  /// Nome do time no sorteio com N times
-  ///
-  /// In pt, this message translates to:
-  /// **'Time {letter}'**
-  String drawNTeamName(String letter);
 
   /// Selo de time incompleto
   ///
@@ -4519,6 +4286,12 @@ abstract class AppLocalizations {
   /// **'ÚLTIMO JOGO'**
   String get homeV2LastMatchKicker;
 
+  /// Linha do MVP eleito pelo scout no card de último jogo
+  ///
+  /// In pt, this message translates to:
+  /// **'MVP · {name} · {points, plural, =1{1 ponto} other{{points} pontos}}'**
+  String homeV2LastMatchMvp(String name, int points);
+
   /// Kicker do card de último jogo com data
   ///
   /// In pt, this message translates to:
@@ -4588,6 +4361,270 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{winner} venceu {loser} ({n}ª seguida)'**
   String queueV2MatchLogNConsecutive(String winner, String loser, int n);
+
+  /// No description provided for @playerRosterButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Elenco ({count})'**
+  String playerRosterButton(int count);
+
+  /// No description provided for @playerRosterTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Elenco da turma'**
+  String get playerRosterTitle;
+
+  /// No description provided for @playerRosterSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar por nome ou apelido...'**
+  String get playerRosterSearchHint;
+
+  /// No description provided for @playerFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get playerFilterAll;
+
+  /// No description provided for @playerFilterMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Membros'**
+  String get playerFilterMembers;
+
+  /// No description provided for @playerFilterGuests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidados'**
+  String get playerFilterGuests;
+
+  /// No description provided for @playerAddToggle.
+  ///
+  /// In pt, this message translates to:
+  /// **'+ Novo atleta'**
+  String get playerAddToggle;
+
+  /// No description provided for @playerAddNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do atleta'**
+  String get playerAddNameHint;
+
+  /// No description provided for @playerAddSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar'**
+  String get playerAddSubmit;
+
+  /// No description provided for @playerDeleteButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get playerDeleteButton;
+
+  /// No description provided for @playerDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar exclusão'**
+  String get playerDeleteConfirm;
+
+  /// No description provided for @playerRosterEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum atleta encontrado.'**
+  String get playerRosterEmpty;
+
+  /// No description provided for @statsSelectPlayerLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atleta'**
+  String get statsSelectPlayerLabel;
+
+  /// No description provided for @drillEditorExportPng.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar PNG'**
+  String get drillEditorExportPng;
+
+  /// No description provided for @drillEditorExportSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagem PNG pronta para compartilhar'**
+  String get drillEditorExportSuccess;
+
+  /// No description provided for @settingsCourtSounds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sons e vibração em quadra'**
+  String get settingsCourtSounds;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Temporada · ranking e conquistas'**
+  String get statsSeasonBanner;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'TEMPORADA {year}'**
+  String seasonKicker(int year);
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Ranking'**
+  String get seasonTitle;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get seasonBack;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Seções da temporada'**
+  String get seasonTabGroupLabel;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Ranking'**
+  String get seasonTabRanking;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Conquistas'**
+  String get seasonTabAchievements;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Temporada sem jogos'**
+  String get seasonEmptyTitle;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Finalize uma partida com placar para abrir o ranking e as conquistas.'**
+  String get seasonEmptyMessage;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar placar'**
+  String get seasonEmptyAction;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'{wins}V · {games}J · {rate}%'**
+  String seasonRowRecord(int wins, int games, int rate);
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}× MVP'**
+  String seasonRowMvps(int count);
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'ELO'**
+  String get seasonEloLabel;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver conquistas de'**
+  String get seasonSelectPlayerLabel;
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'{unlocked} de {total} desbloqueadas'**
+  String seasonUnlockedCount(int unlocked, int total);
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'{progress}/{target}'**
+  String seasonAchievementProgress(int progress, int target);
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'{id, select, first_game{Estreia} mvp{MVP} streak{Sequência de fogo} ace{Ás do saque} wall{Muralha} golden_libero{Líbero de ouro} dream_duo{Dupla imbatível} attendance{Presença em dia} other{Conquista}}'**
+  String seasonAchievementTitle(String id);
+
+  /// Tela Temporada (ranking e conquistas)
+  ///
+  /// In pt, this message translates to:
+  /// **'{id, select, first_game{Jogue a primeira partida} mvp{Seja MVP de uma partida} streak{Vença 3 partidas seguidas} ace{Faça 5 aces} wall{Faça 5 pontos de bloqueio} golden_libero{20 recepções ou defesas perfeitas} dream_duo{Vença 5 vezes com o mesmo parceiro} attendance{Confirme presença em 10 peladas} other{—}}'**
+  String seasonAchievementGoal(String id);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'ANTES'**
+  String get notificationsGroupEarlier;
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de {date} abriu'**
+  String notifListOpenedTitle(String date);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'{turma} · confirme presença na aba Turma.'**
+  String notifListOpenedBody(String turma);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelada hoje às {time}'**
+  String notifGameReminderTitle(String time);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'{turma} · bora pra quadra!'**
+  String notifGameReminderBody(String turma);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} saiu da espera'**
+  String notifWaitlistPromotedTitle(String name);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Vaga confirmada para {date}.'**
+  String notifWaitlistPromotedBody(String date);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'{home} {score} {away}'**
+  String notifMatchFinishedTitle(String home, String score, String away);
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida encerrada · Elo atualizado.'**
+  String get notifMatchFinishedBody;
+
+  /// Feed de notificações / lembretes da pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Partida encerrada · MVP: {name}.'**
+  String notifMatchFinishedMvp(String name);
 }
 
 class _AppLocalizationsDelegate

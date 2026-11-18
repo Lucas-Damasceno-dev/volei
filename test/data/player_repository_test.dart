@@ -76,5 +76,54 @@ void main() {
       expect(PlayerRepository.parseRatings('{invalid}'), isEmpty);
       expect(PlayerRepository.parseRatings('{}'), isEmpty);
     });
+
+    test(
+      'deletePlayer remove presenças vinculadas em transação sem erro de FK',
+      () async {
+        await db
+            .into(db.turmas)
+            .insert(
+              TurmasCompanion.insert(
+                id: 't-fk',
+                nome: 'Quinta',
+                weekday: 4,
+                hour: 19,
+              ),
+            );
+        await db
+            .into(db.occurrences)
+            .insert(
+              OccurrencesCompanion.insert(
+                id: 'occ-fk',
+                turmaId: 't-fk',
+                data: DateTime(2026, 11, 19),
+              ),
+            );
+        await repo.createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-fk',
+            nome: 'Vinicius',
+            posicao: 'setter',
+            mao: 'right',
+          ),
+        );
+        await db
+            .into(db.attendance)
+            .insert(
+              AttendanceCompanion.insert(
+                id: 'att-fk',
+                occurrenceId: 'occ-fk',
+                playerId: 'p-fk',
+                status: 'confirmed',
+                ordem: 1,
+              ),
+            );
+
+        await repo.deletePlayer('p-fk');
+        expect(await repo.getPlayer('p-fk'), isNull);
+        final remainingAtt = await db.select(db.attendance).get();
+        expect(remainingAtt, isEmpty);
+      },
+    );
   });
 }

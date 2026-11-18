@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/core/match/match.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/confrontos/confrontos.dart';
 import 'package:volei/ui/widgets.dart';
@@ -372,5 +373,76 @@ void main() {
       expect(state.currentProfile.name, 'Edu');
       expect(state.currentProfile.partners.first.name, 'Bruno');
     });
+
+    testWidgets(
+      'agrega confrontos de times e química real de duplas a partir do SQLite',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        final pRepo = PlayerRepository(db);
+        for (final entry in [
+          ('p1', 'Bruno'),
+          ('p2', 'Gui'),
+          ('p3', 'Caio'),
+          ('p4', 'Edu'),
+        ]) {
+          await pRepo.createPlayer(
+            PlayersCompanion.insert(
+              id: entry.$1,
+              nome: entry.$2,
+              posicao: 'outside',
+              mao: 'right',
+            ),
+          );
+        }
+
+        final mRepo = MatchRepository(db);
+        final eRepo = MatchEventRepository(db);
+        await mRepo.createMatch(
+          MatchesCompanion.insert(
+            id: 'mc-1',
+            regras: '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2}',
+            times: '{"home":"Laranja","away":"Azul","homePlayers":["p1","p2"],"awayPlayers":["p3","p4"]}',
+            status: 'finalizada',
+          ),
+        );
+        await eRepo.appendEvents(
+          matchId: 'mc-1',
+          events: [for (var s = 1; s <= 15; s++) RallyWon(s, Side.home)],
+        );
+
+        await mRepo.createMatch(
+          MatchesCompanion.insert(
+            id: 'mc-2',
+            regras: '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2}',
+            times: '{"home":"Laranja","away":"Azul","homePlayers":["p1","p2"],"awayPlayers":["p3","p4"]}',
+            status: 'finalizada',
+          ),
+        );
+        await eRepo.appendEvents(
+          matchId: 'mc-2',
+          events: [for (var s = 1; s <= 15; s++) RallyWon(s, Side.away)],
+        );
+
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Bruno e Gui juntos: 1 vitórias em 2 jogos (50%).'),
+          findsOneWidget,
+        );
+        expect(find.text('50%'), findsWidgets);
+        expect(find.text('2 j'), findsWidgets);
+
+        await tester.tap(find.text(ptL10n.confrontosTabTeams));
+        await tester.pumpAndSettle();
+
+        expect(find.text('AZUL'), findsWidgets);
+        expect(find.text('LARANJA'), findsWidgets);
+        expect(find.text('1–1'), findsWidgets);
+      },
+    );
   });
 }

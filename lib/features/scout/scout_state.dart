@@ -91,12 +91,14 @@ enum ScoutQuality {
 @immutable
 class ScoutTouch {
   const ScoutTouch({
+    this.playerId = '',
     required this.skill,
     required this.quality,
     required this.playerName,
     required this.short,
   });
 
+  final String playerId;
   final ScoutSkill skill;
   final ScoutQuality quality;
   final String playerName;

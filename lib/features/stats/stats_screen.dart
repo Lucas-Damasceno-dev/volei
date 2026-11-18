@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/rating/rating.dart';
+import '../../data/database/app_database.dart';
+import '../../data/session.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'stats_painters.dart';
@@ -22,10 +24,18 @@ import '../../l10n/l10n.dart';
 /// - Curva de evolução de eficiência de ataque nos últimos 8 jogos
 /// - Card de recomendação de treino técnico com foco na menor nota de scout
 class StatsScreen extends ConsumerWidget {
-  const StatsScreen({super.key, this.onTapConfrontos, this.onTapTreinos});
+  const StatsScreen({
+    super.key,
+    this.onTapConfrontos,
+    this.onTapTreinos,
+    this.onTapSeason,
+  });
 
   /// Callback opcional ao tocar no banner de confrontos.
   final VoidCallback? onTapConfrontos;
+
+  /// Callback opcional ao tocar no banner da temporada (ranking/conquistas).
+  final VoidCallback? onTapSeason;
 
   /// Callback opcional ao tocar na sugestão de treino.
   final VoidCallback? onTapTreinos;
@@ -51,14 +61,28 @@ class StatsScreen extends ConsumerWidget {
 
     final state = ref.watch(statsProvider);
     final notifier = ref.read(statsProvider.notifier);
+    final players = ref.watch(playersProvider).value ?? const <PlayerEntry>[];
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           _Header(profile: state.playerProfile),
+          if (players.length > 1) ...[
+            const SizedBox(height: 10),
+            _PlayerSelectorRow(
+              players: players,
+              selectedId: state.selectedPlayerId,
+              onSelect: notifier.selectPlayer,
+            ),
+          ],
           const SizedBox(height: 10),
-          _ConfrontosBanner(onTap: onTapConfrontos),
+          _NavBanner(
+            label: context.l10n.statsConfrontosBanner,
+            onTap: onTapConfrontos,
+          ),
+          const SizedBox(height: 8),
+          _NavBanner(label: context.l10n.statsSeasonBanner, onTap: onTapSeason),
           const SizedBox(height: 10),
           _PeriodSelector(
             selectedPeriod: state.selectedPeriod,
@@ -174,11 +198,13 @@ class _Header extends StatelessWidget {
               ),
             ),
             Text(
-              '▲ ${profile.eloDelta}',
+              profile.eloDelta >= 0
+                  ? '▲ ${profile.eloDelta}'
+                  : '▼ ${profile.eloDelta.abs()}',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: colors.success,
+                color: profile.eloDelta >= 0 ? colors.success : colors.danger,
               ),
             ),
           ],
@@ -188,9 +214,69 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _ConfrontosBanner extends StatelessWidget {
-  const _ConfrontosBanner({this.onTap});
+class _PlayerSelectorRow extends StatelessWidget {
+  const _PlayerSelectorRow({
+    required this.players,
+    required this.selectedId,
+    required this.onSelect,
+  });
 
+  final List<PlayerEntry> players;
+  final String selectedId;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: players.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final p = players[index];
+          final label = p.apelido.isNotEmpty ? p.apelido : p.nome;
+          final active = p.id == selectedId;
+          return Semantics(
+            label: '${context.l10n.statsSelectPlayerLabel} $label',
+            button: true,
+            selected: active,
+            child: InkWell(
+              onTap: () => onSelect(p.id),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: active ? c.teamA : c.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: active ? c.teamA : c.line,
+                    width: c.borderWidth,
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: active ? c.onTeam : c.text,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NavBanner extends StatelessWidget {
+  const _NavBanner({required this.label, this.onTap});
+
+  final String label;
   final VoidCallback? onTap;
 
   @override
@@ -214,7 +300,7 @@ class _ConfrontosBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.l10n.statsConfrontosBanner,
+                  label,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

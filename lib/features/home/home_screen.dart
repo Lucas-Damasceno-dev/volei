@@ -240,6 +240,8 @@ class HomeScreen extends ConsumerWidget {
     final activeSession = ref.watch(homeActiveSessionProvider).asData?.value;
     final hegemony = ref.watch(homeHegemonyProvider);
     final lastMatch = ref.watch(homeLastFinishedMatchProvider);
+    final attackEfficiency = ref.watch(homeAttackEfficiencyProvider);
+    final workoutsCount = ref.watch(homeWorkoutsCountProvider).asData?.value;
     final format = resolvePeladaFormat(state.turma, activeSession);
     final currentPlayer = state.playerMap[state.currentUserId];
 
@@ -264,7 +266,14 @@ class HomeScreen extends ConsumerWidget {
           _buildHegemonyAlert(context, l10n, hegemony),
         ],
         const SizedBox(height: 14),
-        _buildMetricsRow(context, l10n, locale, currentPlayer),
+        _buildMetricsRow(
+          context: context,
+          l10n: l10n,
+          locale: locale,
+          currentPlayer: currentPlayer,
+          attackValue: attackEfficiency,
+          workoutsCount: workoutsCount,
+        ),
         if (lastMatch != null) ...[
           const SizedBox(height: 14),
           _buildLastMatchCard(context, l10n, locale, lastMatch),
@@ -845,15 +854,20 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetricsRow(
-    BuildContext context,
-    AppLocalizations l10n,
-    String locale,
-    PlayerEntry? currentPlayer,
-  ) {
+  Widget _buildMetricsRow({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required String locale,
+    required PlayerEntry? currentPlayer,
+    String? attackValue,
+    int? workoutsCount,
+  }) {
     final c = context.colors;
     final eloText = currentPlayer != null
         ? NumberFormat.decimalPattern(locale).format(currentPlayer.elo.round())
+        : l10n.homeV2MetricNoData;
+    final workoutsText = (workoutsCount != null && workoutsCount > 0)
+        ? '$workoutsCount'
         : l10n.homeV2MetricNoData;
 
     return Row(
@@ -911,7 +925,7 @@ class HomeScreen extends ConsumerWidget {
           child: _buildSimpleMetricCard(
             context: context,
             label: l10n.homeV2MetricAttack,
-            value: l10n.homeV2MetricNoData,
+            value: attackValue ?? l10n.homeV2MetricNoData,
             onTap: () => GoRouter.maybeOf(context)?.go(AppRoutes.stats),
           ),
         ),
@@ -921,7 +935,7 @@ class HomeScreen extends ConsumerWidget {
           child: _buildSimpleMetricCard(
             context: context,
             label: l10n.homeV2MetricWorkouts,
-            value: l10n.homeV2MetricNoData,
+            value: workoutsText,
             onTap: () => GoRouter.maybeOf(context)?.go(AppRoutes.training),
           ),
         ),
@@ -1100,6 +1114,30 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ],
+            ),
+          ],
+          if (summary.mvp case final mvp?) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.emoji_events_rounded, size: 16, color: c.warning),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.homeV2LastMatchMvp(
+                      mvp.playerName.isNotEmpty ? mvp.playerName : '—',
+                      mvp.points,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
+                  ),
+                ),
               ],
             ),
           ],

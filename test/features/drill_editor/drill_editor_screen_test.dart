@@ -1,6 +1,8 @@
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,24 @@ import 'package:volei/app/theme.dart';
 import 'package:volei/data/database/app_database.dart';
 import 'package:volei/data/repositories/drill_repository.dart';
 import 'package:volei/features/drill_editor/drill_editor.dart';
+import 'package:volei/ui/share.dart';
+
+class _FakeFileSharer implements FileSharer {
+  Uint8List? lastBytes;
+  String? lastFileName;
+  String? lastText;
+
+  @override
+  Future<void> sharePng(
+    Uint8List bytes, {
+    required String fileName,
+    String? text,
+  }) async {
+    lastBytes = bytes;
+    lastFileName = fileName;
+    lastText = text;
+  }
+}
 
 Widget _buildTestApp({
   AppDatabase? db,
@@ -16,11 +36,13 @@ Widget _buildTestApp({
   bool autoTimers = false,
   VoidCallback? onBack,
   VoidCallback? onSave,
+  FileSharer? fileSharer,
 }) {
   return ProviderScope(
     overrides: [
       if (db != null) dbOverride(db),
       drillAutoTimersProvider.overrideWithValue(autoTimers),
+      if (fileSharer != null) fileSharerProvider.overrideWithValue(fileSharer),
     ],
     child: MaterialApp(
       locale: testLocale,
@@ -421,4 +443,27 @@ void main() {
 
     expect(find.text(saved.title), findsOneWidget);
   });
+
+  testWidgets(
+    'exportar PNG da prancheta gera assinatura PNG válida e compartilha',
+    (tester) async {
+      _setMobileViewport(tester);
+      final fakeSharer = _FakeFileSharer();
+      await tester.pumpWidget(_buildTestApp(fileSharer: fakeSharer));
+      await tester.pumpAndSettle();
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('drill_editor_export_png_btn')));
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      });
+      await tester.pumpAndSettle();
+
+      expect(fakeSharer.lastFileName, 'treino.png');
+      expect(fakeSharer.lastBytes, isNotNull);
+      expect(fakeSharer.lastBytes!.length, greaterThan(100));
+      // Assinatura mágica PNG: 89 50 4E 47
+      expect(fakeSharer.lastBytes!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+      expect(find.text(ptL10n.drillEditorExportSuccess), findsOneWidget);
+    },
+  );
 }

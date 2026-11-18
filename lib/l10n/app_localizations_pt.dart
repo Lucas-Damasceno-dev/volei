@@ -93,9 +93,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get feedbackAttachmentsTitle => 'ANEXOS (OPCIONAL)';
 
   @override
-  String get feedbackAddImageLabel => 'Adicionar imagem';
-
-  @override
   String get feedbackAddImageText => 'Imagem';
 
   @override
@@ -103,9 +100,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get feedbackRecordAudio => 'Gravar áudio';
-
-  @override
-  String get feedbackStopRecording => 'Parar gravação';
 
   @override
   String get feedbackPlayAudio => 'Ouvir áudio';
@@ -307,25 +301,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingUseCreateDesc => 'Sou quem organiza a pelada ou o time';
 
   @override
-  String get onboardingUseCreateGlyph => '+';
-
-  @override
   String get onboardingUseJoinTitle => 'Entrar com convite';
 
   @override
   String get onboardingUseJoinDesc => 'Recebi um link ou código da turma';
 
   @override
-  String get onboardingUseJoinGlyph => '→';
-
-  @override
   String get onboardingUseSoloTitle => 'Só marcar placar';
 
   @override
   String get onboardingUseSoloDesc => 'Sem turma: placar, scout e regras';
-
-  @override
-  String get onboardingUseSoloGlyph => '#';
 
   @override
   String get onboardingInviteCodeLabel => 'CÓDIGO OU LINK DO CONVITE';
@@ -351,17 +336,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Avisar quando a lista abrir, quando você sair da espera e lembrar do jogo.';
 
   @override
-  String get onboardingPermNotifGlyph => '!';
-
-  @override
   String get onboardingPermMicTitle => 'Microfone';
 
   @override
   String get onboardingPermMicWhy =>
       'Só para mandar feedback em áudio. Nunca grava sem você tocar.';
-
-  @override
-  String get onboardingPermMicGlyph => '◉';
 
   @override
   String get onboardingBtnAllow => 'Permitir';
@@ -377,9 +356,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get turmaName => 'Vôlei de Quinta';
-
-  @override
-  String get turmaAvatarInitials => 'VQ';
 
   @override
   String turmaHeaderSubtitle(int totalMembers, int fixosCount) {
@@ -426,9 +402,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get turmaStatusOpen => 'LISTA ABERTA';
-
-  @override
-  String get turmaDefaultDateHeader => 'QUI 19 NOV';
 
   @override
   String get turmaBtnBuildTeams => 'Montar times';
@@ -510,9 +483,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get turmaStatusCancelled => 'cancelada';
 
   @override
-  String get turmaStatusOpensTuesday => 'abre ter';
-
-  @override
   String get turmaStatusScheduled => 'agendada';
 
   @override
@@ -532,9 +502,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get confrontosTabPlayers => 'Com e contra';
-
-  @override
-  String get confrontosLabelVictories => 'VITÓRIAS';
 
   @override
   String confrontosVictoriesInGames(int games) {
@@ -638,9 +605,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trainingAdded => 'Adicionado';
 
   @override
-  String get trainingFilterAll => 'Todos';
-
-  @override
   String trainingAttendanceKicker(String date) {
     return 'Chamada · $date · toque para marcar';
   }
@@ -682,9 +646,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get playerPreferredPositionSection => 'POSIÇÃO PREFERIDA';
-
-  @override
-  String get playerDominantHandSection => 'MÃO DOMINANTE';
 
   @override
   String get playerPositionSetter => 'Levantador';
@@ -753,11 +714,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get playerSaved => 'Salvo ✓';
-
-  @override
-  String playerSkillRatingAria(String skillName) {
-    return 'Nota de $skillName';
-  }
 
   @override
   String playerSkillDotAria(String skillName, int rating) {
@@ -881,9 +837,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get drillEditorScreenKicker => 'EDITOR DE EXERCÍCIO';
 
   @override
-  String get drillEditorDefaultTitle => 'Recepção + ataque de entrada';
-
-  @override
   String get drillEditorBack => 'Voltar';
 
   @override
@@ -925,12 +878,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get drillEditorAddStep => 'Adicionar passo';
-
-  @override
-  String get drillEditorDuration => '8 min';
-
-  @override
-  String get drillEditorReps => '3 × 10 rep.';
 
   @override
   String get drillEditorLevel => 'Intermediário';
@@ -1151,9 +1098,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get queueTitle => 'FILA';
 
   @override
-  String get queueReset => 'Reiniciar';
-
-  @override
   String get queueBack => 'Voltar';
 
   @override
@@ -1161,9 +1105,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get queueRuleTwoWinsRest => '2 VITÓRIAS SEGUIDAS → DESCANSA';
-
-  @override
-  String get queueRuleGameTo15 => 'JOGO ATÉ 15';
 
   @override
   String queueInCourtGame(int gameNo) {
@@ -1188,11 +1129,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String queueTeamWon(String teamName) {
-    return '$teamName venceu';
-  }
-
-  @override
   String get queueRestingHeader => 'DESCANSANDO · CAMPEÃO';
 
   @override
@@ -1213,10 +1149,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get queueEmptyHistoryPlaceholder => '—';
 
   @override
-  String get queueEmptyHistoryMessage =>
-      'Toque em quem venceu para avançar a fila';
-
-  @override
   String get queueRestTag => 'DESCANSA';
 
   @override
@@ -1228,9 +1160,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String queueMatchLogConsecutive(String winner, String loser) {
     return '$winner venceu $loser (2ª seguida)';
   }
-
-  @override
-  String get scoutAppTitle => 'Scout';
 
   @override
   String get scoutExitGameAria => 'Sair do jogo';
@@ -1249,16 +1178,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scoutSunAria => 'Modo Sol (alto contraste)';
 
   @override
-  String scoutSetHeader(
-    int setNumber,
-    int setsHome,
-    int setsAway,
-    int rotationHome,
-  ) {
-    return 'SET $setNumber · SETS $setsHome–$setsAway · R$rotationHome ›';
-  }
-
-  @override
   String scoutRotationAria(int rotation) {
     return 'Ver rotação atual (R$rotation)';
   }
@@ -1268,12 +1187,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scoutTeamB => 'AZUL';
-
-  @override
-  String get scoutTeamAName => 'Laranja';
-
-  @override
-  String get scoutTeamBName => 'Azul';
 
   @override
   String get scoutServingBadge => 'SACA';
@@ -1807,11 +1720,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String drillPlayerStepCounter(int current, int total) {
-    return '$current/$total';
-  }
-
-  @override
   String get rotationHeaderKicker => 'TIME LARANJA · 6x6 + LÍBERO';
 
   @override
@@ -1993,27 +1901,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeJoinUnavailableSoon => 'Disponível em breve';
 
   @override
-  String get homeChecklistTitle => 'AINDA SEM PARTIDAS';
-
-  @override
-  String get homeChecklistDesc =>
-      'Depois do primeiro jogo aparecem aqui: evolução, ranking da temporada e confrontos. Com scout, também o radar por fundamento.';
-
-  @override
-  String get homeChecklistTurmaCreated => 'Turma criada ✓';
-
-  @override
-  String homeChecklistPlayersCount(int count) {
-    return '$count jogadores cadastrados ✓';
-  }
-
-  @override
-  String get homeChecklistFirstGame => 'Primeiro jogo ○';
-
-  @override
-  String get homeBtnStartFirstGame => 'Montar times e começar';
-
-  @override
   String get homeQuickLinksTitle => 'ATALHOS';
 
   @override
@@ -2095,9 +1982,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsClearAllDataConfirm => 'Toque de novo para confirmar';
 
   @override
-  String get settingsClearAllDataSuccess => 'Todos os dados foram apagados';
-
-  @override
   String get matchAdminEmptyTitle => 'SEM PARTIDA EM ANDAMENTO';
 
   @override
@@ -2109,12 +1993,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get matchAdminEmptyBackToGame => 'Voltar para o Jogo';
-
-  @override
-  String get scoutDefaultTeamA => 'Time A';
-
-  @override
-  String get scoutDefaultTeamB => 'Time B';
 
   @override
   String get trainingMyDrillsSection => 'MEUS EXERCÍCIOS';
@@ -2248,9 +2126,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get rotationNavTitle => 'Rotação';
-
-  @override
   String rotationPlayerZoneSemantics(String name, String role, int zone) {
     return '$name, $role, Zona $zone';
   }
@@ -2342,9 +2217,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gameHubQuickLinksTitle => 'AÇÕES RÁPIDAS';
 
   @override
-  String get drawStartPresetTitle => 'Regras da partida';
-
-  @override
   String get drawStartActiveMatchError => 'Já existe uma partida em andamento';
 
   @override
@@ -2374,11 +2246,6 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '1 set · $points pts',
     );
     return '$_temp0';
-  }
-
-  @override
-  String drawNTeamName(String letter) {
-    return 'Time $letter';
   }
 
   @override
@@ -2515,6 +2382,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeV2LastMatchKicker => 'ÚLTIMO JOGO';
 
   @override
+  String homeV2LastMatchMvp(String name, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points pontos',
+      one: '1 ponto',
+    );
+    return 'MVP · $name · $_temp0';
+  }
+
+  @override
   String homeV2LastMatchWithDate(String date) {
     return 'ÚLTIMO JOGO · $date';
   }
@@ -2565,5 +2443,197 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String queueV2MatchLogNConsecutive(String winner, String loser, int n) {
     return '$winner venceu $loser ($nª seguida)';
+  }
+
+  @override
+  String playerRosterButton(int count) {
+    return 'Elenco ($count)';
+  }
+
+  @override
+  String get playerRosterTitle => 'Elenco da turma';
+
+  @override
+  String get playerRosterSearchHint => 'Buscar por nome ou apelido...';
+
+  @override
+  String get playerFilterAll => 'Todos';
+
+  @override
+  String get playerFilterMembers => 'Membros';
+
+  @override
+  String get playerFilterGuests => 'Convidados';
+
+  @override
+  String get playerAddToggle => '+ Novo atleta';
+
+  @override
+  String get playerAddNameHint => 'Nome do atleta';
+
+  @override
+  String get playerAddSubmit => 'Cadastrar';
+
+  @override
+  String get playerDeleteButton => 'Excluir';
+
+  @override
+  String get playerDeleteConfirm => 'Confirmar exclusão';
+
+  @override
+  String get playerRosterEmpty => 'Nenhum atleta encontrado.';
+
+  @override
+  String get statsSelectPlayerLabel => 'Atleta';
+
+  @override
+  String get drillEditorExportPng => 'Exportar PNG';
+
+  @override
+  String get drillEditorExportSuccess => 'Imagem PNG pronta para compartilhar';
+
+  @override
+  String get settingsCourtSounds => 'Sons e vibração em quadra';
+
+  @override
+  String get statsSeasonBanner => 'Temporada · ranking e conquistas';
+
+  @override
+  String seasonKicker(int year) {
+    final intl.NumberFormat yearNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String yearString = yearNumberFormat.format(year);
+
+    return 'TEMPORADA $yearString';
+  }
+
+  @override
+  String get seasonTitle => 'Ranking';
+
+  @override
+  String get seasonBack => 'Voltar';
+
+  @override
+  String get seasonTabGroupLabel => 'Seções da temporada';
+
+  @override
+  String get seasonTabRanking => 'Ranking';
+
+  @override
+  String get seasonTabAchievements => 'Conquistas';
+
+  @override
+  String get seasonEmptyTitle => 'Temporada sem jogos';
+
+  @override
+  String get seasonEmptyMessage =>
+      'Finalize uma partida com placar para abrir o ranking e as conquistas.';
+
+  @override
+  String get seasonEmptyAction => 'Marcar placar';
+
+  @override
+  String seasonRowRecord(int wins, int games, int rate) {
+    return '${wins}V · ${games}J · $rate%';
+  }
+
+  @override
+  String seasonRowMvps(int count) {
+    return '$count× MVP';
+  }
+
+  @override
+  String get seasonEloLabel => 'ELO';
+
+  @override
+  String get seasonSelectPlayerLabel => 'Ver conquistas de';
+
+  @override
+  String seasonUnlockedCount(int unlocked, int total) {
+    return '$unlocked de $total desbloqueadas';
+  }
+
+  @override
+  String seasonAchievementProgress(int progress, int target) {
+    return '$progress/$target';
+  }
+
+  @override
+  String seasonAchievementTitle(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'first_game': 'Estreia',
+      'mvp': 'MVP',
+      'streak': 'Sequência de fogo',
+      'ace': 'Ás do saque',
+      'wall': 'Muralha',
+      'golden_libero': 'Líbero de ouro',
+      'dream_duo': 'Dupla imbatível',
+      'attendance': 'Presença em dia',
+      'other': 'Conquista',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String seasonAchievementGoal(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'first_game': 'Jogue a primeira partida',
+      'mvp': 'Seja MVP de uma partida',
+      'streak': 'Vença 3 partidas seguidas',
+      'ace': 'Faça 5 aces',
+      'wall': 'Faça 5 pontos de bloqueio',
+      'golden_libero': '20 recepções ou defesas perfeitas',
+      'dream_duo': 'Vença 5 vezes com o mesmo parceiro',
+      'attendance': 'Confirme presença em 10 peladas',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsGroupEarlier => 'ANTES';
+
+  @override
+  String notifListOpenedTitle(String date) {
+    return 'Lista de $date abriu';
+  }
+
+  @override
+  String notifListOpenedBody(String turma) {
+    return '$turma · confirme presença na aba Turma.';
+  }
+
+  @override
+  String notifGameReminderTitle(String time) {
+    return 'Pelada hoje às $time';
+  }
+
+  @override
+  String notifGameReminderBody(String turma) {
+    return '$turma · bora pra quadra!';
+  }
+
+  @override
+  String notifWaitlistPromotedTitle(String name) {
+    return '$name saiu da espera';
+  }
+
+  @override
+  String notifWaitlistPromotedBody(String date) {
+    return 'Vaga confirmada para $date.';
+  }
+
+  @override
+  String notifMatchFinishedTitle(String home, String score, String away) {
+    return '$home $score $away';
+  }
+
+  @override
+  String get notifMatchFinishedBody => 'Partida encerrada · Elo atualizado.';
+
+  @override
+  String notifMatchFinishedMvp(String name) {
+    return 'Partida encerrada · MVP: $name.';
   }
 }

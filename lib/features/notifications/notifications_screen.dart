@@ -93,9 +93,10 @@ class NotificationsScreen extends ConsumerWidget {
                             notifier.executeAction(item.id);
                             onAction?.call(item);
                           },
-                          onTap: onNotificationTap != null
-                              ? () => onNotificationTap!(item)
-                              : null,
+                          onTap: () {
+                            notifier.markAsRead(item.id);
+                            onNotificationTap?.call(item);
+                          },
                         ),
                         const SizedBox(height: 8),
                       ],

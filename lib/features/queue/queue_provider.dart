@@ -159,28 +159,27 @@ Future<QueueFeatureState> _buildQueueFeatureState({
   // Identifica partida ativa (em andamento ou pausada)
   MatchEntry? activeMatch;
   for (final m in allMatches) {
-    final s = m.status.toLowerCase().trim();
-    if (s == 'em_andamento' ||
-        s == 'ativa' ||
-        s == 'active' ||
-        s == 'pausada') {
+    if (MatchStatus.isActive(m.status)) {
       activeMatch = m;
       break;
     }
   }
 
-  // Identifica partidas encerradas da sessão
+  // Identifica partidas encerradas da sessão (priorizando sessionId quando presente)
   final sessionMatches = <MatchEntry>[];
   for (final m in allMatches) {
-    final s = m.status.toLowerCase().trim();
-    if (s != 'finalizada') continue;
+    if (!MatchStatus.isFinishedWithResult(m.status)) continue;
 
-    final matchTeams = MatchTeams.tryParse(m.times);
-    if (matchTeams.homeTeamId == null || matchTeams.homeTeamId!.isEmpty) {
-      continue;
-    }
-    if (!teamMap.containsKey(matchTeams.homeTeamId)) {
-      continue;
+    if (m.sessionId != null) {
+      if (m.sessionId != session.id) continue;
+    } else {
+      final matchTeams = MatchTeams.tryParse(m.times);
+      if (matchTeams.homeTeamId == null || matchTeams.homeTeamId!.isEmpty) {
+        continue;
+      }
+      if (!teamMap.containsKey(matchTeams.homeTeamId)) {
+        continue;
+      }
     }
 
     sessionMatches.add(m);

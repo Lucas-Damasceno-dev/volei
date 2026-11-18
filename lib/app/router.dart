@@ -17,6 +17,7 @@ import '../features/queue/queue_screen.dart';
 import '../features/rotation/rotation_screen.dart';
 import '../features/rules/rules_screen.dart';
 import '../features/scout/scout_screen.dart';
+import '../features/season/season_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/solo/solo_screen.dart';
 import '../features/stats/stats_screen.dart';
@@ -205,6 +206,7 @@ GoRouter buildRouter() => GoRouter(
                   child: StatsScreen(
                     onTapConfrontos: () => context.go('/stats/confrontos'),
                     onTapTreinos: () => context.go('/treinos'),
+                    onTapSeason: () => context.go('/stats/temporada'),
                   ),
                 ),
               ),
@@ -217,6 +219,12 @@ GoRouter buildRouter() => GoRouter(
                         onBack: () => context.go('/stats'),
                       ),
                     ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'temporada',
+                  builder: (context, _) => Scaffold(
+                    body: SeasonScreen(onBack: () => context.go('/stats')),
                   ),
                 ),
               ],

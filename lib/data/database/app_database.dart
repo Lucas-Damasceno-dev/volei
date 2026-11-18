@@ -85,6 +85,7 @@ class Matches extends Table {
   TextColumn get regras => text()();
   TextColumn get times => text()();
   TextColumn get status => text()();
+  TextColumn get sessionId => text().nullable()();
   DateTimeColumn get createdAt => dateTime().nullable()();
 
   @override
@@ -159,6 +160,24 @@ class PeladaSessions extends Table {
 
 typedef PeladaSessionCompanion = PeladaSessionsCompanion;
 
+/// Notificações do app (feed local). Título/corpo saem do `kind` + `payload`
+/// (JSON) via l10n; `createdAt` no futuro = lembrete agendado, ainda oculto.
+@DataClassName('AppNotificationEntry')
+class AppNotifications extends Table {
+  @override
+  String get tableName => 'app_notifications';
+
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get payload => text().withDefault(const Constant('{}'))();
+  DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get read => boolean().withDefault(const Constant(false))();
+  BoolColumn get actionDone => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Players,
@@ -170,13 +189,14 @@ typedef PeladaSessionCompanion = PeladaSessionsCompanion;
     Drills,
     Feedbacks,
     PeladaSessions,
+    AppNotifications,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'volei'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -186,6 +206,12 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.createTable(peladaSessions);
+      }
+      if (from < 3) {
+        await m.addColumn(matches, matches.sessionId);
+      }
+      if (from < 4) {
+        await m.createTable(appNotifications);
       }
     },
   );

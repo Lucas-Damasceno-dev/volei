@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'app/theme_mode.dart';
+import 'features/notifications/reminder_sync.dart';
 import 'l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
+  // Datas do feed de notificações formatadas fora da árvore de widgets.
+  await initializeDateFormatting();
   runApp(const ProviderScope(child: MainApp()));
 }
 
@@ -26,6 +30,8 @@ class _MainAppState extends ConsumerState<MainApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Mantém os lembretes da próxima pelada agendados no aparelho.
+    ref.watch(reminderSyncProvider);
     final pref = ref.watch(themePrefProvider);
     final colors = pref == ThemePref.sun ? VoleiColors.sun : VoleiColors.night;
     return MaterialApp.router(

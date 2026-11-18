@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/data.dart';
 import '../../l10n/l10n.dart';
 import 'fixtures.dart';
+import 'notification_mapper.dart';
 
 /// Filtros disponíveis para a lista de notificações.
 enum NotificationFilter {
@@ -39,11 +41,11 @@ class NotificationsState {
 
   final List<NotificationItem> items;
   final NotificationFilter filter;
-  final Set<int> doneActionIds;
+  final Set<String> doneActionIds;
 
   int get unreadCount => items.where((item) => item.unread).length;
 
-  bool isActionDone(int id) => doneActionIds.contains(id);
+  bool isActionDone(String id) => doneActionIds.contains(id);
 
   List<NotificationItem> get visibleItems =>
       items.where((item) => filter.matches(item.category)).toList();
@@ -62,7 +64,7 @@ class NotificationsState {
   NotificationsState copyWith({
     List<NotificationItem>? items,
     NotificationFilter? filter,
-    Set<int>? doneActionIds,
+    Set<String>? doneActionIds,
   }) {
     return NotificationsState(
       items: items ?? this.items,
@@ -72,17 +74,51 @@ class NotificationsState {
   }
 }
 
-/// Provider de itens iniciais, permitindo override limpo em testes.
-final notificationsInitialItemsProvider = Provider<List<NotificationItem>>(
-  (ref) => defaultNotifications,
+/// Itens fixos (protótipo/testes). `null` = feed real do banco.
+final notificationsInitialItemsProvider = Provider<List<NotificationItem>?>(
+  (ref) => null,
 );
 
-/// Gerenciador de estado em memória para notificações.
+/// Textos do feed (sobrescreva nos testes para fixar o idioma).
+final notificationsL10nProvider = Provider<AppLocalizations>(
+  (ref) => deviceL10n(),
+);
+
+/// Linhas já entregues do feed; reassina ao reabrir a tela (lembretes vencidos).
+final notificationRowsProvider =
+    StreamProvider.autoDispose<List<AppNotificationEntry>>((ref) {
+      return ref
+          .watch(notificationRepositoryProvider)
+          .watchDelivered(DateTime.now());
+    });
+
+/// Estado das notificações: fixtures (se sobrescritas) ou feed do banco.
+/// Leitura e ações são persistidas; o filtro sobrevive às atualizações.
 class NotificationsNotifier extends Notifier<NotificationsState> {
+  bool get _fromDb => ref.read(notificationsInitialItemsProvider) == null;
+
   @override
   NotificationsState build() {
-    final initialItems = ref.watch(notificationsInitialItemsProvider);
-    return NotificationsState(items: initialItems);
+    final fixed = ref.watch(notificationsInitialItemsProvider);
+    final previous = stateOrNull;
+    if (fixed != null) {
+      return NotificationsState(
+        items: fixed,
+        filter: previous?.filter ?? NotificationFilter.all,
+        doneActionIds: previous?.doneActionIds ?? const {},
+      );
+    }
+    final rows = ref.watch(notificationRowsProvider).value ?? const [];
+    final l10n = ref.watch(notificationsL10nProvider);
+    final now = DateTime.now();
+    return NotificationsState(
+      items: [for (final r in rows) ?notificationFromRow(r, l10n, now)],
+      filter: previous?.filter ?? NotificationFilter.all,
+      doneActionIds: {
+        for (final r in rows)
+          if (r.actionDone) r.id,
+      },
+    );
   }
 
   void setFilter(NotificationFilter filter) {
@@ -93,10 +129,11 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     state = state.copyWith(
       items: state.items.map((item) => item.copyWith(unread: false)).toList(),
     );
+    if (_fromDb) ref.read(notificationRepositoryProvider).markAllRead();
   }
 
-  void executeAction(int id) {
-    final newDone = Set<int>.from(state.doneActionIds)..add(id);
+  void executeAction(String id) {
+    final newDone = Set<String>.from(state.doneActionIds)..add(id);
     final newItems = state.items.map((item) {
       if (item.id == id) {
         return item.copyWith(unread: false);
@@ -105,9 +142,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }).toList();
 
     state = state.copyWith(items: newItems, doneActionIds: newDone);
+    if (_fromDb) ref.read(notificationRepositoryProvider).markActionDone(id);
   }
 
-  void markAsRead(int id) {
+  void markAsRead(String id) {
     state = state.copyWith(
       items: state.items.map((item) {
         if (item.id == id) {
@@ -116,11 +154,11 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         return item;
       }).toList(),
     );
+    if (_fromDb) ref.read(notificationRepositoryProvider).markRead(id);
   }
 
   void reset() {
-    final initialItems = ref.read(notificationsInitialItemsProvider);
-    state = NotificationsState(items: initialItems);
+    ref.invalidateSelf();
   }
 }
 

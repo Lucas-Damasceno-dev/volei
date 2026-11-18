@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
+import '../../ui/share.dart';
 import 'drill_court_painter.dart';
 import 'drill_editor_controller.dart';
 import 'drill_editor_state.dart';
 import 'drill_model.dart';
-import '../../l10n/l10n.dart';
+import 'drill_png_exporter.dart';
 
 /// Tela pública do editor de exercícios táticos de vôlei.
 ///
@@ -96,6 +98,31 @@ class _DrillEditorScreenState extends ConsumerState<DrillEditorScreen> {
                 }
                 widget.onSave?.call();
               },
+              onExportPng: () async {
+                final l10n = context.l10n;
+                final colors = context.colors;
+                final bytes = await renderDrillStepToPng(
+                  state: state,
+                  colors: colors,
+                  opponentSideText: l10n.drillEditorOpponentSide,
+                  freeZoneStationsText: l10n.drillEditorFreeZoneStations,
+                );
+                await ref
+                    .read(fileSharerProvider)
+                    .sharePng(
+                      bytes,
+                      fileName: 'treino.png',
+                      text: state.drill.title,
+                    );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.drillEditorExportSuccess),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+              },
             ),
             const SizedBox(height: 10),
             _CourtViewer(state: state, notifier: notifier),
@@ -119,11 +146,17 @@ class _DrillEditorScreenState extends ConsumerState<DrillEditorScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.title, required this.onBack, this.onSave});
+  const _Header({
+    required this.title,
+    required this.onBack,
+    this.onSave,
+    this.onExportPng,
+  });
 
   final String title;
   final VoidCallback onBack;
   final VoidCallback? onSave;
+  final VoidCallback? onExportPng;
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +207,28 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Semantics(
+          label: context.l10n.drillEditorExportPng,
+          button: true,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Material(
+              color: c.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: c.line, width: c.borderWidth),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const Key('drill_editor_export_png_btn'),
+                onTap: onExportPng,
+                child: Icon(Icons.ios_share_rounded, size: 20, color: c.text),
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 8),

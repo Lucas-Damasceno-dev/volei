@@ -5,11 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/match/match.dart';
+import '../../core/match/teams.dart';
+import '../../core/mvp/mvp.dart';
 import '../../core/rating/rating.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/session.dart';
 import '../../l10n/l10n.dart';
+import '../notifications/notification_mapper.dart';
 import '../pelada/pelada.dart';
 import '../scout/scout_provider.dart';
 import 'fixtures.dart';
@@ -93,7 +96,7 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
 
     final items = _buildHistoryFromEvents(events, teamHome, teamAway);
     final (scoreA, scoreB, computedItems) = _recalculate(items);
-    final isPaused = match.status.toLowerCase() == 'pausada';
+    final isPaused = match.status.trim().toLowerCase() == MatchStatus.paused;
     final nextSeq = events.isEmpty ? 1 : events.last.seq + 1;
 
     return MatchAdminState(
@@ -260,7 +263,7 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
 
     final matchId = state.matchId;
     if (matchId != null) {
-      final newStatus = newPaused ? 'pausada' : 'em_andamento';
+      final newStatus = newPaused ? MatchStatus.paused : MatchStatus.inProgress;
       await ref
           .read(matchRepositoryProvider)
           .updateMatchStatus(matchId, newStatus);
@@ -417,6 +420,7 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
                 .read(peladaControllerProvider)
                 .recordResult(targetMatch, winner);
           }
+          await _pushFinishedNotification(targetMatch, events, winner);
         }
 
         await ref
@@ -444,22 +448,42 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
     );
   }
 
+  /// Registra no feed local o resultado da partida (com o MVP do scout).
+  Future<void> _pushFinishedNotification(
+    MatchEntry match,
+    List<MatchEvent> events,
+    Side? winner,
+  ) async {
+    final teams = MatchTeams.tryParse(match.times);
+    final score = projectMatch(events, rules: _rulesOf(match));
+    final mvp = electMvp(
+      events,
+      winnerIds: switch (winner) {
+        Side.home => teams.homePlayerIds.toSet(),
+        Side.away => teams.awayPlayerIds.toSet(),
+        null => const {},
+      },
+    );
+    await ref
+        .read(notificationRepositoryProvider)
+        .push(
+          id: '$kindMatchFinished:${match.id}',
+          kind: kindMatchFinished,
+          payload: {
+            'home': teams.homeName.isNotEmpty ? teams.homeName : state.teamHome,
+            'away': teams.awayName.isNotEmpty ? teams.awayName : state.teamAway,
+            'score': score.sets.isNotEmpty
+                ? '${score.setsHome}–${score.setsAway}'
+                : '${score.home}–${score.away}',
+            if (mvp != null && mvp.playerName.isNotEmpty) 'mvp': mvp.playerName,
+          },
+        );
+  }
+
   /// Calcula o lado vencedor da partida projetada a partir das regras e eventos.
   /// Retorna null em caso de empate ou sem vencedor definido.
   Side? _calculateWinner(MatchEntry match, List<MatchEvent> events) {
-    MatchRules rules = const MatchRules();
-    if (match.regras.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(match.regras);
-        if (decoded is Map<String, dynamic>) {
-          rules = MatchRules.fromJson(decoded);
-        } else if (decoded is Map) {
-          rules = MatchRules.fromJson(decoded.cast<String, dynamic>());
-        }
-      } catch (_) {}
-    }
-
-    final score = projectMatch(events, rules: rules);
+    final score = projectMatch(events, rules: _rulesOf(match));
 
     if (score.winner != null) {
       return score.winner;
@@ -471,24 +495,24 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
     return null;
   }
 
+  MatchRules _rulesOf(MatchEntry match) {
+    MatchRules rules = const MatchRules();
+    if (match.regras.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(match.regras);
+        if (decoded is Map<String, dynamic>) {
+          rules = MatchRules.fromJson(decoded);
+        } else if (decoded is Map) {
+          rules = MatchRules.fromJson(decoded.cast<String, dynamic>());
+        }
+      } catch (_) {}
+    }
+    return rules;
+  }
+
   /// Verifica se o status indica encerramento com resultado (não anulação nem pausa/salvamento).
   bool _isFinishedWithResult(String status) {
-    final s = status.trim().toLowerCase();
-    if (s == 'anulada' ||
-        s == 'cancelled' ||
-        s == 'void' ||
-        s == 'salva' ||
-        s == 'saved' ||
-        s == 'pausada' ||
-        s == 'paused') {
-      return false;
-    }
-    return s == 'finalizada' ||
-        s == 'encerrada' ||
-        s == 'finished' ||
-        s == 'ended' ||
-        s == 'concluida' ||
-        s == 'concluída';
+    return MatchStatus.isFinishedWithResult(status);
   }
 
   /// Recalcula o Elo dos jogadores e incrementa os jogos disputados quando há resultado.

@@ -18,10 +18,14 @@ class StatsState {
     required this.efficiencyPoints,
     required this.latestEfficiencyPercentage,
     required this.trainingSuggestion,
+    this.selectedPlayerId = '',
   });
 
   /// Período selecionado (Último jogo, Mês, Temporada).
   final StatsPeriod selectedPeriod;
+
+  /// ID do atleta selecionado no banco (vazio se fixture padrão).
+  final String selectedPlayerId;
 
   /// Perfil do jogador (camisa, nome, elo, etc.).
   final StatsPlayerProfile playerProfile;
@@ -49,6 +53,7 @@ class StatsState {
 
   StatsState copyWith({
     StatsPeriod? selectedPeriod,
+    String? selectedPlayerId,
     StatsPlayerProfile? playerProfile,
     Map<Skill, double>? manualRatings,
     Map<Skill, double>? scoutRatings,
@@ -60,6 +65,7 @@ class StatsState {
   }) {
     return StatsState(
       selectedPeriod: selectedPeriod ?? this.selectedPeriod,
+      selectedPlayerId: selectedPlayerId ?? this.selectedPlayerId,
       playerProfile: playerProfile ?? this.playerProfile,
       manualRatings: manualRatings ?? this.manualRatings,
       scoutRatings: scoutRatings ?? this.scoutRatings,

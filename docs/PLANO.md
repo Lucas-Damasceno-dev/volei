@@ -147,5 +147,4 @@ adjacentes + frente/fundo), "contraste reprova WCAG" (7,5:1 e 6,6:1), "cortar o 
 - Nome final do app.
 - Conferir os resumos da tela de Regras com o texto oficial FIVB/CBV antes de publicar.
 - Ícone do app: aumentar a bola dentro da área segura.
-- `core/draw`: o LCG usa multiplicação 64 bits; antes de uma versão web, trocar por multiplicação 32 bits segura (resultado idêntico entre plataformas).
 - `agy-hub-daemon` não sobe no login (habilitar no home-manager).

@@ -10,12 +10,14 @@ enum NotificationCategory { turma, jogos, sistema }
 enum NotificationGroup {
   today,
   yesterday,
-  thisWeek;
+  thisWeek,
+  earlier;
 
   String label(AppLocalizations l10n) => switch (this) {
     NotificationGroup.today => l10n.notificationsGroupToday,
     NotificationGroup.yesterday => l10n.notificationsGroupYesterday,
     NotificationGroup.thisWeek => l10n.notificationsGroupThisWeek,
+    NotificationGroup.earlier => l10n.notificationsGroupEarlier,
   };
 }
 
@@ -36,7 +38,7 @@ class NotificationItem {
     this.doneLabel,
   });
 
-  final int id;
+  final String id;
   final NotificationGroup group;
   final NotificationCategory category;
   final String glyph;
@@ -51,7 +53,7 @@ class NotificationItem {
   bool get hasAction => actionLabel != null;
 
   NotificationItem copyWith({
-    int? id,
+    String? id,
     NotificationGroup? group,
     NotificationCategory? category,
     String? glyph,
@@ -82,7 +84,7 @@ class NotificationItem {
 /// Fixtures padrão do protótipo `docs/design/v2/Notificacoes-v2.dc.html`.
 final defaultNotifications = <NotificationItem>[
   NotificationItem(
-    id: 1,
+    id: '1',
     group: NotificationGroup.today,
     category: NotificationCategory.turma,
     glyph: '!',
@@ -95,7 +97,7 @@ final defaultNotifications = <NotificationItem>[
     doneLabel: 'Presença confirmada ✓',
   ),
   NotificationItem(
-    id: 2,
+    id: '2',
     group: NotificationGroup.today,
     category: NotificationCategory.turma,
     glyph: '↑',
@@ -106,7 +108,7 @@ final defaultNotifications = <NotificationItem>[
     unread: true,
   ),
   NotificationItem(
-    id: 3,
+    id: '3',
     group: NotificationGroup.today,
     category: NotificationCategory.sistema,
     glyph: '✓',
@@ -119,7 +121,7 @@ final defaultNotifications = <NotificationItem>[
     doneLabel: 'Aberto',
   ),
   NotificationItem(
-    id: 4,
+    id: '4',
     group: NotificationGroup.yesterday,
     category: NotificationCategory.jogos,
     glyph: '≈',
@@ -132,7 +134,7 @@ final defaultNotifications = <NotificationItem>[
     doneLabel: 'Aberto',
   ),
   NotificationItem(
-    id: 5,
+    id: '5',
     group: NotificationGroup.yesterday,
     category: NotificationCategory.turma,
     glyph: '△',
@@ -143,7 +145,7 @@ final defaultNotifications = <NotificationItem>[
     unread: false,
   ),
   NotificationItem(
-    id: 6,
+    id: '6',
     group: NotificationGroup.thisWeek,
     category: NotificationCategory.jogos,
     glyph: '★',

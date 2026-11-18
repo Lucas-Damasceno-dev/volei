@@ -4,7 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/providers.dart';
+import '../../ui/court_cues.dart';
 import '../drill_editor/drill_editor.dart';
+import '../settings/settings.dart';
 import 'drill_player_state.dart';
 import 'fixtures.dart';
 
@@ -61,6 +63,9 @@ class DrillPlayerNotifier extends Notifier<DrillPlayerState> {
         rep: 1,
         set: math.min(state.maxSets, state.set + 1),
       );
+      if (ref.read(settingsProvider).courtSoundsEnabled) {
+        ref.read(courtCuesProvider).playSetAdvance();
+      }
     } else {
       state = state.copyWith(rep: state.rep + 1);
     }
@@ -76,7 +81,11 @@ class DrillPlayerNotifier extends Notifier<DrillPlayerState> {
   /// Decrementa 1 segundo do cronômetro quando em execução.
   void tickClock() {
     if (!state.running || state.secondsLeft <= 0) return;
-    state = state.copyWith(secondsLeft: state.secondsLeft - 1);
+    final nextSeconds = state.secondsLeft - 1;
+    state = state.copyWith(secondsLeft: nextSeconds);
+    if (nextSeconds == 0 && ref.read(settingsProvider).courtSoundsEnabled) {
+      ref.read(courtCuesProvider).playTimerDone();
+    }
   }
 
   /// Seleciona diretamente um passo específico do exercício.

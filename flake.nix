@@ -11,7 +11,7 @@
         config = { allowUnfree = true; android_sdk.accept_license = true; };
       };
       android = pkgs.androidenv.composeAndroidPackages {
-        platformVersions = [ "35" "36" ];
+        platformVersions = [ "35" "36" "37" ];
         buildToolsVersions = [ "35.0.0" "36.0.0" ];
         includeNDK = true;
         ndkVersions = [ "28.2.13676358" ];

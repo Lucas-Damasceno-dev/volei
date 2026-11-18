@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/core/match/match.dart';
 import 'package:volei/core/rating/rating.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/stats/stats.dart';
@@ -395,6 +396,124 @@ void main() {
 
         expect(find.text('RAFAEL'), findsOneWidget);
         expect(find.text('1.284'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'calcula winRate, ataque, pts/set reais do SQLite e permite trocar atleta',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        final playerRepo = PlayerRepository(db);
+        final matchRepo = MatchRepository(db);
+        final eventRepo = MatchEventRepository(db);
+
+        await playerRepo.createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-bruno',
+            nome: 'Bruno',
+            posicao: 'setter',
+            mao: 'right',
+            elo: const Value(1240.0),
+            jogos: const Value(2),
+          ),
+        );
+        await playerRepo.createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-caio',
+            nome: 'Caio',
+            posicao: 'middleblocker',
+            mao: 'right',
+            elo: const Value(1180.0),
+            jogos: const Value(2),
+          ),
+        );
+
+        await matchRepo.createMatch(
+          MatchesCompanion.insert(
+            id: 'm-real-1',
+            regras: '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2,"playersPerSide":4}',
+            times: '{"home":"Laranja","away":"Azul","homePlayers":["p-bruno"],"awayPlayers":["p-caio"]}',
+            status: 'finalizada',
+            createdAt: Value(DateTime(2026, 11, 10)),
+          ),
+        );
+        await eventRepo.appendEvents(
+          matchId: 'm-real-1',
+          events: [
+            const RallyWon(
+              1,
+              Side.home,
+              touches: [
+                RallyTouchRecord(
+                  playerId: 'p-bruno',
+                  playerName: 'Bruno',
+                  skill: 'attack',
+                  quality: '#',
+                ),
+                RallyTouchRecord(
+                  playerId: 'p-bruno',
+                  playerName: 'Bruno',
+                  skill: 'attack',
+                  quality: '#',
+                ),
+              ],
+            ),
+            for (var s = 2; s <= 15; s++) RallyWon(s, Side.home),
+            for (var s = 16; s <= 25; s++) RallyWon(s, Side.away),
+          ],
+        );
+
+        await matchRepo.createMatch(
+          MatchesCompanion.insert(
+            id: 'm-real-2',
+            regras: '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2,"playersPerSide":4}',
+            times: '{"home":"Laranja","away":"Azul","homePlayers":["p-bruno"],"awayPlayers":["p-caio"]}',
+            status: 'finalizada',
+            createdAt: Value(DateTime(2026, 11, 12)),
+          ),
+        );
+        await eventRepo.appendEvents(
+          matchId: 'm-real-2',
+          events: [
+            const RallyWon(
+              1,
+              Side.away,
+              touches: [
+                RallyTouchRecord(
+                  playerId: 'p-bruno',
+                  playerName: 'Bruno',
+                  skill: 'attack',
+                  quality: '=',
+                ),
+              ],
+            ),
+            for (var s = 2; s <= 15; s++) RallyWon(s, Side.away),
+            for (var s = 16; s <= 27; s++) RallyWon(s, Side.home),
+          ],
+        );
+
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text('BRUNO'), findsOneWidget);
+        expect(
+          find.text('Levantador · 2 jogos · 50% vitórias'),
+          findsOneWidget,
+        );
+        expect(find.text('1.240'), findsOneWidget);
+        expect(find.text('▲ 40'), findsOneWidget);
+        expect(find.text('33%'), findsWidgets);
+        expect(find.text('2/3'), findsOneWidget);
+
+        // Troca para Caio (elo 1180 -> ▼ 20)
+        await tester.tap(find.text('Caio'));
+        await tester.pumpAndSettle();
+        expect(find.text('CAIO'), findsOneWidget);
+        expect(find.text('1.180'), findsOneWidget);
+        expect(find.text('▼ 20'), findsOneWidget);
       },
     );
   });

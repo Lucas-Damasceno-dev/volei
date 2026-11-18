@@ -410,5 +410,79 @@ void main() {
         expect(ratings[Skill.serve], equals(5));
       },
     );
+
+    testWidgets(
+      'elenco: busca, cadastro de novo atleta, troca de ativo e exclusão em 2 toques',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+        await seedEduardo(db);
+        await PlayerRepository(db).createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-bruno',
+            nome: 'Bruno',
+            apelido: const Value('Bruno'),
+            posicao: 'setter',
+            mao: 'right',
+            convidado: const Value(false),
+            elo: const Value(1250.0),
+          ),
+        );
+
+        await tester.pumpWidget(createPlayerTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        // Abre sheet do elenco pelo botão do cabeçalho
+        await tester.tap(find.byKey(const Key('player_open_roster_btn')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(ptL10n.playerRosterTitle.toUpperCase()),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('player_delete_p-bruno')), findsOneWidget);
+
+        // Cadastra novo atleta "Mariana" como convidada
+        await tester.tap(find.byKey(const Key('player_roster_add_toggle')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('player_roster_add_name')),
+          'Mariana',
+        );
+        await tester.tap(find.byKey(const Key('player_roster_add_submit')));
+        await tester.pumpAndSettle();
+
+        // Busca por Mariana e seleciona
+        await tester.enterText(
+          find.byKey(const Key('player_roster_search')),
+          'Mari',
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Mariana'), findsWidgets);
+        expect(find.byKey(const Key('player_delete_p-bruno')), findsNothing);
+
+        // Limpa busca e exclui Bruno em 2 toques
+        await tester.enterText(
+          find.byKey(const Key('player_roster_search')),
+          '',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('player_delete_p-bruno')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('player_delete_confirm_p-bruno')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(await PlayerRepository(db).getPlayer('p-bruno'), isNull);
+        expect(find.byKey(const Key('player_delete_p-bruno')), findsNothing);
+
+        // Toca em Mariana para editar no perfil
+        await tester.tap(find.text('Mariana').last);
+        await tester.pumpAndSettle();
+        expect(find.text('MARIANA'), findsOneWidget);
+      },
+    );
   });
 }

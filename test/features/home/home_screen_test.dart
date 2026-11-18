@@ -11,6 +11,7 @@ import 'package:volei/core/match/teams.dart';
 import 'package:volei/core/queue/pelada_team.dart';
 import 'package:volei/core/queue/queue.dart';
 import 'package:volei/data/data.dart';
+import 'package:volei/features/drill_editor/drill_model.dart';
 import 'package:volei/features/home/home.dart';
 
 import '../../helpers/db.dart';
@@ -375,4 +376,130 @@ void main() {
       expect(navigatedRoute, '/turma/montar-times');
     },
   );
+
+  testScreen(
+    'métricas Ataque e Treinos exibem dados reais do SQLite quando há toques e drills salvos',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        HomeScreen(now: DateTime(2026, 11, 18, 10, 0)),
+        seed: (db) async {
+          await _seedTurmaWith2Confirmed(db);
+          await MatchRepository(db).createMatch(
+            MatchesCompanion.insert(
+              id: 'm-home-real',
+              regras: jsonEncode(MatchRules.pelada15.toJson()),
+              times: jsonEncode(
+                const MatchTeams(
+                  homeName: 'Laranja',
+                  awayName: 'Azul',
+                ).toJson(),
+              ),
+              status: MatchStatus.finished,
+            ),
+          );
+          await MatchEventRepository(db).appendEvents(
+            matchId: 'm-home-real',
+            events: [
+              const RallyWon(
+                1,
+                Side.home,
+                touches: [
+                  RallyTouchRecord(skill: 'attack', quality: '#'),
+                  RallyTouchRecord(skill: 'attack', quality: '#'),
+                  RallyTouchRecord(skill: 'attack', quality: '='),
+                ],
+              ),
+              for (var s = 2; s <= 15; s++) RallyWon(s, Side.home),
+              // Rali removido: seus toques não entram na eficiência.
+              const RallyWon(
+                16,
+                Side.away,
+                touches: [RallyTouchRecord(skill: 'attack', quality: '=')],
+              ),
+              const RallyRemoved(17, targetSeq: 16),
+            ],
+          );
+          await DrillRepository(db).saveDrill(
+            const Drill(
+              id: 'd-home-1',
+              title: 'Saque Tático',
+              items: [],
+              steps: [],
+            ),
+          );
+          await DrillRepository(db).saveDrill(
+            const Drill(
+              id: 'd-home-2',
+              title: 'Manchete',
+              items: [],
+              steps: [],
+            ),
+          );
+        },
+      );
+
+      // Aguarda propagação em cadeia dos streams (turma -> partidas -> eventos/drills)
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await settle(tester);
+
+      expect(find.text('33%'), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
+    },
+  );
+
+  testScreen('card do último jogo mostra o MVP eleito pelo scout', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      HomeScreen(now: DateTime(2026, 11, 18, 10, 0)),
+      seed: (db) async {
+        await _seedTurmaWith2Confirmed(db);
+        await MatchRepository(db).createMatch(
+          MatchesCompanion.insert(
+            id: 'm-mvp',
+            regras: jsonEncode(MatchRules.pelada15.toJson()),
+            times: jsonEncode(
+              const MatchTeams(homeName: 'Laranja', awayName: 'Azul').toJson(),
+            ),
+            status: MatchStatus.finished,
+          ),
+        );
+        await MatchEventRepository(db).appendEvents(
+          matchId: 'm-mvp',
+          events: [
+            const RallyWon(
+              1,
+              Side.home,
+              touches: [
+                RallyTouchRecord(
+                  playerId: 'p-bia',
+                  playerName: 'Bia',
+                  skill: 'attack',
+                  quality: '#',
+                ),
+                RallyTouchRecord(
+                  playerId: 'p-ana',
+                  playerName: 'Ana',
+                  skill: 'reception',
+                  quality: '+',
+                ),
+              ],
+            ),
+            for (var s = 2; s <= 15; s++) RallyWon(s, Side.home),
+          ],
+        );
+      },
+    );
+
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await settle(tester);
+
+    expect(find.text(ptL10n.homeV2LastMatchMvp('Bia', 1)), findsOneWidget);
+  });
 }

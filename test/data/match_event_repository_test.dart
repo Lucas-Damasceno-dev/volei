@@ -164,5 +164,33 @@ void main() {
 
       await expectation;
     });
+
+    test('round-trip de RallyWon com touches de scout (schema v3)', () async {
+      const touches = [
+        RallyTouchRecord(
+          playerId: 'p1',
+          playerName: 'Bruno',
+          skill: 'reception',
+          quality: '+',
+        ),
+        RallyTouchRecord(
+          playerId: 'p2',
+          playerName: 'Rafael',
+          skill: 'attack',
+          quality: '#',
+          zone: 4,
+        ),
+      ];
+      await eventRepo.appendEvent(
+        matchId: 'match-1',
+        event: const RallyWon(1, Side.home, touches: touches),
+      );
+
+      final loaded = await eventRepo.getEvents('match-1');
+      expect(loaded, hasLength(1));
+      final rw = loaded.single as RallyWon;
+      expect(rw.winner, Side.home);
+      expect(rw.touches, equals(touches));
+    });
   });
 }

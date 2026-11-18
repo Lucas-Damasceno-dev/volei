@@ -59,7 +59,12 @@ class _Lcg {
   int _state;
 
   int nextUint32() {
-    _state = (_state * 1664525 + 1013904223) & 0xFFFFFFFF;
+    // Multiplicação partida em 16 bits para manter exatidão ≤ 53 bits no JS/Web.
+    final lo = _state & 0xFFFF;
+    final hi = (_state >>> 16) & 0xFFFF;
+    final prodLo = lo * 1664525;
+    final prodHi = ((hi * 1664525) & 0xFFFF) * 0x10000;
+    _state = (prodLo + prodHi + 1013904223) & 0xFFFFFFFF;
     return _state;
   }
 

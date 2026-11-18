@@ -70,7 +70,12 @@ class PlayerRepository {
   }
 
   Future<void> deletePlayer(String id) async {
-    await (db.delete(db.players)..where((tbl) => tbl.id.equals(id))).go();
+    await db.transaction(() async {
+      await (db.delete(
+        db.attendance,
+      )..where((tbl) => tbl.playerId.equals(id))).go();
+      await (db.delete(db.players)..where((tbl) => tbl.id.equals(id))).go();
+    });
   }
 
   Stream<PlayerEntry?> watchPlayer(String id) {

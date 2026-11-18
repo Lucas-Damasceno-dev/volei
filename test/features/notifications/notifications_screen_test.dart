@@ -17,8 +17,9 @@ Widget createTestApp({
 }) {
   return ProviderScope(
     overrides: [
-      if (initialItems != null)
-        notificationsInitialItemsProvider.overrideWithValue(initialItems),
+      notificationsInitialItemsProvider.overrideWithValue(
+        initialItems ?? defaultNotifications,
+      ),
     ],
     child: MaterialApp(
       locale: testLocale,
@@ -183,7 +184,7 @@ void main() {
         createTestApp(
           initialItems: const [
             NotificationItem(
-              id: 99,
+              id: '99',
               group: NotificationGroup.today,
               category: NotificationCategory.sistema,
               glyph: '!',
@@ -230,7 +231,7 @@ void main() {
         expect(find.text('Presença confirmada ✓'), findsOneWidget);
         expect(find.text('Confirmar presença'), findsNothing);
         expect(find.text('2 NÃO LIDAS'), findsOneWidget);
-        expect(actionItem?.id, equals(1));
+        expect(actionItem?.id, equals('1'));
       },
     );
 
@@ -309,7 +310,7 @@ void main() {
       await tester.tap(find.text('Você saiu da espera!'));
       await tester.pumpAndSettle();
 
-      expect(tappedItem?.id, equals(2));
+      expect(tappedItem?.id, equals('2'));
     });
 
     testWidgets('renderiza no Modo Sol sem quebrar ou dar overflow', (

@@ -8,3 +8,10 @@ export 'app_localizations.dart';
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;
 }
+
+/// Textos fora da árvore de widgets (notificações do sistema, feed): segue o
+/// idioma do aparelho (inglês se `en`, senão português).
+AppLocalizations deviceL10n() {
+  final lang = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  return lookupAppLocalizations(Locale(lang == 'en' ? 'en' : 'pt'));
+}

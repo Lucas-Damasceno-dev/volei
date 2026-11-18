@@ -1,8 +1,30 @@
-# Handoff — 2026-11-17 (noite)
+# Handoff — 2026-11-18
 
 Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lacunas: `docs/AUDITORIA-F1-F3.md`.
 
-## Feito nesta sessão (main, sem push)
+## Feito em 2026-11-18 (noite) — temporada, conquistas e notificações
+- **Correção:** eficiência de ataque da Início agora usa `effectiveRallies` (ignorava desfazer/remoção). `MatchScore.leader` (vencedor ou quem lidera em sets/pontos).
+- **Temporada** (`lib/core/season/season.dart`, `lib/features/season/`, rota `/stats/temporada`, banner na Stats): ranking por Elo + vitórias/MVPs (partidas com resultado do ano; linhas sem data contam) e 8 conquistas (`AchievementId`, SVG em `assets/badges/<asset>.svg`): estreia, MVP, 3 vitórias seguidas, 5 aces, 5 bloqueios, 20 recepções/defesas `#`, 5 vitórias com o mesmo parceiro, 10 presenças no ano (`AttendanceRepository.watchConfirmedCountsInYear`).
+- **Notificações** (schema **v4**: tabela `app_notifications`): feed persistido (`NotificationRepository`, ids determinísticos `<kind>:<ref>`). Produtores: `MatchAdminNotifier.endMatch` (resultado + MVP), `TurmaController` (saída da espera, se ligado em Configurações), `reminderSyncProvider` (observado no `MainApp`: lista abriu + aviso 2 h antes, linhas com `createdAt` futuro ficam ocultas até o horário). Sistema: `flutter_local_notifications` 23 via `LocalNotifier` (`NoopLocalNotifier` nos testes).
+- **Android:** desugaring + receivers no manifest; `compileSdk = 37` (o plugin e androidx.core 1.19 exigem) e `platformVersions` do flake com `"37"`. AGP 9.1.0 só avisa (recomenda ≤ 36). `just apk-debug` ok.
+- **Riverpod 3:** provider sem ouvinte fica pausado — em teste com `ProviderContainer`, faça `container.listen` antes de `read(...future)`.
+- Gate: **494 testes ok**.
+
+## Feito em 2026-11-18 (tarde) — MVP pós-jogo
+- `lib/core/mvp/mvp.dart` (`electMvp`): pontua toques de scout (`#` ataque/saque/bloqueio +3, `#` demais +1, `+` +0,5, `=` −2), +2 para o time vencedor, desempate determinístico. Card **Último jogo** da Início mostra `MVP · nome · N pontos`.
+- `effectiveRallies` público em `core/match` (undo/remoção/correção preservando toques); `StatsNotifier` passou a usá-lo no lugar da cópia privada.
+- Gate: **476 testes ok**.
+
+## Feito em 2026-11-18 (evolução, correções e consolidação F1–F3)
+- **Schema v3 & isolamento de sessão (`AppDatabase`):** coluna `matches.session_id` + migração `from < 3` e `just gen`. `PeladaController.startNextMatch()` grava `sessionId`; `queueProvider` e `PeladaController.recordResult()` isolam histórico e fila por `sessionId` (com fallback apenas para linhas legadas `sessionId == null`).
+- **Domínio puro (`core/draw`, `core/match`):** `_Lcg.nextUint32()` em `lib/core/draw/draw.dart` convertido para multiplicação 16-bit web-safe (≤ 53 bits, exato mod 2³², validado contra `BigInt`); `MatchStatus` canônico centralizado em `lib/core/match/match.dart`; `RallyTouchRecord` adicionado a `RallyWon.touches` e persistido em JSON pelo `MatchEventRepository`.
+- **Analytics reais no SQLite (Lote 5 + Home):** `StatsNotifier` (`lib/features/stats/`) calcula winRate, side-out %, break %, pts/set, eficiência de ataque, zonas/radar de scout e curva por partida a partir de `match_events` (preservando fallback do protótipo quando não há eventos), com seletor de atleta na `StatsScreen`. `ConfrontosNotifier` agrega confrontos diretos entre times e química de duplas/rivais a partir dos elencos e ralis gravados. `HomeScreen` exibe eficiência de ataque (`homeAttackEfficiencyProvider`) e treinos salvos (`homeWorkoutsCountProvider`) reais.
+- **Gestão completa de elenco (Lote 6):** `PlayerRepository.deletePlayer` limpa `attendance` na mesma transação; `PlayerNotifier` ganha `createNewPlayer`/`deletePlayerById`; `PlayerRosterSheet` em `lib/features/player/player_roster_sheet.dart` traz busca em tempo real, filtros (Todos/Membros/Convidados), cadastro inline e exclusão em 2 toques.
+- **Sinais em quadra (Lote 8b) e Exportação PNG (Lote 9):** `lib/ui/court_cues.dart` (`CourtCues`/`PlatformCourtCues`/`courtCuesProvider`) integrado ao `ScoutNotifier` e `DrillPlayerNotifier`, controlado por `courtSoundsEnabled` em `SettingsScreen`. `FileSharer`/`fileSharerProvider` em `lib/ui/share.dart` e `renderDrillStepToPng` em `lib/features/drill_editor/drill_png_exporter.dart` habilitam exportação PNG da prancheta.
+- **Higiene i18n:** removidas 38 chaves ARB mortas e adicionadas 16 novas chaves com paridade PT/EN (`l10n_parity_test.dart`).
+- **Gate:** `just svg-gate` (35 SVGs ok) e `just gate` (`dart format`, `flutter analyze`, **470 testes ok**, 0 órfãos `flutter_tester`).
+
+## Feito em 2026-11-17 (noite) — 3 workers carbon (Ultra agy-2/5/8)
 - L7 35 drills · L1 abas Turma/Jogo + hub · L3 Elo ao finalizar · L2a textos WhatsApp · L4b sorteio→preset→partida
 - Fila A: tabela `pelada_sessions` (schema v2, coluna `regras`) + `PeladaSessionRepository`
 - Fila B: sorteio em N times (completos + incompleto por ordem de chegada; seletor 2/4/5/6)
@@ -26,17 +48,15 @@ Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lac
   ids colidindo, placar ignorando regras salvas); Fila fiel ao `Fila-v2` com chips das regras da sessão.
 - Gate: 457 testes ok.
 
-## Riscos conhecidos
-- `matches` não tem `sessionId`: histórico da Fila filtra por ids de time da sessão (`T1..`); sessões antigas com
-  os mesmos ids podem aparecer no histórico. Resolver com migração de schema (coluna `session_id`).
+## Riscos conhecidos / Pendências remanescentes
+- Linhas antigas de `matches` criadas antes do schema v3 (`session_id == null`) usam fallback por `homeTeamId` no histórico da Fila.
+- Sem backend remoto ainda (F4 Supabase: login + presença distribuída e envio da fila de `Feedbacks`).
 
 ## Próximos (ordem combinada)
-1. `just apk-debug` e teste real no celular (turma, ~14 confirmados, sortear, 2–3 jogos, fila, compartilhar).
-2. Pós-quinta (seguindo design): stats/confrontos com dados reais (lote 5), lista de jogadores (lote 6), sons.
-3. Arremate de fidelidade ao design: Início como `Inicio-v2` (hoje usa checklist + "Atalhos"), Turma com barra
-   verde e datas em chips, o que mais a revisão mostrar.
-4. Limpeza: chaves ARB agora sem uso (`drawNTeamName`, `drawTeamA/B`); status legados em inglês em
-   `_isFinishedWithResult`/scout.
+1. `just apk-debug` e teste real no celular (turma, ~14 confirmados, sortear, 2–3 jogos, fila, compartilhar, exportar prancheta PNG).
+2. F4 (nuvem): autenticação e presença online no Supabase (Lote 10) + envio da fila de feedbacks.
+3. Persistir Configurações (hoje em memória) — os interruptores de notificação voltam ao padrão ao reiniciar.
+4. Melhorias opcionais F2/F3: sensor shake-to-feedback e contagem de toques no solo por áudio/voz.
 
 ## Lição de integração
 `agy-delegate apply` leva só os commits do worker — ajustes feitos à mão no worktree se perdem. Corrigir no repo

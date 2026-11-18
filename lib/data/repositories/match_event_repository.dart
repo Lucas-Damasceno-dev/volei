@@ -14,9 +14,13 @@ class MatchEventRepository {
   /// Serializa um [MatchEvent] do domínio para par (tipo, payload JSON).
   static (String tipo, String payload) serialize(MatchEvent event) {
     return switch (event) {
-      RallyWon(:final winner) => (
+      RallyWon(:final winner, :final touches) => (
         'rally_won',
-        jsonEncode({'winner': winner.name}),
+        jsonEncode({
+          'winner': winner.name,
+          if (touches.isNotEmpty)
+            'touches': touches.map((t) => t.toJson()).toList(),
+        }),
       ),
       RallyCorrected(:final targetSeq, :final winner) => (
         'rally_corrected',
@@ -48,6 +52,7 @@ class MatchEventRepository {
       'rally_won' => RallyWon(
         seq,
         Side.values.byName(data['winner'] as String),
+        touches: _decodeTouches(data['touches']),
       ),
       'rally_corrected' => RallyCorrected(
         seq,
@@ -63,6 +68,19 @@ class MatchEventRepository {
       'undo_last' => UndoLast(seq),
       _ => throw FormatException('Tipo de evento de rali desconhecido: $tipo'),
     };
+  }
+
+  static List<RallyTouchRecord> _decodeTouches(Object? raw) {
+    if (raw is! List) return const [];
+    final out = <RallyTouchRecord>[];
+    for (final item in raw) {
+      if (item is Map<String, dynamic>) {
+        out.add(RallyTouchRecord.fromJson(item));
+      } else if (item is Map) {
+        out.add(RallyTouchRecord.fromJson(item.cast<String, dynamic>()));
+      }
+    }
+    return List.unmodifiable(out);
   }
 
   /// Adiciona um evento ao log da partida.

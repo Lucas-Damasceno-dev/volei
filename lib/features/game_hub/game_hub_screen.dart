@@ -15,11 +15,7 @@ import '../pelada/pelada_controller.dart';
 final gameHubActiveMatchProvider = StreamProvider<MatchEntry?>((ref) {
   return ref.watch(matchRepositoryProvider).watchAllMatches().map((matches) {
     for (final m in matches) {
-      final s = m.status.toLowerCase();
-      if (s == 'em_andamento' ||
-          s == 'ativa' ||
-          s == 'active' ||
-          s == 'pausada') {
+      if (MatchStatus.isActive(m.status)) {
         return m;
       }
     }

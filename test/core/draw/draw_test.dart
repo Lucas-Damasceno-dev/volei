@@ -258,5 +258,60 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('LCG 32 bits web-safe coincide exatamente com BigInt mod 2^32', () {
+      // Seeds críticos que antes excediam 53 bits em `state * 1664525`
+      for (final seed in [0xFFFFFFFF, 0xDEADBEEF, 0x80000001, 0x00000000]) {
+        final players = [
+          const DrawPlayer('P1', 3.0),
+          const DrawPlayer('P2', 3.0),
+          const DrawPlayer('P3', 3.0),
+          const DrawPlayer('P4', 3.0),
+          const DrawPlayer('P5', 3.0),
+          const DrawPlayer('P6', 3.0),
+        ];
+
+        // Simula Fisher-Yates usando aritmética BigInt pura mod 2^32
+        var bigState = BigInt.from(seed) & BigInt.from(0xFFFFFFFF);
+        final a = BigInt.from(1664525);
+        final c = BigInt.from(1013904223);
+        final mask = BigInt.from(0xFFFFFFFF);
+        final expectedOrder = List<DrawPlayer>.of(players);
+        for (var i = expectedOrder.length - 1; i > 0; i--) {
+          bigState = (bigState * a + c) & mask;
+          final j = (bigState % BigInt.from(i + 1)).toInt();
+          final tmp = expectedOrder[i];
+          expectedOrder[i] = expectedOrder[j];
+          expectedOrder[j] = tmp;
+        }
+        // Notas iguais => serpentina distribui expectedOrder na mesma ordem
+        final result = drawTeams(players, seed: seed, teamCount: 2);
+        final gotIds = [
+          for (var i = 0; i < 3; i++) result.teams[0][i],
+          for (var i = 0; i < 3; i++) result.teams[1][i],
+        ];
+        final expectedTeam0 = <String>[];
+        final expectedTeam1 = <String>[];
+        var t = 0;
+        var dir = 1;
+        for (final p in expectedOrder) {
+          (t == 0 ? expectedTeam0 : expectedTeam1).add(p.id);
+          if (dir == 1) {
+            if (t == 1) {
+              dir = -1;
+            } else {
+              t++;
+            }
+          } else {
+            if (t == 0) {
+              dir = 1;
+            } else {
+              t--;
+            }
+          }
+        }
+        expect(gotIds, equals([...expectedTeam0, ...expectedTeam1]));
+      }
+    });
   });
 }

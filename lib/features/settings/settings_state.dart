@@ -18,6 +18,7 @@ class SettingsState {
     this.notifWaitlistLeft = true,
     this.notifGameReminder = true,
     this.notifFeedbackReply = false,
+    this.courtSoundsEnabled = true,
     this.pointsPerSet = 25,
     this.winsToRest = 2,
     this.spotsPerDate = 18,
@@ -35,6 +36,7 @@ class SettingsState {
   final bool notifWaitlistLeft;
   final bool notifGameReminder;
   final bool notifFeedbackReply;
+  final bool courtSoundsEnabled;
   final int pointsPerSet;
   final int winsToRest;
   final int spotsPerDate;
@@ -52,6 +54,7 @@ class SettingsState {
     bool? notifWaitlistLeft,
     bool? notifGameReminder,
     bool? notifFeedbackReply,
+    bool? courtSoundsEnabled,
     int? pointsPerSet,
     int? winsToRest,
     int? spotsPerDate,
@@ -69,6 +72,7 @@ class SettingsState {
       notifWaitlistLeft: notifWaitlistLeft ?? this.notifWaitlistLeft,
       notifGameReminder: notifGameReminder ?? this.notifGameReminder,
       notifFeedbackReply: notifFeedbackReply ?? this.notifFeedbackReply,
+      courtSoundsEnabled: courtSoundsEnabled ?? this.courtSoundsEnabled,
       pointsPerSet: pointsPerSet ?? this.pointsPerSet,
       winsToRest: winsToRest ?? this.winsToRest,
       spotsPerDate: spotsPerDate ?? this.spotsPerDate,

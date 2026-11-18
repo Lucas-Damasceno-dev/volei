@@ -10,6 +10,8 @@ import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/session.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/court_cues.dart';
+import '../settings/settings.dart';
 import 'fixtures.dart';
 import 'scout_state.dart';
 
@@ -20,11 +22,7 @@ AppLocalizations _loc([AppLocalizations? l10n]) =>
 final activeMatchProvider = StreamProvider<MatchEntry?>((ref) {
   return ref.watch(matchRepositoryProvider).watchAllMatches().map((matches) {
     for (final m in matches) {
-      final s = m.status.toLowerCase();
-      if (s == 'em_andamento' ||
-          s == 'ativa' ||
-          s == 'active' ||
-          s == 'pausada') {
+      if (MatchStatus.isActive(m.status)) {
         return m;
       }
     }
@@ -63,7 +61,10 @@ class ScoutNotifier extends Notifier<ScoutState> {
 
     final playersAsync = ref.watch(playersProvider);
     final players = playersAsync.value ?? const [];
-    final roster = _buildRoster(players);
+    final preferredIds = activeMatch != null
+        ? MatchTeams.tryParse(activeMatch.times).homePlayerIds
+        : const <String>[];
+    final roster = _buildRoster(players, preferredIds: preferredIds);
 
     final previous = stateOrNull;
 
@@ -88,15 +89,34 @@ class ScoutNotifier extends Notifier<ScoutState> {
     );
   }
 
-  static List<ScoutPlayer> _buildRoster(List<PlayerEntry> players) {
+  static List<ScoutPlayer> _buildRoster(
+    List<PlayerEntry> players, {
+    List<String> preferredIds = const [],
+  }) {
     if (players.isEmpty) return createGenericScoutRoster();
 
+    final ordered = <PlayerEntry>[];
+    if (preferredIds.isNotEmpty) {
+      final byId = {for (final p in players) p.id: p};
+      for (final id in preferredIds) {
+        final matchPlayer = byId[id];
+        if (matchPlayer != null) ordered.add(matchPlayer);
+      }
+      for (final p in players) {
+        if (!preferredIds.contains(p.id)) ordered.add(p);
+      }
+    } else {
+      ordered.addAll(players);
+    }
+
     final roster = <ScoutPlayer>[];
-    for (var i = 0; i < players.length && i < 6; i++) {
-      final p = players[i];
+    for (var i = 0; i < ordered.length && i < 6; i++) {
+      final p = ordered[i];
       final name = p.apelido.isNotEmpty ? p.apelido : p.nome;
       final role = _mapPositionToRole(p.posicao);
-      roster.add(ScoutPlayer(number: '${i + 1}', name: name, role: role));
+      roster.add(
+        ScoutPlayer(id: p.id, number: '${i + 1}', name: name, role: role),
+      );
     }
     if (roster.length < 6) {
       for (var i = roster.length; i < 6; i++) {
@@ -248,6 +268,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
     final short =
         '${state.selectedSkill.shortCode} ${quality.symbol} $playerName';
     final touch = ScoutTouch(
+      playerId: player.id,
       skill: state.selectedSkill,
       quality: quality,
       playerName: playerName,
@@ -335,6 +356,15 @@ class ScoutNotifier extends Notifier<ScoutState> {
     _endRally(winner: Side.away, why: why, l10n: loc);
   }
 
+  static String _skillCode(ScoutSkill skill) => switch (skill) {
+    ScoutSkill.saque => 'serve',
+    ScoutSkill.recepcao => 'reception',
+    ScoutSkill.levantamento => 'set',
+    ScoutSkill.ataque => 'attack',
+    ScoutSkill.bloqueio => 'block',
+    ScoutSkill.defesa => 'dig',
+  };
+
   /// Finaliza o rali, persiste o evento no Drift e atualiza o estado visual.
   Future<void> _endRally({
     required Side winner,
@@ -344,6 +374,7 @@ class ScoutNotifier extends Notifier<ScoutState> {
   }) async {
     final loc = _loc(l10n);
     final snapshot = state.toSnapshot();
+    final prevServing = state.matchScore.serving;
 
     var currentMatchId = state.matchId;
     if (currentMatchId == null) {
@@ -374,17 +405,30 @@ class ScoutNotifier extends Notifier<ScoutState> {
                     awayPlayerIds: const [],
                   ).toJson(),
                 ),
-                status: 'em_andamento',
+                status: MatchStatus.inProgress,
                 createdAt: Value(DateTime.now()),
               ),
             );
       }
     }
 
+    final touches = extra != null
+        ? [...state.rallyTouches, extra]
+        : state.rallyTouches;
+    final touchRecords = [
+      for (final t in touches)
+        RallyTouchRecord(
+          playerId: t.playerId,
+          playerName: t.playerName,
+          skill: _skillCode(t.skill),
+          quality: t.quality.symbol,
+        ),
+    ];
+
     final nextSeq = state.matchEvents.isEmpty
         ? 1
         : state.matchEvents.last.seq + 1;
-    final event = RallyWon(nextSeq, winner);
+    final event = RallyWon(nextSeq, winner, touches: touchRecords);
 
     await ref
         .read(matchEventRepositoryProvider)
@@ -392,10 +436,6 @@ class ScoutNotifier extends Notifier<ScoutState> {
 
     final newMatchEvents = [...state.matchEvents, event];
     final newScore = projectMatch(newMatchEvents, rules: _rules);
-
-    final touches = extra != null
-        ? [...state.rallyTouches, extra]
-        : state.rallyTouches;
     final chain = touches.map((t) => t.short).join(' → ');
 
     final String text;
@@ -442,6 +482,17 @@ class ScoutNotifier extends Notifier<ScoutState> {
       errorMenuOpen: false,
       history: trimmedHistory,
     );
+
+    if (ref.read(settingsProvider).courtSoundsEnabled) {
+      final cues = ref.read(courtCuesProvider);
+      if (newScore.winner != null) {
+        cues.playMatchWon();
+      } else if (newScore.serving != prevServing) {
+        cues.playSideOut();
+      } else {
+        cues.playPoint();
+      }
+    }
   }
 
   /// Desfaz o último rali ou toque através de [UndoLast] persistido no banco Drift.

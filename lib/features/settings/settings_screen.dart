@@ -275,6 +275,11 @@ class SettingsScreen extends ConsumerWidget {
         state.notifFeedbackReply,
         notifier.toggleFeedbackReply,
       ),
+      (
+        l10n.settingsCourtSounds,
+        state.courtSoundsEnabled,
+        notifier.toggleCourtSounds,
+      ),
     ];
 
     return Column(

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/match/match.dart';
+import '../../core/match/teams.dart';
+import '../../core/mvp/mvp.dart';
 import '../../data/data.dart';
 
 /// Dados do alerta de hegemonia quando um time atinge sequência >= 3 na sessão ativa.
@@ -23,12 +25,16 @@ class HomeLastMatchSummary {
     required this.homeName,
     required this.awayName,
     required this.score,
+    this.mvp,
   });
 
   final MatchEntry match;
   final String homeName;
   final String awayName;
   final MatchScore score;
+
+  /// MVP eleito pelos toques de scout (null sem scout por jogador).
+  final MvpResult? mvp;
 }
 
 /// Sessão de pelada ativa no banco.
@@ -94,7 +100,7 @@ final homeLastFinishedMatchProvider = Provider<HomeLastMatchSummary?>((ref) {
 
   MatchEntry? lastFinished;
   for (final m in matches) {
-    if (m.status.toLowerCase().trim() == 'finalizada') {
+    if (MatchStatus.isFinishedWithResult(m.status)) {
       lastFinished = m;
       break;
     }
@@ -106,13 +112,58 @@ final homeLastFinishedMatchProvider = Provider<HomeLastMatchSummary?>((ref) {
   final rules = _tryParseRules(lastFinished.regras);
   final (homeName, awayName) = _tryParseTeamNames(lastFinished.times);
   final score = projectMatch(events, rules: rules);
+  final teams = MatchTeams.tryParse(lastFinished.times);
+  final winnerIds = switch (score.leader) {
+    Side.home => teams.homePlayerIds.toSet(),
+    Side.away => teams.awayPlayerIds.toSet(),
+    null => const <String>{},
+  };
 
   return HomeLastMatchSummary(
     match: lastFinished,
     homeName: homeName,
     awayName: awayName,
     score: score,
+    mvp: electMvp(events, winnerIds: winnerIds),
   );
+});
+
+/// Eficiência de ataque agregada (`%`) das partidas encerradas com toques de scout.
+/// Retorna `null` quando ainda não há toques de ataque gravados.
+final homeAttackEfficiencyProvider = Provider<String?>((ref) {
+  final matches = ref.watch(homeAllMatchesProvider).asData?.value;
+  if (matches == null || matches.isEmpty) return null;
+
+  var kills = 0;
+  var errors = 0;
+  var total = 0;
+
+  for (final m in matches) {
+    if (!MatchStatus.isEndedOrSaved(m.status)) continue;
+    final events = ref.watch(homeMatchEventsProvider(m.id)).asData?.value;
+    if (events == null || events.isEmpty) continue;
+    for (final e in effectiveRallies(events)) {
+      for (final t in e.touches) {
+        if (t.skill == 'attack') {
+          total++;
+          if (t.quality == '#') kills++;
+          if (t.quality == '=') errors++;
+        }
+      }
+    }
+  }
+
+  if (total == 0) return null;
+  final pct = (((kills - errors) / total) * 100).round();
+  return '$pct%';
+});
+
+/// Quantidade de treinos customizados salvos no banco Drift.
+final homeWorkoutsCountProvider = StreamProvider<int>((ref) {
+  return ref
+      .watch(drillRepositoryProvider)
+      .watchAllDrills()
+      .map((drills) => drills.length);
 });
 
 /// Calcula o formato `NxN` da pelada a partir da sessão ativa ou capacidade da turma.

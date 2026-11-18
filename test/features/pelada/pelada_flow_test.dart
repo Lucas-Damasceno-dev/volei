@@ -474,5 +474,80 @@ void main() {
       expect(p7.elo, greaterThan(1000.0));
       expect(p7.jogos, 1);
     });
+
+    test('isolamento por sessionId: histórico da nova pelada não herda jogos de sessão antiga com mesmos IDs', () async {
+      await seedPlayers(12);
+      final pelada = container.read(peladaControllerProvider);
+      final sessionRepo = container.read(peladaSessionRepositoryProvider);
+      final eventRepo = container.read(matchEventRepositoryProvider);
+
+      final teams = [
+        const PeladaTeam(
+          id: 'T1',
+          name: 'Laranja',
+          playerIds: ['p1', 'p2', 'p3', 'p4'],
+        ),
+        const PeladaTeam(
+          id: 'T2',
+          name: 'Azul',
+          playerIds: ['p5', 'p6', 'p7', 'p8'],
+        ),
+        const PeladaTeam(
+          id: 'T3',
+          name: 'Verde',
+          playerIds: ['p9', 'p10', 'p11', 'p12'],
+        ),
+      ];
+
+      const rules4x4 = MatchRules(
+        setsToWin: 1,
+        pointsPerSet: 15,
+        tieBreakPoints: 15,
+        minLead: 2,
+        playersPerSide: 4,
+        libero: false,
+        rotation: true,
+      );
+
+      // Sessão 1: joga e finaliza 1 partida com T1 x T2
+      final ok1 = await pelada.startPelada(teams: teams, rules: rules4x4);
+      expect(ok1, isTrue);
+
+      final s1 = (await sessionRepo.getActiveSession())!;
+      final m1 = await expectSingleActiveMatch(
+        expectedHomeId: 'T1',
+        expectedAwayId: 'T2',
+        expectedPlayersPerSide: 4,
+      );
+      expect(m1.sessionId, s1.id);
+
+      await eventRepo.appendEvents(
+        matchId: m1.id,
+        events: winningRallies(Side.home),
+      );
+      await container.read(matchAdminProvider.notifier).endMatch('finalizada');
+
+      final queueSub = container.listen(queueProvider, (_, _) {});
+      addTearDown(queueSub.close);
+      final queueS1 = await container.read(queueProvider.future);
+      expect(queueS1!.history, hasLength(1));
+
+      // Encerra Sessão 1 e inicia Sessão 2 usando os MESMOS IDs (T1, T2, T3)
+      await sessionRepo.endSession(s1.id);
+      final ok2 = await pelada.startPelada(teams: teams, rules: rules4x4);
+      expect(ok2, isTrue);
+
+      final s2 = (await sessionRepo.getActiveSession())!;
+      expect(s2.id, isNot(s1.id));
+
+      // Aguarda propagação do stream para o FutureProvider
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      // Histórico da Fila na Sessão 2 deve começar zerado
+      final queueS2 = await container.read(queueProvider.future);
+      expect(queueS2, isNotNull);
+      expect(queueS2!.session.id, s2.id);
+      expect(queueS2.history, isEmpty);
+    });
   });
 }

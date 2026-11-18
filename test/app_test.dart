@@ -16,11 +16,13 @@ import 'package:volei/features/match_admin/match_admin_screen.dart';
 import 'package:volei/features/queue/queue_screen.dart';
 import 'package:volei/features/rotation/rotation_screen.dart';
 import 'package:volei/features/scout/scout_screen.dart';
+import 'package:volei/features/season/season_screen.dart';
 import 'package:volei/features/solo/solo_screen.dart';
 import 'package:volei/features/stats/stats_screen.dart';
 import 'package:volei/features/training/training_screen.dart';
 import 'package:volei/features/turma/turma_screen.dart';
 import 'package:volei/main.dart';
+import 'package:volei/ui/local_notifications.dart';
 
 import 'helpers/db.dart';
 import 'helpers/l10n.dart';
@@ -65,6 +67,7 @@ Future<ProviderContainer> pumpApp(
   final container = ProviderContainer(
     overrides: [
       drillPlayerAutoTimersProvider.overrideWithValue(false),
+      localNotifierProvider.overrideWithValue(const NoopLocalNotifier()),
       dbOverride(db),
     ],
   );
@@ -486,6 +489,20 @@ void main() {
     },
   );
 
+  testWidgets('na aba Stats, toca no banner da temporada e abre SeasonScreen', (
+    tester,
+  ) async {
+    await pumpApp(tester, seed: _seedBlockEData);
+    await tester.tap(find.text('Stats'));
+    await tester.pumpAndSettle();
+
+    final banner = find.text(ptL10n.statsSeasonBanner);
+    await tester.scrollUntilVisible(banner, 200);
+    await tester.tap(banner);
+    await tester.pumpAndSettle();
+    expect(find.byType(SeasonScreen), findsOneWidget);
+  });
+
   testWidgets(
     'na aba Stats sem partidas, exibe estado vazio AINDA SEM PARTIDAS',
     (tester) async {
@@ -509,6 +526,9 @@ void main() {
         ptL10n.statsTrainingSuggestedPrefix,
       );
       await tester.scrollUntilVisible(trainingFinder, 200);
+      // Último card da lista: garante que não fica sob a barra de abas.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
       await tester.tap(trainingFinder);
       await tester.pumpAndSettle();
 

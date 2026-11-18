@@ -388,4 +388,43 @@ void main() {
       },
     );
   });
+
+  group('MatchStatus e RallyTouchRecord', () {
+    test('MatchStatus centraliza status canônicos e legados', () {
+      expect(MatchStatus.isActive(MatchStatus.inProgress), isTrue);
+      expect(MatchStatus.isActive(MatchStatus.paused), isTrue);
+      expect(MatchStatus.isActive('active'), isTrue);
+      expect(MatchStatus.isActive(MatchStatus.finished), isFalse);
+
+      expect(MatchStatus.isFinishedWithResult(MatchStatus.finished), isTrue);
+      expect(MatchStatus.isFinishedWithResult('encerrada'), isTrue);
+      expect(MatchStatus.isFinishedWithResult(MatchStatus.saved), isFalse);
+      expect(MatchStatus.isFinishedWithResult(MatchStatus.cancelled), isFalse);
+      expect(MatchStatus.isFinishedWithResult(MatchStatus.paused), isFalse);
+
+      expect(MatchStatus.isEndedOrSaved(MatchStatus.saved), isTrue);
+      expect(MatchStatus.isEndedOrSaved(MatchStatus.finished), isTrue);
+      expect(MatchStatus.isEndedOrSaved(MatchStatus.cancelled), isFalse);
+    });
+
+    test(
+      'RallyTouchRecord faz roundtrip JSON e preserva projeção do placar',
+      () {
+        const touch = RallyTouchRecord(
+          playerId: 'p1',
+          playerName: 'Rafael',
+          skill: 'attack',
+          quality: '#',
+          zone: 4,
+        );
+        final restored = RallyTouchRecord.fromJson(touch.toJson());
+        expect(restored, equals(touch));
+
+        const event = RallyWon(1, Side.home, touches: [touch]);
+        final score = projectMatch(const [event], rules: MatchRules.pelada15);
+        expect(score.home, 1);
+        expect(score.away, 0);
+      },
+    );
+  });
 }

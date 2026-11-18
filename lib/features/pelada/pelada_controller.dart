@@ -33,11 +33,7 @@ class PeladaController {
   }
 
   static bool isActiveMatchStatus(String status) {
-    final s = status.trim().toLowerCase();
-    return s == 'em_andamento' ||
-        s == 'pausada' ||
-        s == 'ativa' ||
-        s == 'active';
+    return MatchStatus.isActive(status);
   }
 
   Future<bool> _hasActiveMatch() async {
@@ -206,7 +202,8 @@ class PeladaController {
             ? activeSession.regras
             : jsonEncode(rules.toJson()),
         times: jsonEncode(matchTeams.toJson()),
-        status: 'em_andamento',
+        status: MatchStatus.inProgress,
+        sessionId: Value(activeSession.id),
         createdAt: Value(DateTime.now()),
       ),
     );
@@ -247,6 +244,10 @@ class PeladaController {
     final sessionRepo = ref.read(peladaSessionRepositoryProvider);
     final activeSession = await sessionRepo.getActiveSession();
     if (activeSession == null) return;
+
+    if (match.sessionId != null && match.sessionId != activeSession.id) {
+      return;
+    }
 
     final queue = PeladaSessionRepository.decodeQueue(activeSession.queue);
     final playing = queue.playing;

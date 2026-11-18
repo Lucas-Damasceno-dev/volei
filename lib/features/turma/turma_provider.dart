@@ -8,6 +8,8 @@ import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/turma_repository.dart';
 import '../../data/session.dart';
+import '../notifications/notification_mapper.dart';
+import '../settings/settings_controller.dart';
 import 'turma_state.dart';
 
 /// Notifier para mensagem informativa efêmera após ações na tela.
@@ -240,6 +242,7 @@ class TurmaController {
           );
         }
       }
+      await _notifyPromoted(state, change.promoted);
       final promoted = change.promoted.firstOrNull;
       final promotedName = promoted != null ? state.playerName(promoted) : null;
       ref
@@ -273,6 +276,22 @@ class TurmaController {
       ref
           .read(turmaNoteProvider.notifier)
           .setNote(inWait ? const TurmaNoteYouJoinedWaiting() : null);
+    }
+  }
+
+  /// Registra no feed quem saiu da espera (se ativado em Configurações).
+  Future<void> _notifyPromoted(TurmaState state, Iterable<String> ids) async {
+    if (!ref.read(settingsProvider).notifWaitlistLeft) return;
+    final repo = ref.read(notificationRepositoryProvider);
+    for (final id in ids) {
+      await repo.push(
+        id: '$kindWaitlistPromoted:${state.occurrence.id}:$id',
+        kind: kindWaitlistPromoted,
+        payload: {
+          'name': state.playerName(id),
+          'at': state.occurrence.data.toIso8601String(),
+        },
+      );
     }
   }
 
@@ -314,6 +333,8 @@ class TurmaController {
         );
       }
     }
+
+    await _notifyPromoted(state, change.promoted);
 
     final droppedName = state.playerName(playerId);
     final promoted = change.promoted.firstOrNull;

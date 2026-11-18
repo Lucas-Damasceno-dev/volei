@@ -45,6 +45,31 @@ class AttendanceRepository {
         .watch();
   }
 
+  /// Presenças confirmadas por jogador em ocorrências não canceladas de [year].
+  Stream<Map<String, int>> watchConfirmedCountsInYear(int year) {
+    final query =
+        db.select(db.attendance).join([
+          innerJoin(
+            db.occurrences,
+            db.occurrences.id.equalsExp(db.attendance.occurrenceId),
+          ),
+        ])..where(
+          db.occurrences.data.year.equals(year) &
+              db.occurrences.cancelada.equals(false),
+        );
+    return query.watch().map((rows) {
+      final counts = <String, int>{};
+      for (final row in rows) {
+        final a = row.readTable(db.attendance);
+        final s = a.status.toLowerCase();
+        if (s == 'confirmed' || s == 'confirmado') {
+          counts[a.playerId] = (counts[a.playerId] ?? 0) + 1;
+        }
+      }
+      return counts;
+    });
+  }
+
   /// Reconstrói o agregado [Roster] do domínio a partir dos registros do banco.
   Future<Roster> buildRoster({
     required String occurrenceId,

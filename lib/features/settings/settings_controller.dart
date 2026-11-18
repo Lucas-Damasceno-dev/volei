@@ -35,6 +35,11 @@ class SettingsNotifier extends Notifier<SettingsState> {
     state = state.copyWith(notifFeedbackReply: !state.notifFeedbackReply);
   }
 
+  /// Alterna sinais sonoros e táteis em quadra (placar e cronômetro).
+  void toggleCourtSounds() {
+    state = state.copyWith(courtSoundsEnabled: !state.courtSoundsEnabled);
+  }
+
   /// Aumenta pontos por set (passo 2, máx 25).
   void increasePointsPerSet() {
     state = state.copyWith(pointsPerSet: math.min(25, state.pointsPerSet + 2));

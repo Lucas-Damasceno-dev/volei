@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/rating/rating.dart';
+import '../../data/session.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'player_controller.dart';
+import 'player_roster_sheet.dart';
 import 'player_state.dart';
 
 /// Tela pública de perfil e avaliação técnica do jogador.
@@ -101,7 +103,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       }
     });
 
-    final playerAsync = ref.watch(activePlayerStreamProvider(widget.playerId));
+    final effectivePlayerId =
+        widget.playerId ?? ref.watch(activePlayerIdProvider);
+    final playerAsync = ref.watch(
+      activePlayerStreamProvider(effectivePlayerId),
+    );
+    final rosterCount = ref.watch(playersProvider).value?.length ?? 0;
 
     return playerAsync.when(
       loading: () =>
@@ -114,6 +121,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       data: (entry) {
         if (entry == null) {
           return Scaffold(
+            floatingActionButton: FloatingActionButton.extended(
+              key: const Key('player_empty_create_btn'),
+              onPressed: () => _openRosterSheet(context, initialAddOpen: true),
+              backgroundColor: context.colors.teamA,
+              foregroundColor: context.colors.onTeam,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(context.l10n.playerAddToggle),
+            ),
             body: UnderConstruction(
               kicker: context.l10n.playerKickerGuest,
               title: context.l10n.playerEmptyTitle,
@@ -130,7 +145,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         return SafeArea(
           child: Column(
             children: [
-              _buildHeader(context, state),
+              _buildHeader(context, state, rosterCount),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -159,7 +174,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, PlayerState state) {
+  void _openRosterSheet(BuildContext context, {bool initialAddOpen = false}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => PlayerRosterSheet(initialAddOpen: initialAddOpen),
+    );
+  }
+
+  Widget _buildHeader(
+    BuildContext context,
+    PlayerState state,
+    int rosterCount,
+  ) {
     final l10n = context.l10n;
     final c = context.colors;
     return Padding(
@@ -212,6 +240,39 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            key: const Key('player_open_roster_btn'),
+            color: c.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: c.line, width: c.borderWidth),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => _openRosterSheet(context),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.people_outline_rounded, size: 18, color: c.text),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.playerRosterButton(rosterCount),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],

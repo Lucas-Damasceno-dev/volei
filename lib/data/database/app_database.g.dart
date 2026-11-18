@@ -1816,6 +1816,17 @@ class $MatchesTable extends Matches with TableInfo<$MatchesTable, MatchEntry> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1828,7 +1839,14 @@ class $MatchesTable extends Matches with TableInfo<$MatchesTable, MatchEntry> {
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, regras, times, status, createdAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    regras,
+    times,
+    status,
+    sessionId,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1870,6 +1888,12 @@ class $MatchesTable extends Matches with TableInfo<$MatchesTable, MatchEntry> {
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1901,6 +1925,10 @@ class $MatchesTable extends Matches with TableInfo<$MatchesTable, MatchEntry> {
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1919,12 +1947,14 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
   final String regras;
   final String times;
   final String status;
+  final String? sessionId;
   final DateTime? createdAt;
   const MatchEntry({
     required this.id,
     required this.regras,
     required this.times,
     required this.status,
+    this.sessionId,
     this.createdAt,
   });
   @override
@@ -1934,6 +1964,9 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
     map['regras'] = Variable<String>(regras);
     map['times'] = Variable<String>(times);
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
     if (!nullToAbsent || createdAt != null) {
       map['created_at'] = Variable<DateTime>(createdAt);
     }
@@ -1946,6 +1979,9 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
       regras: Value(regras),
       times: Value(times),
       status: Value(status),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
       createdAt: createdAt == null && nullToAbsent
           ? const Value.absent()
           : Value(createdAt),
@@ -1962,6 +1998,7 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
       regras: serializer.fromJson<String>(json['regras']),
       times: serializer.fromJson<String>(json['times']),
       status: serializer.fromJson<String>(json['status']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
       createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
     );
   }
@@ -1973,6 +2010,7 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
       'regras': serializer.toJson<String>(regras),
       'times': serializer.toJson<String>(times),
       'status': serializer.toJson<String>(status),
+      'sessionId': serializer.toJson<String?>(sessionId),
       'createdAt': serializer.toJson<DateTime?>(createdAt),
     };
   }
@@ -1982,12 +2020,14 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
     String? regras,
     String? times,
     String? status,
+    Value<String?> sessionId = const Value.absent(),
     Value<DateTime?> createdAt = const Value.absent(),
   }) => MatchEntry(
     id: id ?? this.id,
     regras: regras ?? this.regras,
     times: times ?? this.times,
     status: status ?? this.status,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
     createdAt: createdAt.present ? createdAt.value : this.createdAt,
   );
   MatchEntry copyWithCompanion(MatchesCompanion data) {
@@ -1996,6 +2036,7 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
       regras: data.regras.present ? data.regras.value : this.regras,
       times: data.times.present ? data.times.value : this.times,
       status: data.status.present ? data.status.value : this.status,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2007,13 +2048,15 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
           ..write('regras: $regras, ')
           ..write('times: $times, ')
           ..write('status: $status, ')
+          ..write('sessionId: $sessionId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, regras, times, status, createdAt);
+  int get hashCode =>
+      Object.hash(id, regras, times, status, sessionId, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2022,6 +2065,7 @@ class MatchEntry extends DataClass implements Insertable<MatchEntry> {
           other.regras == this.regras &&
           other.times == this.times &&
           other.status == this.status &&
+          other.sessionId == this.sessionId &&
           other.createdAt == this.createdAt);
 }
 
@@ -2030,6 +2074,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
   final Value<String> regras;
   final Value<String> times;
   final Value<String> status;
+  final Value<String?> sessionId;
   final Value<DateTime?> createdAt;
   final Value<int> rowid;
   const MatchesCompanion({
@@ -2037,6 +2082,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
     this.regras = const Value.absent(),
     this.times = const Value.absent(),
     this.status = const Value.absent(),
+    this.sessionId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2045,6 +2091,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
     required String regras,
     required String times,
     required String status,
+    this.sessionId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2056,6 +2103,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
     Expression<String>? regras,
     Expression<String>? times,
     Expression<String>? status,
+    Expression<String>? sessionId,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -2064,6 +2112,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
       if (regras != null) 'regras': regras,
       if (times != null) 'times': times,
       if (status != null) 'status': status,
+      if (sessionId != null) 'session_id': sessionId,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2074,6 +2123,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
     Value<String>? regras,
     Value<String>? times,
     Value<String>? status,
+    Value<String?>? sessionId,
     Value<DateTime?>? createdAt,
     Value<int>? rowid,
   }) {
@@ -2082,6 +2132,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
       regras: regras ?? this.regras,
       times: times ?? this.times,
       status: status ?? this.status,
+      sessionId: sessionId ?? this.sessionId,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -2102,6 +2153,9 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2118,6 +2172,7 @@ class MatchesCompanion extends UpdateCompanion<MatchEntry> {
           ..write('regras: $regras, ')
           ..write('times: $times, ')
           ..write('status: $status, ')
+          ..write('sessionId: $sessionId, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3744,6 +3799,415 @@ class PeladaSessionsCompanion extends UpdateCompanion<PeladaSessionEntry> {
   }
 }
 
+class $AppNotificationsTable extends AppNotifications
+    with TableInfo<$AppNotificationsTable, AppNotificationEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppNotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readMeta = const VerificationMeta('read');
+  @override
+  late final GeneratedColumn<bool> read = GeneratedColumn<bool>(
+    'read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _actionDoneMeta = const VerificationMeta(
+    'actionDone',
+  );
+  @override
+  late final GeneratedColumn<bool> actionDone = GeneratedColumn<bool>(
+    'action_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("action_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    payload,
+    createdAt,
+    read,
+    actionDone,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_notifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppNotificationEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('read')) {
+      context.handle(
+        _readMeta,
+        read.isAcceptableOrUnknown(data['read']!, _readMeta),
+      );
+    }
+    if (data.containsKey('action_done')) {
+      context.handle(
+        _actionDoneMeta,
+        actionDone.isAcceptableOrUnknown(data['action_done']!, _actionDoneMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppNotificationEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppNotificationEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      read: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}read'],
+      )!,
+      actionDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}action_done'],
+      )!,
+    );
+  }
+
+  @override
+  $AppNotificationsTable createAlias(String alias) {
+    return $AppNotificationsTable(attachedDatabase, alias);
+  }
+}
+
+class AppNotificationEntry extends DataClass
+    implements Insertable<AppNotificationEntry> {
+  final String id;
+  final String kind;
+  final String payload;
+  final DateTime createdAt;
+  final bool read;
+  final bool actionDone;
+  const AppNotificationEntry({
+    required this.id,
+    required this.kind,
+    required this.payload,
+    required this.createdAt,
+    required this.read,
+    required this.actionDone,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['payload'] = Variable<String>(payload);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['read'] = Variable<bool>(read);
+    map['action_done'] = Variable<bool>(actionDone);
+    return map;
+  }
+
+  AppNotificationsCompanion toCompanion(bool nullToAbsent) {
+    return AppNotificationsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      payload: Value(payload),
+      createdAt: Value(createdAt),
+      read: Value(read),
+      actionDone: Value(actionDone),
+    );
+  }
+
+  factory AppNotificationEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppNotificationEntry(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      payload: serializer.fromJson<String>(json['payload']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      read: serializer.fromJson<bool>(json['read']),
+      actionDone: serializer.fromJson<bool>(json['actionDone']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'payload': serializer.toJson<String>(payload),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'read': serializer.toJson<bool>(read),
+      'actionDone': serializer.toJson<bool>(actionDone),
+    };
+  }
+
+  AppNotificationEntry copyWith({
+    String? id,
+    String? kind,
+    String? payload,
+    DateTime? createdAt,
+    bool? read,
+    bool? actionDone,
+  }) => AppNotificationEntry(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    payload: payload ?? this.payload,
+    createdAt: createdAt ?? this.createdAt,
+    read: read ?? this.read,
+    actionDone: actionDone ?? this.actionDone,
+  );
+  AppNotificationEntry copyWithCompanion(AppNotificationsCompanion data) {
+    return AppNotificationEntry(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      read: data.read.present ? data.read.value : this.read,
+      actionDone: data.actionDone.present
+          ? data.actionDone.value
+          : this.actionDone,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppNotificationEntry(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('read: $read, ')
+          ..write('actionDone: $actionDone')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, kind, payload, createdAt, read, actionDone);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppNotificationEntry &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.payload == this.payload &&
+          other.createdAt == this.createdAt &&
+          other.read == this.read &&
+          other.actionDone == this.actionDone);
+}
+
+class AppNotificationsCompanion extends UpdateCompanion<AppNotificationEntry> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> payload;
+  final Value<DateTime> createdAt;
+  final Value<bool> read;
+  final Value<bool> actionDone;
+  final Value<int> rowid;
+  const AppNotificationsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.read = const Value.absent(),
+    this.actionDone = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppNotificationsCompanion.insert({
+    required String id,
+    required String kind,
+    this.payload = const Value.absent(),
+    required DateTime createdAt,
+    this.read = const Value.absent(),
+    this.actionDone = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       createdAt = Value(createdAt);
+  static Insertable<AppNotificationEntry> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? payload,
+    Expression<DateTime>? createdAt,
+    Expression<bool>? read,
+    Expression<bool>? actionDone,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (payload != null) 'payload': payload,
+      if (createdAt != null) 'created_at': createdAt,
+      if (read != null) 'read': read,
+      if (actionDone != null) 'action_done': actionDone,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppNotificationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String>? payload,
+    Value<DateTime>? createdAt,
+    Value<bool>? read,
+    Value<bool>? actionDone,
+    Value<int>? rowid,
+  }) {
+    return AppNotificationsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      payload: payload ?? this.payload,
+      createdAt: createdAt ?? this.createdAt,
+      read: read ?? this.read,
+      actionDone: actionDone ?? this.actionDone,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (read.present) {
+      map['read'] = Variable<bool>(read.value);
+    }
+    if (actionDone.present) {
+      map['action_done'] = Variable<bool>(actionDone.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppNotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('read: $read, ')
+          ..write('actionDone: $actionDone, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3756,6 +4220,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DrillsTable drills = $DrillsTable(this);
   late final $FeedbacksTable feedbacks = $FeedbacksTable(this);
   late final $PeladaSessionsTable peladaSessions = $PeladaSessionsTable(this);
+  late final $AppNotificationsTable appNotifications = $AppNotificationsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3770,6 +4237,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     drills,
     feedbacks,
     peladaSessions,
+    appNotifications,
   ];
 }
 
@@ -4702,6 +5170,7 @@ typedef $$MatchesTableCreateCompanionBuilder = MatchesCompanion Function({
   required String regras,
   required String times,
   required String status,
+  Value<String?> sessionId,
   Value<DateTime?> createdAt,
   Value<int> rowid,
 });
@@ -4710,6 +5179,7 @@ typedef $$MatchesTableUpdateCompanionBuilder = MatchesCompanion Function({
   Value<String> regras,
   Value<String> times,
   Value<String> status,
+  Value<String?> sessionId,
   Value<DateTime?> createdAt,
   Value<int> rowid,
 });
@@ -4740,6 +5210,11 @@ class $$MatchesTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4778,6 +5253,11 @@ class $$MatchesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4804,6 +5284,9 @@ class $$MatchesTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4844,6 +5327,7 @@ class $$MatchesTableTableManager
                 Value<String> regras = const Value.absent(),
                 Value<String> times = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MatchesCompanion(
@@ -4851,6 +5335,7 @@ class $$MatchesTableTableManager
                 regras: regras,
                 times: times,
                 status: status,
+                sessionId: sessionId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4860,6 +5345,7 @@ class $$MatchesTableTableManager
                 required String regras,
                 required String times,
                 required String status,
+                Value<String?> sessionId = const Value.absent(),
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MatchesCompanion.insert(
@@ -4867,6 +5353,7 @@ class $$MatchesTableTableManager
                 regras: regras,
                 times: times,
                 status: status,
+                sessionId: sessionId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -5768,6 +6255,237 @@ typedef $$PeladaSessionsTableProcessedTableManager =
       PeladaSessionEntry,
       PrefetchHooks Function()
     >;
+typedef $$AppNotificationsTableCreateCompanionBuilder =
+    AppNotificationsCompanion Function({
+      required String id,
+      required String kind,
+      Value<String> payload,
+      required DateTime createdAt,
+      Value<bool> read,
+      Value<bool> actionDone,
+      Value<int> rowid,
+    });
+typedef $$AppNotificationsTableUpdateCompanionBuilder =
+    AppNotificationsCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<String> payload,
+      Value<DateTime> createdAt,
+      Value<bool> read,
+      Value<bool> actionDone,
+      Value<int> rowid,
+    });
+
+class $$AppNotificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $AppNotificationsTable> {
+  $$AppNotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get read => $composableBuilder(
+    column: $table.read,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get actionDone => $composableBuilder(
+    column: $table.actionDone,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AppNotificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppNotificationsTable> {
+  $$AppNotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get read => $composableBuilder(
+    column: $table.read,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get actionDone => $composableBuilder(
+    column: $table.actionDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppNotificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppNotificationsTable> {
+  $$AppNotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get read =>
+      $composableBuilder(column: $table.read, builder: (column) => column);
+
+  GeneratedColumn<bool> get actionDone => $composableBuilder(
+    column: $table.actionDone,
+    builder: (column) => column,
+  );
+}
+
+class $$AppNotificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppNotificationsTable,
+          AppNotificationEntry,
+          $$AppNotificationsTableFilterComposer,
+          $$AppNotificationsTableOrderingComposer,
+          $$AppNotificationsTableAnnotationComposer,
+          $$AppNotificationsTableCreateCompanionBuilder,
+          $$AppNotificationsTableUpdateCompanionBuilder,
+          (
+            AppNotificationEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $AppNotificationsTable,
+              AppNotificationEntry
+            >,
+          ),
+          AppNotificationEntry,
+          PrefetchHooks Function()
+        > {
+  $$AppNotificationsTableTableManager(
+    _$AppDatabase db,
+    $AppNotificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppNotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppNotificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppNotificationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> read = const Value.absent(),
+                Value<bool> actionDone = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AppNotificationsCompanion(
+                id: id,
+                kind: kind,
+                payload: payload,
+                createdAt: createdAt,
+                read: read,
+                actionDone: actionDone,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                Value<String> payload = const Value.absent(),
+                required DateTime createdAt,
+                Value<bool> read = const Value.absent(),
+                Value<bool> actionDone = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AppNotificationsCompanion.insert(
+                id: id,
+                kind: kind,
+                payload: payload,
+                createdAt: createdAt,
+                read: read,
+                actionDone: actionDone,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppNotificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppNotificationsTable,
+      AppNotificationEntry,
+      $$AppNotificationsTableFilterComposer,
+      $$AppNotificationsTableOrderingComposer,
+      $$AppNotificationsTableAnnotationComposer,
+      $$AppNotificationsTableCreateCompanionBuilder,
+      $$AppNotificationsTableUpdateCompanionBuilder,
+      (
+        AppNotificationEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $AppNotificationsTable,
+          AppNotificationEntry
+        >,
+      ),
+      AppNotificationEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5790,4 +6508,6 @@ class $AppDatabaseManager {
       $$FeedbacksTableTableManager(_db, _db.feedbacks);
   $$PeladaSessionsTableTableManager get peladaSessions =>
       $$PeladaSessionsTableTableManager(_db, _db.peladaSessions);
+  $$AppNotificationsTableTableManager get appNotifications =>
+      $$AppNotificationsTableTableManager(_db, _db.appNotifications);
 }

@@ -2,8 +2,14 @@ import '../../l10n/l10n.dart';
 
 /// Dados de exibição de um jogador para a tela de scout.
 class ScoutPlayer {
-  const ScoutPlayer({required this.number, this.name = '', required this.role});
+  const ScoutPlayer({
+    this.id = '',
+    required this.number,
+    this.name = '',
+    required this.role,
+  });
 
+  final String id;
   final String number;
   final String name;
   final String role; // 'P', 'Pt', 'C', 'O', 'L'
