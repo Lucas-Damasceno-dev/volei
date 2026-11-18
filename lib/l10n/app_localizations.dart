@@ -4524,6 +4524,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'ÚLTIMO JOGO · {date}'**
   String homeV2LastMatchWithDate(String date);
+
+  /// Status curto no chip de próxima data indicando o dia em que a lista abre
+  ///
+  /// In pt, this message translates to:
+  /// **'abre {day}'**
+  String turmaV2StatusOpensOn(String day);
 }
 
 class _AppLocalizationsDelegate

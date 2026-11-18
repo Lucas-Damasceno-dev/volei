@@ -852,5 +852,6 @@
   "homeV2MetricWorkouts": "WORKOUTS",
   "homeV2MetricNoData": "—",
   "homeV2LastMatchKicker": "LAST MATCH",
-  "homeV2LastMatchWithDate": "LAST MATCH · {date}"
+  "homeV2LastMatchWithDate": "LAST MATCH · {date}",
+  "turmaV2StatusOpensOn": "opens {day}"
 }

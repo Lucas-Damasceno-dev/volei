@@ -97,6 +97,16 @@ class TurmaState {
   double get fillRatio =>
       capacity > 0 ? (count / capacity).clamp(0.0, 1.0) : 0.0;
 
+  /// Instante de referência (UTC, semana base iniciando em segunda 2024-01-01)
+  /// correspondente à abertura da lista (`openHoursBefore` antes do jogo).
+  DateTime get listOpensReferenceUtc => DateTime.utc(
+    2024,
+    1,
+    turma.weekday,
+    turma.hour,
+    turma.minute,
+  ).subtract(Duration(hours: turma.openHoursBefore));
+
   String playerName(String id) => playerMap[id]?.nome ?? id;
 
   bool isPlayerFixed(String id) {

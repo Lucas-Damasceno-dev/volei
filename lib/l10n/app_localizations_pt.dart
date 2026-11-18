@@ -2518,4 +2518,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String homeV2LastMatchWithDate(String date) {
     return 'ÚLTIMO JOGO · $date';
   }
+
+  @override
+  String turmaV2StatusOpensOn(String day) {
+    return 'abre $day';
+  }
 }

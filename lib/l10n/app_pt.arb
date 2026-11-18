@@ -1427,8 +1427,12 @@
   "@drawAppSubtitle": {
     "description": "Subtítulo da tela de sorteio de times (a data da ocorrência é prefixada no código)",
     "placeholders": {
-      "count": {"type": "int"},
-      "perSide": {"type": "int"}
+      "count": {
+        "type": "int"
+      },
+      "perSide": {
+        "type": "int"
+      }
     }
   },
   "drawTitle": "MONTAR TIMES",
@@ -3445,7 +3449,9 @@
   "@teamColorName": {
     "description": "Nome do time pela cor (ordem do sorteio: laranja, azul, verde, roxo, amarelo, vermelho)",
     "placeholders": {
-      "color": {"type": "String"}
+      "color": {
+        "type": "String"
+      }
     }
   },
   "homeV2Title": "Bora pro jogo",
@@ -3553,6 +3559,16 @@
       "date": {
         "type": "String",
         "example": "QUI 12 NOV"
+      }
+    }
+  },
+  "turmaV2StatusOpensOn": "abre {day}",
+  "@turmaV2StatusOpensOn": {
+    "description": "Status curto no chip de próxima data indicando o dia em que a lista abre",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "ter"
       }
     }
   }

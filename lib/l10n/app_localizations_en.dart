@@ -2520,4 +2520,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeV2LastMatchWithDate(String date) {
     return 'LAST MATCH · $date';
   }
+
+  @override
+  String turmaV2StatusOpensOn(String day) {
+    return 'opens $day';
+  }
 }
