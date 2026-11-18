@@ -1,4 +1,4 @@
-# Handoff — 2026-11-17 (madrugada)
+# Handoff — 2026-11-17 (manhã)
 
 Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lacunas: `docs/AUDITORIA-F1-F3.md`.
 
@@ -10,25 +10,25 @@ Receita de workers: `docs/briefs/RECEITA.md` (agora com regra de design v2). Lac
   `endMatch` avança a fila
 - L8 wakelock (scout + drill player) · L2b compartilhar presença (Turma) e times (Sorteio)
 
-## Em andamento
-| id | o quê | próximo passo |
-|---|---|---|
-| volei-fila-c2 | Fila e hub de Jogo lendo a sessão real; "Começar próximo jogo"; "Encerrar pelada" | **terminou TESTS_FAILED** (timeout do agente, diff parcial de 11 arquivos, gate exit 1): ver `agy-delegate report volei-fila-c2 --full`, decidir revise (1 de 2) ou terminar à mão → revisar (comparar com `docs/design/v2/Fila-v2.dc.html`) → gate no worktree → apply (ARB: merge 3-way, script em scratchpad antigo ou refazer: base + chaves novas de theirs) |
-
-A C2 partiu antes do commit do L2b: o botão de compartilhar da Fila (`queueText` + `textSharerProvider`) não está nela — adicionar na integração.
+## Feito em 2026-11-17 (manhã)
+- C2 integrada (6b12f5b): Fila e hub leem a sessão real; "Começar próximo jogo", "Encerrar pelada", compartilhar fila.
+  `queueProvider` reescrito como `FutureProvider` composto — o `StreamController` manual do worker travava o
+  teste (hang sem respeitar `--timeout`).
+- 0e5324d: status de partida com código estável (`finalizada`/`salva`/`anulada`); subtítulo do sorteio com
+  data real + presentes + NxN; times nomeados pela cor em todo lugar (`lib/features/draw/team_names.dart`).
+- Gate: 447 testes ok.
 
 ## Próximos (ordem combinada)
-1. Integrar C2 + botão compartilhar na Fila → `just gate` → commit.
-2. `just apk-debug` e teste real no celular (turma, ~14 confirmados, sortear, 2–3 jogos, fila, compartilhar).
-3. Pós-quinta (seguindo design): stats/confrontos com dados reais (lote 5), lista de jogadores (lote 6), sons.
-4. Arremate de fidelidade ao design: Início como `Inicio-v2` (hoje usa checklist + "Atalhos"), Turma com barra
+1. `just apk-debug` e teste real no celular (turma, ~14 confirmados, sortear, 2–3 jogos, fila, compartilhar).
+2. Pós-quinta (seguindo design): stats/confrontos com dados reais (lote 5), lista de jogadores (lote 6), sons.
+3. Arremate de fidelidade ao design: Início como `Inicio-v2` (hoje usa checklist + "Atalhos"), Turma com barra
    verde e datas em chips, o que mais a revisão mostrar.
+4. Limpeza: chaves ARB agora sem uso (`drawNTeamName`, `drawTeamA/B`); status legados em inglês em
+   `_isFinishedWithResult`/scout.
 
-## Problemas vistos nas capturas
-- Sorteio mostra "QUI 19 NOV" enquanto a Turma mostra a ocorrência aberta (TER 17 NOV nos dados de teste) — checar
-  qual data o sorteio usa.
-- Times "LARANJA/AZUL" no sorteio × "Time A/B" na sessão e no WhatsApp — padronizar.
-- Status de partida gravado com rótulo traduzido ("FINALIZADA"/"FINISHED") — trocar por código estável.
+## Lição de integração
+`agy-delegate apply` leva só os commits do worker — ajustes feitos à mão no worktree se perdem. Corrigir no repo
+depois do apply.
 
 ## Capturas de tela
 Golden test em scratchpad (`shots_test.dart`): carrega fontes de `assets/fonts` + MaterialIcons de
