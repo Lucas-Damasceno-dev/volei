@@ -4410,6 +4410,120 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{color, select, orange{Laranja} blue{Azul} green{Verde} purple{Roxo} yellow{Amarelo} other{Vermelho}}'**
   String teamColorName(String color);
+
+  /// Título principal do cabeçalho na tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'Bora pro jogo'**
+  String get homeV2Title;
+
+  /// Dica do botão de regras no cabeçalho da tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'Regras do vôlei'**
+  String get homeV2RulesTooltip;
+
+  /// Dica do botão de menu/atalhos no cabeçalho da tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'Menu e atalhos'**
+  String get homeV2MenuTooltip;
+
+  /// Kicker do card da próxima pelada na tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'PRÓXIMA PELADA · {format}'**
+  String homeV2NextPeladaKicker(String format);
+
+  /// Subtítulo da contagem regressiva da próxima pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'FALTAM'**
+  String get homeV2CountdownRemaining;
+
+  /// Texto exibido na contagem regressiva quando o horário já chegou
+  ///
+  /// In pt, this message translates to:
+  /// **'AGORA'**
+  String get homeV2CountdownNow;
+
+  /// Contagem de jogadores confirmados na próxima pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/{capacity} confirmados'**
+  String homeV2ConfirmedCount(int count, int capacity);
+
+  /// Botão para confirmar presença no card da próxima pelada
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar presença'**
+  String get homeV2BtnConfirmPresence;
+
+  /// Botão indicando que a presença já está confirmada
+  ///
+  /// In pt, this message translates to:
+  /// **'Presença confirmada ✓'**
+  String get homeV2BtnPresenceConfirmed;
+
+  /// Botão para ir ao sorteio/montagem de times
+  ///
+  /// In pt, this message translates to:
+  /// **'Sortear'**
+  String get homeV2BtnDraw;
+
+  /// Kicker do alerta de sequência de vitórias na pelada ativa
+  ///
+  /// In pt, this message translates to:
+  /// **'ALERTA DE HEGEMONIA'**
+  String get homeV2HegemonyKicker;
+
+  /// Título do alerta de hegemonia com nome do time e vitórias seguidas
+  ///
+  /// In pt, this message translates to:
+  /// **'{team} venceu {streak} seguidas'**
+  String homeV2HegemonyTitle(String team, int streak);
+
+  /// Subtítulo do alerta de hegemonia na tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'1 troca deixa o próximo jogo em 50/50'**
+  String get homeV2HegemonySubtitle;
+
+  /// Rótulo do card de métrica Elo na tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'SEU ELO'**
+  String get homeV2MetricElo;
+
+  /// Rótulo do card de métrica Ataque na tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'ATAQUE'**
+  String get homeV2MetricAttack;
+
+  /// Rótulo do card de métrica Treinos na tela Início v2
+  ///
+  /// In pt, this message translates to:
+  /// **'TREINOS'**
+  String get homeV2MetricWorkouts;
+
+  /// Marcador exibido quando uma métrica não possui dados reais
+  ///
+  /// In pt, this message translates to:
+  /// **'—'**
+  String get homeV2MetricNoData;
+
+  /// Kicker do card de último jogo sem data
+  ///
+  /// In pt, this message translates to:
+  /// **'ÚLTIMO JOGO'**
+  String get homeV2LastMatchKicker;
+
+  /// Kicker do card de último jogo com data
+  ///
+  /// In pt, this message translates to:
+  /// **'ÚLTIMO JOGO · {date}'**
+  String homeV2LastMatchWithDate(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -1,204 +1,378 @@
-import 'package:drift/drift.dart' hide isNull, isNotNull, Column;
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/core/match/match.dart';
+import 'package:volei/core/match/teams.dart';
+import 'package:volei/core/queue/pelada_team.dart';
+import 'package:volei/core/queue/queue.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/home/home.dart';
 
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
+import '../../helpers/screen.dart';
 
-Widget _buildTestApp({
-  required ProviderContainer container,
-  VoidCallback? onCreateTurma,
-  VoidCallback? onSoloScout,
-  VoidCallback? onStartFirstGame,
-  VoleiColors colors = VoleiColors.night,
-}) {
-  return UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: testDelegates,
-      supportedLocales: testSupportedLocales,
-      theme: buildTheme(colors),
-      home: HomeScreen(
-        onCreateTurma: onCreateTurma,
-        onSoloScout: onSoloScout,
-        onStartFirstGame: onStartFirstGame,
-      ),
+Future<void> _seedTurmaWith2Confirmed(AppDatabase db) async {
+  final turmaRepo = TurmaRepository(db);
+  final playerRepo = PlayerRepository(db);
+  final attRepo = AttendanceRepository(db);
+
+  await turmaRepo.createTurma(
+    TurmasCompanion.insert(
+      id: 't1',
+      nome: 'Vôlei de Quinta',
+      local: const Value('Ginásio Municipal'),
+      weekday: 4,
+      hour: 19,
+      minute: const Value(30),
+      capacity: const Value(18),
+    ),
+  );
+
+  await playerRepo.createPlayer(
+    PlayersCompanion.insert(
+      id: 'p_voce',
+      nome: 'Lucas Dias',
+      apelido: const Value('Lucas'),
+      posicao: 'opposite',
+      mao: 'destro',
+      elo: const Value(1284.0),
+      jogos: const Value(10),
+    ),
+  );
+  await playerRepo.createPlayer(
+    PlayersCompanion.insert(
+      id: 'p1',
+      nome: 'Carlos',
+      posicao: 'outside',
+      mao: 'destro',
+    ),
+  );
+  await playerRepo.createPlayer(
+    PlayersCompanion.insert(
+      id: 'p2',
+      nome: 'Mariana',
+      posicao: 'setter',
+      mao: 'destro',
+    ),
+  );
+
+  await turmaRepo.createOccurrence(
+    OccurrencesCompanion.insert(
+      id: 'occ1',
+      turmaId: 't1',
+      data: DateTime(2026, 11, 19, 19, 30),
+      cancelada: const Value(false),
+    ),
+  );
+
+  await attRepo.setAttendance(
+    AttendanceCompanion.insert(
+      id: 'att1',
+      occurrenceId: 'occ1',
+      playerId: 'p1',
+      status: 'confirmed',
+      ordem: 1,
+    ),
+  );
+  await attRepo.setAttendance(
+    AttendanceCompanion.insert(
+      id: 'att2',
+      occurrenceId: 'occ1',
+      playerId: 'p2',
+      status: 'confirmed',
+      ordem: 2,
     ),
   );
 }
 
+List<MatchEvent> _buildSetEvents(int startSeq, int homePoints, int awayPoints) {
+  final events = <MatchEvent>[];
+  var seq = startSeq;
+  final common = homePoints < awayPoints ? homePoints : awayPoints;
+  for (var i = 0; i < common; i++) {
+    events.add(RallyWon(seq++, Side.home));
+    events.add(RallyWon(seq++, Side.away));
+  }
+  for (var i = common; i < homePoints; i++) {
+    events.add(RallyWon(seq++, Side.home));
+  }
+  for (var i = common; i < awayPoints; i++) {
+    events.add(RallyWon(seq++, Side.away));
+  }
+  return events;
+}
+
 void main() {
-  testWidgets('estado vazio: exibe mensagem e ilustracao quando nao ha turma', (
+  testScreen('sem turma: mantém estado vazio e callbacks de criação/scout', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+    var createCalled = false;
+    var scoutCalled = false;
 
-    final db = memoryDb();
-    addTearDown(db.close);
-    final container = ProviderContainer(overrides: [dbOverride(db)]);
-    addTearDown(container.dispose);
-
-    var createTurmaCalled = false;
-    var soloScoutCalled = false;
-
-    await tester.pumpWidget(
-      _buildTestApp(
-        container: container,
-        onCreateTurma: () => createTurmaCalled = true,
-        onSoloScout: () => soloScoutCalled = true,
+    await pumpScreen(
+      tester,
+      HomeScreen(
+        onCreateTurma: () => createCalled = true,
+        onSoloScout: () => scoutCalled = true,
       ),
     );
-    await tester.pumpAndSettle();
 
-    // Textos do estado vazio
     expect(find.text(ptL10n.homeKicker), findsOneWidget);
     expect(find.text(ptL10n.homeEmptyTitle.toUpperCase()), findsOneWidget);
     expect(find.text(ptL10n.homeEmptyMessage), findsOneWidget);
+    expect(find.text(ptL10n.homeBtnCreateTurma), findsOneWidget);
+    expect(find.text(ptL10n.homeBtnJoinWithInvite), findsOneWidget);
+    expect(find.text(ptL10n.homeBtnSoloScout), findsOneWidget);
 
-    // Botão Criar turma
-    final btnCreate = find.text(ptL10n.homeBtnCreateTurma);
-    await tester.tap(btnCreate);
-    await tester.pumpAndSettle();
-    expect(createTurmaCalled, isTrue);
+    await tester.ensureVisible(find.text(ptL10n.homeBtnCreateTurma));
+    await settle(tester);
+    await tester.tap(find.text(ptL10n.homeBtnCreateTurma));
+    await settle(tester);
+    expect(createCalled, isTrue);
 
-    // Botão Entrar com convite exibe SnackBar
-    final btnInvite = find.text(ptL10n.homeBtnJoinWithInvite);
-    await tester.tap(btnInvite);
-    await tester.pumpAndSettle();
-    expect(find.text(ptL10n.homeJoinUnavailableSoon), findsOneWidget);
-
-    // Drena o timer do SnackBar
-    await tester.pump(const Duration(seconds: 5));
-
-    // Botão Só marcar um placar agora
-    final btnScout = find.text(ptL10n.homeBtnSoloScout);
-    await tester.tap(btnScout);
-    await tester.pumpAndSettle();
-    expect(soloScoutCalled, isTrue);
+    await tester.ensureVisible(find.text(ptL10n.homeBtnSoloScout));
+    await settle(tester);
+    await tester.tap(find.text(ptL10n.homeBtnSoloScout));
+    await settle(tester);
+    expect(scoutCalled, isTrue);
   });
 
-  testWidgets(
-    'estado com turma: exibe checklist com contagem de jogadores e botao de comecar',
+  testScreen(
+    'turma com 2 confirmados: exibe cabeçalho v2, card PRÓXIMA PELADA, 2/18 confirmados e botão de confirmar presença',
     (tester) async {
-      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-      final db = memoryDb();
-      addTearDown(db.close);
-      final container = ProviderContainer(overrides: [dbOverride(db)]);
-      addTearDown(container.dispose);
-
-      // Insere turma e 2 jogadores antes do pump
-      await TurmaRepository(db).createTurma(
-        TurmasCompanion.insert(
-          id: 't-1',
-          nome: 'Pelada de Terça',
-          local: const Value('Arena Vôlei'),
-          weekday: 2,
-          hour: 20,
-        ),
+      await pumpScreen(
+        tester,
+        HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+        seed: _seedTurmaWith2Confirmed,
       );
 
-      final playerRepo = PlayerRepository(db);
-      await playerRepo.createPlayer(
-        PlayersCompanion.insert(
-          id: 'p-1',
-          nome: 'Ana Lima',
-          posicao: 'setter',
-          mao: 'right',
-        ),
-      );
-      await playerRepo.createPlayer(
-        PlayersCompanion.insert(
-          id: 'p-2',
-          nome: 'Bruno Souza',
-          posicao: 'outsideHitter',
-          mao: 'right',
-        ),
-      );
+      expect(find.text('DOM · 15 NOV'), findsOneWidget);
+      expect(find.text(ptL10n.homeV2Title.toUpperCase()), findsOneWidget);
+      expect(find.text('LD'), findsOneWidget);
 
-      var startFirstGameCalled = false;
-
-      await tester.pumpWidget(
-        _buildTestApp(
-          container: container,
-          onStartFirstGame: () => startFirstGameCalled = true,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Nome da turma e local
-      expect(find.text('PELADA DE TERÇA'), findsOneWidget);
-      expect(find.text('Arena Vôlei'), findsOneWidget);
-
-      // Checklist
-      expect(find.text(ptL10n.homeChecklistTitle), findsOneWidget);
-      expect(find.text(ptL10n.homeChecklistTurmaCreated), findsOneWidget);
-      expect(find.text(ptL10n.homeChecklistPlayersCount(2)), findsOneWidget);
-      expect(find.text(ptL10n.homeChecklistFirstGame), findsOneWidget);
-
-      // Botão Montar times e começar
-      final btnStart = find.text(ptL10n.homeBtnStartFirstGame);
-      await tester.tap(btnStart);
-      await tester.pumpAndSettle();
-      expect(startFirstGameCalled, isTrue);
+      expect(find.text(ptL10n.homeV2NextPeladaKicker('6x6')), findsOneWidget);
+      expect(find.text('QUI 19:30'), findsOneWidget);
+      expect(find.text('Ginásio Municipal'), findsOneWidget);
+      expect(find.text('4d 06h'), findsOneWidget);
+      expect(find.text(ptL10n.homeV2CountdownRemaining), findsOneWidget);
+      expect(find.text('CA'), findsOneWidget);
+      expect(find.text('MA'), findsOneWidget);
+      expect(find.text(ptL10n.homeV2ConfirmedCount(2, 18)), findsOneWidget);
+      expect(find.text(ptL10n.homeV2BtnConfirmPresence), findsOneWidget);
+      expect(find.text(ptL10n.homeV2BtnDraw), findsOneWidget);
     },
   );
 
-  testWidgets(
-    'persistência e reabertura: recriar ProviderScope com o mesmo db exibe estado atualizado',
+  testScreen('tocar em confirmar presença: botão vira confirmado após settle', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+      seed: _seedTurmaWith2Confirmed,
+    );
+
+    expect(find.text(ptL10n.homeV2BtnConfirmPresence), findsOneWidget);
+    expect(find.text(ptL10n.homeV2ConfirmedCount(2, 18)), findsOneWidget);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text(ptL10n.homeV2BtnConfirmPresence));
+    });
+    await settle(tester);
+
+    expect(find.text(ptL10n.homeV2BtnPresenceConfirmed), findsOneWidget);
+    expect(find.text(ptL10n.homeV2ConfirmedCount(3, 18)), findsOneWidget);
+  });
+
+  testScreen(
+    'alerta de hegemonia: ausente sem sessão ativa e presente quando um time tem streak >= 3',
     (tester) async {
-      tester.view.physicalSize = const Size(800, 1400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final db = memoryDb();
-      addTearDown(db.close);
-
-      final c1 = ProviderContainer(overrides: [dbOverride(db)]);
-      addTearDown(c1.dispose);
-
-      // 1. Inicialmente vazio
-      await tester.pumpWidget(_buildTestApp(container: c1));
-      await tester.pumpAndSettle();
-      expect(find.text(ptL10n.homeEmptyTitle.toUpperCase()), findsOneWidget);
-
-      // 2. Insere turma no banco
-      await TurmaRepository(db).createTurma(
-        TurmasCompanion.insert(
-          id: 't-99',
-          nome: 'Quarta Nobre',
-          weekday: 3,
-          hour: 19,
-        ),
+      final db = await pumpScreen(
+        tester,
+        HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+        seed: _seedTurmaWith2Confirmed,
       );
 
-      final c2 = ProviderContainer(overrides: [dbOverride(db)]);
-      addTearDown(c2.dispose);
+      // Sem sessão ativa → alerta ausente
+      expect(find.text(ptL10n.homeV2HegemonyKicker), findsNothing);
 
-      // 3. Recria com novo container usando o mesmo banco
-      await tester.pumpWidget(_buildTestApp(container: c2));
-      await tester.pumpAndSettle();
+      // Cria sessão ativa com time Laranja com streak 3
+      await tester.runAsync(() async {
+        const teams = [
+          PeladaTeam(id: 't_orange', name: 'Laranja', playerIds: ['p1']),
+          PeladaTeam(id: 't_blue', name: 'Azul', playerIds: ['p2']),
+          PeladaTeam(id: 't_green', name: 'Verde', playerIds: ['p_voce']),
+        ];
+        const queue = QueueState(
+          playing: ['t_orange', 't_blue'],
+          waiting: ['t_green'],
+          streak: {'t_orange': 3},
+          winsToRest: 0,
+        );
+        await db
+            .into(db.peladaSessions)
+            .insert(
+              PeladaSessionsCompanion.insert(
+                id: 's1',
+                teams: PeladaSessionRepository.encodeTeams(teams),
+                queue: PeladaSessionRepository.encodeQueue(queue),
+                status: 'ativa',
+              ),
+            );
+      });
+      await settle(tester);
 
-      expect(find.text('QUARTA NOBRE'), findsOneWidget);
-      expect(find.text(ptL10n.homeChecklistTurmaCreated), findsOneWidget);
+      expect(find.text(ptL10n.homeV2HegemonyKicker), findsOneWidget);
+      expect(
+        find.text(ptL10n.homeV2HegemonyTitle('Laranja', 3)),
+        findsOneWidget,
+      );
+      expect(find.text(ptL10n.homeV2HegemonySubtitle), findsOneWidget);
+    },
+  );
+
+  testScreen(
+    'métricas e último jogo: exibe Elo real, traço em métricas sem dado e projeta sets da última partida finalizada',
+    (tester) async {
+      final db = await pumpScreen(
+        tester,
+        HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+        seed: _seedTurmaWith2Confirmed,
+      );
+
+      // Elo real (1.284), Ataque e Treinos sem dado ("—"), sem card de último jogo
+      expect(find.text(ptL10n.homeV2MetricElo), findsOneWidget);
+      expect(find.text('1.284'), findsOneWidget);
+      expect(find.text(ptL10n.homeV2MetricAttack), findsOneWidget);
+      expect(find.text(ptL10n.homeV2MetricWorkouts), findsOneWidget);
+      expect(find.text(ptL10n.homeV2MetricNoData), findsNWidgets(2));
+      expect(find.textContaining(ptL10n.homeV2LastMatchKicker), findsNothing);
+
+      // Grava partida finalizada (melhor de 3 sets: 25-21, 19-25, 15-12 -> 2 a 1)
+      await tester.runAsync(() async {
+        const rules = MatchRules(
+          setsToWin: 2,
+          pointsPerSet: 25,
+          tieBreakPoints: 15,
+          minLead: 2,
+        );
+        const teams = MatchTeams(homeName: 'Laranja', awayName: 'Azul');
+        await MatchRepository(db).createMatch(
+          MatchesCompanion.insert(
+            id: 'm1',
+            regras: jsonEncode(rules.toJson()),
+            times: jsonEncode(teams.toJson()),
+            status: 'finalizada',
+            createdAt: Value(DateTime(2026, 11, 12, 21, 0)),
+          ),
+        );
+
+        final s1 = _buildSetEvents(1, 25, 21);
+        final s2 = _buildSetEvents(s1.last.seq + 1, 19, 25);
+        final s3 = _buildSetEvents(s2.last.seq + 1, 15, 12);
+        await MatchEventRepository(db)
+            .appendEvents(matchId: 'm1', events: [...s1, ...s2, ...s3]);
+      });
+      await settle(tester);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await settle(tester);
+
+      expect(
+        find.text(ptL10n.homeV2LastMatchWithDate('QUI 12 NOV')),
+        findsOneWidget,
+      );
+      expect(find.text('LARANJA'), findsOneWidget);
+      expect(find.text('AZUL'), findsOneWidget);
+      expect(find.text('2 – 1'), findsOneWidget);
+      expect(find.text('25–21'), findsOneWidget);
+      expect(find.text('19–25'), findsOneWidget);
+      expect(find.text('15–12'), findsOneWidget);
+    },
+  );
+
+  testScreen(
+    'atalhos ficam no bottom sheet do cabeçalho e botão Sortear navega para /turma/montar-times',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      await tester.runAsync(() => _seedTurmaWith2Confirmed(db));
+
+      var navigatedRoute = '';
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+          ),
+          GoRoute(
+            path: '/turma/montar-times',
+            builder: (_, _) {
+              navigatedRoute = '/turma/montar-times';
+              return const Scaffold(body: Text('DRAW_TARGET'));
+            },
+          ),
+          GoRoute(
+            path: '/config',
+            builder: (_, _) {
+              navigatedRoute = '/config';
+              return const Scaffold(body: Text('CONFIG_TARGET'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [dbOverride(db)],
+          child: MaterialApp.router(
+            locale: testLocale,
+            localizationsDelegates: testDelegates,
+            supportedLocales: testSupportedLocales,
+            theme: buildTheme(VoleiColors.night),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await settle(tester);
+
+      // Links não estão expostos diretamente na tela principal
+      expect(find.text(ptL10n.homeLinkSettings), findsNothing);
+
+      // Abre o bottom sheet de atalhos pelo botão do cabeçalho
+      await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
+      await settle(tester, const Duration(milliseconds: 400));
+
+      expect(find.text(ptL10n.homeQuickLinksTitle), findsOneWidget);
+      expect(find.text(ptL10n.homeLinkSettings), findsOneWidget);
+      expect(find.text(ptL10n.homeLinkProfile), findsOneWidget);
+      expect(find.text(ptL10n.homeLinkNotifications), findsOneWidget);
+      expect(find.text(ptL10n.homeLinkFeedback), findsOneWidget);
+      expect(find.text(ptL10n.homeLinkOnboarding), findsOneWidget);
+
+      await tester.tap(find.text(ptL10n.homeLinkSettings));
+      await settle(tester, const Duration(milliseconds: 400));
+      expect(navigatedRoute, '/config');
+
+      router.go('/');
+      await settle(tester);
+
+      await tester.tap(find.text(ptL10n.homeV2BtnDraw));
+      await settle(tester);
+      expect(navigatedRoute, '/turma/montar-times');
     },
   );
 }

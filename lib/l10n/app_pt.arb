@@ -3447,5 +3447,113 @@
     "placeholders": {
       "color": {"type": "String"}
     }
+  },
+  "homeV2Title": "Bora pro jogo",
+  "@homeV2Title": {
+    "description": "Título principal do cabeçalho na tela Início v2"
+  },
+  "homeV2RulesTooltip": "Regras do vôlei",
+  "@homeV2RulesTooltip": {
+    "description": "Dica do botão de regras no cabeçalho da tela Início v2"
+  },
+  "homeV2MenuTooltip": "Menu e atalhos",
+  "@homeV2MenuTooltip": {
+    "description": "Dica do botão de menu/atalhos no cabeçalho da tela Início v2"
+  },
+  "homeV2NextPeladaKicker": "PRÓXIMA PELADA · {format}",
+  "@homeV2NextPeladaKicker": {
+    "description": "Kicker do card da próxima pelada na tela Início v2",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "6x6"
+      }
+    }
+  },
+  "homeV2CountdownRemaining": "FALTAM",
+  "@homeV2CountdownRemaining": {
+    "description": "Subtítulo da contagem regressiva da próxima pelada"
+  },
+  "homeV2CountdownNow": "AGORA",
+  "@homeV2CountdownNow": {
+    "description": "Texto exibido na contagem regressiva quando o horário já chegou"
+  },
+  "homeV2ConfirmedCount": "{count}/{capacity} confirmados",
+  "@homeV2ConfirmedCount": {
+    "description": "Contagem de jogadores confirmados na próxima pelada",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      },
+      "capacity": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "homeV2BtnConfirmPresence": "Confirmar presença",
+  "@homeV2BtnConfirmPresence": {
+    "description": "Botão para confirmar presença no card da próxima pelada"
+  },
+  "homeV2BtnPresenceConfirmed": "Presença confirmada ✓",
+  "@homeV2BtnPresenceConfirmed": {
+    "description": "Botão indicando que a presença já está confirmada"
+  },
+  "homeV2BtnDraw": "Sortear",
+  "@homeV2BtnDraw": {
+    "description": "Botão para ir ao sorteio/montagem de times"
+  },
+  "homeV2HegemonyKicker": "ALERTA DE HEGEMONIA",
+  "@homeV2HegemonyKicker": {
+    "description": "Kicker do alerta de sequência de vitórias na pelada ativa"
+  },
+  "homeV2HegemonyTitle": "{team} venceu {streak} seguidas",
+  "@homeV2HegemonyTitle": {
+    "description": "Título do alerta de hegemonia com nome do time e vitórias seguidas",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Laranja"
+      },
+      "streak": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "homeV2HegemonySubtitle": "1 troca deixa o próximo jogo em 50/50",
+  "@homeV2HegemonySubtitle": {
+    "description": "Subtítulo do alerta de hegemonia na tela Início v2"
+  },
+  "homeV2MetricElo": "SEU ELO",
+  "@homeV2MetricElo": {
+    "description": "Rótulo do card de métrica Elo na tela Início v2"
+  },
+  "homeV2MetricAttack": "ATAQUE",
+  "@homeV2MetricAttack": {
+    "description": "Rótulo do card de métrica Ataque na tela Início v2"
+  },
+  "homeV2MetricWorkouts": "TREINOS",
+  "@homeV2MetricWorkouts": {
+    "description": "Rótulo do card de métrica Treinos na tela Início v2"
+  },
+  "homeV2MetricNoData": "—",
+  "@homeV2MetricNoData": {
+    "description": "Marcador exibido quando uma métrica não possui dados reais"
+  },
+  "homeV2LastMatchKicker": "ÚLTIMO JOGO",
+  "@homeV2LastMatchKicker": {
+    "description": "Kicker do card de último jogo sem data"
+  },
+  "homeV2LastMatchWithDate": "ÚLTIMO JOGO · {date}",
+  "@homeV2LastMatchWithDate": {
+    "description": "Kicker do card de último jogo com data",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "QUI 12 NOV"
+      }
+    }
   }
 }

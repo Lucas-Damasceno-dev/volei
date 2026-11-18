@@ -11,6 +11,7 @@ import 'package:volei/features/drill_editor/drill_editor_screen.dart';
 import 'package:volei/features/drill_player/drill_player_controller.dart';
 import 'package:volei/features/drill_player/drill_player_screen.dart';
 import 'package:volei/features/game_hub/game_hub.dart';
+import 'package:volei/features/home/home.dart';
 import 'package:volei/features/match_admin/match_admin_screen.dart';
 import 'package:volei/features/queue/queue_screen.dart';
 import 'package:volei/features/rotation/rotation_screen.dart';
@@ -208,9 +209,9 @@ void main() {
       await pumpApp(tester);
       expect(find.text('INÍCIO'), findsOneWidget);
 
-      final link = find.text('Configurações');
-      await tester.scrollUntilVisible(link, 200);
-      await tester.tap(link);
+      await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Configurações'));
       await tester.pumpAndSettle();
 
       final rulesLink = find.text(ptL10n.settingsVolleyballRules);
@@ -256,9 +257,9 @@ void main() {
     await pumpApp(tester);
     expect(find.text('INÍCIO'), findsOneWidget);
 
-    final link = find.text('Configurações');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.tap(link);
+    await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configurações'));
     await tester.pumpAndSettle();
 
     expect(find.text(ptL10n.settingsTitle.toUpperCase()), findsOneWidget);
@@ -270,11 +271,9 @@ void main() {
     await pumpApp(tester, seed: _seedBlockEData);
     expect(find.text('INÍCIO'), findsOneWidget);
 
-    final link = find.text('Perfil');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
     await tester.pumpAndSettle();
-    await tester.tap(link);
+    await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
 
     expect(find.text(ptL10n.playerSkillsSection), findsOneWidget);
@@ -286,11 +285,9 @@ void main() {
       await pumpApp(tester);
       expect(find.text('INÍCIO'), findsOneWidget);
 
-      final link = find.text('Notificações');
-      await tester.scrollUntilVisible(link, 200);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+      await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
       await tester.pumpAndSettle();
-      await tester.tap(link);
+      await tester.tap(find.text('Notificações'));
       await tester.pumpAndSettle();
 
       expect(find.text(ptL10n.notificationsTitle), findsOneWidget);
@@ -303,11 +300,9 @@ void main() {
     await pumpApp(tester);
     expect(find.text('INÍCIO'), findsOneWidget);
 
-    final link = find.text('Feedback');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
     await tester.pumpAndSettle();
-    await tester.tap(link);
+    await tester.tap(find.text('Feedback'));
     await tester.pumpAndSettle();
 
     expect(find.text(ptL10n.feedbackTitle), findsOneWidget);
@@ -319,11 +314,9 @@ void main() {
     await pumpApp(tester);
     expect(find.text('INÍCIO'), findsOneWidget);
 
-    final link = find.text('Primeiro uso');
-    await tester.scrollUntilVisible(link, 200);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
     await tester.pumpAndSettle();
-    await tester.tap(link);
+    await tester.tap(find.text('Primeiro uso'));
     await tester.pumpAndSettle();
 
     expect(find.text(ptL10n.onboardingHeroTitle), findsOneWidget);
@@ -361,9 +354,9 @@ void main() {
     'em NotificationsScreen, tocar em Escolher o que notificar abre SettingsScreen',
     (tester) async {
       await pumpApp(tester);
-      final link = find.text('Notificações');
-      await tester.scrollUntilVisible(link, 200);
-      await tester.tap(link);
+      await tester.tap(find.byKey(HomeScreen.shortcutsMenuButtonKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Notificações'));
       await tester.pumpAndSettle();
 
       expect(find.text(ptL10n.notificationsTitle), findsOneWidget);

@@ -833,5 +833,24 @@
   "@shareQueue": {
     "description": "Button to share the pelada queue"
   },
-  "teamColorName": "{color, select, orange{Orange} blue{Blue} green{Green} purple{Purple} yellow{Yellow} other{Red}}"
+  "teamColorName": "{color, select, orange{Orange} blue{Blue} green{Green} purple{Purple} yellow{Yellow} other{Red}}",
+  "homeV2Title": "Game on",
+  "homeV2RulesTooltip": "Volleyball rules",
+  "homeV2MenuTooltip": "Menu and shortcuts",
+  "homeV2NextPeladaKicker": "NEXT PICKUP · {format}",
+  "homeV2CountdownRemaining": "LEFT",
+  "homeV2CountdownNow": "NOW",
+  "homeV2ConfirmedCount": "{count}/{capacity} confirmed",
+  "homeV2BtnConfirmPresence": "Confirm attendance",
+  "homeV2BtnPresenceConfirmed": "Attendance confirmed ✓",
+  "homeV2BtnDraw": "Draw",
+  "homeV2HegemonyKicker": "HEGEMONY ALERT",
+  "homeV2HegemonyTitle": "{team} won {streak} in a row",
+  "homeV2HegemonySubtitle": "1 swap brings the next match to 50/50",
+  "homeV2MetricElo": "YOUR ELO",
+  "homeV2MetricAttack": "ATTACK",
+  "homeV2MetricWorkouts": "WORKOUTS",
+  "homeV2MetricNoData": "—",
+  "homeV2LastMatchKicker": "LAST MATCH",
+  "homeV2LastMatchWithDate": "LAST MATCH · {date}"
 }

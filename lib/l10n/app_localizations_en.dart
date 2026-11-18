@@ -2455,4 +2455,69 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get homeV2Title => 'Game on';
+
+  @override
+  String get homeV2RulesTooltip => 'Volleyball rules';
+
+  @override
+  String get homeV2MenuTooltip => 'Menu and shortcuts';
+
+  @override
+  String homeV2NextPeladaKicker(String format) {
+    return 'NEXT PICKUP · $format';
+  }
+
+  @override
+  String get homeV2CountdownRemaining => 'LEFT';
+
+  @override
+  String get homeV2CountdownNow => 'NOW';
+
+  @override
+  String homeV2ConfirmedCount(int count, int capacity) {
+    return '$count/$capacity confirmed';
+  }
+
+  @override
+  String get homeV2BtnConfirmPresence => 'Confirm attendance';
+
+  @override
+  String get homeV2BtnPresenceConfirmed => 'Attendance confirmed ✓';
+
+  @override
+  String get homeV2BtnDraw => 'Draw';
+
+  @override
+  String get homeV2HegemonyKicker => 'HEGEMONY ALERT';
+
+  @override
+  String homeV2HegemonyTitle(String team, int streak) {
+    return '$team won $streak in a row';
+  }
+
+  @override
+  String get homeV2HegemonySubtitle => '1 swap brings the next match to 50/50';
+
+  @override
+  String get homeV2MetricElo => 'YOUR ELO';
+
+  @override
+  String get homeV2MetricAttack => 'ATTACK';
+
+  @override
+  String get homeV2MetricWorkouts => 'WORKOUTS';
+
+  @override
+  String get homeV2MetricNoData => '—';
+
+  @override
+  String get homeV2LastMatchKicker => 'LAST MATCH';
+
+  @override
+  String homeV2LastMatchWithDate(String date) {
+    return 'LAST MATCH · $date';
+  }
 }
