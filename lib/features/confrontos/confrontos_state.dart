@@ -19,8 +19,8 @@ class ConfrontosState {
   /// Jogador atualmente selecionado na aba Com e contra.
   final String selectedPlayer;
 
-  /// Dados do card de destaque da aba Times.
-  final FeaturedTeamMatchup featuredMatchup;
+  /// Dados do card de destaque da aba Times (nulo quando não há confrontos).
+  final FeaturedTeamMatchup? featuredMatchup;
 
   /// Lista de confrontos entre os times.
   final List<TeamMatchup> matchups;
@@ -28,9 +28,9 @@ class ConfrontosState {
   /// Perfis de química dos jogadores.
   final Map<String, PlayerChemistryProfile> profiles;
 
-  /// Perfil ativo do jogador selecionado.
-  PlayerChemistryProfile get currentProfile =>
-      profiles[selectedPlayer] ?? profiles.values.first;
+  /// Perfil ativo do jogador selecionado, ou `null` se não houver jogadores.
+  PlayerChemistryProfile? get currentProfile =>
+      profiles[selectedPlayer] ?? profiles.values.firstOrNull;
 
   ConfrontosState copyWith({
     ConfrontosTab? selectedTab,

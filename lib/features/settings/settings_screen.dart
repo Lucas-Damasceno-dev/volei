@@ -714,8 +714,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () {
-                notifier.exportData();
+              onTap: () async {
+                await notifier.exportData();
                 onExportData?.call();
               },
               child: ConstrainedBox(
@@ -882,7 +882,8 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             padding: EdgeInsets.zero,
                           ),
-                          onPressed: () {
+                          onPressed: () async {
+                            await notifier.confirmDeleteAccount();
                             onDeleteAccount?.call();
                           },
                           child: Text(

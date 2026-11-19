@@ -34,5 +34,13 @@ void main() {
       container.read(peladaSessionRepositoryProvider),
       isA<PeladaSessionRepository>(),
     );
+    expect(
+      container.read(notificationRepositoryProvider),
+      isA<NotificationRepository>(),
+    );
+    expect(
+      container.read(preferencesRepositoryProvider),
+      isA<PreferencesRepository>(),
+    );
   });
 }

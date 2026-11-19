@@ -593,6 +593,36 @@ class _WhereAttacksCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
+    if (attackZones.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: colors.line, width: colors.borderWidth),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.statsWhereAttacks,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+                color: colors.muted,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              context.l10n.statsAttackZonesEmpty,
+              style: TextStyle(fontSize: 12, color: colors.muted),
+            ),
+          ],
+        ),
+      );
+    }
+
     // Separar em duas linhas de 3 zonas: frente (4, 3, 2) e fundo (5, 6, 1)
     final frontRow = attackZones
         .where((z) => [4, 3, 2].contains(z.zone))
@@ -600,6 +630,9 @@ class _WhereAttacksCard extends StatelessWidget {
     final backRow = attackZones
         .where((z) => [5, 6, 1].contains(z.zone))
         .toList();
+    final topZone = attackZones.reduce(
+      (a, b) => b.percentage > a.percentage ? b : a,
+    );
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -665,7 +698,7 @@ class _WhereAttacksCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            context.l10n.statsAttackZoneInsight,
+            context.l10n.statsAttackZoneTop(topZone.zone, topZone.percentage),
             style: TextStyle(fontSize: 11, color: colors.muted),
           ),
         ],
@@ -771,30 +804,43 @@ class _AttackEfficiencyCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '$latestPercentage%',
+                efficiencyPoints.isEmpty ? '—' : '$latestPercentage%',
                 style: TextStyle(
                   fontFamily: displayFont,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: colors.teamA,
+                  color: efficiencyPoints.isEmpty ? colors.muted : colors.teamA,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Semantics(
-            label: context.l10n.statsAttackEfficiencySemantics,
-            child: SizedBox(
+          if (efficiencyPoints.isEmpty)
+            SizedBox(
               height: 70,
               width: double.infinity,
-              child: CustomPaint(
-                painter: AttackEfficiencyPainter(
-                  colors: colors,
-                  points: efficiencyPoints,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  context.l10n.statsEfficiencyEmpty,
+                  style: TextStyle(fontSize: 12, color: colors.muted),
+                ),
+              ),
+            )
+          else
+            Semantics(
+              label: context.l10n.statsAttackEfficiencySemantics,
+              child: SizedBox(
+                height: 70,
+                width: double.infinity,
+                child: CustomPaint(
+                  painter: AttackEfficiencyPainter(
+                    colors: colors,
+                    points: efficiencyPoints,
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -261,9 +261,25 @@
   "@statsManualLegend": {
     "description": "Legenda para nota manual"
   },
-  "statsAttackZoneInsight": "Diagonal (z5) é a bola que mais pontua: 52% de acerto.",
-  "@statsAttackZoneInsight": {
-    "description": "Insight descritivo sobre as zonas de ataque"
+  "statsAttackZoneTop": "Zona mais acionada: z{zone} ({pct}% dos ataques).",
+  "@statsAttackZoneTop": {
+    "description": "Zona de ataque mais frequente no período",
+    "placeholders": {
+      "zone": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "statsAttackZonesEmpty": "Sem ataques por zona registrados neste período.",
+  "@statsAttackZonesEmpty": {
+    "description": "Estado vazio do mapa de zonas de ataque"
+  },
+  "statsEfficiencyEmpty": "Sem partidas com eventos registrados para traçar evolução.",
+  "@statsEfficiencyEmpty": {
+    "description": "Estado vazio do gráfico de eficiência de ataque"
   },
   "statsTrainingSuggestedPrefix": "treino sugerido",
   "@statsTrainingSuggestedPrefix": {
@@ -3696,5 +3712,21 @@
         "type": "String"
       }
     }
+  },
+  "confrontosTeamsEmpty": "Sem confrontos entre times registrados ainda.",
+  "@confrontosTeamsEmpty": {
+    "description": "Estado vazio da aba Times em Confrontos"
+  },
+  "confrontosPlayersEmpty": "Sem jogos com atletas identificados ainda.",
+  "@confrontosPlayersEmpty": {
+    "description": "Estado vazio da aba Com e contra em Confrontos"
+  },
+  "confrontosNoPartnersYet": "Sem jogos em dupla registrados ainda.",
+  "@confrontosNoPartnersYet": {
+    "description": "Estado vazio da lista de parceiros em Confrontos"
+  },
+  "confrontosNoRivalsYet": "Sem jogos contra rivais registrados ainda.",
+  "@confrontosNoRivalsYet": {
+    "description": "Estado vazio da lista de rivais em Confrontos"
   }
 }

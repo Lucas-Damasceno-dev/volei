@@ -204,8 +204,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsManualLegend => 'manual';
 
   @override
-  String get statsAttackZoneInsight =>
-      'Cross-court (z5) is the highest scoring hit: 52% success rate.';
+  String statsAttackZoneTop(int zone, int pct) {
+    return 'Most targeted zone: z$zone ($pct% of attacks).';
+  }
+
+  @override
+  String get statsAttackZonesEmpty =>
+      'No zoned attacks recorded in this period.';
+
+  @override
+  String get statsEfficiencyEmpty =>
+      'No matches with recorded events to plot trend.';
 
   @override
   String get statsTrainingSuggestedPrefix => 'suggested drill';
@@ -2639,4 +2648,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifMatchFinishedMvp(String name) {
     return 'Match over · MVP: $name.';
   }
+
+  @override
+  String get confrontosTeamsEmpty => 'No team matchups recorded yet.';
+
+  @override
+  String get confrontosPlayersEmpty =>
+      'No matches with identified players yet.';
+
+  @override
+  String get confrontosNoPartnersYet => 'No partner games recorded yet.';
+
+  @override
+  String get confrontosNoRivalsYet => 'No rival games recorded yet.';
 }

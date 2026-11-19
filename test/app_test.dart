@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:volei/app/router.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/app/theme_mode.dart';
 import 'package:volei/data/data.dart';
@@ -68,6 +69,7 @@ Future<ProviderContainer> pumpApp(
     overrides: [
       drillPlayerAutoTimersProvider.overrideWithValue(false),
       localNotifierProvider.overrideWithValue(const NoopLocalNotifier()),
+      onboardingAutoOpenProvider.overrideWithValue(false),
       dbOverride(db),
     ],
   );

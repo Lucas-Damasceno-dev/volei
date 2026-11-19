@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../data/data.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets.dart';
+import '../settings/settings_controller.dart';
 
 /// Tela cheia em 2 passos para configuração inicial de turma e jogadores.
 ///
@@ -43,6 +44,12 @@ class _TurmaSetupScreenState extends ConsumerState<TurmaSetupScreen> {
   String _posicao = 'middleBlocker';
   String _mao = 'right';
   final Set<String> _createdPlayerIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _capacity = ref.read(settingsProvider).spotsPerDate;
+  }
 
   @override
   void dispose() {
@@ -84,6 +91,7 @@ class _TurmaSetupScreenState extends ConsumerState<TurmaSetupScreen> {
         hour: _hour,
         minute: Value(_minute),
         capacity: Value(_capacity),
+        openHoursBefore: Value(ref.read(settingsProvider).listOpensBeforeHours),
       ),
     );
 

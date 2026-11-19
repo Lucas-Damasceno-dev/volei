@@ -118,49 +118,7 @@ class StatsNotifier extends Notifier<StatsState> {
     final manualRatings =
         primaryPlayer != null && primaryPlayer.notas.isNotEmpty
         ? _parseManualRatings(primaryPlayer.notas)
-        : defaultManualRatings;
-
-    // Fallback fiel ao protótipo quando ainda não há eventos reais gravados no banco.
-    if (matchesWithEvents.isEmpty) {
-      final profile = StatsPlayerProfile(
-        number: 7,
-        name: primaryPlayer != null && primaryPlayer.apelido.isNotEmpty
-            ? primaryPlayer.apelido
-            : (primaryPlayer?.nome.isNotEmpty == true
-                  ? primaryPlayer!.nome
-                  : 'Rafael'),
-        position: primaryPlayer != null
-            ? _positionLabel(primaryPlayer.posicao)
-            : 'Oposto',
-        matchesPlayed: primaryPlayer != null && primaryPlayer.jogos > 0
-            ? primaryPlayer.jogos
-            : (endedMatches.isNotEmpty ? endedMatches.length : 23),
-        winRatePercentage: 61,
-        elo: primaryPlayer != null ? primaryPlayer.elo.round() : 1284,
-        eloDelta: 32,
-      );
-
-      final scout = period == StatsPeriod.game
-          ? defaultScoutRatingsGame
-          : defaultScoutRatingsGeneral;
-
-      final kpis =
-          defaultKpisByPeriod[period] ??
-          defaultKpisByPeriod[StatsPeriod.season]!;
-
-      return StatsState(
-        selectedPeriod: period,
-        selectedPlayerId: selectedId,
-        playerProfile: profile,
-        manualRatings: manualRatings,
-        scoutRatings: scout,
-        kpis: kpis,
-        attackZones: defaultAttackZones,
-        efficiencyPoints: defaultEfficiencyPoints,
-        latestEfficiencyPercentage: 38,
-        trainingSuggestion: defaultTrainingSuggestion,
-      );
-    }
+        : _neutralManualRatings;
 
     // Cálculo real a partir dos eventos gravados em match_events.
     final playerMatchesAll = _filterMatchesForPlayer(
@@ -188,12 +146,10 @@ class StatsNotifier extends Notifier<StatsState> {
       number: _playerNumber(players, primaryPlayer),
       name: primaryPlayer != null && primaryPlayer.apelido.isNotEmpty
           ? primaryPlayer.apelido
-          : (primaryPlayer?.nome.isNotEmpty == true
-                ? primaryPlayer!.nome
-                : 'Rafael'),
+          : (primaryPlayer?.nome ?? ''),
       position: primaryPlayer != null
           ? _positionLabel(primaryPlayer.posicao)
-          : 'Oposto',
+          : '',
       matchesPlayed: seasonMetrics.matchesCount > 0
           ? seasonMetrics.matchesCount
           : (primaryPlayer?.jogos ?? 0),
@@ -220,9 +176,9 @@ class StatsNotifier extends Notifier<StatsState> {
   }
 
   static int _playerNumber(List<PlayerEntry> players, PlayerEntry? current) {
-    if (current == null || players.isEmpty) return 7;
+    if (current == null || players.isEmpty) return 1;
     final idx = players.indexWhere((p) => p.id == current.id);
-    return idx >= 0 ? idx + 1 : 7;
+    return idx >= 0 ? idx + 1 : 1;
   }
 
   static List<MatchEntry> _filterMatchesForPlayer(
@@ -308,8 +264,8 @@ class StatsNotifier extends Notifier<StatsState> {
           ),
         ],
         scoutRatings: manualRatings,
-        attackZones: defaultAttackZones,
-        efficiencyCurve: defaultEfficiencyPoints,
+        attackZones: const [],
+        efficiencyCurve: const [],
         latestAttackEffPct: 0,
       );
     }
@@ -550,7 +506,7 @@ class StatsNotifier extends Notifier<StatsState> {
           ),
       ];
     } else {
-      attackZones = defaultAttackZones;
+      attackZones = const [];
     }
 
     // Curva de evolução nos últimos até 8 jogos
@@ -577,7 +533,7 @@ class StatsNotifier extends Notifier<StatsState> {
   }
 
   static List<Offset> _buildCurveOffsets(List<double> values) {
-    if (values.isEmpty) return defaultEfficiencyPoints;
+    if (values.isEmpty) return const [];
     if (values.length == 1) {
       final y = (60.0 - (values.first.clamp(0.0, 100.0) / 100.0) * 44.0);
       return [Offset(8, y), Offset(318, y)];
@@ -634,9 +590,18 @@ class StatsNotifier extends Notifier<StatsState> {
     };
   }
 
+  static const _neutralManualRatings = <Skill, double>{
+    Skill.serve: 3.0,
+    Skill.reception: 3.0,
+    Skill.set: 3.0,
+    Skill.attack: 3.0,
+    Skill.block: 3.0,
+    Skill.dig: 3.0,
+  };
+
   static Map<Skill, double> _parseManualRatings(String notasJson) {
     final parsed = PlayerRepository.parseRatings(notasJson);
-    if (parsed.isEmpty) return defaultManualRatings;
+    if (parsed.isEmpty) return _neutralManualRatings;
     return <Skill, double>{
       for (final s in Skill.values) s: (parsed[s] ?? 3).toDouble(),
     };

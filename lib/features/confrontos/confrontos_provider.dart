@@ -16,7 +16,7 @@ import 'fixtures.dart';
 /// Gerenciador de estado para a tela de confrontos conectado ao banco Drift.
 class ConfrontosNotifier extends Notifier<ConfrontosState> {
   ConfrontosTab _selectedTab = ConfrontosTab.players;
-  String _selectedPlayer = 'Rafael';
+  String _selectedPlayer = '';
 
   @override
   ConfrontosState build() {
@@ -31,50 +31,52 @@ class ConfrontosNotifier extends Notifier<ConfrontosState> {
     );
 
     if (realData != null) {
-      final effectivePlayer = realData.profiles.containsKey(_selectedPlayer)
+      final profiles = realData.profiles.isNotEmpty
+          ? realData.profiles
+          : _profilesFromPlayersOnly(players);
+      final effectivePlayer = profiles.containsKey(_selectedPlayer)
           ? _selectedPlayer
-          : realData.profiles.keys.first;
+          : (profiles.keys.firstOrNull ?? '');
       return ConfrontosState(
         selectedTab: _selectedTab,
         selectedPlayer: effectivePlayer,
         featuredMatchup: realData.featured,
         matchups: realData.matchups,
-        profiles: realData.profiles,
+        profiles: profiles,
       );
     }
 
-    // Fallback fiel ao protótipo quando ainda não há confrontos completos gravados.
-    final profiles = Map<String, PlayerChemistryProfile>.from(defaultProfiles);
-    if (players.isNotEmpty) {
-      for (final p in players) {
-        final displayName = p.apelido.isNotEmpty ? p.apelido : p.nome;
-        if (!profiles.containsKey(displayName)) {
-          profiles[displayName] = PlayerChemistryProfile(
-            name: displayName,
-            curiosityFact:
-                '$displayName tem ${p.jogos} jogos e Elo ${p.elo.round()}.',
-            partners: const [],
-            rivals: const [],
-          );
-        }
-      }
-    }
-
+    final profiles = _profilesFromPlayersOnly(players);
     final effectivePlayer = profiles.containsKey(_selectedPlayer)
         ? _selectedPlayer
-        : (players.isNotEmpty
-              ? (players.first.apelido.isNotEmpty
-                    ? players.first.apelido
-                    : players.first.nome)
-              : (profiles.keys.firstOrNull ?? 'Rafael'));
+        : (profiles.keys.firstOrNull ?? '');
 
     return ConfrontosState(
       selectedTab: _selectedTab,
       selectedPlayer: effectivePlayer,
-      featuredMatchup: defaultFeaturedMatchup,
-      matchups: defaultMatchups,
+      featuredMatchup: null,
+      matchups: const [],
       profiles: profiles,
     );
+  }
+
+  static Map<String, PlayerChemistryProfile> _profilesFromPlayersOnly(
+    List<PlayerEntry> players,
+  ) {
+    final profiles = <String, PlayerChemistryProfile>{};
+    for (final p in players) {
+      final displayName = p.apelido.isNotEmpty ? p.apelido : p.nome;
+      if (displayName.trim().isNotEmpty && !profiles.containsKey(displayName)) {
+        profiles[displayName] = PlayerChemistryProfile(
+          name: displayName,
+          curiosityFact:
+              '$displayName tem ${p.jogos} jogos e Elo ${p.elo.round()}.',
+          partners: const [],
+          rivals: const [],
+        );
+      }
+    }
+    return profiles;
   }
 
   /// Altera a aba ativa entre Times e Com e contra.
@@ -289,10 +291,6 @@ class ConfrontosNotifier extends Notifier<ConfrontosState> {
         partners: partners.take(5).toList(),
         rivals: rivals.take(5).toList(),
       );
-    }
-
-    if (profiles.isEmpty) {
-      profiles.addAll(defaultProfiles);
     }
 
     return _AggregatedConfrontos(

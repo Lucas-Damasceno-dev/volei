@@ -13,6 +13,7 @@ import '../../data/repositories/player_repository.dart';
 import '../../data/session.dart';
 import '../../l10n/l10n.dart';
 import '../pelada/pelada.dart';
+import '../settings/settings_controller.dart';
 import 'draw_state.dart';
 import 'team_names.dart';
 import 'fixtures.dart';
@@ -385,8 +386,13 @@ class DrawNotifier extends Notifier<DrawState> {
       );
     }
 
+    final winsToRest = ref.read(settingsProvider).winsToRest;
     final peladaController = ref.read(peladaControllerProvider);
-    return await peladaController.startPelada(teams: teams, rules: preset);
+    return await peladaController.startPelada(
+      teams: teams,
+      rules: preset,
+      winsToRest: winsToRest,
+    );
   }
 }
 

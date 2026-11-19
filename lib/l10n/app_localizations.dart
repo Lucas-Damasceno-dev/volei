@@ -458,11 +458,23 @@ abstract class AppLocalizations {
   /// **'manual'**
   String get statsManualLegend;
 
-  /// Insight descritivo sobre as zonas de ataque
+  /// Zona de ataque mais frequente no período
   ///
   /// In pt, this message translates to:
-  /// **'Diagonal (z5) é a bola que mais pontua: 52% de acerto.'**
-  String get statsAttackZoneInsight;
+  /// **'Zona mais acionada: z{zone} ({pct}% dos ataques).'**
+  String statsAttackZoneTop(int zone, int pct);
+
+  /// Estado vazio do mapa de zonas de ataque
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem ataques por zona registrados neste período.'**
+  String get statsAttackZonesEmpty;
+
+  /// Estado vazio do gráfico de eficiência de ataque
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem partidas com eventos registrados para traçar evolução.'**
+  String get statsEfficiencyEmpty;
 
   /// Prefixo do card de treino sugerido
   ///
@@ -4625,6 +4637,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Partida encerrada · MVP: {name}.'**
   String notifMatchFinishedMvp(String name);
+
+  /// Estado vazio da aba Times em Confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem confrontos entre times registrados ainda.'**
+  String get confrontosTeamsEmpty;
+
+  /// Estado vazio da aba Com e contra em Confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem jogos com atletas identificados ainda.'**
+  String get confrontosPlayersEmpty;
+
+  /// Estado vazio da lista de parceiros em Confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem jogos em dupla registrados ainda.'**
+  String get confrontosNoPartnersYet;
+
+  /// Estado vazio da lista de rivais em Confrontos
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem jogos contra rivais registrados ainda.'**
+  String get confrontosNoRivalsYet;
 }
 
 class _AppLocalizationsDelegate

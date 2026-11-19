@@ -9,6 +9,7 @@ import 'repositories/match_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/pelada_session_repository.dart';
 import 'repositories/player_repository.dart';
+import 'repositories/preferences_repository.dart';
 import 'repositories/turma_repository.dart';
 
 /// Provider do banco de dados SQLite Drift.
@@ -63,4 +64,9 @@ final peladaSessionRepositoryProvider = Provider<PeladaSessionRepository>((
 /// Provider do feed local de notificações.
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
   return NotificationRepository(ref.watch(databaseProvider));
+});
+
+/// Provider do repositório de preferências locais (chave/valor).
+final preferencesRepositoryProvider = Provider<PreferencesRepository>((ref) {
+  return PreferencesRepository(ref.watch(databaseProvider));
 });

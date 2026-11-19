@@ -151,6 +151,20 @@ class _TeamsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final featured = state.featuredMatchup;
+    if (featured == null || state.matchups.isEmpty) {
+      return Container(
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: c.line, width: c.borderWidth),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          context.l10n.confrontosTeamsEmpty,
+          style: TextStyle(fontSize: 13, color: c.muted),
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -490,6 +504,20 @@ class _PlayersView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final profile = state.currentProfile;
+    if (profile == null) {
+      return Container(
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: c.line, width: c.borderWidth),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          context.l10n.confrontosPlayersEmpty,
+          style: TextStyle(fontSize: 13, color: c.muted),
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -557,10 +585,16 @@ class _PlayersView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        for (int i = 0; i < profile.partners.length; i++) ...[
-          if (i > 0) const SizedBox(height: 6),
-          _HeadToHeadRow(item: profile.partners[i], barColor: c.success),
-        ],
+        if (profile.partners.isEmpty)
+          Text(
+            context.l10n.confrontosNoPartnersYet,
+            style: TextStyle(fontSize: 13, color: c.muted),
+          )
+        else
+          for (int i = 0; i < profile.partners.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            _HeadToHeadRow(item: profile.partners[i], barColor: c.success),
+          ],
         const SizedBox(height: 14),
         // Rivais mais duros
         Text(
@@ -573,10 +607,16 @@ class _PlayersView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        for (int i = 0; i < profile.rivals.length; i++) ...[
-          if (i > 0) const SizedBox(height: 6),
-          _HeadToHeadRow(item: profile.rivals[i], barColor: c.danger),
-        ],
+        if (profile.rivals.isEmpty)
+          Text(
+            context.l10n.confrontosNoRivalsYet,
+            style: TextStyle(fontSize: 13, color: c.muted),
+          )
+        else
+          for (int i = 0; i < profile.rivals.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            _HeadToHeadRow(item: profile.rivals[i], barColor: c.danger),
+          ],
         const SizedBox(height: 12),
         // Rodapé explicativo
         Text(

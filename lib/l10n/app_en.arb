@@ -60,7 +60,9 @@
   "statsAttackEfficiency8Games": "ATTACK EFFICIENCY · 8 GAMES",
   "statsScoutLegend": "scout",
   "statsManualLegend": "manual",
-  "statsAttackZoneInsight": "Cross-court (z5) is the highest scoring hit: 52% success rate.",
+  "statsAttackZoneTop": "Most targeted zone: z{zone} ({pct}% of attacks).",
+  "statsAttackZonesEmpty": "No zoned attacks recorded in this period.",
+  "statsEfficiencyEmpty": "No matches with recorded events to plot trend.",
   "statsTrainingSuggestedPrefix": "suggested drill",
   "statsSkillShort": "{skill, select, serve{Serve} reception{Rec.} set{Set} attack{Attack} block{Block} dig{Dig} other{}}",
   "statsSkillFull": "{skill, select, serve{Serve} reception{Reception} set{Setting} attack{Attack} block{Block} dig{Dig} other{}}",
@@ -939,5 +941,9 @@
   "notifWaitlistPromotedBody": "Spot confirmed for {date}.",
   "notifMatchFinishedTitle": "{home} {score} {away}",
   "notifMatchFinishedBody": "Match over · Elo updated.",
-  "notifMatchFinishedMvp": "Match over · MVP: {name}."
+  "notifMatchFinishedMvp": "Match over · MVP: {name}.",
+  "confrontosTeamsEmpty": "No team matchups recorded yet.",
+  "confrontosPlayersEmpty": "No matches with identified players yet.",
+  "confrontosNoPartnersYet": "No partner games recorded yet.",
+  "confrontosNoRivalsYet": "No rival games recorded yet."
 }

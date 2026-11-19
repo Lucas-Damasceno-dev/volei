@@ -11,5 +11,7 @@ export 'repositories/match_repository.dart';
 export 'repositories/notification_repository.dart';
 export 'repositories/pelada_session_repository.dart';
 export 'repositories/player_repository.dart';
+export 'repositories/preferences_repository.dart';
+export 'repositories/data_export.dart';
 export 'repositories/turma_repository.dart';
 export 'session.dart';

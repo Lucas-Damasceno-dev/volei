@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../core/share/share_text.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/share.dart';
 import '../../ui/widgets.dart';
+import '../settings/settings_controller.dart';
 import '../turma/turma_provider.dart';
 import 'draw_controller.dart';
 import 'draw_state.dart';
@@ -1124,25 +1127,44 @@ class _ConfirmButton extends ConsumerWidget {
 
   Future<void> _handleConfirm(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
+    final defaultPts = ref.read(settingsProvider).pointsPerSet;
+    final defaultPreset = MatchRules(
+      id: 'pelada_default',
+      setsToWin: 1,
+      pointsPerSet: defaultPts,
+      tieBreakPoints: math.min(15, defaultPts),
+      minLead: 2,
+      playersPerSide: 6,
+      libero: true,
+      rotation: true,
+    );
     final chosenPreset = await showModalBottomSheet<MatchRules>(
       context: context,
       builder: (sheetContext) {
         return SafeArea(
           child: ListView(
             shrinkWrap: true,
-            children: MatchRules.presets.map((preset) {
-              final title = _presetTitle(preset, l10n);
-              final subtitle = l10n.matchPresetSummary(
-                preset.setsToWin,
-                preset.pointsPerSet,
-              );
-              return ListTile(
-                key: Key('preset_${preset.id}'),
-                title: Text(title),
-                subtitle: Text(subtitle),
-                onTap: () => Navigator.of(sheetContext).pop(preset),
-              );
-            }).toList(),
+            children: [
+              ListTile(
+                key: const Key('preset_turma_default'),
+                title: Text(l10n.settingsDefaultTurmaRules),
+                subtitle: Text(l10n.matchPresetSummary(1, defaultPts)),
+                onTap: () => Navigator.of(sheetContext).pop(defaultPreset),
+              ),
+              ...MatchRules.presets.map((preset) {
+                final title = _presetTitle(preset, l10n);
+                final subtitle = l10n.matchPresetSummary(
+                  preset.setsToWin,
+                  preset.pointsPerSet,
+                );
+                return ListTile(
+                  key: Key('preset_${preset.id}'),
+                  title: Text(title),
+                  subtitle: Text(subtitle),
+                  onTap: () => Navigator.of(sheetContext).pop(preset),
+                );
+              }),
+            ],
           ),
         );
       },

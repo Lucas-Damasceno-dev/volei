@@ -11,6 +11,7 @@ import 'package:volei/ui/widgets.dart';
 
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
+import '../../helpers/screen.dart';
 
 late AppDatabase currentStatsDb;
 
@@ -25,21 +26,189 @@ Future<void> seedStatsData(AppDatabase db) async {
           posicao: 'opposite',
           mao: 'right',
           convidado: const Value(false),
-          notas: const Value('{}'),
+          notas: const Value(
+            '{"serve":4,"reception":4,"set":3,"attack":5,"block":4,"dig":3}',
+          ),
           elo: const Value(1284.0),
-          jogos: const Value(23),
+          jogos: const Value(3),
         ),
       );
-  await db
-      .into(db.matches)
-      .insert(
-        MatchesCompanion.insert(
-          id: 'm-1',
-          regras: '{}',
-          times: '{"home": ["p-rafael"], "away": []}',
-          status: 'finalizada',
-        ),
-      );
+
+  const rules =
+      '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2}';
+  const teams =
+      '{"home":"Laranja","away":"Azul","homePlayers":["p-rafael"],"awayPlayers":["p-opp"]}';
+
+  final mRepo = MatchRepository(db);
+  final eRepo = MatchEventRepository(db);
+
+  // m-1: há >30 dias — derrota (10x15)
+  await mRepo.createMatch(
+    MatchesCompanion.insert(
+      id: 'm-1',
+      regras: rules,
+      times: teams,
+      status: 'finalizada',
+      createdAt: Value(DateTime(2026, 9, 10)),
+    ),
+  );
+  await eRepo.appendEvents(
+    matchId: 'm-1',
+    events: [
+      const RallyWon(
+        1,
+        Side.home,
+        touches: [
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'attack',
+            quality: '#',
+            zone: 5,
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'reception',
+            quality: '=',
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'reception',
+            quality: '=',
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'serve',
+            quality: '#',
+          ),
+        ],
+      ),
+      for (var s = 2; s <= 10; s++) RallyWon(s, Side.home),
+      for (var s = 11; s <= 25; s++) RallyWon(s, Side.away),
+    ],
+  );
+
+  // m-2: no último mês — vitória (15x8)
+  await mRepo.createMatch(
+    MatchesCompanion.insert(
+      id: 'm-2',
+      regras: rules,
+      times: teams,
+      status: 'finalizada',
+      createdAt: Value(DateTime(2026, 11, 8)),
+    ),
+  );
+  await eRepo.appendEvents(
+    matchId: 'm-2',
+    events: [
+      const RallyWon(
+        1,
+        Side.home,
+        touches: [
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'attack',
+            quality: '#',
+            zone: 5,
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'attack',
+            quality: '=',
+            zone: 4,
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'reception',
+            quality: '#',
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'serve',
+            quality: '#',
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'serve',
+            quality: '=',
+          ),
+        ],
+      ),
+      for (var s = 2; s <= 15; s++) RallyWon(s, Side.home),
+      for (var s = 16; s <= 23; s++) RallyWon(s, Side.away),
+    ],
+  );
+
+  // m-3: último jogo — vitória (15x12)
+  await mRepo.createMatch(
+    MatchesCompanion.insert(
+      id: 'm-3',
+      regras: rules,
+      times: teams,
+      status: 'finalizada',
+      createdAt: Value(DateTime(2026, 11, 17)),
+    ),
+  );
+  await eRepo.appendEvents(
+    matchId: 'm-3',
+    events: [
+      const RallyWon(
+        1,
+        Side.home,
+        touches: [
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'attack',
+            quality: '#',
+            zone: 5,
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'attack',
+            quality: '#',
+            zone: 5,
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'attack',
+            quality: '+',
+            zone: 2,
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'reception',
+            quality: '=',
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'reception',
+            quality: '=',
+          ),
+          RallyTouchRecord(
+            playerId: 'p-rafael',
+            playerName: 'Rafael',
+            skill: 'serve',
+            quality: '#',
+          ),
+        ],
+      ),
+      for (var s = 2; s <= 15; s++) RallyWon(s, Side.home),
+      for (var s = 16; s <= 27; s++) RallyWon(s, Side.away),
+    ],
+  );
 }
 
 Widget createTestApp({
@@ -82,7 +251,7 @@ void main() {
   });
 
   group('StatsScreen', () {
-    testWidgets('renderiza estado inicial fiel ao protótipo no tema Night', (
+    testWidgets('renderiza métricas reais calculadas do SQLite no tema Night', (
       tester,
     ) async {
       _setMobileViewport(tester);
@@ -90,12 +259,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Cabeçalho do jogador
-      expect(find.text('7'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
       expect(find.text('RAFAEL'), findsOneWidget);
-      expect(find.text('Oposto · 23 jogos · 61% vitórias'), findsOneWidget);
+      expect(find.text('Oposto · 3 jogos · 67% vitórias'), findsOneWidget);
       expect(find.text('ELO'), findsOneWidget);
       expect(find.text('1.284'), findsOneWidget);
-      expect(find.text('▲ 32'), findsOneWidget);
+      expect(find.text('▲ 84'), findsOneWidget);
 
       // Banner de confrontos
       expect(find.text(ptL10n.statsConfrontosBanner), findsOneWidget);
@@ -105,22 +274,22 @@ void main() {
       expect(find.text(ptL10n.statsPeriodMonth), findsOneWidget);
       expect(find.text(ptL10n.statsPeriodSeason), findsOneWidget);
 
-      // 4 KPIs da Temporada
+      // 4 KPIs reais da Temporada
       expect(find.text(ptL10n.statsKpiAttack), findsOneWidget);
-      expect(find.text('38%'), findsWidgets); // no KPI e no topo da evolução
-      expect(find.text('+6'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('4/6'), findsOneWidget);
 
       expect(find.text(ptL10n.statsKpiPointsPerSet), findsOneWidget);
-      expect(find.text('4,2'), findsOneWidget);
-      expect(find.text('+0,5'), findsOneWidget);
+      expect(find.text('13,3'), findsOneWidget);
+      expect(find.text('3 sets'), findsOneWidget);
 
       expect(find.text(ptL10n.statsKpiReceptionPlus), findsOneWidget);
-      expect(find.text('44%'), findsOneWidget);
-      expect(find.text('−3'), findsOneWidget);
+      expect(find.text('20%'), findsOneWidget);
+      expect(find.text('1/5'), findsOneWidget);
 
       expect(find.text(ptL10n.statsKpiServeError), findsOneWidget);
-      expect(find.text('9%'), findsOneWidget);
-      expect(find.text('−2'), findsOneWidget);
+      expect(find.text('25%'), findsOneWidget);
+      expect(find.text('1/4'), findsOneWidget);
 
       // Card Perfil Técnico (Radar)
       expect(find.text(ptL10n.statsTechnicalProfile), findsOneWidget);
@@ -145,28 +314,24 @@ void main() {
       expect(find.text(ptL10n.statsScoutLegend), findsOneWidget);
       expect(find.text(ptL10n.statsManualLegend), findsOneWidget);
 
-      // Card Onde Ataca (Quadra com mapa de calor)
+      // Card Onde Ataca (Quadra com mapa de calor real)
       expect(find.text(ptL10n.statsWhereAttacks), findsOneWidget);
       expect(find.text('z4'), findsOneWidget);
-      expect(find.text('8%'), findsOneWidget);
+      expect(find.text('17%'), findsNWidgets(2)); // z4 e z2
       expect(find.text('z3'), findsOneWidget);
-      expect(find.text('6%'), findsOneWidget);
+      expect(find.text('0%'), findsNWidgets(3)); // z3, z6, z1
       expect(find.text('z2'), findsOneWidget);
-      expect(find.text('14%'), findsOneWidget);
       expect(find.text('z5'), findsOneWidget);
-      expect(find.text('34%'), findsOneWidget);
+      expect(find.text('67%'), findsWidgets); // z5 e eficiência recente
       expect(find.text('z6'), findsOneWidget);
-      expect(find.text('22%'), findsOneWidget);
       expect(find.text('z1'), findsOneWidget);
-      expect(find.text('16%'), findsOneWidget);
-      expect(find.text(ptL10n.statsAttackZoneInsight), findsOneWidget);
+      expect(find.text(ptL10n.statsAttackZoneTop(5, 67)), findsOneWidget);
 
       // Evolução de eficiência de ataque (8 jogos)
       expect(find.text(ptL10n.statsAttackEfficiency8Games), findsOneWidget);
 
       // Banner de sugestão de treino
-      expect(find.textContaining('Recepção 2,9'), findsOneWidget);
-      expect(find.textContaining('(manual 3,5)'), findsOneWidget);
+      expect(find.textContaining('(manual 4,0)'), findsOneWidget);
       expect(find.textContaining('Manchete em W'), findsOneWidget);
     });
 
@@ -177,23 +342,20 @@ void main() {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      // Clica em "Último jogo"
+      // Clica em "Último jogo" (m-3: 2/3 ataque = 67%, 15,0 pts/set, 0/2 recep, 0/1 saq)
       await tester.tap(find.text(ptL10n.statsPeriodLastGame));
       await tester.pumpAndSettle();
 
-      // Verifica KPIs atualizados para Último jogo
-      expect(find.text('45%'), findsOneWidget);
-      expect(find.text('11/20'), findsOneWidget);
+      expect(find.text('67%'), findsWidgets);
+      expect(find.text('2/3'), findsOneWidget);
 
-      expect(find.text(ptL10n.statsKpiPoints), findsOneWidget);
-      expect(find.text('12'), findsOneWidget);
-      expect(find.text('MVP'), findsOneWidget);
+      expect(find.text(ptL10n.statsKpiPointsPerSet), findsOneWidget);
+      expect(find.text('15,0'), findsOneWidget);
+      expect(find.text('1 sets'), findsOneWidget);
 
-      expect(find.text('40%'), findsOneWidget);
-      expect(find.text('4/10'), findsOneWidget);
-
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('de 9'), findsOneWidget);
+      expect(find.text('0%'), findsWidgets);
+      expect(find.text('0/2'), findsOneWidget);
+      expect(find.text('0/1'), findsOneWidget);
     });
 
     testWidgets('troca de período para "Mês" atualiza KPIs corretamente', (
@@ -203,23 +365,19 @@ void main() {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
-      // Clica em "Mês"
+      // Clica em "Mês" (m-2 + m-3: 3# 1= em 5 = 40%, 15,0 pts/set, 1/3 recep = 33%, 1/3 saq = 33%)
       await tester.tap(find.text(ptL10n.statsPeriodMonth));
       await tester.pumpAndSettle();
 
-      // Verifica KPIs do mês
-      expect(find.text('41%'), findsOneWidget);
-      expect(find.text('+3'), findsOneWidget);
+      expect(find.text('40%'), findsOneWidget);
+      expect(find.text('3/5'), findsOneWidget);
 
       expect(find.text(ptL10n.statsKpiPointsPerSet), findsOneWidget);
-      expect(find.text('4,6'), findsOneWidget);
-      expect(find.text('+0,4'), findsOneWidget);
+      expect(find.text('15,0'), findsOneWidget);
+      expect(find.text('2 sets'), findsOneWidget);
 
-      expect(find.text('42%'), findsOneWidget);
-      expect(find.text('−2'), findsOneWidget);
-
-      expect(find.text('8%'), findsNWidgets(2));
-      expect(find.text('−1'), findsOneWidget);
+      expect(find.text('33%'), findsWidgets);
+      expect(find.text('1/3'), findsNWidgets(2));
     });
 
     testWidgets(
@@ -275,7 +433,7 @@ void main() {
       expect(find.text('RAFAEL'), findsOneWidget);
       expect(find.text('1.284'), findsOneWidget);
       expect(find.text(ptL10n.statsPeriodSeason), findsOneWidget);
-      expect(find.text(ptL10n.statsAttackZoneInsight), findsOneWidget);
+      expect(find.text(ptL10n.statsAttackZoneTop(5, 67)), findsOneWidget);
     });
 
     testWidgets('alvos de toque interativos possuem altura mínima de 44px', (
@@ -514,6 +672,160 @@ void main() {
         expect(find.text('CAIO'), findsOneWidget);
         expect(find.text('1.180'), findsOneWidget);
         expect(find.text('▼ 20'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'anti-regressão: partida encerrada sem eventos mostra estado honesto zerado sem mock',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await PlayerRepository(db).createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-alice',
+            nome: 'Alice',
+            posicao: 'outsidehitter',
+            mao: 'right',
+          ),
+        );
+        await MatchRepository(db).createMatch(
+          MatchesCompanion.insert(
+            id: 'm-zero',
+            regras: '{}',
+            times: '{"home":"A","away":"B","homePlayers":["p-alice"]}',
+            status: 'finalizada',
+          ),
+        );
+
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text('ALICE'), findsOneWidget);
+        expect(find.text('Ponteiro · 0 jogos · 0% vitórias'), findsOneWidget);
+        expect(find.text(ptL10n.statsAttackZonesEmpty), findsOneWidget);
+        expect(find.text(ptL10n.statsEfficiencyEmpty), findsOneWidget);
+        expect(find.text('—'), findsOneWidget);
+        expect(find.text('61%'), findsNothing);
+        expect(find.text('38%'), findsNothing);
+        expect(find.text('z5'), findsNothing);
+        await unmount(tester);
+      },
+    );
+
+    testWidgets(
+      'anti-regressão: partida quick-score sem toques de zona mostra statsAttackZonesEmpty',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await PlayerRepository(db).createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-lucas',
+            nome: 'Lucas',
+            posicao: 'setter',
+            mao: 'right',
+          ),
+        );
+        await MatchRepository(db).createMatch(
+          MatchesCompanion.insert(
+            id: 'm-quick',
+            regras: '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2}',
+            times: '{"home":"Laranja","away":"Azul","homePlayers":["p-lucas"]}',
+            status: 'finalizada',
+          ),
+        );
+        await MatchEventRepository(db).appendEvents(
+          matchId: 'm-quick',
+          events: [for (var s = 1; s <= 15; s++) RallyWon(s, Side.home)],
+        );
+
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text('LUCAS'), findsOneWidget);
+        expect(
+          find.text('Levantador · 1 jogos · 100% vitórias'),
+          findsOneWidget,
+        );
+        expect(find.text('SIDE-OUT'), findsOneWidget);
+        expect(find.text(ptL10n.statsAttackZonesEmpty), findsOneWidget);
+        expect(find.text('z5'), findsNothing);
+        await unmount(tester);
+      },
+    );
+
+    testWidgets(
+      'anti-regressão: ataques zonados exibem insight dinâmico para a zona líder (z4)',
+      (tester) async {
+        _setMobileViewport(tester);
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await PlayerRepository(db).createPlayer(
+          PlayersCompanion.insert(
+            id: 'p-diego',
+            nome: 'Diego',
+            posicao: 'outsidehitter',
+            mao: 'right',
+          ),
+        );
+        await MatchRepository(db).createMatch(
+          MatchesCompanion.insert(
+            id: 'm-z4',
+            regras: '{"setsToWin":1,"pointsPerSet":15,"tieBreakPoints":15,"minLead":2}',
+            times: '{"home":"Laranja","away":"Azul","homePlayers":["p-diego"]}',
+            status: 'finalizada',
+          ),
+        );
+        await MatchEventRepository(db).appendEvents(
+          matchId: 'm-z4',
+          events: [
+            const RallyWon(
+              1,
+              Side.home,
+              touches: [
+                RallyTouchRecord(
+                  playerId: 'p-diego',
+                  playerName: 'Diego',
+                  skill: 'attack',
+                  quality: '#',
+                  zone: 4,
+                ),
+                RallyTouchRecord(
+                  playerId: 'p-diego',
+                  playerName: 'Diego',
+                  skill: 'attack',
+                  quality: '#',
+                  zone: 4,
+                ),
+                RallyTouchRecord(
+                  playerId: 'p-diego',
+                  playerName: 'Diego',
+                  skill: 'attack',
+                  quality: '+',
+                  zone: 4,
+                ),
+                RallyTouchRecord(
+                  playerId: 'p-diego',
+                  playerName: 'Diego',
+                  skill: 'attack',
+                  quality: '#',
+                  zone: 2,
+                ),
+              ],
+            ),
+            for (var s = 2; s <= 15; s++) RallyWon(s, Side.home),
+          ],
+        );
+
+        await tester.pumpWidget(createTestApp(db: db));
+        await tester.pumpAndSettle();
+
+        expect(find.text(ptL10n.statsAttackZoneTop(4, 75)), findsOneWidget);
+        await unmount(tester);
       },
     );
   });

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +10,62 @@ import 'package:volei/data/database/app_database.dart';
 import 'package:volei/data/repositories/feedback_repository.dart';
 import 'package:volei/data/repositories/player_repository.dart';
 import 'package:volei/features/settings/settings.dart';
+import 'package:volei/ui/local_notifications.dart';
+import 'package:volei/ui/share.dart';
 
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
 
+class _FakeFileSharer implements FileSharer {
+  Uint8List? lastBytes;
+  String? lastFileName;
+  String? lastMimeType;
+  String? lastText;
+
+  @override
+  Future<void> sharePng(
+    Uint8List bytes, {
+    required String fileName,
+    String? text,
+  }) => shareFile(
+    bytes: bytes,
+    fileName: fileName,
+    mimeType: 'image/png',
+    text: text,
+  );
+
+  @override
+  Future<void> shareFile({
+    required Uint8List bytes,
+    required String fileName,
+    required String mimeType,
+    String? text,
+  }) async {
+    lastBytes = bytes;
+    lastFileName = fileName;
+    lastMimeType = mimeType;
+    lastText = text;
+  }
+}
+
+ProviderContainer _createTestContainer(
+  AppDatabase db, {
+  _FakeFileSharer? fileSharer,
+}) {
+  final container = ProviderContainer(
+    overrides: [
+      dbOverride(db),
+      localNotifierProvider.overrideWithValue(const NoopLocalNotifier()),
+      fileSharerProvider.overrideWithValue(fileSharer ?? _FakeFileSharer()),
+    ],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
 Widget _buildTestApp({
   AppDatabase? db,
+  FileSharer? fileSharer,
   VoleiColors colors = VoleiColors.night,
   ProviderContainer? container,
   VoidCallback? onBack,
@@ -49,8 +102,16 @@ Widget _buildTestApp({
   if (container != null) {
     return UncontrolledProviderScope(container: container, child: child);
   }
+  final effectiveDb = db ?? memoryDb();
+  if (db == null) {
+    addTearDown(effectiveDb.close);
+  }
   return ProviderScope(
-    overrides: [if (db != null) dbOverride(db)],
+    overrides: [
+      dbOverride(effectiveDb),
+      localNotifierProvider.overrideWithValue(const NoopLocalNotifier()),
+      fileSharerProvider.overrideWithValue(fileSharer ?? _FakeFileSharer()),
+    ],
     child: child,
   );
 }
@@ -144,8 +205,9 @@ void main() {
       'selecionar tema altera o themePrefProvider e atualiza o hint textual',
       (tester) async {
         _setLargeTestViewport(tester);
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final db = memoryDb();
+        addTearDown(db.close);
+        final container = _createTestContainer(db);
 
         await tester.pumpWidget(_buildTestApp(container: container));
         await tester.pumpAndSettle();
@@ -173,8 +235,9 @@ void main() {
       tester,
     ) async {
       _setLargeTestViewport(tester);
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      final db = memoryDb();
+      addTearDown(db.close);
+      final container = _createTestContainer(db);
 
       await tester.pumpWidget(_buildTestApp(container: container));
       await tester.pumpAndSettle();
@@ -191,8 +254,9 @@ void main() {
       tester,
     ) async {
       _setLargeTestViewport(tester);
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      final db = memoryDb();
+      addTearDown(db.close);
+      final container = _createTestContainer(db);
 
       await tester.pumpWidget(_buildTestApp(container: container));
       await tester.pumpAndSettle();
@@ -222,8 +286,9 @@ void main() {
       'steppers aumentam e diminuem respeitando limites e formatação',
       (tester) async {
         _setLargeTestViewport(tester);
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final db = memoryDb();
+        addTearDown(db.close);
+        final container = _createTestContainer(db);
 
         await tester.pumpWidget(_buildTestApp(container: container));
         await tester.pumpAndSettle();
@@ -312,8 +377,9 @@ void main() {
       'privacidade: altera visibilidade de notas e visibilidade de Elo',
       (tester) async {
         _setLargeTestViewport(tester);
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+        final db = memoryDb();
+        addTearDown(db.close);
+        final container = _createTestContainer(db);
 
         await tester.pumpWidget(_buildTestApp(container: container));
         await tester.pumpAndSettle();
@@ -362,8 +428,10 @@ void main() {
       tester,
     ) async {
       _setLargeTestViewport(tester);
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      final db = memoryDb();
+      addTearDown(db.close);
+      final fakeSharer = _FakeFileSharer();
+      final container = _createTestContainer(db, fileSharer: fakeSharer);
 
       var exportedCalled = false;
       await tester.pumpWidget(
@@ -386,14 +454,31 @@ void main() {
       expect(exportedCalled, isTrue);
       expect(container.read(settingsProvider).isExported, isTrue);
       expect(find.text(ptL10n.settingsExportDataReady), findsOneWidget);
+      expect(fakeSharer.lastFileName, equals('volei_backup.json'));
+      expect(fakeSharer.lastMimeType, equals('application/json'));
+      expect(fakeSharer.lastBytes, isNotNull);
+      final decoded = jsonDecode(
+        utf8.decode(fakeSharer.lastBytes!),
+      ) as Map<String, dynamic>;
+      expect(decoded['schemaVersion'], equals(5));
     });
 
     testWidgets('apagar conta: fluxo de confirmação e cancelamento', (
       tester,
     ) async {
       _setLargeTestViewport(tester);
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      final db = memoryDb();
+      addTearDown(db.close);
+      final playerRepo = PlayerRepository(db);
+      await playerRepo.createPlayer(
+        PlayersCompanion.insert(
+          id: 'p-del',
+          nome: 'Jogador Teste',
+          posicao: 'outside',
+          mao: 'right',
+        ),
+      );
+      final container = _createTestContainer(db);
 
       var deleteCalled = false;
       await tester.pumpWidget(
@@ -438,6 +523,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(deleteCalled, isTrue);
+      expect(await playerRepo.getAllPlayers(), isEmpty);
     });
 
     testWidgets(

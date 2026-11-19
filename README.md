@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Lucas-Damasceno-dev/volei/actions/workflows/ci.yml/badge.svg)](https://github.com/Lucas-Damasceno-dev/volei/actions/workflows/ci.yml)
 
-App Flutter de vôlei (Android primeiro, local-first com Drift/SQLite schema v3): turma e presença com espera, sorteio equilibrado em N times, fila "quem ganha fica" com regra das 2 vitórias isolada por sessão, rotação FIVB 7.4, scout rápido/por rali com persistência de toques, estatísticas e confrontos reais, gestão de elenco, biblioteca de 35+ treinos, sinais em quadra (wakelock + sons/vibração) e editor tático com exportação PNG.
+App Flutter de vôlei (Android primeiro, local-first com Drift/SQLite schema v5): turma e presença com espera, sorteio equilibrado em N times, fila "quem ganha fica" com regra das 2 vitórias isolada por sessão, rotação FIVB 7.4, scout rápido/por rali com persistência de toques, estatísticas e confrontos reais, gestão de elenco, biblioteca de 35+ treinos, sinais em quadra (wakelock + sons/vibração), preferências persistidas (tema, idioma, regras e onboarding), exportação JSON (LGPD) e editor tático com exportação PNG.
 Plano completo em [`docs/PLANO.md`](docs/PLANO.md) e estado atual em [`docs/briefs/HANDOFF.md`](docs/briefs/HANDOFF.md).
 
 ## Ambiente (NixOS)

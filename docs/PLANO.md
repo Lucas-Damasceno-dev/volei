@@ -102,7 +102,7 @@ test/core/     # testes unitários do domínio (alvo principal de delegação)
 4. **Anti-hegemonia**: ver regra da fila; sugere trocas na formação dos próximos times.
 
 ## Fases
-**F0 — Fundação (infra):** ✅ flake, justfile/gate (`just gate`, `just gate-mod <m>`, `just svg-gate`), i18n, assets SVG. Falta: tema Night/Sol, fontes empacotadas (Barlow Condensed + Inter, OFL), drift, navegação, CI.
+**F0 — Fundação (infra):** ✅ flake, justfile/gate (`just gate`, `just gate-mod <m>`, `just svg-gate`), i18n, assets SVG, tema Night/Sol, fontes empacotadas (Barlow Condensed + Inter, OFL), Drift/SQLite (schema v5), navegação `go_router` e CI.
 
 **F1 — Jogadores, times, rotação:** CRUD de jogadores e notas · **turma + pelada recorrente + presença com vagas/espera (no aparelho do admin)** · sorteio equilibrado **transparente** + **capitães/levantadores escolhem** · cards de compartilhamento (WhatsApp) · onboarding · perfil/convidado · configurações e privacidade · notificações · estados vazios/offline · tela de **Regras** (capítulos FIVB quadra + praia, busca, quiz, link oficial) · **Feedback** (fila local; envio quando a nuvem chegar na F2) · **fila da pelada com a regra das 2 vitórias** · presets/custom de regras · quadra interativa (sistemas 5-1/6-2/4-2, líbero entra só no fundo e **não saca**, sobreposição FIVB 7.4, recepção por rotação) · simulador de rotação.
 

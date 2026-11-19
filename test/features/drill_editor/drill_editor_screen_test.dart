@@ -15,6 +15,7 @@ import 'package:volei/ui/share.dart';
 class _FakeFileSharer implements FileSharer {
   Uint8List? lastBytes;
   String? lastFileName;
+  String? lastMimeType;
   String? lastText;
 
   @override
@@ -22,9 +23,23 @@ class _FakeFileSharer implements FileSharer {
     Uint8List bytes, {
     required String fileName,
     String? text,
+  }) => shareFile(
+    bytes: bytes,
+    fileName: fileName,
+    mimeType: 'image/png',
+    text: text,
+  );
+
+  @override
+  Future<void> shareFile({
+    required Uint8List bytes,
+    required String fileName,
+    required String mimeType,
+    String? text,
   }) async {
     lastBytes = bytes;
     lastFileName = fileName;
+    lastMimeType = mimeType;
     lastText = text;
   }
 }

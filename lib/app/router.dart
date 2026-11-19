@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/confrontos/confrontos_screen.dart';
@@ -18,6 +21,7 @@ import '../features/rotation/rotation_screen.dart';
 import '../features/rules/rules_screen.dart';
 import '../features/scout/scout_screen.dart';
 import '../features/season/season_screen.dart';
+import '../features/settings/settings_controller.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/solo/solo_screen.dart';
 import '../features/stats/stats_screen.dart';
@@ -26,6 +30,9 @@ import '../features/turma/turma_screen.dart';
 import '../features/turma_setup/turma_setup_screen.dart';
 import 'routes.dart';
 import 'shell.dart';
+
+/// Controla se o app redireciona automaticamente para `/onboarding` no 1º acesso.
+final onboardingAutoOpenProvider = Provider<bool>((ref) => true);
 
 /// Rotas do app. Cada aba é um ramo com pilha própria (estado preservado).
 ///
@@ -66,6 +73,7 @@ GoRouter buildRouter() => GoRouter(
                         onFeedbackTap: () => context.go('/feedback'),
                         onRulesTap: () => context.go('/treinos/regras'),
                         onOnboardingTap: () => context.go('/onboarding'),
+                        onDeleteAccount: () => context.go(AppRoutes.onboarding),
                       ),
                     ),
                   ),
@@ -255,17 +263,27 @@ GoRouter buildRouter() => GoRouter(
     ),
     GoRoute(
       path: '/onboarding',
-      builder: (context, _) => OnboardingScreen(
-        onDoneWithMode: (mode) {
-          if (mode == OnboardingUseMode.create) {
-            context.go(AppRoutes.turmaSetup);
-          } else {
+      builder: (context, _) => Consumer(
+        builder: (context, ref, _) => OnboardingScreen(
+          onDoneWithMode: (mode) {
+            unawaited(
+              ref.read(settingsProvider.notifier).markOnboardingCompleted(),
+            );
+            if (mode == OnboardingUseMode.create) {
+              context.go(AppRoutes.turmaSetup);
+            } else {
+              context.go(AppRoutes.home);
+            }
+          },
+          onDone: () {
+            unawaited(
+              ref.read(settingsProvider.notifier).markOnboardingCompleted(),
+            );
             context.go(AppRoutes.home);
-          }
-        },
-        onDone: () => context.go(AppRoutes.home),
-        onBack: () =>
-            context.canPop() ? context.pop() : context.go(AppRoutes.home),
+          },
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.home),
+        ),
       ),
     ),
     GoRoute(

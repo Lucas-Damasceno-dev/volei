@@ -204,8 +204,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statsManualLegend => 'manual';
 
   @override
-  String get statsAttackZoneInsight =>
-      'Diagonal (z5) é a bola que mais pontua: 52% de acerto.';
+  String statsAttackZoneTop(int zone, int pct) {
+    return 'Zona mais acionada: z$zone ($pct% dos ataques).';
+  }
+
+  @override
+  String get statsAttackZonesEmpty =>
+      'Sem ataques por zona registrados neste período.';
+
+  @override
+  String get statsEfficiencyEmpty =>
+      'Sem partidas com eventos registrados para traçar evolução.';
 
   @override
   String get statsTrainingSuggestedPrefix => 'treino sugerido';
@@ -2636,4 +2645,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String notifMatchFinishedMvp(String name) {
     return 'Partida encerrada · MVP: $name.';
   }
+
+  @override
+  String get confrontosTeamsEmpty =>
+      'Sem confrontos entre times registrados ainda.';
+
+  @override
+  String get confrontosPlayersEmpty =>
+      'Sem jogos com atletas identificados ainda.';
+
+  @override
+  String get confrontosNoPartnersYet => 'Sem jogos em dupla registrados ainda.';
+
+  @override
+  String get confrontosNoRivalsYet =>
+      'Sem jogos contra rivais registrados ainda.';
 }

@@ -178,6 +178,19 @@ class AppNotifications extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Preferências locais do app (chave/valor em texto).
+@DataClassName('AppPreferenceEntry')
+class AppPreferences extends Table {
+  @override
+  String get tableName => 'app_preferences';
+
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 @DriftDatabase(
   tables: [
     Players,
@@ -190,13 +203,14 @@ class AppNotifications extends Table {
     Feedbacks,
     PeladaSessions,
     AppNotifications,
+    AppPreferences,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'volei'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -212,6 +226,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.createTable(appNotifications);
+      }
+      if (from < 5) {
+        await m.createTable(appPreferences);
       }
     },
   );

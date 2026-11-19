@@ -8,11 +8,18 @@ abstract interface class TextSharer {
   Future<void> share(String text);
 }
 
-/// Interface para compartilhamento de arquivos PNG exportados (ex.: prancheta).
+/// Interface para compartilhamento de arquivos exportados (PNG, JSON, etc.).
 abstract interface class FileSharer {
   Future<void> sharePng(
     Uint8List bytes, {
     required String fileName,
+    String? text,
+  });
+
+  Future<void> shareFile({
+    required Uint8List bytes,
+    required String fileName,
+    required String mimeType,
     String? text,
   });
 }
@@ -48,11 +55,24 @@ class SharePlusFileSharer implements FileSharer {
     Uint8List bytes, {
     required String fileName,
     String? text,
+  }) => shareFile(
+    bytes: bytes,
+    fileName: fileName,
+    mimeType: 'image/png',
+    text: text,
+  );
+
+  @override
+  Future<void> shareFile({
+    required Uint8List bytes,
+    required String fileName,
+    required String mimeType,
+    String? text,
   }) async {
     try {
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile.fromData(bytes, mimeType: 'image/png', name: fileName)],
+          files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
           text: text,
         ),
       );
@@ -62,7 +82,7 @@ class SharePlusFileSharer implements FileSharer {
   }
 }
 
-/// Provider do serviço de compartilhamento de arquivos PNG.
+/// Provider do serviço de compartilhamento de arquivos.
 final fileSharerProvider = Provider<FileSharer>(
   (ref) => const SharePlusFileSharer(),
 );
