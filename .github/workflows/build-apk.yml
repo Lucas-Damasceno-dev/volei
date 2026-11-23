@@ -23,14 +23,29 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.47.x'
+          channel: 'stable'
           cache: true
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Generate localizations
         run: flutter gen-l10n
+
+      - name: Tune Gradle memory for CI runner
+        run: |
+          MEM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+          if [ "$MEM_KB" -lt 12000000 ]; then
+            sed -i 's/-Xmx8G/-Xmx4G/g; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/g' android/gradle.properties
+          fi
 
       - name: Build release APK
         run: flutter build apk --release

@@ -356,7 +356,8 @@ const courtChaptersEn = <RuleChapter>[
       'A set ends at 25 with a 2-point lead; no cap (26–24, 30–28…).',
       'Best of 5 sets; the 5th set goes to 15, also with a 2-point lead.',
     ],
-    practice: 'A 24–24 score is not over: play continues until someone leads by 2.',
+    practice:
+        'A 24–24 score is not over: play continues until someone leads by 2.',
     keywords: 'point set tie-break score 25 15 lead',
     kind: RulesKind.court,
   ),
