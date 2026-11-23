@@ -382,7 +382,7 @@ class MatchAdminNotifier extends Notifier<MatchAdminState> {
 
   Future<MatchEntry?> _resolveActiveMatch() async {
     final matchRepo = ref.read(matchRepositoryProvider);
-    final currentId = state.matchId;
+    final currentId = state.matchId ?? ref.read(scoutProvider).matchId;
     if (currentId != null) {
       final current = await matchRepo.getMatch(currentId);
       if (current != null &&

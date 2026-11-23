@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +21,7 @@ Widget _buildTestApp({
   VoidCallback? onExit,
   VoidCallback? onRotation,
   VoidCallback? onManage,
+  VoidCallback? onFinishMatch,
 }) {
   return ProviderScope(
     overrides: [if (db != null) dbOverride(db)],
@@ -31,6 +35,7 @@ Widget _buildTestApp({
           onExit: onExit,
           onRotation: onRotation,
           onManage: onManage,
+          onFinishMatch: onFinishMatch,
         ),
       ),
     ),
@@ -496,4 +501,218 @@ void main() {
       await _disposeTestApp(tester);
     },
   );
+
+  testWidgets(
+    'quando partida termina (isMatchOver), exibe card de Fim de Jogo com vencedor, placar, MVP eleito e botão finalizar',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      final matchRepo = MatchRepository(db);
+      final eventRepo = MatchEventRepository(db);
+
+      await db
+          .into(db.players)
+          .insert(
+            PlayersCompanion.insert(
+              id: 'p1',
+              nome: 'Bruno',
+              apelido: const Value('Bruno'),
+              posicao: 'levantador',
+              mao: 'destro',
+              elo: const Value(1200.0),
+              jogos: const Value(5),
+            ),
+          );
+      await db
+          .into(db.players)
+          .insert(
+            PlayersCompanion.insert(
+              id: 'p2',
+              nome: 'Diego',
+              apelido: const Value('Diego'),
+              posicao: 'ponteiro',
+              mao: 'destro',
+              elo: const Value(1200.0),
+              jogos: const Value(5),
+            ),
+          );
+
+      await matchRepo.createMatch(
+        MatchesCompanion.insert(
+          id: 'match-over-1',
+          regras: jsonEncode(
+            const MatchRules(setsToWin: 1, pointsPerSet: 25).toJson(),
+          ),
+          times: jsonEncode({
+            'home': 'Time Laranja',
+            'away': 'Time Azul',
+            'homePlayers': ['p1'],
+            'awayPlayers': ['p2'],
+          }),
+          status: 'em_andamento',
+        ),
+      );
+
+      // 24 pontos do Time A, 21 pontos do Time B
+      final events = <MatchEvent>[
+        for (var i = 1; i <= 21; i++) ...[
+          RallyWon(i * 2 - 1, Side.home),
+          RallyWon(i * 2, Side.away),
+        ],
+        for (var i = 43; i <= 45; i++) RallyWon(i, Side.home),
+        // Ponto 25 (vitória): Bruno ataca com qualidade '#' (ponto direto)
+        const RallyWon(
+          46,
+          Side.home,
+          touches: [
+            RallyTouchRecord(
+              playerId: 'p1',
+              playerName: 'Bruno',
+              skill: 'attack',
+              quality: '#',
+            ),
+          ],
+        ),
+      ];
+
+      await eventRepo.appendEvents(matchId: 'match-over-1', events: events);
+
+      await tester.pumpWidget(_buildTestApp(db: db));
+      await tester.pumpAndSettle();
+
+      // Card de Fim de Jogo visível
+      expect(find.text('FIM DE JOGO'), findsOneWidget);
+      expect(find.textContaining('TIME LARANJA VENCEU! 25–21'), findsOneWidget);
+      expect(find.textContaining('MVP · Bruno (1 pts)'), findsOneWidget);
+      expect(find.text('FINALIZAR PARTIDA E IR PARA FILA'), findsOneWidget);
+
+      // Alvo de toque >= 44 px
+      final btnSize = tester.getSize(
+        find.widgetWithText(FilledButton, 'FINALIZAR PARTIDA E IR PARA FILA'),
+      );
+      expect(btnSize.height, greaterThanOrEqualTo(44));
+
+      await _disposeTestApp(tester);
+    },
+  );
+
+  testWidgets(
+    'toque no botão finalizar partida encerra no Drift e executa callback de finalização',
+    (tester) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+
+      final matchRepo = MatchRepository(db);
+      final eventRepo = MatchEventRepository(db);
+
+      await db
+          .into(db.players)
+          .insert(
+            PlayersCompanion.insert(
+              id: 'p1',
+              nome: 'Bruno',
+              apelido: const Value('Bruno'),
+              posicao: 'levantador',
+              mao: 'destro',
+              elo: const Value(1200.0),
+              jogos: const Value(5),
+            ),
+          );
+      await db
+          .into(db.players)
+          .insert(
+            PlayersCompanion.insert(
+              id: 'p2',
+              nome: 'Diego',
+              apelido: const Value('Diego'),
+              posicao: 'ponteiro',
+              mao: 'destro',
+              elo: const Value(1200.0),
+              jogos: const Value(5),
+            ),
+          );
+
+      await matchRepo.createMatch(
+        MatchesCompanion.insert(
+          id: 'match-finish-test',
+          regras: jsonEncode(
+            const MatchRules(setsToWin: 1, pointsPerSet: 15).toJson(),
+          ),
+          times: jsonEncode({
+            'home': 'Time Laranja',
+            'away': 'Time Azul',
+            'homePlayers': ['p1'],
+            'awayPlayers': ['p2'],
+          }),
+          status: 'em_andamento',
+        ),
+      );
+
+      final events = <MatchEvent>[
+        for (var i = 1; i <= 15; i++) RallyWon(i, Side.home),
+      ];
+      await eventRepo.appendEvents(
+        matchId: 'match-finish-test',
+        events: events,
+      );
+
+      var finished = false;
+      await tester.pumpWidget(
+        _buildTestApp(db: db, onFinishMatch: () => finished = true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('FINALIZAR PARTIDA E IR PARA FILA'), findsOneWidget);
+
+      await tester.tap(find.text('FINALIZAR PARTIDA E IR PARA FILA'));
+      await tester.pumpAndSettle();
+
+      expect(finished, isTrue);
+
+      // Valida status no banco
+      final match = await matchRepo.getMatch('match-finish-test');
+      expect(match?.status, equals('finalizada'));
+
+      // Valida atualização de jogos/Elo dos jogadores
+      final bruno = await db.select(db.players).getSingle();
+      expect(bruno.jogos, equals(6));
+
+      await _disposeTestApp(tester);
+    },
+  );
+
+  testWidgets('renderiza card de fim de jogo com tema Modo Sol sem erros', (
+    tester,
+  ) async {
+    final db = memoryDb();
+    addTearDown(db.close);
+
+    final matchRepo = MatchRepository(db);
+    final eventRepo = MatchEventRepository(db);
+
+    await matchRepo.createMatch(
+      MatchesCompanion.insert(
+        id: 'match-sun-test',
+        regras: jsonEncode(
+          const MatchRules(setsToWin: 1, pointsPerSet: 15).toJson(),
+        ),
+        times: jsonEncode({'home': 'Time Laranja', 'away': 'Time Azul'}),
+        status: 'em_andamento',
+      ),
+    );
+
+    final events = <MatchEvent>[
+      for (var i = 1; i <= 15; i++) RallyWon(i, Side.home),
+    ];
+    await eventRepo.appendEvents(matchId: 'match-sun-test', events: events);
+
+    await tester.pumpWidget(_buildTestApp(db: db, colors: VoleiColors.sun));
+    await tester.pumpAndSettle();
+
+    expect(find.text('FIM DE JOGO'), findsOneWidget);
+    expect(find.text('FINALIZAR PARTIDA E IR PARA FILA'), findsOneWidget);
+
+    await _disposeTestApp(tester);
+  });
 }

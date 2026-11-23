@@ -20,13 +20,25 @@ import 'match_admin_state.dart';
 /// - Encerramento com 3 opções (Finalizar, Salvar, Anular)
 /// - Histórico do set com reversão, remoção e correção de ralis
 class MatchAdminScreen extends ConsumerWidget {
-  const MatchAdminScreen({super.key, this.onBack, this.onEndMatch});
+  const MatchAdminScreen({
+    super.key,
+    this.onBack,
+    this.onEndMatch,
+    this.onQueue,
+    this.onNextGame,
+  });
 
   /// Callback opcional disparado ao clicar no botão de voltar.
   final VoidCallback? onBack;
 
   /// Callback opcional disparado ao selecionar uma opção de encerramento.
   final ValueChanged<String>? onEndMatch;
+
+  /// Callback opcional ao escolher ir para a Fila após encerramento.
+  final VoidCallback? onQueue;
+
+  /// Callback opcional ao escolher ir para o Próximo Jogo após encerramento.
+  final VoidCallback? onNextGame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -742,12 +754,13 @@ class MatchAdminScreen extends ConsumerWidget {
             title: l10n.matchAdminEndOption1Title,
             desc: l10n.matchAdminEndOption1Desc,
             titleColor: c.success,
-            onTap: () {
-              controller.endMatch('finalizada');
+            onTap: () async {
+              await controller.endMatch('finalizada');
               if (onEndMatch != null) {
                 onEndMatch!(l10n.matchAdminStatusEnded);
-              } else {
-                context.go(AppRoutes.game);
+              }
+              if (context.mounted) {
+                await _showEndConfirmationDialog(context);
               }
             },
           ),
@@ -780,6 +793,109 @@ class MatchAdminScreen extends ConsumerWidget {
                 context.go(AppRoutes.game);
               }
             },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Exibe diálogo de confirmação amigável após finalizar partida com placar atual.
+  Future<void> _showEndConfirmationDialog(BuildContext context) {
+    final c = context.colors;
+    return showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: c.line, width: c.borderWidth),
+        ),
+        title: Text(
+          'Partida finalizada!',
+          style: TextStyle(
+            fontFamily: displayFont,
+            fontWeight: FontWeight.w800,
+            color: c.text,
+          ),
+        ),
+        content: Text(
+          'Placar e estatísticas salvos com sucesso. Para onde deseja ir agora?',
+          style: TextStyle(fontSize: 13, color: c.muted),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: c.line, width: c.borderWidth),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      foregroundColor: c.text,
+                    ),
+                    onPressed: () {
+                      Navigator.of(dialogCtx).pop();
+                      if (onQueue != null) {
+                        onQueue!();
+                      } else if (GoRouter.maybeOf(context) != null) {
+                        context.go('/turma/fila');
+                      } else if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Ir para a Fila',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: c.teamA,
+                      foregroundColor: c.onTeam,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.of(dialogCtx).pop();
+                      if (onNextGame != null) {
+                        onNextGame!();
+                      } else if (GoRouter.maybeOf(context) != null) {
+                        context.go(AppRoutes.game);
+                      } else if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Próximo Jogo',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

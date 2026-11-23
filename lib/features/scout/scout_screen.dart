@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../app/theme_mode.dart';
+import '../../core/match/match.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/keep_screen_on.dart';
 import 'fixtures.dart';
@@ -19,7 +21,13 @@ import 'scout_state.dart';
 /// - Log dos últimos ralis com suporte a Desfazer através de `UndoLast`.
 /// - Alternância de tema Noturno e Sol de alto contraste via `themePrefProvider`.
 class ScoutScreen extends ConsumerWidget {
-  const ScoutScreen({super.key, this.onExit, this.onRotation, this.onManage});
+  const ScoutScreen({
+    super.key,
+    this.onExit,
+    this.onRotation,
+    this.onManage,
+    this.onFinishMatch,
+  });
 
   /// Callback ao tocar no botão de sair (X).
   final VoidCallback? onExit;
@@ -29,6 +37,22 @@ class ScoutScreen extends ConsumerWidget {
 
   /// Callback ao tocar em GERENCIAR.
   final VoidCallback? onManage;
+
+  /// Callback ao tocar em FINALIZAR PARTIDA no card de encerramento.
+  final VoidCallback? onFinishMatch;
+
+  Future<void> _handleFinishMatch(BuildContext context, WidgetRef ref) async {
+    await ref.read(scoutProvider.notifier).finishMatch();
+    if (onFinishMatch != null) {
+      onFinishMatch!();
+    } else if (context.mounted) {
+      if (GoRouter.maybeOf(context) != null) {
+        context.go('/turma/fila');
+      } else if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,6 +93,14 @@ class ScoutScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (state.isMatchOver) ...[
+                        _MatchOverCard(
+                          state: state,
+                          isSun: isSun,
+                          onFinish: () => _handleFinishMatch(context, ref),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       _ModeSelector(
                         mode: state.mode,
                         onModeChanged: notifier.setMode,
@@ -1160,6 +1192,142 @@ class _RecentRalliesLog extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Card destacado de fim de jogo exibido quando a partida é encerrada (isMatchOver).
+class _MatchOverCard extends StatelessWidget {
+  const _MatchOverCard({
+    required this.state,
+    required this.isSun,
+    required this.onFinish,
+  });
+
+  final ScoutState state;
+  final bool isSun;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final isHomeWinner = state.matchScore.winner == Side.home;
+    final winnerColor = isHomeWinner ? c.teamA : c.teamB;
+
+    final winnerName =
+        (isHomeWinner
+                ? (state.teamAName.isNotEmpty
+                      ? state.teamAName
+                      : 'TIME LARANJA')
+                : (state.teamBName.isNotEmpty ? state.teamBName : 'TIME AZUL'))
+            .toUpperCase();
+    final scoreStr = state.matchOverScoreText;
+    final mvp = state.mvp;
+    final mvpText = mvp != null
+        ? 'MVP · ${mvp.playerName.isNotEmpty ? mvp.playerName : mvp.playerId} (${mvp.points} pts)'
+        : 'MVP · —';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: winnerColor, width: isSun ? 3 : 2),
+        boxShadow: [
+          if (!isSun)
+            BoxShadow(
+              color: winnerColor.withValues(alpha: 0.18),
+              blurRadius: 16,
+              spreadRadius: 2,
+            ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.emoji_events_rounded, size: 22, color: winnerColor),
+              const SizedBox(width: 8),
+              Text(
+                'FIM DE JOGO',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.4,
+                  color: winnerColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$winnerName VENCEU! $scoreStr',
+            style: TextStyle(
+              fontFamily: displayFont,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: c.surface2,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: c.line, width: c.borderWidth),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.workspace_premium_rounded,
+                  size: 18,
+                  color: c.warning,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    mvpText,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 48,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: c.success,
+                foregroundColor: c.onTeam,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: onFinish,
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'FINALIZAR PARTIDA E IR PARA FILA',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

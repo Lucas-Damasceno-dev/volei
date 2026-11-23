@@ -2661,4 +2661,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confrontosNoRivalsYet => 'No rival games recorded yet.';
+
+  @override
+  String get drawLessPlayers => 'Fewer players';
+
+  @override
+  String get drawMorePlayers => 'More players';
+
+  @override
+  String get drawApply => 'Apply';
+
+  @override
+  String get statsKpiWins => 'WINS';
 }

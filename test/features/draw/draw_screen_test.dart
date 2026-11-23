@@ -22,6 +22,7 @@ Widget _buildTestApp({
   VoleiColors colors = VoleiColors.night,
   VoidCallback? onBack,
   VoidCallback? onConfirm,
+  VoidCallback? onQueueTap,
 }) {
   return UncontrolledProviderScope(
     container: container,
@@ -31,7 +32,11 @@ Widget _buildTestApp({
       supportedLocales: testSupportedLocales,
       theme: buildTheme(colors),
       home: Scaffold(
-        body: DrawScreen(onBack: onBack, onConfirm: onConfirm),
+        body: DrawScreen(
+          onBack: onBack,
+          onConfirm: onConfirm,
+          onQueueTap: onQueueTap,
+        ),
       ),
     ),
   );
@@ -44,6 +49,7 @@ Future<ProviderContainer> _pumpScreen(
   bool autoTimers = false,
   VoidCallback? onBack,
   VoidCallback? onConfirm,
+  VoidCallback? onQueueTap,
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1.0;
@@ -64,6 +70,7 @@ Future<ProviderContainer> _pumpScreen(
       colors: colors,
       onBack: onBack,
       onConfirm: onConfirm,
+      onQueueTap: onQueueTap,
     ),
   );
   await tester.pumpAndSettle();
@@ -429,6 +436,90 @@ void main() {
           'P02',
           'P01',
         ]);
+      },
+    );
+
+    testScreen('atalho da fila no header aciona onQueueTap', (tester) async {
+      var queueTapped = false;
+      final db = memoryDb();
+      await _seedDrawPlayers(db);
+      await _pumpScreen(tester, db: db, onQueueTap: () => queueTapped = true);
+
+      final btnQueue = find.byKey(const Key('btn_queue_shortcut'));
+      expect(btnQueue, findsOneWidget);
+      await tester.tap(btnQueue);
+      await tester.pumpAndSettle();
+
+      expect(queueTapped, isTrue);
+    });
+
+    testScreen('formato livre exibe controles de decremento e incremento', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      await _seedDrawPlayers(db);
+      final container = await _pumpScreen(tester, db: db);
+
+      // Toca no chip 'Livre'
+      final chipFree = find.byKey(const Key('chip_players_free'));
+      expect(chipFree, findsOneWidget);
+      await tester.tap(chipFree);
+      await tester.pumpAndSettle();
+
+      // Botoes - e + aparecem
+      expect(find.byKey(const Key('btn_dec_players')), findsOneWidget);
+      expect(find.byKey(const Key('btn_inc_players')), findsOneWidget);
+
+      // Decrementa de 6 para 5
+      await tester.tap(find.byKey(const Key('btn_dec_players')));
+      await tester.pumpAndSettle();
+      expect(container.read(drawControllerProvider).playersPerSide, 5);
+
+      // Incrementa de volta para 6
+      await tester.tap(find.byKey(const Key('btn_inc_players')));
+      await tester.pumpAndSettle();
+      expect(container.read(drawControllerProvider).playersPerSide, 6);
+    });
+
+    testScreen(
+      'troca manual de atletas por toque realiza swap entre os times',
+      (tester) async {
+        final db = memoryDb();
+        await _seedDrawPlayers(db);
+        final container = await _pumpScreen(tester, db: db, autoTimers: true);
+
+        // Revela os jogadores do sorteio ao vivo
+        await tester.tap(find.text(ptL10n.drawBtnDrawLive));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 4000));
+        await tester.pumpAndSettle();
+
+        final stateBefore = container.read(drawControllerProvider);
+        final teamAIdsBefore = stateBefore.teamAPlayers
+            .map((p) => p.id)
+            .toList();
+        final teamBIdsBefore = stateBefore.teamBPlayers
+            .map((p) => p.id)
+            .toList();
+
+        final firstAId = teamAIdsBefore.first;
+        final firstBId = teamBIdsBefore.first;
+
+        // Toca no primeiro jogador do time A
+        await tester.tap(find.byKey(Key('player_card_$firstAId')));
+        await tester.pumpAndSettle();
+
+        // Toca no primeiro jogador do time B para completar a troca
+        await tester.tap(find.byKey(Key('player_card_$firstBId')));
+        await tester.pumpAndSettle();
+
+        final stateAfter = container.read(drawControllerProvider);
+        final teamAIdsAfter = stateAfter.teamAPlayers.map((p) => p.id).toList();
+        final teamBIdsAfter = stateAfter.teamBPlayers.map((p) => p.id).toList();
+
+        expect(teamAIdsAfter.contains(firstBId), isTrue);
+        expect(teamBIdsAfter.contains(firstAId), isTrue);
+        expect(stateAfter.manualSwapUsed, isTrue);
       },
     );
   });

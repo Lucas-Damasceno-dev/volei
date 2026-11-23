@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../data/session.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/court_cues.dart';
+import '../match_admin/match_admin.dart';
 import '../settings/settings.dart';
 import 'fixtures.dart';
 import 'scout_state.dart';
@@ -70,8 +71,13 @@ class ScoutNotifier extends Notifier<ScoutState> {
 
     if (activeMatch == null) {
       _rules = MatchRules.official6x6;
-      if (previous != null && previous.matchId == null) {
-        return previous.copyWith(roster: roster);
+      if (previous != null) {
+        if (previous.endedStatus != null || previous.isMatchOver) {
+          return previous;
+        }
+        if (previous.matchId == null) {
+          return previous.copyWith(roster: roster);
+        }
       }
       return ScoutState.initial(roster: roster);
     }
@@ -187,6 +193,8 @@ class ScoutNotifier extends Notifier<ScoutState> {
         rallyLog: previous.rallyLog.isNotEmpty ? previous.rallyLog : rallyLog,
         teamAName: teamA.isNotEmpty ? teamA : previous.teamAName,
         teamBName: teamB.isNotEmpty ? teamB : previous.teamBName,
+        homePlayerIds: teams.homePlayerIds,
+        awayPlayerIds: teams.awayPlayerIds,
       );
     }
 
@@ -206,6 +214,8 @@ class ScoutNotifier extends Notifier<ScoutState> {
       matchId: match.id,
       teamAName: teamA,
       teamBName: teamB,
+      homePlayerIds: List.unmodifiable(teams.homePlayerIds),
+      awayPlayerIds: List.unmodifiable(teams.awayPlayerIds),
     );
   }
 
@@ -267,8 +277,11 @@ class ScoutNotifier extends Notifier<ScoutState> {
     final playerName = player.displayName(loc);
     final short =
         '${state.selectedSkill.shortCode} ${quality.symbol} $playerName';
+    final playerId = player.id.isNotEmpty
+        ? player.id
+        : 'player_${player.number}';
     final touch = ScoutTouch(
-      playerId: player.id,
+      playerId: playerId,
       skill: state.selectedSkill,
       quality: quality,
       playerName: playerName,
@@ -536,6 +549,12 @@ class ScoutNotifier extends Notifier<ScoutState> {
       errorMenuOpen: false,
       history: trimmedHistory,
     );
+  }
+
+  /// Encerra a partida atual, atualizando Elo e status no Drift.
+  Future<void> finishMatch() async {
+    await ref.read(matchAdminProvider.notifier).endMatch('finalizada');
+    state = state.copyWith(endedStatus: 'finalizada');
   }
 
   /// Reinicia o estado do scout para os padrões limpos.

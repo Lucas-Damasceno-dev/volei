@@ -13,6 +13,9 @@ enum DrawMode {
   captains,
 }
 
+/// Objeto sentinela para permitir limpar valores opcionais em copyWith.
+const Object _drawStateSentinel = Object();
+
 /// Estado imutável da tela de sorteio/escolha de times.
 class DrawState {
   const DrawState({
@@ -20,6 +23,7 @@ class DrawState {
     required this.seed,
     required this.allPlayers,
     this.playersPerSide = 6,
+    this.formatMode = '6v6',
     required this.isDrawing,
     required this.drawnCount,
     required this.settersAsCaptains,
@@ -29,6 +33,10 @@ class DrawState {
     required this.draftTeamBPlayerIds,
     required this.liveDrawResult,
     required this.liveDrawSequence,
+    this.selectedPlayerAId,
+    this.selectedPlayerBId,
+    this.manualSwapUsed = false,
+    this.hegemonyApplied = false,
   });
 
   /// Cria o estado inicial a partir dos jogadores e seed.
@@ -37,6 +45,7 @@ class DrawState {
     int seed = defaultDrawSeed,
     List<DrawPlayerInfo> players = const [],
     int playersPerSide = 6,
+    String formatMode = '6v6',
   }) {
     if (players.length < 2) {
       return DrawState(
@@ -44,6 +53,7 @@ class DrawState {
         seed: seed,
         allPlayers: List.unmodifiable(players),
         playersPerSide: playersPerSide,
+        formatMode: formatMode,
         isDrawing: false,
         drawnCount: 0,
         settersAsCaptains: true,
@@ -78,6 +88,7 @@ class DrawState {
       seed: seed,
       allPlayers: List.unmodifiable(players),
       playersPerSide: playersPerSide,
+      formatMode: formatMode,
       isDrawing: false,
       drawnCount: 0,
       settersAsCaptains: true,
@@ -94,6 +105,7 @@ class DrawState {
   final int seed;
   final List<DrawPlayerInfo> allPlayers;
   final int playersPerSide;
+  final String formatMode;
   final bool isDrawing;
   final int drawnCount;
   final bool settersAsCaptains;
@@ -103,6 +115,10 @@ class DrawState {
   final List<String> draftTeamBPlayerIds;
   final DrawResult liveDrawResult;
   final List<(String team, String playerId)> liveDrawSequence;
+  final String? selectedPlayerAId;
+  final String? selectedPlayerBId;
+  final bool manualSwapUsed;
+  final bool hegemonyApplied;
 
   static List<(String team, String playerId)> buildSequence(DrawResult res) {
     final seq = <(String team, String playerId)>[];
@@ -255,15 +271,120 @@ class DrawState {
   String get strengthBFormatted =>
       strengthB.toStringAsFixed(1).replaceAll('.', ',');
 
-  /// Percentual previsto de equilíbrio (50% base, logístico).
-  int get balanceA {
-    if (teamAPlayers.isEmpty || teamBPlayers.isEmpty) return 50;
-    final diff = strengthB - strengthA;
-    final pa = (100.0 / (1.0 + math.pow(10.0, diff * 0.9))).round();
-    return pa.clamp(1, 99);
+  /// Elo médio dos jogadores do time A.
+  int get avgEloA {
+    final ps = teamAPlayers;
+    if (ps.isEmpty) return 0;
+    final sum = ps.fold<int>(0, (acc, p) => acc + p.playerElo);
+    return (sum / ps.length).round();
   }
 
-  int get balanceB => 100 - balanceA;
+  /// Elo médio dos jogadores do time B.
+  int get avgEloB {
+    final ps = teamBPlayers;
+    if (ps.isEmpty) return 0;
+    final sum = ps.fold<int>(0, (acc, p) => acc + p.playerElo);
+    return (sum / ps.length).round();
+  }
+
+  /// Probabilidade de vitória do Time A calculada pelo Elo médio (Pelada-v2).
+  int get probA {
+    if (teamAPlayers.isEmpty || teamBPlayers.isEmpty) return 50;
+    final eA = avgEloA.toDouble();
+    final eB = avgEloB.toDouble();
+    final p = (100.0 / (1.0 + math.pow(10.0, (eB - eA) / 400.0))).round();
+    return p.clamp(1, 99);
+  }
+
+  /// Probabilidade de vitória do Time B.
+  int get probB => 100 - probA;
+
+  /// Cobertura de levantador no time A.
+  bool get hasSetterA => teamAPlayers.any((p) => p.isSetter);
+
+  /// Cobertura de levantador no time B.
+  bool get hasSetterB => teamBPlayers.any((p) => p.isSetter);
+
+  /// Texto de cobertura posicional para o time A.
+  String get coverageTextA =>
+      hasSetterA ? '✓ tem levantador' : 'sem levantador';
+
+  /// Texto de cobertura posicional para o time B.
+  String get coverageTextB =>
+      hasSetterB ? '✓ tem levantador' : 'sem levantador';
+
+  /// Sugestão de troca para anti-hegemonia visando 50% de equilíbrio.
+  ({DrawPlayerInfo a, DrawPlayerInfo b, int probAAfter})?
+  get antiHegemonySuggestion {
+    final tA = teamAPlayers;
+    final tB = teamBPlayers;
+    if (tA.isEmpty || tB.isEmpty) return null;
+
+    final sumEloA = tA.fold<int>(0, (acc, p) => acc + p.playerElo);
+    final sumEloB = tB.fold<int>(0, (acc, p) => acc + p.playerElo);
+    final lenA = tA.length;
+    final lenB = tB.length;
+
+    ({
+      DrawPlayerInfo a,
+      DrawPlayerInfo b,
+      int probAAfter,
+      double diffTo50,
+      bool samePos,
+    })?
+    best;
+
+    for (final pA in tA) {
+      for (final pB in tB) {
+        final newSumA = sumEloA - pA.playerElo + pB.playerElo;
+        final newSumB = sumEloB - pB.playerElo + pA.playerElo;
+        final newAvgA = newSumA / lenA;
+        final newAvgB = newSumB / lenB;
+        final newProbA =
+            (100.0 / (1.0 + math.pow(10.0, (newAvgB - newAvgA) / 400.0)))
+                .round()
+                .clamp(1, 99);
+        final diff = (newProbA - 50).abs().toDouble();
+        final samePos = pA.position == pB.position;
+
+        if (best == null) {
+          best = (
+            a: pA,
+            b: pB,
+            probAAfter: newProbA,
+            diffTo50: diff,
+            samePos: samePos,
+          );
+        } else {
+          if (samePos && !best.samePos) {
+            best = (
+              a: pA,
+              b: pB,
+              probAAfter: newProbA,
+              diffTo50: diff,
+              samePos: samePos,
+            );
+          } else if (samePos == best.samePos && diff < best.diffTo50) {
+            best = (
+              a: pA,
+              b: pB,
+              probAAfter: newProbA,
+              diffTo50: diff,
+              samePos: samePos,
+            );
+          }
+        }
+      }
+    }
+
+    if (best == null) return null;
+    return (a: best.a, b: best.b, probAAfter: best.probAAfter);
+  }
+
+  /// Percentual previsto de equilíbrio (50% base, logístico).
+  int get balanceA => probA;
+
+  int get balanceB => probB;
 
   /// Indica se a formação dos times terminou.
   bool get isDone {
@@ -319,6 +440,7 @@ class DrawState {
     int? seed,
     List<DrawPlayerInfo>? allPlayers,
     int? playersPerSide,
+    String? formatMode,
     bool? isDrawing,
     int? drawnCount,
     bool? settersAsCaptains,
@@ -328,11 +450,16 @@ class DrawState {
     List<String>? draftTeamBPlayerIds,
     DrawResult? liveDrawResult,
     List<(String team, String playerId)>? liveDrawSequence,
+    Object? selectedPlayerAId = _drawStateSentinel,
+    Object? selectedPlayerBId = _drawStateSentinel,
+    bool? manualSwapUsed,
+    bool? hegemonyApplied,
   }) => DrawState(
     mode: mode ?? this.mode,
     seed: seed ?? this.seed,
     allPlayers: allPlayers ?? this.allPlayers,
     playersPerSide: playersPerSide ?? this.playersPerSide,
+    formatMode: formatMode ?? this.formatMode,
     isDrawing: isDrawing ?? this.isDrawing,
     drawnCount: drawnCount ?? this.drawnCount,
     settersAsCaptains: settersAsCaptains ?? this.settersAsCaptains,
@@ -342,5 +469,13 @@ class DrawState {
     draftTeamBPlayerIds: draftTeamBPlayerIds ?? this.draftTeamBPlayerIds,
     liveDrawResult: liveDrawResult ?? this.liveDrawResult,
     liveDrawSequence: liveDrawSequence ?? this.liveDrawSequence,
+    selectedPlayerAId: selectedPlayerAId == _drawStateSentinel
+        ? this.selectedPlayerAId
+        : (selectedPlayerAId as String?),
+    selectedPlayerBId: selectedPlayerBId == _drawStateSentinel
+        ? this.selectedPlayerBId
+        : (selectedPlayerBId as String?),
+    manualSwapUsed: manualSwapUsed ?? this.manualSwapUsed,
+    hegemonyApplied: hegemonyApplied ?? this.hegemonyApplied,
   );
 }

@@ -49,6 +49,23 @@ class RulesState {
   List<RuleChapter> get filteredChapters =>
       currentKindChapters.where((c) => matchRuleSearch(c, query)).toList();
 
+  /// Lista de capítulos filtrada considerando o idioma ativo.
+  List<RuleChapter> localizedFilteredChapters({required bool isEn}) {
+    final base = switch ((kind, isEn)) {
+      (RulesKind.court, false) => courtChapters,
+      (RulesKind.court, true) => courtChaptersEn,
+      (RulesKind.beach, false) => beachChapters,
+      (RulesKind.beach, true) => beachChaptersEn,
+    };
+    return base.where((c) => matchRuleSearch(c, query)).toList();
+  }
+
+  /// Pergunta ativa do quiz considerando o idioma ativo.
+  QuizQuestion localizedQuiz({required bool isEn}) {
+    final list = isEn ? quizQuestionsEn : quizQuestions;
+    return list[quizIndex % list.length];
+  }
+
   /// Pergunta ativa do quiz.
   QuizQuestion get currentQuiz =>
       quizQuestions[quizIndex % quizQuestions.length];

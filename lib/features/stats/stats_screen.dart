@@ -351,6 +351,7 @@ String _kpiLabel(String label, AppLocalizations l10n) => switch (label) {
   'PTS/SET' => l10n.statsKpiPointsPerSet,
   'RECEP. +' => l10n.statsKpiReceptionPlus,
   'ERRO SAQ.' => l10n.statsKpiServeError,
+  'VITÓRIAS' => l10n.statsKpiWins,
   _ => label,
 };
 

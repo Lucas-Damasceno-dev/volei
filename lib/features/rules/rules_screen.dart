@@ -352,7 +352,8 @@ class _QuizCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final quiz = state.currentQuiz;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final quiz = state.localizedQuiz(isEn: isEn);
     final answered = state.isQuizAnswered;
 
     return ClipRRect(
@@ -644,7 +645,8 @@ class _ChaptersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final chapters = state.filteredChapters;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final chapters = state.localizedFilteredChapters(isEn: isEn);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

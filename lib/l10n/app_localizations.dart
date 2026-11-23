@@ -4661,6 +4661,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem jogos contra rivais registrados ainda.'**
   String get confrontosNoRivalsYet;
+
+  /// Rótulo de acessibilidade para diminuir jogadores por lado
+  ///
+  /// In pt, this message translates to:
+  /// **'Menos jogadores'**
+  String get drawLessPlayers;
+
+  /// Rótulo de acessibilidade para aumentar jogadores por lado
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais jogadores'**
+  String get drawMorePlayers;
+
+  /// Rótulo de acessibilidade para aplicar configuração de hegemonia
+  ///
+  /// In pt, this message translates to:
+  /// **'Aplicar'**
+  String get drawApply;
+
+  /// Rótulo do KPI de vitórias nas estatísticas
+  ///
+  /// In pt, this message translates to:
+  /// **'VITÓRIAS'**
+  String get statsKpiWins;
 }
 
 class _AppLocalizationsDelegate

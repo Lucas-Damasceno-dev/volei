@@ -343,3 +343,233 @@ const quizQuestions = <QuizQuestion>[
     reference: 'Regra 15 · Interrupções',
   ),
 ];
+
+/// Capítulos oficiais de Vôlei de Quadra 6x6 em inglês.
+const courtChaptersEn = <RuleChapter>[
+  RuleChapter(
+    number: 6,
+    color: RuleBadgeColor.teamA,
+    title: 'Scoring',
+    hook: 'Rally point, sets to 25, tie-break to 15',
+    points: [
+      'Every rally scores a point, regardless of who served.',
+      'A set ends at 25 with a 2-point lead; no cap (26–24, 30–28…).',
+      'Best of 5 sets; the 5th set goes to 15, also with a 2-point lead.',
+    ],
+    practice: 'A 24–24 score is not over: play continues until someone leads by 2.',
+    keywords: 'point set tie-break score 25 15 lead',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 7,
+    color: RuleBadgeColor.teamB,
+    title: 'Rotation and positions',
+    hook: 'Who stands where at the moment of serve',
+    points: [
+      'At the serve, each player is in their zone: in front of/behind their counterpart, '
+          'and in the right order with neighbors on the same row.',
+      'When winning back the serve, the team rotates one position clockwise.',
+      'Out of position on the serve or wrong order = point for the opponent.',
+    ],
+    practice: 'After the serve, everyone can move anywhere: the rule only applies at the instant of serve contact.',
+    keywords: 'rotation position overlap clockwise zone order',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 8,
+    color: RuleBadgeColor.success,
+    title: 'Ball in and out',
+    hook: 'The line is part of the court',
+    points: [
+      'The ball is “in” if it touches the court floor, including the boundary lines.',
+      'It is “out” if it lands outside the lines, touches the antenna, passes outside the antennas, '
+          'or touches the ceiling/objects/people outside play.',
+    ],
+    practice: 'Clipped a tiny piece of the line? Point for the attacking team.',
+    keywords: 'line in out antenna ceiling',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 9,
+    color: RuleBadgeColor.warning,
+    title: 'Hits on the ball',
+    hook: '3 hits, no catching or throwing',
+    points: [
+      'Each team has up to 3 hits to return the ball (a block contact does not count).',
+      'The same player cannot hit twice in a row (except after blocking).',
+      'The ball cannot be caught or thrown; on the team’s 1st hit, '
+          'consecutive contacts in a single action are allowed.',
+    ],
+    practice: 'A forearm pass hitting both arms in sequence: legal if it was a single action.',
+    keywords: 'hit three catch double contact carry',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 11,
+    color: RuleBadgeColor.purple,
+    title: 'Player at the net',
+    hook: 'Net and center line',
+    points: [
+      'Touching the net between the antennas while playing the ball is a fault.',
+      'Stepping onto the opponent’s court is only legal if part of the foot stays in contact with (or above) the center line.',
+      'Reaching hands over the net is allowed on a block, '
+          'as long as it does not interfere with the opponent before their attack.',
+    ],
+    practice: 'Whole foot across the center line = invasion fault.',
+    keywords: 'net invasion center line foot touch',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 12,
+    color: RuleBadgeColor.teamA,
+    title: 'Serve',
+    hook: '8 seconds, one toss',
+    points: [
+      'Serve within 8 seconds after the referee’s whistle.',
+      'Behind the end line; stepping on the line at the moment of contact is a fault.',
+      'Only one toss: if the ball drops without being touched, it is a fault.',
+    ],
+    practice: 'Jump serves can land inside the court, as long as the takeoff is from behind the end line.',
+    keywords: 'serve 8 seconds whistle end line',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 13,
+    color: RuleBadgeColor.teamB,
+    title: 'Attack',
+    hook: 'Back row attacks from behind 3 m',
+    points: [
+      'A back-row player can only attack above the net if they jump from behind the 3 m line.',
+      'You cannot attack the opponent’s serve when the ball is in the front zone and above the net.',
+    ],
+    practice: 'Pipe (back-row middle attack): the takeoff foot must be behind the 3 m line.',
+    keywords: 'attack back row 3 m line pipe serve',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 14,
+    color: RuleBadgeColor.success,
+    title: 'Block',
+    hook: 'Front-row players only',
+    points: [
+      'Only front-row players may complete a block.',
+      'A block contact does not count toward the team’s 3 hits.',
+      'Blocking the opponent’s serve is forbidden.',
+    ],
+    practice: 'After a block, the same player may make the next hit.',
+    keywords: 'block serve hit',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 15,
+    color: RuleBadgeColor.warning,
+    title: 'Timeouts and substitutions',
+    hook: '2 timeouts and 6 subs per set',
+    points: [
+      'Each team has up to 2 timeouts of 30 s per set.',
+      'Up to 6 substitutions per set; a player who leaves can only return for the one who replaced them.',
+    ],
+    practice: 'Libero replacements do not count toward the 6 substitutions.',
+    keywords: 'timeout substitution sub 30',
+    kind: RulesKind.court,
+  ),
+  RuleChapter(
+    number: 19,
+    color: RuleBadgeColor.purple,
+    title: 'Libero',
+    hook: 'Back-row specialist',
+    points: [
+      'Wears a contrasting jersey and only plays in the back row.',
+      'Does not serve, block, or attack when the ball is above the net.',
+      'If setting overhead with fingers inside the front zone, the attack cannot be above the net.',
+    ],
+    practice: 'When the middle blocker rotates to zone 1 they serve; the libero replaces them after the team loses serve.',
+    keywords: 'libero serve jersey back row',
+    kind: RulesKind.court,
+  ),
+];
+
+/// Capítulos oficiais de Vôlei de Praia 2x2 em inglês.
+const beachChaptersEn = <RuleChapter>[
+  RuleChapter(
+    number: 1,
+    color: RuleBadgeColor.teamA,
+    title: 'Scoring',
+    hook: 'Sets to 21, tie-break to 15',
+    points: [
+      'Best of 3 sets: first two to 21, 3rd to 15, always with a 2-point lead.',
+    ],
+    practice: 'Each set ends faster than indoor, so every mistake weighs more.',
+    keywords: 'point set 21 15',
+    kind: RulesKind.beach,
+  ),
+  RuleChapter(
+    number: 2,
+    color: RuleBadgeColor.teamB,
+    title: 'Service order',
+    hook: 'No positional rotation',
+    points: [
+      'There are no fixed positions, but the service order must be maintained throughout the set.',
+    ],
+    practice: 'Your partner can stand anywhere on the court during the serve.',
+    keywords: 'service order rotation',
+    kind: RulesKind.beach,
+  ),
+  RuleChapter(
+    number: 3,
+    color: RuleBadgeColor.warning,
+    title: 'Hits',
+    hook: 'Block counts as a hit',
+    points: [
+      'A block contact counts as one of the team’s 3 hits.',
+      'Open-hand tips/dinks with the fingertips are a fault.',
+    ],
+    practice: 'Blocked the ball? Only 2 hits left to return it.',
+    keywords: 'hit block tip dink fingers',
+    kind: RulesKind.beach,
+  ),
+  RuleChapter(
+    number: 4,
+    color: RuleBadgeColor.success,
+    title: 'Court switch',
+    hook: 'Every 7 points',
+    points: [
+      'Pairs switch sides every 7 combined points (every 5 in the 3rd set).',
+    ],
+    practice: 'Wind and sun change on every switch: adjust your serve.',
+    keywords: 'switch sides 7 5 wind',
+    kind: RulesKind.beach,
+  ),
+];
+
+/// Banco de perguntas do Quiz de Regras em inglês.
+const quizQuestionsEn = <QuizQuestion>[
+  QuizQuestion(
+    question: 'The ball touched only the line. In or out?',
+    options: ['In', 'Out', 'Replay the point'],
+    answerIndex: 0,
+    why: 'Lines are part of the court: any contact with the line is a ball in.',
+    reference: 'Rule 8 · Ball in and out',
+  ),
+  QuizQuestion(
+    question: 'Can the libero serve?',
+    options: ['Yes', 'No', 'Only in the tie-break'],
+    answerIndex: 1,
+    why: 'Under FIVB rules the libero does not serve, block, or attack above the net. Some national leagues have exceptions.',
+    reference: 'Rule 19 · Libero',
+  ),
+  QuizQuestion(
+    question: 'Indoors, does a block contact count as one of the 3 hits?',
+    options: ['Yes', 'No'],
+    answerIndex: 1,
+    why: 'Indoors it does not count: after a block the team still has 3 hits. In beach volleyball it counts!',
+    reference: 'Rule 14 · Block',
+  ),
+  QuizQuestion(
+    question: 'How many substitutions can each team make per set?',
+    options: ['3', '6', 'Unlimited'],
+    answerIndex: 1,
+    why: 'Up to 6 per set. Libero entries and exits do not count toward this limit.',
+    reference: 'Rule 15 · Interruptions',
+  ),
+];

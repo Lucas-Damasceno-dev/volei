@@ -945,5 +945,9 @@
   "confrontosTeamsEmpty": "No team matchups recorded yet.",
   "confrontosPlayersEmpty": "No matches with identified players yet.",
   "confrontosNoPartnersYet": "No partner games recorded yet.",
-  "confrontosNoRivalsYet": "No rival games recorded yet."
+  "confrontosNoRivalsYet": "No rival games recorded yet.",
+  "drawLessPlayers": "Fewer players",
+  "drawMorePlayers": "More players",
+  "drawApply": "Apply",
+  "statsKpiWins": "WINS"
 }

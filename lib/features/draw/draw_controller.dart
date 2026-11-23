@@ -50,6 +50,7 @@ DrawPlayerInfo _toDrawPlayerInfo(PlayerEntry p) {
     name: p.apelido.isNotEmpty ? p.apelido : p.nome,
     position: _parsePlayerPosition(p.posicao),
     rating: _calculatePlayerRating(p),
+    elo: p.elo.round(),
   );
 }
 
@@ -204,6 +205,40 @@ class DrawNotifier extends Notifier<DrawState> {
     );
   }
 
+  /// Altera o formato selecionado (6v6, 4v4, 2v2 ou Livre).
+  void setFormat(String format) {
+    if (format == '6v6') {
+      state = state.copyWith(formatMode: '6v6');
+      setPlayersPerSide(6);
+    } else if (format == '4v4') {
+      state = state.copyWith(formatMode: '4v4');
+      setPlayersPerSide(4);
+    } else if (format == '2v2') {
+      state = state.copyWith(formatMode: '2v2');
+      setPlayersPerSide(2);
+    } else if (format == 'Livre') {
+      state = state.copyWith(formatMode: 'Livre');
+    }
+  }
+
+  /// Incrementa a quantidade de jogadores por lado no modo Livre (máx 9).
+  void incrementFreePlayers() {
+    if (state.playersPerSide < 9) {
+      final next = state.playersPerSide + 1;
+      setPlayersPerSide(next);
+      state = state.copyWith(formatMode: 'Livre');
+    }
+  }
+
+  /// Decrementa a quantidade de jogadores por lado no modo Livre (mín 1).
+  void decrementFreePlayers() {
+    if (state.playersPerSide > 1) {
+      final next = state.playersPerSide - 1;
+      setPlayersPerSide(next);
+      state = state.copyWith(formatMode: 'Livre');
+    }
+  }
+
   /// Altera o número de jogadores por lado no sorteio e recalcula os times.
   void setPlayersPerSide(int count) {
     if (state.playersPerSide == count) return;
@@ -217,13 +252,118 @@ class DrawNotifier extends Notifier<DrawState> {
     );
     final seq = DrawState.buildSequence(drawRes);
 
+    String newFormat = state.formatMode;
+    if (count == 6) {
+      newFormat = '6v6';
+    } else if (count == 4) {
+      newFormat = '4v4';
+    } else if (count == 2) {
+      newFormat = '2v2';
+    } else {
+      newFormat = 'Livre';
+    }
+
     state = state.copyWith(
       playersPerSide: count,
+      formatMode: newFormat,
       liveDrawResult: drawRes,
       liveDrawSequence: seq,
       drawnCount: 0,
       isDrawing: false,
+      selectedPlayerAId: null,
+      selectedPlayerBId: null,
     );
+  }
+
+  /// Seleciona um atleta para troca manual por toque.
+  /// Se um atleta do time oposto já estiver selecionado, realiza o swap imediatamente.
+  void selectPlayerForSwap(String team, String playerId) {
+    if (team == 'A') {
+      if (state.selectedPlayerAId == playerId) {
+        state = state.copyWith(selectedPlayerAId: null);
+        return;
+      }
+      if (state.selectedPlayerBId != null) {
+        final bId = state.selectedPlayerBId!;
+        swapPlayers(playerId, bId);
+        return;
+      }
+      state = state.copyWith(selectedPlayerAId: playerId);
+    } else if (team == 'B') {
+      if (state.selectedPlayerBId == playerId) {
+        state = state.copyWith(selectedPlayerBId: null);
+        return;
+      }
+      if (state.selectedPlayerAId != null) {
+        final aId = state.selectedPlayerAId!;
+        swapPlayers(aId, playerId);
+        return;
+      }
+      state = state.copyWith(selectedPlayerBId: playerId);
+    }
+  }
+
+  /// Realiza a troca manual de 2 jogadores entre os times A e B.
+  void swapPlayers(String playerAId, String playerBId) {
+    if (state.mode == DrawMode.liveDraw) {
+      final teams = state.liveDrawResult.teams
+          .map((t) => List<String>.from(t))
+          .toList();
+      if (teams.length >= 2) {
+        final idxA = teams[0].indexOf(playerAId);
+        final idxB = teams[1].indexOf(playerBId);
+        if (idxA != -1 && idxB != -1) {
+          teams[0][idxA] = playerBId;
+          teams[1][idxB] = playerAId;
+
+          final newStrengths = teams.map((t) {
+            return t.fold<double>(0.0, (acc, id) {
+              final p = state.playerById(id);
+              return acc + (p?.rating ?? 0.0);
+            });
+          }).toList();
+
+          final newResult = DrawResult(
+            seed: state.seed,
+            teams: teams.map((t) => List<String>.unmodifiable(t)).toList(),
+            strengths: newStrengths,
+          );
+
+          state = state.copyWith(
+            liveDrawResult: newResult,
+            liveDrawSequence: DrawState.buildSequence(newResult),
+            selectedPlayerAId: null,
+            selectedPlayerBId: null,
+            manualSwapUsed: true,
+          );
+          return;
+        }
+      }
+    } else {
+      final nextA = List<String>.from(state.draftTeamAPlayerIds);
+      final nextB = List<String>.from(state.draftTeamBPlayerIds);
+      final idxA = nextA.indexOf(playerAId);
+      final idxB = nextB.indexOf(playerBId);
+      if (idxA != -1 && idxB != -1) {
+        nextA[idxA] = playerBId;
+        nextB[idxB] = playerAId;
+        state = state.copyWith(
+          draftTeamAPlayerIds: List.unmodifiable(nextA),
+          draftTeamBPlayerIds: List.unmodifiable(nextB),
+          selectedPlayerAId: null,
+          selectedPlayerBId: null,
+          manualSwapUsed: true,
+        );
+      }
+    }
+  }
+
+  /// Aplica a sugestão de troca inteligente anti-hegemonia.
+  void applyHegemonySwap() {
+    final sugg = state.antiHegemonySuggestion;
+    if (sugg == null) return;
+    swapPlayers(sugg.a.id, sugg.b.id);
+    state = state.copyWith(hegemonyApplied: true);
   }
 
   /// Inicia a revelação animada do sorteio ao vivo.

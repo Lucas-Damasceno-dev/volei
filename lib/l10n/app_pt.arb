@@ -3728,5 +3728,21 @@
   "confrontosNoRivalsYet": "Sem jogos contra rivais registrados ainda.",
   "@confrontosNoRivalsYet": {
     "description": "Estado vazio da lista de rivais em Confrontos"
+  },
+  "drawLessPlayers": "Menos jogadores",
+  "@drawLessPlayers": {
+    "description": "Rótulo de acessibilidade para diminuir jogadores por lado"
+  },
+  "drawMorePlayers": "Mais jogadores",
+  "@drawMorePlayers": {
+    "description": "Rótulo de acessibilidade para aumentar jogadores por lado"
+  },
+  "drawApply": "Aplicar",
+  "@drawApply": {
+    "description": "Rótulo de acessibilidade para aplicar configuração de hegemonia"
+  },
+  "statsKpiWins": "VITÓRIAS",
+  "@statsKpiWins": {
+    "description": "Rótulo do KPI de vitórias nas estatísticas"
   }
 }

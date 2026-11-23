@@ -1,8 +1,14 @@
 import 'package:flutter/widgets.dart';
 
 import '../../core/match/match.dart';
+import '../../core/mvp/mvp.dart';
 import '../../l10n/l10n.dart';
 import 'fixtures.dart';
+
+/// Extensão em [MatchScore] para checagem direta de fim de partida.
+extension ScoutMatchScoreX on MatchScore {
+  bool get isMatchOver => finished;
+}
 
 /// Modos de operação do scout.
 enum ScoutMode {
@@ -158,6 +164,9 @@ class ScoutState {
     this.matchId,
     this.teamAName = '',
     this.teamBName = '',
+    this.homePlayerIds = const [],
+    this.awayPlayerIds = const [],
+    this.endedStatus,
   });
 
   /// Cria o estado inicial com partida vazia (0–0, set 1).
@@ -167,6 +176,9 @@ class ScoutState {
     String? matchId,
     String? teamAName,
     String? teamBName,
+    List<String> homePlayerIds = const [],
+    List<String> awayPlayerIds = const [],
+    String? endedStatus,
   }) {
     final effectiveRoster = roster ?? createGenericScoutRoster();
     final score = projectMatch(const []);
@@ -187,6 +199,9 @@ class ScoutState {
       matchId: matchId,
       teamAName: teamAName ?? '',
       teamBName: teamBName ?? '',
+      homePlayerIds: List.unmodifiable(homePlayerIds),
+      awayPlayerIds: List.unmodifiable(awayPlayerIds),
+      endedStatus: endedStatus,
     );
   }
 
@@ -204,9 +219,42 @@ class ScoutState {
   final String? matchId;
   final String teamAName;
   final String teamBName;
+  final List<String> homePlayerIds;
+  final List<String> awayPlayerIds;
+  final String? endedStatus;
 
   bool get isFullMode => mode == ScoutMode.full;
   bool get isQuickMode => mode == ScoutMode.quick;
+  bool get isMatchOver => matchScore.isMatchOver;
+
+  /// Eleição dinâmica de MVP a partir dos eventos da partida.
+  MvpResult? get mvp {
+    if (matchEvents.isEmpty) return null;
+    final winner = matchScore.winner;
+    final winnerIds = switch (winner) {
+      Side.home =>
+        homePlayerIds.isNotEmpty
+            ? homePlayerIds.toSet()
+            : roster.map((p) => p.id).where((id) => id.isNotEmpty).toSet(),
+      Side.away => awayPlayerIds.toSet(),
+      null => const <String>{},
+    };
+    return electMvp(matchEvents, winnerIds: winnerIds);
+  }
+
+  /// Formatação do placar final para o card de encerramento.
+  String get matchOverScoreText {
+    if (matchScore.sets.isEmpty) {
+      return '${matchScore.home}–${matchScore.away}';
+    }
+    if (matchScore.sets.length == 1) {
+      return '${matchScore.sets.first.home}–${matchScore.sets.first.away}';
+    }
+    final setsStr = matchScore.sets
+        .map((s) => '${s.home}–${s.away}')
+        .join(', ');
+    return '${matchScore.setsHome}–${matchScore.setsAway} ($setsStr)';
+  }
 
   ScoutPlayer get selectedPlayer => roster[selectedPlayerIndex];
 
@@ -247,6 +295,10 @@ class ScoutState {
     bool clearMatchId = false,
     String? teamAName,
     String? teamBName,
+    List<String>? homePlayerIds,
+    List<String>? awayPlayerIds,
+    String? endedStatus,
+    bool clearEndedStatus = false,
   }) {
     return ScoutState(
       mode: mode ?? this.mode,
@@ -263,6 +315,9 @@ class ScoutState {
       matchId: clearMatchId ? null : (matchId ?? this.matchId),
       teamAName: teamAName ?? this.teamAName,
       teamBName: teamBName ?? this.teamBName,
+      homePlayerIds: homePlayerIds ?? this.homePlayerIds,
+      awayPlayerIds: awayPlayerIds ?? this.awayPlayerIds,
+      endedStatus: clearEndedStatus ? null : (endedStatus ?? this.endedStatus),
     );
   }
 }

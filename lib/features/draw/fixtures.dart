@@ -20,14 +20,18 @@ class DrawPlayerInfo {
     required this.name,
     required this.position,
     required this.rating,
+    this.elo,
   });
 
   final String id;
   final String name;
   final PlayerPosition position;
   final double rating;
+  final int? elo;
 
   bool get isSetter => position == PlayerPosition.setter;
+
+  int get playerElo => elo ?? (rating * 400).round();
 
   String get ratingFormatted => rating.toStringAsFixed(1).replaceAll('.', ',');
 

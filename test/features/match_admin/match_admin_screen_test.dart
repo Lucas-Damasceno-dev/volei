@@ -18,6 +18,8 @@ Widget createTestApp({
   Widget? home,
   VoidCallback? onBack,
   ValueChanged<String>? onEndMatch,
+  VoidCallback? onQueue,
+  VoidCallback? onNextGame,
 }) {
   return ProviderScope(
     overrides: [if (db != null) dbOverride(db)],
@@ -29,7 +31,12 @@ Widget createTestApp({
       home:
           home ??
           Scaffold(
-            body: MatchAdminScreen(onBack: onBack, onEndMatch: onEndMatch),
+            body: MatchAdminScreen(
+              onBack: onBack,
+              onEndMatch: onEndMatch,
+              onQueue: onQueue,
+              onNextGame: onNextGame,
+            ),
           ),
     ),
   );
@@ -454,5 +461,83 @@ void main() {
       expect(find.text(ptL10n.matchAdminTeamHome), findsOneWidget);
       await _disposeTestApp(tester);
     });
+
+    testWidgets(
+      'ao selecionar Finalizar com placar atual, exibe confirmação amigável com atalhos para Fila e Próximo Jogo',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await _seedMatch(db);
+
+        var queueTapped = false;
+        await tester.pumpWidget(
+          createTestApp(db: db, onQueue: () => queueTapped = true),
+        );
+        await tester.pumpAndSettle();
+
+        // Abre painel Encerrar
+        await tester.tap(find.text(ptL10n.matchAdminEnd));
+        await tester.pumpAndSettle();
+
+        // Escolhe Finalizar com o placar atual
+        await tester.tap(find.text(ptL10n.matchAdminEndOption1Title));
+        await tester.pumpAndSettle();
+
+        // Confirmação amigável em modal
+        expect(find.text('Partida finalizada!'), findsOneWidget);
+        expect(find.text('Ir para a Fila'), findsOneWidget);
+        expect(find.text('Próximo Jogo'), findsOneWidget);
+
+        // Alvos de toque >= 44 px
+        final queueBtnSize = tester.getSize(
+          find.widgetWithText(OutlinedButton, 'Ir para a Fila'),
+        );
+        expect(queueBtnSize.height, greaterThanOrEqualTo(44));
+
+        final nextGameBtnSize = tester.getSize(
+          find.widgetWithText(FilledButton, 'Próximo Jogo'),
+        );
+        expect(nextGameBtnSize.height, greaterThanOrEqualTo(44));
+
+        // Toca em Ir para a Fila
+        await tester.tap(find.text('Ir para a Fila'));
+        await tester.pumpAndSettle();
+
+        expect(queueTapped, isTrue);
+        await _disposeTestApp(tester);
+      },
+    );
+
+    testWidgets(
+      'atalho Próximo Jogo no diálogo de confirmação dispara callback correto',
+      (tester) async {
+        final db = memoryDb();
+        addTearDown(db.close);
+
+        await _seedMatch(db);
+
+        var nextGameTapped = false;
+        await tester.pumpWidget(
+          createTestApp(db: db, onNextGame: () => nextGameTapped = true),
+        );
+        await tester.pumpAndSettle();
+
+        // Abre painel Encerrar
+        await tester.tap(find.text(ptL10n.matchAdminEnd));
+        await tester.pumpAndSettle();
+
+        // Escolhe Finalizar com o placar atual
+        await tester.tap(find.text(ptL10n.matchAdminEndOption1Title));
+        await tester.pumpAndSettle();
+
+        // Toca em Próximo Jogo
+        await tester.tap(find.text('Próximo Jogo'));
+        await tester.pumpAndSettle();
+
+        expect(nextGameTapped, isTrue);
+        await _disposeTestApp(tester);
+      },
+    );
   });
 }
