@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -181,7 +182,7 @@ class HomeScreen extends ConsumerWidget {
           context: context,
           label: l10n.homeBtnCreateTurma,
           backgroundColor: c.teamA,
-          textColor: Colors.black,
+          textColor: c.onTeam,
           onTap: () {
             if (onCreateTurma != null) {
               onCreateTurma!();
@@ -306,22 +307,17 @@ class HomeScreen extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 1.4,
-                  color: c.muted,
+                  color: c.isDark ? c.teamA : c.muted,
                 ),
               ),
+              const SizedBox(height: 2),
               Text(
                 l10n.homeV2Title.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 34,
-                  height: 1.05,
-                  color: c.text,
-                ),
+                style: kineticDisplay(c, 28, italic: true),
               ),
             ],
           ),
@@ -389,12 +385,11 @@ class HomeScreen extends ConsumerWidget {
         message: tooltip,
         child: SizedBox(
           key: key,
-          width: 44,
-          height: 44,
+          width: 40,
+          height: 40,
           child: Material(
             color: backgroundColor ?? c.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+            shape: CircleBorder(
               side: BorderSide(
                 color: borderColor ?? c.line,
                 width: c.borderWidth,
@@ -421,9 +416,6 @@ class HomeScreen extends ConsumerWidget {
     required String locale,
   }) {
     final c = context.colors;
-    final isDark = c.bg.computeLuminance() < 0.5;
-    final onCard = isDark ? const Color(0xFF0B0D10) : c.onTeam;
-    final venueColor = isDark ? const Color(0xFF3A1B08) : c.onTeam;
     final venue =
         (state.turma.local != null && state.turma.local!.trim().isNotEmpty)
         ? state.turma.local!.trim()
@@ -441,271 +433,340 @@ class HomeScreen extends ConsumerWidget {
         _initialsFromName(state.playerName(id)),
       if (confirmedIds.length > 5) '+${confirmedIds.length - 5}',
     ];
-    const faceTints = <Color>[
-      Color(0xFF0B0D10),
-      Color(0xFF3A1B08),
-      Color(0xFF1D2128),
-      Color(0xFF5A2A0C),
-      Color(0xFF0B0D10),
-      Color(0xFF2A2F38),
-    ];
+    final faceTints = c.isDark
+        ? <Color>[
+            c.surface2,
+            const Color(0xFF2B1E1A),
+            const Color(0xFF1A2538),
+            const Color(0xFF362218),
+            c.surface2,
+            const Color(0xFF222B3B),
+          ]
+        : <Color>[
+            c.text,
+            c.teamA,
+            c.teamB,
+            const Color(0xFF333333),
+            c.text,
+            c.teamA,
+          ];
 
     final going = state.isMeConfirmed;
-    final goBg = going ? c.success : const Color(0xFF0B0D10);
-    final goFg = going ? const Color(0xFF0B0D10) : const Color(0xFFF3F2EF);
+    final goBg = going ? c.success : c.teamA;
+    final goFg = c.onTeam;
     final goLabel = going
         ? l10n.homeV2BtnPresenceConfirmed
         : l10n.homeV2BtnConfirmPresence;
 
     return Container(
-      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: c.teamA,
-        borderRadius: BorderRadius.circular(24),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: c.isDark ? c.teamA.withValues(alpha: 0.25) : c.line,
+          width: c.borderWidth,
+        ),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -40,
-            top: -30,
-            child: IgnorePointer(
-              child: Transform.rotate(
-                angle: 18 * math.pi / 180,
-                child: Container(
-                  width: 210,
-                  height: 210,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: onCard.withValues(alpha: 0.14),
-                      width: 3,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: -40,
-            top: 40,
-            child: IgnorePointer(
-              child: Transform.rotate(
-                angle: 18 * math.pi / 180,
-                child: Container(
-                  width: 230,
-                  height: 3,
-                  color: onCard.withValues(alpha: 0.14),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.homeV2NextPeladaKicker(format),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.6,
-                              color: onCard,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _formatOccurrenceDayTime(
-                              state.occurrenceDate,
-                              locale,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: displayFont,
-                              fontSize: 44,
-                              fontWeight: FontWeight.w800,
-                              height: 0.95,
-                              color: onCard,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            venue,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: venueColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0B0D10),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            countdownMain,
-                            style: const TextStyle(
-                              fontFamily: displayFont,
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              height: 1.0,
-                              color: Color(0xFFF3F2EF),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            countdownLabel,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
-                              color: Color(0xFFA1A7B3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    if (faceLabels.isNotEmpty) ...[
-                      SizedBox(
-                        width: 30 + (faceLabels.length - 1) * 22.0,
-                        height: 30,
-                        child: Stack(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22 - c.borderWidth),
+        child: Stack(
+          children: [
+            const Positioned.fill(child: CourtLinesBackdrop()),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            for (var i = 0; i < faceLabels.length; i++)
-                              Positioned(
-                                left: i * 22.0,
-                                child: Container(
-                                  width: 30,
-                                  height: 30,
-                                  alignment: Alignment.center,
+                            Row(
+                              children: [
+                                Container(
+                                  width: 3,
+                                  height: 14,
                                   decoration: BoxDecoration(
-                                    color: faceTints[i % faceTints.length],
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: c.teamA,
-                                      width: 2,
-                                    ),
+                                    color: c.teamA,
+                                    borderRadius: BorderRadius.circular(2),
                                   ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
                                   child: Text(
-                                    faceLabels[i],
-                                    style: const TextStyle(
-                                      color: Color(0xFFF3F2EF),
-                                      fontSize: 10,
+                                    l10n.homeV2NextPeladaKicker(format),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.6,
+                                      color: c.muted,
                                     ),
                                   ),
                                 ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _formatOccurrenceDayTime(
+                                state.occurrenceDate,
+                                locale,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: kineticDisplay(
+                                c,
+                                36,
+                                glowColor: c.teamA,
+                                italic: true,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              venue,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: c.muted,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: Text(
-                        l10n.homeV2ConfirmedCount(state.count, state.capacity),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: onCard,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.teamA.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: c.teamA.withValues(alpha: 0.35),
+                            width: c.borderWidth,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              countdownMain,
+                              style: kineticDisplay(
+                                c,
+                                22,
+                                color: c.teamA,
+                                italic: true,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              countdownLabel,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                                color: c.muted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: c.isDark
+                          ? c.bg.withValues(alpha: 0.45)
+                          : c.surface2,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: c.line, width: c.borderWidth),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: Material(
-                          color: goBg,
-                          borderRadius: BorderRadius.circular(14),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () =>
-                                ref.read(turmaControllerProvider).toggleMe(),
-                            child: Center(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            if (faceLabels.isNotEmpty) ...[
+                              SizedBox(
+                                width: 28 + (faceLabels.length - 1) * 20.0,
+                                height: 28,
+                                child: Stack(
+                                  children: [
+                                    for (var i = 0; i < faceLabels.length; i++)
+                                      Positioned(
+                                        left: i * 20.0,
+                                        child: Container(
+                                          width: 28,
+                                          height: 28,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                faceTints[i % faceTints.length],
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: c.isDark
+                                                  ? c.surface
+                                                  : c.surface2,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            faceLabels[i],
+                                            style: const TextStyle(
+                                              color: Color(0xFFF3F2EF),
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                            ],
+                            Expanded(
                               child: Text(
-                                goLabel,
+                                l10n.homeV2ConfirmedCount(
+                                  state.count,
+                                  state.capacity,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: goFg,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.text,
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      height: 48,
-                      child: Material(
-                        color: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(color: onCard, width: 2),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () =>
-                              GoRouter.maybeOf(context)
-                                  ?.go('/turma/montar-times'),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Center(
-                              child: Text(
-                                l10n.homeV2BtnDraw,
+                            if (state.waitCount > 0) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                l10n.turmaWaitingCountText(state.waitCount),
                                 style: TextStyle(
-                                  color: onCard,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.warning,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: SizedBox(
+                            height: 6,
+                            child: LinearProgressIndicator(
+                              value: state.fillRatio,
+                              minHeight: 6,
+                              backgroundColor: c.isDark
+                                  ? c.line
+                                  : c.line.withValues(alpha: 0.15),
+                              color: state.isFull ? c.warning : c.teamA,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                state.isFull ? c.warning : c.teamA,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: c.isDark
+                                ? [
+                                    BoxShadow(
+                                      color: (going ? c.success : c.teamA)
+                                          .withValues(alpha: 0.25),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Material(
+                            color: goBg,
+                            borderRadius: BorderRadius.circular(14),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () =>
+                                  ref.read(turmaControllerProvider).toggleMe(),
+                              child: Center(
+                                child: Text(
+                                  goLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: goFg,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 48,
+                        child: Material(
+                          color: c.surface2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(
+                              color: c.line,
+                              width: c.borderWidth,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () =>
+                                GoRouter.maybeOf(context)
+                                    ?.go('/turma/montar-times'),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  l10n.homeV2BtnDraw,
+                                  style: TextStyle(
+                                    color: c.text,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -729,9 +790,14 @@ class HomeScreen extends ConsumerWidget {
                 final day = start.add(Duration(days: i));
                 final isToday = i == 0;
                 final isGameDay = _isTurmaGameDay(day, state);
-                final bg = isToday ? c.text : c.surface;
-                final fg = isToday ? c.bg : c.text;
-                final border = isToday ? c.text : c.line;
+                final bg = isToday
+                    ? c.teamA.withValues(alpha: 0.14)
+                    : c.surface;
+                final weekdayColor = isToday ? c.teamA : c.muted;
+                final dayColor = isToday ? c.teamA : c.text;
+                final border = isToday
+                    ? c.teamA.withValues(alpha: 0.45)
+                    : c.line;
                 final weekdayLabel = _stripDotsUpper(
                   DateFormat.E(locale).format(day),
                 );
@@ -742,6 +808,14 @@ class HomeScreen extends ConsumerWidget {
                     color: bg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: border, width: c.borderWidth),
+                    boxShadow: isToday && c.isDark
+                        ? [
+                            BoxShadow(
+                              color: c.teamA.withValues(alpha: 0.2),
+                              blurRadius: 12,
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -754,18 +828,17 @@ class HomeScreen extends ConsumerWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
-                          color: fg.withValues(alpha: 0.8),
+                          color: weekdayColor,
                         ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '${day.day}',
-                        style: TextStyle(
-                          fontFamily: displayFont,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          height: 1.0,
-                          color: fg,
+                        style: kineticDisplay(
+                          c,
+                          20,
+                          color: dayColor,
+                          italic: false,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -798,6 +871,7 @@ class HomeScreen extends ConsumerWidget {
 
     return VCard(
       onTap: () => GoRouter.maybeOf(context)?.go('/turma/fila'),
+      borderColor: c.warning.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
@@ -897,13 +971,7 @@ class HomeScreen extends ConsumerWidget {
                   eloText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    height: 1.0,
-                    color: c.text,
-                  ),
+                  style: kineticDisplay(c, 28, italic: false),
                 ),
                 const SizedBox(height: 4),
                 SizedBox(
@@ -972,13 +1040,7 @@ class HomeScreen extends ConsumerWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: displayFont,
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-              height: 1.0,
-              color: c.text,
-            ),
+            style: kineticDisplay(c, 28, italic: false),
           ),
           const SizedBox(height: 22),
         ],
@@ -993,7 +1055,6 @@ class HomeScreen extends ConsumerWidget {
     HomeLastMatchSummary summary,
   ) {
     final c = context.colors;
-    final isDark = c.bg.computeLuminance() < 0.5;
     final createdAt = summary.match.createdAt;
     final kicker = createdAt != null
         ? l10n.homeV2LastMatchWithDate(_formatShortDate(createdAt, locale))
@@ -1014,134 +1075,249 @@ class HomeScreen extends ConsumerWidget {
     final mainScore = sets.isNotEmpty
         ? '${summary.score.setsHome} – ${summary.score.setsAway}'
         : '${summary.score.home} – ${summary.score.away}';
+    final leftScore = sets.length > 1
+        ? '${summary.score.setsHome}'
+        : sets.length == 1
+        ? '${sets.single.home}'
+        : '${summary.score.home}';
+    final rightScore = sets.length > 1
+        ? '${summary.score.setsAway}'
+        : sets.length == 1
+        ? '${sets.single.away}'
+        : '${summary.score.away}';
+    final headerBadge = sets.isNotEmpty
+        ? mainScore
+        : _tryFormatLabel(summary.match.regras);
 
-    return VCard(
-      onTap: () => GoRouter.maybeOf(context)?.go(AppRoutes.game),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            kicker,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.4,
-              color: c.muted,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
+    return Material(
+      type: MaterialType.transparency,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => GoRouter.maybeOf(context)?.go(AppRoutes.game),
+        child: SplitMatchupCard(
+          showCourtLines: false,
+          header: Row(
             children: [
               Expanded(
                 child: Text(
-                  homeLabel,
+                  kicker,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: c.teamA,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  mainScore,
-                  style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 34,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    height: 1.0,
-                    color: c.text,
+                    letterSpacing: 1.4,
+                    color: c.muted,
                   ),
                 ),
               ),
-              Expanded(
+              if (headerBadge != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.surface2,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: c.line, width: c.borderWidth),
+                  ),
+                  child: Text(
+                    headerBadge,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: c.text,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          left: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: c.teamA,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      homeLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        letterSpacing: 0.6,
+                        color: c.isDark ? c.text : c.teamA,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                leftScore,
+                style: kineticDisplay(
+                  c,
+                  44,
+                  color: c.teamA,
+                  glowColor: c.teamA,
+                  italic: true,
+                ),
+              ),
+            ],
+          ),
+          right: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      awayLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        letterSpacing: 0.6,
+                        color: c.isDark ? c.text : c.teamB,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: c.teamB,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 2),
                 child: Text(
-                  awayLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
+                  rightScore,
+                  style: kineticDisplay(
+                    c,
+                    44,
                     color: c.teamB,
+                    glowColor: c.teamB,
+                    italic: true,
                   ),
                 ),
               ),
             ],
           ),
-          if (sets.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                for (var i = 0; i < sets.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final s = sets[i];
-                        final homeWon = s.home >= s.away;
-                        final bg = homeWon
-                            ? c.teamA.withValues(alpha: 0.14)
-                            : c.teamB.withValues(alpha: 0.16);
-                        final fg = isDark
-                            ? (homeWon
-                                  ? const Color(0xFFFFB089)
-                                  : const Color(0xFFA9C6FF))
-                            : (homeWon ? c.teamA : c.teamB);
-                        return Container(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          decoration: BoxDecoration(
-                            color: bg,
-                            borderRadius: BorderRadius.circular(8),
+          footer: (sets.isNotEmpty || summary.mvp != null)
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (sets.isNotEmpty)
+                      Row(
+                        children: [
+                          for (var i = 0; i < sets.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            Expanded(
+                              child: Builder(
+                                builder: (context) {
+                                  final s = sets[i];
+                                  final homeWon = s.home >= s.away;
+                                  final accent = homeWon ? c.teamA : c.teamB;
+                                  final bg = accent.withValues(
+                                    alpha: c.isDark ? 0.14 : 0.10,
+                                  );
+                                  final fg = c.isDark
+                                      ? (homeWon
+                                            ? const Color(0xFFFFB089)
+                                            : const Color(0xFFA9C6FF))
+                                      : accent;
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: bg,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: accent.withValues(
+                                          alpha: c.isDark ? 0.25 : 0.35,
+                                        ),
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '${s.home}–${s.away}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: fg,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    if (sets.isNotEmpty && summary.mvp != null)
+                      const SizedBox(height: 10),
+                    if (summary.mvp case final mvp?)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.emoji_events_rounded,
+                            size: 16,
+                            color: c.warning,
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            '${s.home}–${s.away}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: fg,
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              l10n.homeV2LastMatchMvp(
+                                mvp.playerName.isNotEmpty
+                                    ? mvp.playerName
+                                    : '—',
+                                mvp.points,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: c.text,
+                              ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-          if (summary.mvp case final mvp?) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Icon(Icons.emoji_events_rounded, size: 16, color: c.warning),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.homeV2LastMatchMvp(
-                      mvp.playerName.isNotEmpty ? mvp.playerName : '—',
-                      mvp.points,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
+                        ],
+                      ),
+                  ],
+                )
+              : null,
+        ),
       ),
     );
   }
@@ -1254,6 +1430,18 @@ class _EloSparklinePainter extends CustomPainter {
   @override
   bool shouldRepaint(_EloSparklinePainter oldDelegate) =>
       oldDelegate.color != color;
+}
+
+String? _tryFormatLabel(String raw) {
+  if (raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is Map && decoded['playersPerSide'] is num) {
+      final n = (decoded['playersPerSide'] as num).toInt();
+      if (n > 0) return '${n}x$n';
+    }
+  } catch (_) {}
+  return null;
 }
 
 String _stripDotsUpper(String input) =>

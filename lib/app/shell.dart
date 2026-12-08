@@ -22,33 +22,53 @@ class AppShell extends StatelessWidget {
       (Icons.bar_chart_outlined, l10n.navStats),
     ];
     return Scaffold(
+      extendBody: false,
       body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(c.text.withValues(alpha: 0.02), c.bg),
-          border: Border(
-            top: BorderSide(color: c.line, width: c.borderWidth),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 68,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _NavItem(
-                      icon: items[i].$1,
-                      label: items[i].$2,
-                      selected: navigationShell.currentIndex == i,
-                      onTap: () => navigationShell.goBranch(
-                        i,
-                        initialLocation: i == navigationShell.currentIndex,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          child: Container(
+            height: 64,
+            decoration: BoxDecoration(
+              color: c.isDark ? const Color(0xFF111622) : c.surface,
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: c.line, width: c.borderWidth),
+              boxShadow: c.isDark
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
                       ),
-                    ),
+                    ]
+                  : null,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(32 - c.borderWidth),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _NavItem(
+                            icon: items[i].$1,
+                            label: items[i].$2,
+                            selected: navigationShell.currentIndex == i,
+                            onTap: () => navigationShell.goBranch(
+                              i,
+                              initialLocation:
+                                  i == navigationShell.currentIndex,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
         ),
@@ -90,15 +110,30 @@ class _NavItem extends StatelessWidget {
               height: 30,
               decoration: BoxDecoration(
                 color: selected
-                    ? c.teamA.withValues(alpha: 0.16)
+                    ? c.teamA.withValues(alpha: c.isDark ? 0.18 : 0.14)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: selected
+                      ? c.teamA.withValues(alpha: 0.35)
+                      : Colors.transparent,
+                ),
+                boxShadow: selected && c.isDark
+                    ? [
+                        BoxShadow(
+                          color: c.teamA.withValues(alpha: 0.25),
+                          blurRadius: 14,
+                        ),
+                      ]
+                    : null,
               ),
               child: Icon(icon, size: 22, color: color),
             ),
             const SizedBox(height: 3),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,

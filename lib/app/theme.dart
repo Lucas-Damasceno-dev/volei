@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Tokens de cor do design "Night Court" (docs/design/README.md).
+/// Tokens de cor do design "Kinetic Arena Broadcast" (e Modo Sol).
 ///
 /// Acesse nas telas com `context.colors` (ver [VoleiColorsX]).
 @immutable
@@ -45,10 +45,10 @@ class VoleiColors extends ThemeExtension<VoleiColors> {
 
   /// Escuro, padrão do app.
   static const night = VoleiColors(
-    bg: Color(0xFF0B0D10),
-    surface: Color(0xFF15181D),
-    surface2: Color(0xFF1D2128),
-    line: Color(0xFF262B33),
+    bg: Color(0xFF0A0E17),
+    surface: Color(0xFF131822),
+    surface2: Color(0xFF1A2130),
+    line: Color(0x1AFFFFFF),
     text: Color(0xFFF3F2EF),
     muted: Color(0xFFA1A7B3),
     teamA: Color(0xFFFF7A2F),
@@ -83,6 +83,9 @@ class VoleiColors extends ThemeExtension<VoleiColors> {
     borderWidth: 2,
   );
 
+  /// Verdadeiro quando o tema usa fundo escuro.
+  bool get isDark => bg.computeLuminance() < 0.5;
+
   @override
   VoleiColors copyWith() => this;
 
@@ -101,9 +104,29 @@ const displayFont = 'BarlowCondensed';
 /// Família de texto corrido.
 const bodyFont = 'Inter';
 
+/// Estilo tipográfico de placar e destaque (Kinetic Arena Broadcast).
+TextStyle kineticDisplay(
+  VoleiColors c,
+  double size, {
+  Color? color,
+  Color? glowColor,
+  bool italic = true,
+}) => TextStyle(
+  fontFamily: displayFont,
+  fontWeight: FontWeight.w800,
+  fontSize: size,
+  height: 1.0,
+  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+  color: color ?? c.text,
+  fontFeatures: const [FontFeature.tabularFigures()],
+  shadows: c.isDark && glowColor != null
+      ? [Shadow(color: glowColor.withValues(alpha: 0.45), blurRadius: 16)]
+      : null,
+);
+
 /// Monta o [ThemeData] a partir dos tokens.
 ThemeData buildTheme(VoleiColors c) {
-  final dark = c.bg.computeLuminance() < 0.5;
+  final dark = c.isDark;
   final scheme = ColorScheme(
     brightness: dark ? Brightness.dark : Brightness.light,
     primary: c.teamA,

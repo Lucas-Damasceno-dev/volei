@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:volei/app/routes.dart';
 import 'package:volei/app/theme.dart';
 import 'package:volei/core/match/match.dart';
 import 'package:volei/core/match/teams.dart';
@@ -13,6 +14,7 @@ import 'package:volei/core/queue/queue.dart';
 import 'package:volei/data/data.dart';
 import 'package:volei/features/drill_editor/drill_model.dart';
 import 'package:volei/features/home/home.dart';
+import 'package:volei/ui/widgets.dart';
 
 import '../../helpers/db.dart';
 import '../../helpers/l10n.dart';
@@ -501,5 +503,312 @@ void main() {
     await settle(tester);
 
     expect(find.text(ptL10n.homeV2LastMatchMvp('Bia', 1)), findsOneWidget);
+  });
+
+  group('Kinetic Arena Broadcast e Modo Sol', () {
+    Future<void> seedFullKineticHome(AppDatabase db) async {
+      await TurmaRepository(db).createTurma(
+        TurmasCompanion.insert(
+          id: 't1',
+          nome: 'Vôlei de Quinta',
+          local: const Value('Ginásio Municipal'),
+          weekday: 4,
+          hour: 19,
+          minute: const Value(30),
+          capacity: const Value(2),
+        ),
+      );
+      await PlayerRepository(db).createPlayer(
+        PlayersCompanion.insert(
+          id: 'p_voce',
+          nome: 'Lucas Dias',
+          apelido: const Value('Lucas'),
+          posicao: 'opposite',
+          mao: 'destro',
+          elo: const Value(1284.0),
+        ),
+      );
+      await PlayerRepository(db).createPlayer(
+        PlayersCompanion.insert(
+          id: 'p1',
+          nome: 'Carlos',
+          posicao: 'outside',
+          mao: 'destro',
+        ),
+      );
+      await PlayerRepository(db).createPlayer(
+        PlayersCompanion.insert(
+          id: 'p2',
+          nome: 'Mariana',
+          posicao: 'setter',
+          mao: 'destro',
+        ),
+      );
+      await PlayerRepository(db).createPlayer(
+        PlayersCompanion.insert(
+          id: 'p3',
+          nome: 'Rafael',
+          posicao: 'middle',
+          mao: 'destro',
+        ),
+      );
+      await TurmaRepository(db).createOccurrence(
+        OccurrencesCompanion.insert(
+          id: 'occ1',
+          turmaId: 't1',
+          data: DateTime(2026, 11, 19, 19, 30),
+          cancelada: const Value(false),
+        ),
+      );
+      await AttendanceRepository(db).setAttendance(
+        AttendanceCompanion.insert(
+          id: 'att1',
+          occurrenceId: 'occ1',
+          playerId: 'p1',
+          status: 'confirmed',
+          ordem: 1,
+        ),
+      );
+      await AttendanceRepository(db).setAttendance(
+        AttendanceCompanion.insert(
+          id: 'att2',
+          occurrenceId: 'occ1',
+          playerId: 'p2',
+          status: 'confirmed',
+          ordem: 2,
+        ),
+      );
+      await AttendanceRepository(db).setAttendance(
+        AttendanceCompanion.insert(
+          id: 'att3',
+          occurrenceId: 'occ1',
+          playerId: 'p3',
+          status: 'waiting',
+          ordem: 3,
+        ),
+      );
+
+      const teams = [
+        PeladaTeam(id: 't_orange', name: 'Laranja', playerIds: ['p1']),
+        PeladaTeam(id: 't_blue', name: 'Azul', playerIds: ['p2']),
+        PeladaTeam(id: 't_green', name: 'Verde', playerIds: ['p_voce']),
+      ];
+      const queue = QueueState(
+        playing: ['t_orange', 't_blue'],
+        waiting: ['t_green'],
+        streak: {'t_orange': 3},
+        winsToRest: 0,
+      );
+      await db
+          .into(db.peladaSessions)
+          .insert(
+            PeladaSessionsCompanion.insert(
+              id: 's1',
+              teams: PeladaSessionRepository.encodeTeams(teams),
+              queue: PeladaSessionRepository.encodeQueue(queue),
+              status: 'ativa',
+            ),
+          );
+
+      const rules = MatchRules(
+        setsToWin: 2,
+        pointsPerSet: 25,
+        tieBreakPoints: 15,
+        minLead: 2,
+      );
+      const matchTeams = MatchTeams(homeName: 'Laranja', awayName: 'Azul');
+      await MatchRepository(db).createMatch(
+        MatchesCompanion.insert(
+          id: 'm1',
+          regras: jsonEncode(rules.toJson()),
+          times: jsonEncode(matchTeams.toJson()),
+          status: 'finalizada',
+          createdAt: Value(DateTime(2026, 11, 12, 21, 0)),
+        ),
+      );
+      final s1 = _buildSetEvents(1, 25, 21);
+      final s1WithMvp = <MatchEvent>[
+        RallyWon(
+          s1.first.seq,
+          (s1.first as RallyWon).winner,
+          touches: const [
+            RallyTouchRecord(
+              playerId: 'p-bia',
+              playerName: 'Bia',
+              skill: 'attack',
+              quality: '#',
+            ),
+          ],
+        ),
+        ...s1.skip(1),
+      ];
+      final s2 = _buildSetEvents(s1.last.seq + 1, 19, 25);
+      final s3 = _buildSetEvents(s2.last.seq + 1, 15, 12);
+      await MatchEventRepository(db)
+          .appendEvents(matchId: 'm1', events: [...s1WithMvp, ...s2, ...s3]);
+    }
+
+    for (final entry in [
+      ('night', VoleiColors.night),
+      ('sun', VoleiColors.sun),
+    ]) {
+      testScreen(
+        'renderiza Hero Kinetic, espera, SplitMatchupCard e zero overflow em 390x844 (${entry.$1})',
+        (tester) async {
+          tester.view.physicalSize = const Size(390, 844);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await pumpScreen(
+            tester,
+            HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+            colors: entry.$2,
+            seed: seedFullKineticHome,
+          );
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await settle(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(CourtLinesBackdrop), findsOneWidget);
+          expect(find.byType(LinearProgressIndicator), findsOneWidget);
+          expect(find.text(ptL10n.turmaWaitingCountText(1)), findsOneWidget);
+
+          final timeText = tester.widget<Text>(find.text('QUI 19:30'));
+          expect(
+            timeText.style?.shadows,
+            entry.$2.isDark ? hasLength(1) : isNull,
+          );
+
+          final confirmTextFinder = find.text(ptL10n.homeV2BtnConfirmPresence);
+          final confirmContainer = tester.widget<Container>(
+            find
+                .ancestor(
+                  of: confirmTextFinder,
+                  matching: find.byType(Container),
+                )
+                .first,
+          );
+          final confirmDecoration =
+              confirmContainer.decoration! as BoxDecoration;
+          expect(
+            confirmDecoration.boxShadow,
+            entry.$2.isDark ? hasLength(1) : isNull,
+          );
+
+          final todayContainer = tester.widget<Container>(
+            find
+                .ancestor(of: find.text('15'), matching: find.byType(Container))
+                .first,
+          );
+          final todayDecoration = todayContainer.decoration! as BoxDecoration;
+          expect(
+            todayDecoration.boxShadow,
+            entry.$2.isDark ? hasLength(1) : isNull,
+          );
+
+          await tester.drag(find.byType(ListView), const Offset(0, -350));
+          await settle(tester);
+          expect(tester.takeException(), isNull);
+
+          final splitCard = tester.widget<SplitMatchupCard>(
+            find.byType(SplitMatchupCard),
+          );
+          expect(splitCard.showCourtLines, isFalse);
+          expect(find.text('VS'), findsOneWidget);
+          expect(find.text('2 – 1'), findsOneWidget);
+          expect(
+            find.text(ptL10n.homeV2LastMatchMvp('Bia', 1)),
+            findsOneWidget,
+          );
+
+          final leftScore = tester.widget<Text>(
+            find.descendant(
+              of: find.byType(SplitMatchupCard),
+              matching: find.text('2'),
+            ),
+          );
+          final rightScore = tester.widget<Text>(
+            find.descendant(
+              of: find.byType(SplitMatchupCard),
+              matching: find.text('1'),
+            ),
+          );
+          expect(
+            leftScore.style?.shadows,
+            entry.$2.isDark ? hasLength(1) : isNull,
+          );
+          expect(
+            rightScore.style?.shadows,
+            entry.$2.isDark ? hasLength(1) : isNull,
+          );
+        },
+      );
+    }
+
+    testScreen('tocar no card da última partida navega para /jogo', (
+      tester,
+    ) async {
+      final db = memoryDb();
+      addTearDown(db.close);
+      await tester.runAsync(() => seedFullKineticHome(db));
+
+      var navigatedRoute = '';
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => HomeScreen(now: DateTime(2026, 11, 15, 13, 30)),
+          ),
+          GoRoute(
+            path: AppRoutes.game,
+            builder: (_, _) {
+              navigatedRoute = AppRoutes.game;
+              return const Scaffold(body: Text('GAME_TARGET'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [dbOverride(db)],
+          child: MaterialApp.router(
+            locale: testLocale,
+            localizationsDelegates: testDelegates,
+            supportedLocales: testSupportedLocales,
+            theme: buildTheme(VoleiColors.night),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await settle(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await settle(tester);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -350));
+      await settle(tester);
+
+      await tester.tap(find.byType(SplitMatchupCard));
+      await settle(tester);
+
+      expect(navigatedRoute, AppRoutes.game);
+    });
+
+    testScreen('sem turma em Modo Sol renderiza sem erro e com contraste', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const HomeScreen(), colors: VoleiColors.sun);
+
+      expect(tester.takeException(), isNull);
+      final ctaText = tester.widget<Text>(find.text(ptL10n.homeBtnCreateTurma));
+      expect(ctaText.style?.color, VoleiColors.sun.onTeam);
+    });
   });
 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/match/match.dart';
+import '../../core/match/teams.dart';
 import '../../data/providers.dart';
 import '../../features/pelada/pelada_controller.dart';
 import '../../core/share/share_text.dart';
@@ -200,16 +202,10 @@ class QueueScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SectionLabel(kicker),
+              SectionLabel(kicker, color: c.isDark ? c.teamA : c.muted),
               Text(
-                l10n.queueTitle,
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 28,
-                  height: 1.05,
-                  color: c.text,
-                ),
+                l10n.queueTitle.toUpperCase(),
+                style: kineticDisplay(c, 32, italic: true),
               ),
             ],
           ),
@@ -225,13 +221,12 @@ class QueueScreen extends ConsumerWidget {
                 height: 44,
                 child: Material(
                   color: c.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  shape: CircleBorder(
                     side: BorderSide(color: c.line, width: c.borderWidth),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    customBorder: const CircleBorder(),
                     onTap: onShare,
                     child: Icon(Icons.share, size: 18, color: c.text),
                   ),
@@ -245,8 +240,11 @@ class QueueScreen extends ConsumerWidget {
           Material(
             color: c.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: c.line, width: c.borderWidth),
+              borderRadius: BorderRadius.circular(22),
+              side: BorderSide(
+                color: c.isDark ? c.danger.withValues(alpha: 0.4) : c.line,
+                width: c.borderWidth,
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -258,7 +256,7 @@ class QueueScreen extends ConsumerWidget {
                 child: Text(
                   l10n.queueSessionEnd,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: c.danger,
                   ),
@@ -407,183 +405,408 @@ class QueueScreen extends ConsumerWidget {
     required bool isChallenger,
   }) {
     final c = context.colors;
-    final highContrast = c.borderWidth > 1;
+    final highContrast = !c.isDark;
     final leftStreak = state.queueState.streakOf(leftTeam.id);
     final rightStreak = state.queueState.streakOf(rightTeam.id);
+    final formatLabel =
+        '${state.rules.playersPerSide}×${state.rules.playersPerSide}';
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: c.line, width: c.borderWidth),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SplitMatchupCard(
+      showCourtLines: true,
+      padding: const EdgeInsets.all(12),
+      header: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                context.l10n.queueInCourtGame(state.gameNumber),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                  color: c.muted,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isChallenger
-                      ? c.warning.withValues(alpha: 0.16)
-                      : c.surface2,
-                  borderRadius: BorderRadius.circular(6),
-                  border: highContrast
-                      ? Border.all(
-                          color: isChallenger ? c.warning : c.line,
-                          width: c.borderWidth,
-                        )
-                      : null,
-                ),
-                child: Text(
-                  isChallenger
-                      ? context.l10n.queueChallengerTitle
-                      : context.l10n.queueRuleWinnerStays,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: isChallenger ? c.warning : c.muted,
-                  ),
-                ),
-              ),
-            ],
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: c.teamA,
+              shape: BoxShape.circle,
+              boxShadow: c.isDark
+                  ? [
+                      BoxShadow(
+                        color: c.teamA.withValues(alpha: 0.55),
+                        blurRadius: 8,
+                      ),
+                    ]
+                  : null,
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildTeamColumn(context, leftTeam, leftStreak)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  context.l10n.queueVs,
+          const SizedBox(width: 6),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  context.l10n.queueInCourtGame(state.gameNumber),
                   style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 26,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
                     color: c.muted,
                   ),
                 ),
-              ),
-              Expanded(
-                child: _buildTeamColumn(context, rightTeam, rightStreak),
-              ),
-            ],
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.surface2,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: c.line, width: c.borderWidth),
+                  ),
+                  child: Text(
+                    formatLabel,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: c.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          _buildMatchAction(context, ref, state),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: isChallenger
+                    ? c.warning.withValues(alpha: 0.16)
+                    : c.surface2,
+                borderRadius: BorderRadius.circular(6),
+                border: highContrast
+                    ? Border.all(
+                        color: isChallenger ? c.warning : c.line,
+                        width: c.borderWidth,
+                      )
+                    : null,
+              ),
+              child: Text(
+                isChallenger
+                    ? context.l10n.queueChallengerTitle
+                    : context.l10n.queueRuleWinnerStays,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: isChallenger ? c.warning : c.muted,
+                ),
+              ),
+            ),
+          ),
         ],
+      ),
+      left: _buildTeamColumn(
+        context,
+        state: state,
+        team: leftTeam,
+        streak: leftStreak,
+        accent: c.teamA,
+        isChallengerSide: false,
+      ),
+      right: _buildTeamColumn(
+        context,
+        state: state,
+        team: rightTeam,
+        streak: rightStreak,
+        accent: c.teamB,
+        isChallengerSide: true,
+      ),
+      footer: _buildMatchAction(
+        context,
+        ref,
+        state: state,
+        leftTeam: leftTeam,
+        rightTeam: rightTeam,
       ),
     );
   }
 
   Widget _buildMatchAction(
     BuildContext context,
-    WidgetRef ref,
-    QueueFeatureState state,
-  ) {
+    WidgetRef ref, {
+    required QueueFeatureState state,
+    required QueueTeam leftTeam,
+    required QueueTeam rightTeam,
+  }) {
     final c = context.colors;
     final l10n = context.l10n;
     final hasActiveMatch = state.activeMatch != null;
+    final canRecordResult = leftTeam.id.isNotEmpty && rightTeam.id.isNotEmpty;
 
-    return Material(
-      color: hasActiveMatch ? Colors.transparent : c.teamA,
-      shape: RoundedRectangleBorder(
+    final primaryButton = DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        side: hasActiveMatch
-            ? BorderSide(color: c.teamA, width: 2)
-            : BorderSide.none,
+        boxShadow: c.isDark
+            ? [
+                BoxShadow(
+                  color: c.teamA.withValues(alpha: 0.28),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () async {
-          if (hasActiveMatch) {
-            GoRouter.maybeOf(context)?.go('/jogo/scout');
-          } else {
-            final matchId = await ref
-                .read(peladaControllerProvider)
-                .startNextMatch();
-            if (context.mounted && matchId != null) {
+      child: Material(
+        color: c.teamA,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () async {
+            if (hasActiveMatch) {
               GoRouter.maybeOf(context)?.go('/jogo/scout');
+            } else {
+              final matchId = await ref
+                  .read(peladaControllerProvider)
+                  .startNextMatch();
+              if (context.mounted && matchId != null) {
+                GoRouter.maybeOf(context)?.go('/jogo/scout');
+              }
             }
-          }
-        },
-        child: Container(
-          height: 52,
-          alignment: Alignment.center,
-          child: Text(
-            hasActiveMatch
-                ? l10n.queueSessionOpenScoreboard
-                : l10n.queueSessionStartNextMatch,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: hasActiveMatch ? c.text : c.onTeam,
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            alignment: Alignment.center,
+            child: Text(
+              hasActiveMatch
+                  ? l10n.queueSessionOpenScoreboard
+                  : l10n.queueSessionStartNextMatch,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                height: 1.15,
+                color: c.onTeam,
+              ),
             ),
           ),
         ),
       ),
     );
+
+    final secondaryButton = Material(
+      color: c.surface2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: c.line, width: c.borderWidth),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: canRecordResult
+            ? () => _showRecordResultDialog(
+                context,
+                ref,
+                state: state,
+                leftTeam: leftTeam,
+                rightTeam: rightTeam,
+              )
+            : null,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          alignment: Alignment.center,
+          child: Text(
+            'Registrar resultado',
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+              color: c.text,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 290) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              primaryButton,
+              const SizedBox(height: 8),
+              secondaryButton,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: primaryButton),
+            const SizedBox(width: 8),
+            Expanded(child: secondaryButton),
+          ],
+        );
+      },
+    );
   }
 
-  Widget _buildTeamColumn(BuildContext context, QueueTeam team, int streak) {
+  Future<void> _showRecordResultDialog(
+    BuildContext context,
+    WidgetRef ref, {
+    required QueueFeatureState state,
+    required QueueTeam leftTeam,
+    required QueueTeam rightTeam,
+  }) async {
     final c = context.colors;
-    final highContrast = c.borderWidth > 1;
-    final streakText = streak == 0
-        ? context.l10n.queueNoStreak
-        : (streak == 1
-              ? context.l10n.queueOneWinStreak
-              : context.l10n.queueNWinsStreak(streak));
+    final l10n = context.l10n;
+    final winnerSide = await showDialog<Side>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Registrar resultado'),
+        content: Text(l10n.queueInCourtGame(state.gameNumber)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.queueSessionCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(Side.home),
+            child: Text(
+              leftTeam.name,
+              style: TextStyle(fontWeight: FontWeight.w800, color: c.teamA),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(Side.away),
+            child: Text(
+              rightTeam.name,
+              style: TextStyle(fontWeight: FontWeight.w800, color: c.teamB),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (winnerSide == null) return;
+
+    final winnerTeamId = winnerSide == Side.home ? leftTeam.id : rightTeam.id;
+    final activeMatch = state.activeMatch;
+
+    if (activeMatch != null) {
+      await ref
+          .read(matchRepositoryProvider)
+          .updateMatchStatus(activeMatch.id, MatchStatus.finished);
+      final matchTeams = MatchTeams.tryParse(activeMatch.times);
+      if (matchTeams.homeTeamId != null && matchTeams.awayTeamId != null) {
+        await ref
+            .read(peladaControllerProvider)
+            .recordResult(activeMatch, winnerSide);
+        return;
+      }
+    }
+
+    await ref
+        .read(peladaSessionRepositoryProvider)
+        .recordWin(state.session.id, winnerTeamId);
+  }
+
+  Widget _buildTeamColumn(
+    BuildContext context, {
+    required QueueFeatureState state,
+    required QueueTeam team,
+    required int streak,
+    required Color accent,
+    required bool isChallengerSide,
+  }) {
+    final c = context.colors;
+    final highContrast = !c.isDark;
     final hasStreak = streak >= 1;
+    final streakText = streak == 1
+        ? context.l10n.queueOneWinStreak
+        : context.l10n.queueNWinsStreak(streak);
+
+    final String pillText;
+    final Color pillBg;
+    final Color pillBorderColor;
+    final Color pillTextColor;
+    if (hasStreak) {
+      pillText = '${streak}V · $streakText';
+      pillBg = c.warning.withValues(alpha: 0.16);
+      pillBorderColor = c.warning;
+      pillTextColor = c.warning;
+    } else if (isChallengerSide) {
+      pillText = 'Desafiante';
+      pillBg = accent.withValues(alpha: c.isDark ? 0.16 : 0.12);
+      pillBorderColor = accent;
+      pillTextColor = accent;
+    } else {
+      pillText = context.l10n.queueNoStreak;
+      pillBg = c.surface2;
+      pillBorderColor = c.line;
+      pillTextColor = c.muted;
+    }
+
+    final resolvedPlayers = [
+      for (final id in team.playerIds)
+        if (state.playerNames[id] != null &&
+            state.playerNames[id]!.trim().isNotEmpty)
+          state.playerNames[id]!.trim(),
+    ];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildBadge(team: team, size: 56, colors: c),
+        _buildBadge(team: team, size: 42, colors: c),
         const SizedBox(height: 6),
         Text(
           team.name,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: c.text,
-          ),
+          style: kineticDisplay(c, 20, italic: true),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
           decoration: BoxDecoration(
-            color: hasStreak ? c.warning.withValues(alpha: 0.16) : c.surface2,
+            color: pillBg,
             borderRadius: BorderRadius.circular(6),
             border: highContrast
-                ? Border.all(
-                    color: hasStreak ? c.warning : c.line,
-                    width: c.borderWidth,
-                  )
+                ? Border.all(color: pillBorderColor, width: c.borderWidth)
                 : null,
           ),
           child: Text(
-            streakText,
+            pillText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.w800,
-              color: hasStreak ? c.warning : c.muted,
+              color: pillTextColor,
             ),
           ),
         ),
+        if (resolvedPlayers.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            resolvedPlayers.take(4).join(' · ') +
+                (resolvedPlayers.length > 4
+                    ? ' +${resolvedPlayers.length - 4}'
+                    : ''),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: c.muted,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -667,6 +890,7 @@ class QueueScreen extends ConsumerWidget {
             if (i > 0) const SizedBox(height: 6),
             _buildQueueRow(
               context,
+              state: state,
               position: i + 1,
               team: state.getTeam(waiting[i]),
               note: i == 0 ? context.l10n.queueNextInQueue : null,
@@ -678,50 +902,95 @@ class QueueScreen extends ConsumerWidget {
 
   Widget _buildQueueRow(
     BuildContext context, {
+    required QueueFeatureState state,
     required int position,
     required QueueTeam team,
     String? note,
   }) {
     final c = context.colors;
+    final posLabel = position.toString().padLeft(2, '0');
+    final resolvedPlayers = [
+      for (final id in team.playerIds)
+        if (state.playerNames[id] != null &&
+            state.playerNames[id]!.trim().isNotEmpty)
+          state.playerNames[id]!.trim(),
+    ];
+
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 54),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: c.line, width: c.borderWidth),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
-            width: 18,
+            width: 28,
             child: Text(
-              '$position',
-              style: TextStyle(
-                fontFamily: displayFont,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: c.muted,
-              ),
+              posLabel,
+              style: kineticDisplay(c, 24, color: c.muted, italic: true),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           _buildBadge(team: team, size: 32, colors: c),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              team.name,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: c.text,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  team.name,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (resolvedPlayers.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final name in resolvedPlayers)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.surface2,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: c.line,
+                              width: c.borderWidth,
+                            ),
+                          ),
+                          child: Text(
+                            name,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
             ),
           ),
-          if (note != null)
+          if (note != null) ...[
+            const SizedBox(width: 8),
             Text(note, style: TextStyle(fontSize: 12, color: c.muted)),
+          ],
         ],
       ),
     );

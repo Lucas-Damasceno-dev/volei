@@ -7,6 +7,7 @@ import '../../app/theme_mode.dart';
 import '../../core/match/match.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/keep_screen_on.dart';
+import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'scout_provider.dart';
 import 'scout_state.dart';
@@ -89,7 +90,7 @@ class ScoutScreen extends ConsumerWidget {
                       ref.read(themePrefProvider.notifier).toggleSun(),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -99,13 +100,13 @@ class ScoutScreen extends ConsumerWidget {
                           isSun: isSun,
                           onFinish: () => _handleFinishMatch(context, ref),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                       ],
                       _ModeSelector(
                         mode: state.mode,
                         onModeChanged: notifier.setMode,
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       if (state.isFullMode) ...[
                         _RallyChain(
                           serveA: state.serveA,
@@ -113,23 +114,23 @@ class ScoutScreen extends ConsumerWidget {
                           nextLabel: state.nextSkillLabel,
                           isSun: isSun,
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         _SkillsGrid(
                           selectedSkill: state.selectedSkill,
                           onSkillSelected: notifier.selectSkill,
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         _PlayersGrid(
                           roster: state.roster,
                           selectedIndex: state.selectedPlayerIndex,
                           onPlayerSelected: notifier.selectPlayer,
                           ariaLabel: l10n.scoutPlayerGroupAria,
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         _QualitiesGrid(
                           onQualityPicked: (q) => notifier.recordTouch(q, l10n),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         Text(
                           l10n.scoutHelperNote,
                           style: TextStyle(fontSize: 11, color: c.muted),
@@ -142,7 +143,7 @@ class ScoutScreen extends ConsumerWidget {
                           ariaLabel: l10n.scoutPlayerGroupQuickAria,
                         ),
                       ],
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       _ActionButtons(
                         onOurPoint: () => notifier.recordOurPoint(l10n),
                         onOppError: () => notifier.recordOppError(l10n),
@@ -150,13 +151,13 @@ class ScoutScreen extends ConsumerWidget {
                         onOppPoint: () => notifier.recordOppPoint(l10n),
                       ),
                       if (state.errorMenuOpen) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         _ErrorTypeSelector(
                           onTypePicked: (type) =>
                               notifier.recordOurError(type, l10n),
                         ),
                       ],
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       _RecentRalliesLog(
                         log: state.rallyLog,
                         onUndo: notifier.undo,
@@ -195,15 +196,21 @@ class _ScoreHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
+    final teamAName = state.teamAName.isNotEmpty
+        ? state.teamAName
+        : l10n.scoutTeamA;
+    final teamBName = state.teamBName.isNotEmpty
+        ? state.teamBName
+        : l10n.scoutTeamB;
 
     return Container(
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.bg,
         border: Border(
           bottom: BorderSide(color: c.line, width: c.borderWidth),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -277,12 +284,19 @@ class _ScoreHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: c.surface2,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: c.line, width: c.borderWidth),
+                      border: Border.all(
+                        color: isSun ? c.teamA : c.line,
+                        width: c.borderWidth,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.wb_sunny_outlined, size: 18, color: c.text),
+                        Icon(
+                          Icons.wb_sunny_outlined,
+                          size: 18,
+                          color: isSun ? c.teamA : c.text,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           l10n.scoutSunButton,
@@ -333,158 +347,237 @@ class _ScoreHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Time A (Laranja)
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          SplitMatchupCard(
+            showCourtLines: true,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            left: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            state.teamAName.isNotEmpty
-                                ? state.teamAName
-                                : l10n.scoutTeamA,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                              color: c.teamA,
-                            ),
-                          ),
-                          if (state.serveA) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.teamA,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                l10n.scoutServingBadge,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: c.onTeam,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                    _TeamDot(color: c.teamA, isDark: c.isDark),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        teamAName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                          color: c.teamA,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${state.homeScore}',
-                      key: const Key('home-score'),
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 72,
-                        fontWeight: FontWeight.w800,
-                        height: 0.9,
-                        color: c.text,
+                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.teamA.withValues(
+                          alpha: c.isDark ? 0.16 : 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: c.teamA.withValues(
+                            alpha: c.isDark ? 0.4 : 0.75,
+                          ),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        'R${state.rotationHome}',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: c.teamA,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              // Momento: histórico dos últimos 10 pontos
-              Semantics(
-                label: l10n.scoutMomentumAria,
-                child: Container(
-                  height: 40,
-                  alignment: Alignment.bottomCenter,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < state.momentum.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 3),
-                        Container(
-                          width: 7,
-                          height: 14 + (i * 2.6),
-                          decoration: BoxDecoration(
-                            color: state.momentum[i] == 'A' ? c.teamA : c.teamB,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ],
-                    ],
+                const SizedBox(height: 2),
+                Text(
+                  '${state.homeScore}',
+                  key: const Key('home-score'),
+                  style: kineticDisplay(
+                    c,
+                    56,
+                    color: c.teamA,
+                    glowColor: c.teamA,
+                    italic: true,
                   ),
                 ),
-              ),
-              // Time B (Azul)
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                const SizedBox(height: 4),
+                if (state.serveA)
+                  _ServingPill(label: l10n.scoutServingBadge, color: c.teamA)
+                else
+                  const SizedBox(height: 18),
+              ],
+            ),
+            right: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (state.serveB) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.teamB,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                l10n.scoutServingBadge,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: c.onTeam,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(
-                            state.teamBName.isNotEmpty
-                                ? state.teamBName
-                                : l10n.scoutTeamB,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                              color: c.teamB,
-                            ),
-                          ),
-                        ],
+                    Expanded(
+                      child: Text(
+                        teamBName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                          color: c.teamB,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${state.awayScore}',
-                      key: const Key('away-score'),
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 72,
-                        fontWeight: FontWeight.w800,
-                        height: 0.9,
-                        color: c.text,
-                      ),
-                    ),
+                    const SizedBox(width: 5),
+                    _TeamDot(color: c.teamB, isDark: c.isDark),
                   ],
                 ),
+                const SizedBox(height: 2),
+                Text(
+                  '${state.awayScore}',
+                  key: const Key('away-score'),
+                  style: kineticDisplay(
+                    c,
+                    56,
+                    color: c.teamB,
+                    glowColor: c.teamB,
+                    italic: true,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (state.serveB)
+                  _ServingPill(label: l10n.scoutServingBadge, color: c.teamB)
+                else
+                  const SizedBox(height: 18),
+              ],
+            ),
+            footer: Semantics(
+              label: l10n.scoutMomentumAria,
+              child: SizedBox(
+                height: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: state.momentum.isEmpty
+                      ? [
+                          for (var i = 0; i < 6; i++) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: c.line, width: 1),
+                              ),
+                            ),
+                          ],
+                        ]
+                      : [
+                          for (var i = 0; i < state.momentum.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            _MomentumDot(
+                              isHome: state.momentum[i] == 'A',
+                              isLatest: i == state.momentum.length - 1,
+                            ),
+                          ],
+                        ],
+                ),
               ),
-            ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TeamDot extends StatelessWidget {
+  const _TeamDot({required this.color, required this.isDark});
+
+  final Color color;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 7,
+      height: 7,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: isDark
+            ? [BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 6)]
+            : null,
+      ),
+    );
+  }
+}
+
+class _ServingPill extends StatelessWidget {
+  const _ServingPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: c.isDark ? 0.18 : 0.14),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(
+          color: color.withValues(alpha: c.isDark ? 0.45 : 0.8),
+          width: 1,
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.6,
+          height: 1.0,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _MomentumDot extends StatelessWidget {
+  const _MomentumDot({required this.isHome, required this.isLatest});
+
+  final bool isHome;
+  final bool isLatest;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = isHome ? c.teamA : c.teamB;
+    return Container(
+      width: isLatest ? 10 : 8,
+      height: isLatest ? 10 : 8,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: c.isDark && isLatest
+            ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8)]
+            : null,
       ),
     );
   }
@@ -508,7 +601,7 @@ class _ModeSelector extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: c.line, width: c.borderWidth),
         ),
         child: Row(
@@ -520,20 +613,29 @@ class _ModeSelector extends StatelessWidget {
                   button: true,
                   child: InkWell(
                     onTap: () => onModeChanged(m),
-                    borderRadius: BorderRadius.circular(9),
-                    child: Container(
+                    borderRadius: BorderRadius.circular(10),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
                       height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: m == mode ? c.text : Colors.transparent,
-                        borderRadius: BorderRadius.circular(9),
+                        color: m == mode ? c.teamA : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: m == mode && c.isDark
+                            ? [
+                                BoxShadow(
+                                  color: c.teamA.withValues(alpha: 0.28),
+                                  blurRadius: 12,
+                                ),
+                              ]
+                            : null,
                       ),
                       child: Text(
                         m.label(l10n),
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: m == mode ? c.bg : c.muted,
+                          fontWeight: FontWeight.w800,
+                          color: m == mode ? c.onTeam : c.muted,
                         ),
                       ),
                     ),
@@ -572,9 +674,10 @@ class _RallyChain extends StatelessWidget {
     return Semantics(
       label: l10n.scoutRallySectionAria,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: const BoxConstraints(minHeight: 42),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
+          color: c.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: c.line, width: c.borderWidth),
         ),
@@ -601,7 +704,7 @@ class _RallyChain extends StatelessWidget {
                           : c.teamB.withValues(alpha: 0.16))
                     : c.surface2,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: c.line, width: 1),
+                border: Border.all(color: c.line, width: c.borderWidth),
               ),
               child: Text(
                 serveText,
@@ -618,7 +721,7 @@ class _RallyChain extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: c.surface2,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: c.line, width: 1),
+                  border: Border.all(color: c.line, width: c.borderWidth),
                 ),
                 child: Text(
                   t.short,
@@ -667,7 +770,7 @@ class _SkillsGrid extends StatelessWidget {
             if (i > 0) const SizedBox(width: 4),
             Expanded(
               child: _ChipButton(
-                height: 48,
+                height: 44,
                 isSelected: ScoutSkill.values[i] == selectedSkill,
                 onTap: () => onSkillSelected(ScoutSkill.values[i]),
                 child: Text(
@@ -676,7 +779,7 @@ class _SkillsGrid extends StatelessWidget {
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: ScoutSkill.values[i] == selectedSkill
-                        ? c.bg
+                        ? (c.isDark ? c.teamA : c.bg)
                         : c.text,
                   ),
                 ),
@@ -715,7 +818,7 @@ class _PlayersGrid extends StatelessWidget {
             if (i > 0) const SizedBox(width: 4),
             Expanded(
               child: _ChipButton(
-                height: 60,
+                height: 54,
                 isSelected: i == selectedIndex,
                 onTap: () => onPlayerSelected(i),
                 child: Column(
@@ -723,12 +826,13 @@ class _PlayersGrid extends StatelessWidget {
                   children: [
                     Text(
                       roster[i].number,
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        height: 1.0,
-                        color: i == selectedIndex ? c.bg : c.text,
+                      style: kineticDisplay(
+                        c,
+                        22,
+                        color: i == selectedIndex
+                            ? (c.isDark ? c.teamA : c.bg)
+                            : c.text,
+                        italic: false,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -739,7 +843,9 @@ class _PlayersGrid extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: i == selectedIndex ? c.bg : c.text,
+                        color: i == selectedIndex
+                            ? (c.isDark ? c.teamA : c.bg)
+                            : c.text,
                       ),
                     ),
                   ],
@@ -770,15 +876,16 @@ class _ChipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final bgColor = isSelected
+        ? (c.isDark ? c.teamA.withValues(alpha: 0.16) : c.text)
+        : c.surface;
+    final borderColor = isSelected ? (c.isDark ? c.teamA : c.text) : c.line;
 
     return Material(
-      color: isSelected ? c.text : c.surface,
+      color: bgColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isSelected ? c.text : c.line,
-          width: c.borderWidth,
-        ),
+        side: BorderSide(color: borderColor, width: c.borderWidth),
       ),
       child: InkWell(
         onTap: onTap,
@@ -852,34 +959,32 @@ class _QualityButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final l10n = context.l10n;
     return Semantics(
       label: quality.ariaLabel(l10n),
       button: true,
       child: Material(
-        color: Colors.transparent,
+        color: color.withValues(alpha: c.isDark ? 0.08 : 0.05),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: color, width: 2),
+          side: BorderSide(
+            color: color.withValues(alpha: c.isDark ? 0.55 : 1.0),
+            width: c.isDark ? 1.5 : c.borderWidth,
+          ),
         ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
           child: Container(
-            height: 64,
+            height: 56,
             alignment: Alignment.center,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   quality.symbol,
-                  style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    height: 1.0,
-                    color: color,
-                  ),
+                  style: kineticDisplay(c, 24, color: color, italic: false),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -901,7 +1006,7 @@ class _QualityButton extends StatelessWidget {
   }
 }
 
-/// Botões principais de encerramento de rali.
+/// Botões principais de encerramento de rali em grid 2×2.
 class _ActionButtons extends StatelessWidget {
   const _ActionButtons({
     required this.onOurPoint,
@@ -920,118 +1025,161 @@ class _ActionButtons extends StatelessWidget {
     final c = context.colors;
     final l10n = context.l10n;
 
-    return Row(
+    return Column(
       children: [
-        // PONTO NOSSO
-        Expanded(
-          child: Material(
-            color: c.success,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              onTap: onOurPoint,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                height: 60,
-                alignment: Alignment.center,
-                child: Text(
-                  l10n.scoutOurPoint,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    color: c.onTeam,
-                  ),
-                ),
+        Row(
+          children: [
+            Expanded(
+              child: _ActionTile(
+                label: l10n.scoutOurPoint,
+                icon: Icons.add_rounded,
+                backgroundColor: c.teamA,
+                textColor: c.onTeam,
+                badgeColor: c.onTeam.withValues(alpha: 0.18),
+                badgeIconColor: c.onTeam,
+                glowColor: c.teamA,
+                onTap: onOurPoint,
               ),
             ),
-          ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _ActionTile(
+                label: l10n.scoutOppError,
+                icon: Icons.north_east_rounded,
+                backgroundColor: c.surface,
+                borderColor: c.isDark
+                    ? c.teamA.withValues(alpha: 0.45)
+                    : c.teamA,
+                textColor: c.text,
+                badgeColor: c.teamA.withValues(alpha: c.isDark ? 0.16 : 0.12),
+                badgeIconColor: c.teamA,
+                onTap: onOppError,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 5),
-        // ERRO DELES
-        Expanded(
-          child: Material(
-            color: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: c.success, width: 2),
-            ),
-            child: InkWell(
-              onTap: onOppError,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                height: 60,
-                alignment: Alignment.center,
-                child: Text(
-                  l10n.scoutOppError,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    color: c.text,
-                  ),
-                ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: _ActionTile(
+                label: l10n.scoutOppPoint,
+                icon: Icons.shield_outlined,
+                backgroundColor: c.teamB,
+                textColor: c.onTeam,
+                badgeColor: c.onTeam.withValues(alpha: 0.18),
+                badgeIconColor: c.onTeam,
+                glowColor: c.teamB,
+                onTap: onOppPoint,
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 5),
-        // ERRO NOSSO
-        Expanded(
-          child: Material(
-            color: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: c.teamB, width: 2),
-            ),
-            child: InkWell(
-              onTap: onOurError,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                height: 60,
-                alignment: Alignment.center,
-                child: Text(
-                  l10n.scoutOurError,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    color: c.text,
-                  ),
-                ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _ActionTile(
+                label: l10n.scoutOurError,
+                icon: Icons.close_rounded,
+                backgroundColor: c.surface,
+                borderColor: c.isDark
+                    ? c.danger.withValues(alpha: 0.45)
+                    : c.danger,
+                textColor: c.text,
+                badgeColor: c.danger.withValues(alpha: c.isDark ? 0.16 : 0.12),
+                badgeIconColor: c.danger,
+                onTap: onOurError,
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 5),
-        // PONTO DELES
-        Expanded(
-          child: Material(
-            color: c.teamB,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              onTap: onOppPoint,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                height: 60,
-                alignment: Alignment.center,
-                child: Text(
-                  l10n.scoutOppPoint,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    color: c.onTeam,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.label,
+    required this.icon,
+    required this.backgroundColor,
+    required this.textColor,
+    required this.badgeColor,
+    required this.badgeIconColor,
+    required this.onTap,
+    this.borderColor,
+    this.glowColor,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color backgroundColor;
+  final Color textColor;
+  final Color badgeColor;
+  final Color badgeIconColor;
+  final Color? borderColor;
+  final Color? glowColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: c.isDark && glowColor != null
+            ? [
+                BoxShadow(
+                  color: glowColor!.withValues(alpha: 0.28),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Material(
+        color: backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: borderColor != null
+              ? BorderSide(color: borderColor!, width: c.borderWidth)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            height: 58,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                      color: textColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: badgeColor,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, size: 17, color: badgeIconColor),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1064,10 +1212,13 @@ class _ErrorTypeSelector extends StatelessWidget {
         children: [
           for (final type in errorTypes)
             Material(
-              color: c.surface,
+              color: c.surface2,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
-                side: BorderSide(color: c.line, width: c.borderWidth),
+                side: BorderSide(
+                  color: c.isDark ? c.danger.withValues(alpha: 0.35) : c.line,
+                  width: c.borderWidth,
+                ),
               ),
               child: InkWell(
                 onTap: () => onTypePicked(type),
@@ -1180,11 +1331,11 @@ class _RecentRalliesLog extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       entry.score,
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                      style: kineticDisplay(
+                        c,
+                        16,
                         color: c.muted,
+                        italic: false,
                       ),
                     ),
                   ],
@@ -1264,13 +1415,12 @@ class _MatchOverCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '$winnerName VENCEU! $scoreStr',
-            style: TextStyle(
-              fontFamily: displayFont,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-              color: c.text,
-            ),
+            style: kineticDisplay(
+              c,
+              22,
+              glowColor: winnerColor,
+              italic: true,
+            ).copyWith(height: 1.15),
           ),
           const SizedBox(height: 8),
           Container(

@@ -675,7 +675,9 @@ void main() {
       expect(match?.status, equals('finalizada'));
 
       // Valida atualização de jogos/Elo dos jogadores
-      final bruno = await db.select(db.players).getSingle();
+      final bruno = await (db.select(
+        db.players,
+      )..where((p) => p.id.equals('p1'))).getSingle();
       expect(bruno.jogos, equals(6));
 
       await _disposeTestApp(tester);
