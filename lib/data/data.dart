@@ -2,6 +2,7 @@
 library;
 
 export 'database/app_database.dart';
+export 'demo_seeder.dart';
 export 'providers.dart';
 export 'repositories/attendance_repository.dart';
 export 'repositories/drill_repository.dart';

@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volei/app/theme.dart';
+import 'package:volei/core/turma/turma.dart';
 import 'package:volei/data/database/app_database.dart';
 import 'package:volei/data/repositories/attendance_repository.dart';
 import 'package:volei/data/repositories/player_repository.dart';
@@ -10,6 +12,73 @@ import 'package:volei/features/turma/turma.dart';
 
 import '../../helpers/l10n.dart';
 import '../../helpers/screen.dart';
+
+class _TurmaTestDates {
+  _TurmaTestDates._({
+    required this.occDate,
+    required this.upcomingDates,
+    required this.cancelledDate,
+  });
+
+  factory _TurmaTestDates.fromNow([DateTime? reference]) {
+    final now = reference ?? DateTime.now();
+    final occDate = nextOccurrences(
+      defaultTurmaRecurrence,
+      from: now,
+      count: 1,
+    ).first;
+    final upcomingDates = nextOccurrences(
+      defaultTurmaRecurrence,
+      from: DateTime(occDate.year, occDate.month, occDate.day + 1),
+      count: 4,
+    );
+    return _TurmaTestDates._(
+      occDate: occDate,
+      upcomingDates: upcomingDates,
+      cancelledDate: upcomingDates[2],
+    );
+  }
+
+  final DateTime occDate;
+  final List<DateTime> upcomingDates;
+  final DateTime cancelledDate;
+
+  static String _pad(int n) => n.toString().padLeft(2, '0');
+
+  static String formatOccurrencePt(DateTime date) {
+    const weekdays = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+    const months = [
+      'JAN',
+      'FEV',
+      'MAR',
+      'ABR',
+      'MAI',
+      'JUN',
+      'JUL',
+      'AGO',
+      'SET',
+      'OUT',
+      'NOV',
+      'DEZ',
+    ];
+    return '${weekdays[date.weekday - 1]} ${_pad(date.day)} ${months[date.month - 1]}';
+  }
+
+  static String formatChipDate(DateTime date) =>
+      '${_pad(date.day)}/${_pad(date.month)}';
+
+  static ValueKey<String> chipKey(DateTime date) =>
+      ValueKey('turma_date_${_pad(date.day)}_${_pad(date.month)}');
+}
+
+int _renderedLineCount(WidgetTester tester, Finder textFinder) {
+  final text = tester.widget<Text>(textFinder).data!;
+  final paragraph = tester.renderObject<RenderParagraph>(textFinder);
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: text.length),
+  );
+  return boxes.map((b) => b.top.round()).toSet().length;
+}
 
 Future<void> _tapAsync(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -21,7 +90,12 @@ Future<void> _tapAsync(WidgetTester tester, Finder finder) async {
   await settle(tester);
 }
 
-Future<void> _seedTurmaData(AppDatabase db) async {
+Future<void> _seedTurmaData(
+  AppDatabase db, {
+  String nome = 'Vôlei de Quinta',
+  _TurmaTestDates? dates,
+}) async {
+  final testDates = dates ?? _TurmaTestDates.fromNow();
   final turmaRepo = TurmaRepository(db);
   final playerRepo = PlayerRepository(db);
   final attRepo = AttendanceRepository(db);
@@ -29,7 +103,7 @@ Future<void> _seedTurmaData(AppDatabase db) async {
   await turmaRepo.createTurma(
     TurmasCompanion.insert(
       id: 't1',
-      nome: 'Vôlei de Quinta',
+      nome: nome,
       local: const Value('Ginásio [LOCAL]'),
       weekday: 4,
       hour: 19,
@@ -124,8 +198,8 @@ Future<void> _seedTurmaData(AppDatabase db) async {
     ),
   );
 
-  // Ocorrência principal (qui 19 nov 2026)
-  final occDate = DateTime(2026, 11, 19, 19, 30);
+  // Ocorrência principal (próxima quinta calculada a partir de agora)
+  final occDate = testDates.occDate;
   await turmaRepo.createOccurrence(
     OccurrencesCompanion.insert(
       id: 'occ1',
@@ -135,12 +209,12 @@ Future<void> _seedTurmaData(AppDatabase db) async {
     ),
   );
 
-  // Ocorrência cancelada (10/12/2026)
+  // Ocorrência cancelada (3ª data futura)
   await turmaRepo.createOccurrence(
     OccurrencesCompanion.insert(
       id: 'occ2',
       turmaId: 't1',
-      data: DateTime(2026, 12, 10, 19, 30),
+      data: testDates.cancelledDate,
       cancelada: const Value(true),
     ),
   );
@@ -200,7 +274,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await pumpScreen(tester, const TurmaScreen(), seed: _seedTurmaData);
+      final dates = _TurmaTestDates.fromNow();
+      await pumpScreen(
+        tester,
+        const TurmaScreen(),
+        seed: (db) => _seedTurmaData(db, dates: dates),
+      );
 
       // Cabeçalho
       expect(find.text('VQ'), findsOneWidget);
@@ -229,7 +308,10 @@ void main() {
 
       // Card de Status
       expect(find.text(ptL10n.turmaStatusOpen), findsOneWidget);
-      expect(find.text('QUI 19 NOV'), findsOneWidget);
+      expect(
+        find.text(_TurmaTestDates.formatOccurrencePt(dates.occDate)),
+        findsOneWidget,
+      );
       expect(find.text('18'), findsWidgets);
       expect(find.text(ptL10n.turmaCapacityText(18)), findsOneWidget);
       expect(find.text(ptL10n.turmaWaitingCountText(2)), findsOneWidget);
@@ -256,10 +338,12 @@ void main() {
 
       // Próximas Datas
       expect(find.text(ptL10n.turmaSectionNextDates), findsOneWidget);
-      expect(find.text('26/11'), findsOneWidget);
-      expect(find.text('03/12'), findsOneWidget);
-      expect(find.text('10/12'), findsOneWidget);
-      expect(find.text('17/12'), findsOneWidget);
+      for (final upcoming in dates.upcomingDates) {
+        expect(
+          find.text(_TurmaTestDates.formatChipDate(upcoming)),
+          findsOneWidget,
+        );
+      }
       expect(find.text(ptL10n.turmaV2StatusOpensOn('ter')), findsOneWidget);
       expect(find.text(ptL10n.turmaStatusCancelled), findsOneWidget);
       expect(find.text(ptL10n.turmaStatusScheduled), findsNWidgets(2));
@@ -304,11 +388,12 @@ void main() {
                 ),
               );
             }
+            final dates = _TurmaTestDates.fromNow();
             await turmaRepo.createOccurrence(
               OccurrencesCompanion.insert(
                 id: 'occ1',
                 turmaId: 't1',
-                data: DateTime(2026, 11, 19, 19, 30),
+                data: dates.occDate,
                 cancelada: const Value(false),
               ),
             );
@@ -450,53 +535,62 @@ void main() {
     testScreen(
       'chips de datas horizontais: tocar para cancelar marca o chip como cancelado e reativar restaura',
       (tester) async {
+        final dates = _TurmaTestDates.fromNow();
         final db = await pumpScreen(
           tester,
           const TurmaScreen(),
-          seed: _seedTurmaData,
+          seed: (db) => _seedTurmaData(db, dates: dates),
         );
 
-        // Os 4 chips ficam alinhados horizontalmente na mesma linha
-        final chip26 = find.byKey(const ValueKey('turma_date_26_11'));
-        final chip03 = find.byKey(const ValueKey('turma_date_03_12'));
-        final chip10 = find.byKey(const ValueKey('turma_date_10_12'));
-        final chip17 = find.byKey(const ValueKey('turma_date_17_12'));
+        final chip0Date = dates.upcomingDates[0];
+        final chip1Date = dates.upcomingDates[1];
+        final chip2Date = dates.upcomingDates[2];
+        final chip3Date = dates.upcomingDates[3];
 
-        await tester.ensureVisible(chip03);
+        // Os 4 chips ficam alinhados horizontalmente na mesma linha
+        final chip0 = find.byKey(_TurmaTestDates.chipKey(chip0Date));
+        final chip1 = find.byKey(_TurmaTestDates.chipKey(chip1Date));
+        final chip2 = find.byKey(_TurmaTestDates.chipKey(chip2Date));
+        final chip3 = find.byKey(_TurmaTestDates.chipKey(chip3Date));
+
+        await tester.ensureVisible(chip1);
         await settle(tester);
 
         expect(
-          tester.getTopLeft(chip26).dy,
-          equals(tester.getTopLeft(chip03).dy),
+          tester.getTopLeft(chip0).dy,
+          equals(tester.getTopLeft(chip1).dy),
         );
         expect(
-          tester.getTopLeft(chip03).dy,
-          equals(tester.getTopLeft(chip10).dy),
+          tester.getTopLeft(chip1).dy,
+          equals(tester.getTopLeft(chip2).dy),
         );
         expect(
-          tester.getTopLeft(chip10).dy,
-          equals(tester.getTopLeft(chip17).dy),
+          tester.getTopLeft(chip2).dy,
+          equals(tester.getTopLeft(chip3).dy),
         );
         expect(
-          tester.getTopLeft(chip26).dx,
-          lessThan(tester.getTopLeft(chip03).dx),
+          tester.getTopLeft(chip0).dx,
+          lessThan(tester.getTopLeft(chip1).dx),
         );
         expect(
-          tester.getTopLeft(chip03).dx,
-          lessThan(tester.getTopLeft(chip10).dx),
+          tester.getTopLeft(chip1).dx,
+          lessThan(tester.getTopLeft(chip2).dx),
         );
 
-        // 03/12 começa agendada (não cancelada)
-        expect(tester.widget<TurmaDateChip>(chip03).isCancelled, isFalse);
+        // chip1 começa agendada (não cancelada)
+        expect(tester.widget<TurmaDateChip>(chip1).isCancelled, isFalse);
 
-        // Tocar em 03/12 marca o chip como cancelado após settle
-        await _tapAsync(tester, chip03);
+        // Tocar em chip1 marca o chip como cancelado após settle
+        await _tapAsync(tester, chip1);
 
-        final cancelledChip = tester.widget<TurmaDateChip>(chip03);
+        final cancelledChip = tester.widget<TurmaDateChip>(chip1);
         expect(cancelledChip.isCancelled, isTrue);
         expect(cancelledChip.statusLabel, ptL10n.turmaStatusCancelled);
         final dayText = tester.widget<Text>(
-          find.descendant(of: chip03, matching: find.text('03/12')),
+          find.descendant(
+            of: chip1,
+            matching: find.text(_TurmaTestDates.formatChipDate(chip1Date)),
+          ),
         );
         expect(dayText.style?.decoration, TextDecoration.lineThrough);
         expect(find.text(ptL10n.turmaStatusCancelled), findsNWidgets(2));
@@ -506,17 +600,21 @@ void main() {
         );
         expect(
           occsAfterCancel!.any(
-            (o) => o.data.month == 12 && o.data.day == 3 && o.cancelada,
+            (o) =>
+                o.data.year == chip1Date.year &&
+                o.data.month == chip1Date.month &&
+                o.data.day == chip1Date.day &&
+                o.cancelada,
           ),
           isTrue,
         );
 
-        // Tocar nas datas canceladas (03/12 e 10/12) reativa ambas para agendada
-        await _tapAsync(tester, chip03);
-        await _tapAsync(tester, chip10);
+        // Tocar nas datas canceladas (chip1 e chip2) reativa ambas para agendada
+        await _tapAsync(tester, chip1);
+        await _tapAsync(tester, chip2);
 
-        expect(tester.widget<TurmaDateChip>(chip03).isCancelled, isFalse);
-        expect(tester.widget<TurmaDateChip>(chip10).isCancelled, isFalse);
+        expect(tester.widget<TurmaDateChip>(chip1).isCancelled, isFalse);
+        expect(tester.widget<TurmaDateChip>(chip2).isCancelled, isFalse);
         expect(find.text(ptL10n.turmaStatusScheduled), findsNWidgets(3));
       },
     );
@@ -579,5 +677,117 @@ void main() {
         );
       },
     );
+
+    for (final (themeName, colors) in [
+      ('Night', VoleiColors.night),
+      ('Modo Sol', VoleiColors.sun),
+    ]) {
+      testScreen(
+        'viewport estreita 360x800 ($themeName) com nome longo renderiza sem overflow e mantém Montar times em 1 linha',
+        (tester) async {
+          tester.view.physicalSize = const Size(360, 800);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await pumpScreen(
+            tester,
+            const TurmaScreen(),
+            colors: colors,
+            seed: (db) =>
+                _seedTurmaData(db, nome: 'Vôlei de Quinta — Quadra Central'),
+          );
+
+          expect(tester.takeException(), isNull);
+
+          // Título longo ocupa largura cheia com tipografia Kinetic e no máximo 2 linhas
+          final titleFinder = find.text('VÔLEI DE QUINTA — QUADRA CENTRAL');
+          expect(titleFinder, findsOneWidget);
+          final titleWidget = tester.widget<Text>(titleFinder);
+          expect(titleWidget.maxLines, 2);
+          expect(titleWidget.overflow, TextOverflow.ellipsis);
+          expect(titleWidget.style?.fontSize, 26);
+          expect(titleWidget.style?.fontStyle, FontStyle.italic);
+          expect(tester.getRect(titleFinder).width, greaterThan(200));
+
+          final subtitleFinder = find.text(ptL10n.turmaHeaderSubtitle(22, 9));
+          expect(subtitleFinder, findsOneWidget);
+
+          // Ações rápidas em linha própria abaixo do título e subtítulo, preservando Semantics
+          final shareFinder = find.byIcon(Icons.share);
+          final queueFinder = find.byIcon(Icons.format_list_numbered);
+          final settingsFinder = find.byIcon(Icons.settings_outlined);
+          expect(shareFinder, findsOneWidget);
+          expect(queueFinder, findsOneWidget);
+          expect(settingsFinder, findsOneWidget);
+          expect(find.bySemanticsLabel(ptL10n.shareAttendance), findsOneWidget);
+          expect(find.bySemanticsLabel(ptL10n.queueTitle), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(ptL10n.turmaSettingsAria),
+            findsOneWidget,
+          );
+
+          expect(
+            tester.getTopLeft(shareFinder).dy,
+            greaterThan(tester.getBottomLeft(subtitleFinder).dy),
+          );
+          expect(
+            tester.getTopLeft(shareFinder).dy,
+            equals(tester.getTopLeft(queueFinder).dy),
+          );
+          expect(
+            tester.getTopLeft(queueFinder).dy,
+            equals(tester.getTopLeft(settingsFinder).dy),
+          );
+          expect(
+            tester.getBottomRight(settingsFinder).dx,
+            lessThanOrEqualTo(360),
+          );
+
+          // Botões de ação no status card permanecem em 1 linha sem quebra
+          final toggleFinder = find.text(ptL10n.turmaBtnJoinWait);
+          final buildTeamsFinder = find.text(ptL10n.turmaBtnBuildTeams);
+          expect(toggleFinder, findsOneWidget);
+          expect(buildTeamsFinder, findsOneWidget);
+
+          final toggleText = tester.widget<Text>(toggleFinder);
+          final buildTeamsText = tester.widget<Text>(buildTeamsFinder);
+          expect(toggleText.maxLines, 1);
+          expect(toggleText.softWrap, isFalse);
+          expect(buildTeamsText.maxLines, 1);
+          expect(buildTeamsText.softWrap, isFalse);
+
+          expect(_renderedLineCount(tester, toggleFinder), 1);
+          expect(_renderedLineCount(tester, buildTeamsFinder), 1);
+
+          // Glow apenas no Night; zero glow no Modo Sol
+          final avatarContainer = tester.widget<Container>(
+            find
+                .ancestor(of: find.text('VQ'), matching: find.byType(Container))
+                .first,
+          );
+          final avatarDeco = avatarContainer.decoration! as BoxDecoration;
+          final primaryContainer = tester.widget<Container>(
+            find
+                .ancestor(
+                  of: find.byType(ElevatedButton),
+                  matching: find.byType(Container),
+                )
+                .first,
+          );
+          final primaryDeco = primaryContainer.decoration! as BoxDecoration;
+
+          if (colors.isDark) {
+            expect(avatarDeco.boxShadow, isNotNull);
+            expect(avatarDeco.boxShadow, isNotEmpty);
+            expect(primaryDeco.boxShadow, isNotNull);
+            expect(primaryDeco.boxShadow, isNotEmpty);
+          } else {
+            expect(avatarDeco.boxShadow, isNull);
+            expect(primaryDeco.boxShadow, isNull);
+          }
+        },
+      );
+    }
   });
 }

@@ -102,7 +102,7 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   _buildEmptyHeader(context, l10n),
                   const SizedBox(height: 16),
-                  _buildEmptyState(context, l10n),
+                  _buildEmptyState(context, ref, l10n),
                 ],
               );
             }
@@ -141,7 +141,11 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, AppLocalizations l10n) {
+  Widget _buildEmptyState(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
     final c = context.colors;
     final theme = Theme.of(context);
 
@@ -223,6 +227,46 @@ class HomeScreen extends ConsumerWidget {
               color: c.muted,
               fontSize: 14,
               fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Botão Carregar dados de demonstração
+        SizedBox(
+          height: 48,
+          child: OutlinedButton.icon(
+            key: const Key('home_load_demo_button'),
+            onPressed: () async {
+              final db = ref.read(databaseProvider);
+              final messenger = ScaffoldMessenger.maybeOf(context);
+              await DemoDataSeeder(db).seedDemoData();
+              if (!context.mounted) return;
+              ref.invalidate(currentTurmaProvider);
+              ref.invalidate(playersProvider);
+              ref.invalidate(turmaProvider);
+              ref.invalidate(homeActiveSessionProvider);
+              ref.invalidate(homeAllMatchesProvider);
+              messenger
+                ?..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(
+                    content: Text('Dados de demonstração carregados!'),
+                  ),
+                );
+            },
+            style: OutlinedButton.styleFrom(
+              backgroundColor: c.surface,
+              foregroundColor: c.text,
+              side: BorderSide(color: c.line, width: c.borderWidth),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: Icon(Icons.auto_awesome_outlined, size: 18, color: c.teamA),
+            label: const Text(
+              'Carregar dados de demonstração',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ),
         ),

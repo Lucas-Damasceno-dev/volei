@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../app/theme_mode.dart';
+import '../../data/data.dart';
 import '../../ui/widgets.dart';
 import 'fixtures.dart';
 import 'settings_controller.dart';
@@ -72,6 +73,8 @@ class SettingsScreen extends ConsumerWidget {
                 _buildPrivacySection(context, state, notifier),
                 const SizedBox(height: 18),
                 _buildLgpdSection(context, state, notifier),
+                const SizedBox(height: 18),
+                _buildDemoDataSection(context, ref),
                 const SizedBox(height: 18),
                 _buildHelpSection(context),
               ],
@@ -901,6 +904,143 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+      ],
+    );
+  }
+
+  Widget _buildDemoDataSection(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionLabel('Dados de demonstração'),
+        const SizedBox(height: 6),
+        VCard(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Popula turma, jogadores, partidas, scout e fila para testar todas as telas.',
+                style: TextStyle(fontSize: 12, color: c.muted, height: 1.35),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 44,
+                      child: FilledButton(
+                        key: const Key('settings_load_demo_button'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: c.teamA,
+                          foregroundColor: c.onTeam,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final db = ref.read(databaseProvider);
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          await DemoDataSeeder(db).seedDemoData();
+                          if (!context.mounted) return;
+                          ref.invalidate(currentTurmaProvider);
+                          ref.invalidate(playersProvider);
+                          messenger
+                            ?..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Dados de demonstração carregados!',
+                                ),
+                              ),
+                            );
+                        },
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Carregar dados demo',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SizedBox(
+                      height: 44,
+                      child: OutlinedButton(
+                        key: const Key('settings_clear_demo_button'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: c.surface2,
+                          foregroundColor: c.danger,
+                          side: BorderSide(
+                            color: c.danger,
+                            width: c.borderWidth,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final db = ref.read(databaseProvider);
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Limpar dados'),
+                              content: const Text(
+                                'Remover turma, jogadores, partidas, fila e notificações?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(false),
+                                  child: const Text('Cancelar'),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(true),
+                                  child: const Text('Limpar'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true) return;
+                          await DemoDataSeeder(db).clearAllUserData();
+                          if (!context.mounted) return;
+                          ref.invalidate(currentTurmaProvider);
+                          ref.invalidate(playersProvider);
+                          messenger
+                            ?..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              const SnackBar(content: Text('Dados removidos!')),
+                            );
+                        },
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Limpar dados',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

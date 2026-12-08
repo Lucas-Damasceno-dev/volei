@@ -166,136 +166,128 @@ class TurmaScreen extends ConsumerWidget {
         ? state.totalMembros
         : state.playerMap.length;
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: c.teamA,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            initials,
-            style: TextStyle(
-              fontFamily: displayFont,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: c.onTeam,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                state.turma.nome.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 26,
-                  height: 1.05,
-                  color: c.text,
-                ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: c.teamA,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: c.isDark
+                    ? [
+                        BoxShadow(
+                          color: c.teamA.withValues(alpha: 0.28),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
-              const SizedBox(height: 2),
-              Text(
-                context.l10n.turmaHeaderSubtitle(totalMembers, fixosCount),
-                style: TextStyle(fontSize: 12, color: c.muted),
-              ),
-            ],
-          ),
-        ),
-        Semantics(
-          label: context.l10n.shareAttendance,
-          button: true,
-          child: Tooltip(
-            message: context.l10n.shareAttendance,
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: Material(
-                color: c.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: c.line, width: c.borderWidth),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () {
-                    final text = attendanceText(
-                      turmaName: state.turma.nome,
-                      date: state.occurrenceDate,
-                      confirmed: state.roster.confirmed
-                          .map(state.playerName)
-                          .toList(),
-                      waitlist: state.roster.waiting
-                          .map(state.playerName)
-                          .toList(),
-                      capacity: state.capacity,
-                    );
-                    ref.read(textSharerProvider).share(text);
-                  },
-                  child: Icon(Icons.share, size: 20, color: c.text),
-                ),
+              alignment: Alignment.center,
+              child: Text(
+                initials,
+                style: kineticDisplay(c, 22, color: c.onTeam, italic: false),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Semantics(
-          label: context.l10n.queueTitle,
-          button: true,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Material(
-              color: c.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: c.line, width: c.borderWidth),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: onQueue ?? () => context.go('/turma/fila'),
-                child: Icon(
-                  Icons.format_list_numbered,
-                  size: 20,
-                  color: c.text,
-                ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state.turma.nome.toUpperCase(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: kineticDisplay(c, 26, italic: true),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    context.l10n.turmaHeaderSubtitle(totalMembers, fixosCount),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: c.muted),
+                  ),
+                ],
               ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(width: 6),
-        Semantics(
-          label: context.l10n.turmaSettingsAria,
-          button: true,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Material(
-              color: c.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: c.line, width: c.borderWidth),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: onSettings ?? () => context.go('/config'),
-                child: Icon(Icons.settings_outlined, size: 20, color: c.text),
-              ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _buildHeaderActionButton(
+              context: context,
+              label: context.l10n.shareAttendance,
+              icon: Icons.share,
+              onTap: () {
+                final text = attendanceText(
+                  turmaName: state.turma.nome,
+                  date: state.occurrenceDate,
+                  confirmed: state.roster.confirmed
+                      .map(state.playerName)
+                      .toList(),
+                  waitlist: state.roster.waiting.map(state.playerName).toList(),
+                  capacity: state.capacity,
+                );
+                ref.read(textSharerProvider).share(text);
+              },
             ),
-          ),
+            const SizedBox(width: 8),
+            _buildHeaderActionButton(
+              context: context,
+              label: context.l10n.queueTitle,
+              icon: Icons.format_list_numbered,
+              onTap: onQueue ?? () => context.go('/turma/fila'),
+            ),
+            const SizedBox(width: 8),
+            _buildHeaderActionButton(
+              context: context,
+              label: context.l10n.turmaSettingsAria,
+              icon: Icons.settings_outlined,
+              onTap: onSettings ?? () => context.go('/config'),
+            ),
+          ],
         ),
       ],
+    );
+  }
+
+  Widget _buildHeaderActionButton({
+    required BuildContext context,
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final c = context.colors;
+    return Semantics(
+      label: label,
+      button: true,
+      child: Tooltip(
+        message: label,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Material(
+            color: c.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: c.line, width: c.borderWidth),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: Icon(icon, size: 20, color: c.text),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -413,6 +405,7 @@ class TurmaScreen extends ConsumerWidget {
     final c = context.colors;
     final occDateStr = _formatOccurrenceDate(context, state.occurrenceDate);
     final waitText = context.l10n.turmaWaitingCountText(state.waitCount);
+    final primaryColor = state.isMeConfirmed ? c.success : c.teamA;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -439,13 +432,9 @@ class TurmaScreen extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       occDateStr,
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        height: 1.0,
-                        color: c.text,
-                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: kineticDisplay(c, 30, italic: true),
                     ),
                   ],
                 ),
@@ -461,22 +450,15 @@ class TurmaScreen extends ConsumerWidget {
                     children: [
                       Text(
                         '${state.count}',
-                        style: TextStyle(
-                          fontFamily: displayFont,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          height: 1.0,
-                          color: c.text,
-                        ),
+                        style: kineticDisplay(c, 30, italic: false),
                       ),
                       Text(
                         context.l10n.turmaCapacityText(state.capacity),
-                        style: TextStyle(
-                          fontFamily: displayFont,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          height: 1.0,
+                        style: kineticDisplay(
+                          c,
+                          18,
                           color: c.muted,
+                          italic: false,
                         ),
                       ),
                     ],
@@ -503,7 +485,9 @@ class TurmaScreen extends ConsumerWidget {
                 key: const Key('turma_fill_bar'),
                 value: state.fillRatio,
                 minHeight: 8,
-                backgroundColor: c.line,
+                backgroundColor: c.isDark
+                    ? c.line
+                    : c.line.withValues(alpha: 0.15),
                 color: c.success,
                 valueColor: AlwaysStoppedAnimation<Color>(c.success),
               ),
@@ -513,15 +497,25 @@ class TurmaScreen extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: SizedBox(
+                child: Container(
                   height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: c.isDark
+                        ? [
+                            BoxShadow(
+                              color: primaryColor.withValues(alpha: 0.25),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
                   child: ElevatedButton(
                     onPressed: () =>
                         ref.read(turmaControllerProvider).toggleMe(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: state.isMeConfirmed
-                          ? c.success
-                          : c.teamA,
+                      backgroundColor: primaryColor,
                       foregroundColor: c.onTeam,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -533,6 +527,8 @@ class TurmaScreen extends ConsumerWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         state.meLabel(context.l10n),
+                        maxLines: 1,
+                        softWrap: false,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
@@ -562,6 +558,8 @@ class TurmaScreen extends ConsumerWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         context.l10n.turmaBtnBuildTeams,
+                        maxLines: 1,
+                        softWrap: false,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
