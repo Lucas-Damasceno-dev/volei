@@ -19,3 +19,12 @@ just apk-debug   # gera build/app/outputs/flutter-apk/app-debug.apk
 No celular: ative *Opções do desenvolvedor → Depuração USB*, conecte por USB e rode `just run`
 (ou instale o APK: `nix develop .#android -c adb install build/app/outputs/flutter-apk/app-debug.apk`).
 O primeiro build baixa as dependências do Gradle (~20 min).
+
+## Releases & Obtainium
+O workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) publica automaticamente uma GitHub Release com `volei-<tag>-release.apk` sempre que uma tag `v*` é enviada (ou via *Actions → Run workflow* com `publish_release=true`):
+```bash
+# 1. Atualize `version:` em pubspec.yaml (ex.: 0.1.1+2)
+# 2. Commite e envie a tag:
+git tag v0.1.1 && git push origin main --tags
+```
+No Obtainium, adicione `https://github.com/Lucas-Damasceno-dev/volei`.
