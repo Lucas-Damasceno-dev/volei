@@ -50,7 +50,9 @@ class StatsScreen extends ConsumerWidget {
     final endedMatches = ref.watch(endedMatchesProvider);
     if (endedMatches.isEmpty) {
       return Scaffold(
+        backgroundColor: context.colors.bg,
         body: UnderConstruction(
+          kicker: context.l10n.navStats,
           title: context.l10n.statsEmptyTitle,
           message: context.l10n.statsEmptyMessage,
           illustration: 'assets/illustrations/empty_stats.svg',
@@ -62,10 +64,11 @@ class StatsScreen extends ConsumerWidget {
     final state = ref.watch(statsProvider);
     final notifier = ref.read(statsProvider.notifier);
     final players = ref.watch(playersProvider).value ?? const <PlayerEntry>[];
+    final colors = context.colors;
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           _Header(profile: state.playerProfile),
           if (players.length > 1) ...[
@@ -79,10 +82,17 @@ class StatsScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           _NavBanner(
             label: context.l10n.statsConfrontosBanner,
+            icon: Icons.compare_arrows_rounded,
+            accentColor: colors.teamA,
             onTap: onTapConfrontos,
           ),
           const SizedBox(height: 8),
-          _NavBanner(label: context.l10n.statsSeasonBanner, onTap: onTapSeason),
+          _NavBanner(
+            label: context.l10n.statsSeasonBanner,
+            icon: Icons.emoji_events_outlined,
+            accentColor: colors.warning,
+            onTap: onTapSeason,
+          ),
           const SizedBox(height: 10),
           _PeriodSelector(
             selectedPeriod: state.selectedPeriod,
@@ -137,77 +147,118 @@ class _Header extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.teamA,
             borderRadius: BorderRadius.circular(18),
+            boxShadow: colors.isDark
+                ? [
+                    BoxShadow(
+                      color: colors.teamA.withValues(alpha: 0.28),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           alignment: Alignment.center,
           child: Text(
             '${profile.number}',
-            style: TextStyle(
-              fontFamily: displayFont,
-              fontSize: 32,
-              fontWeight: FontWeight.w800,
+            style: kineticDisplay(
+              colors,
+              32,
               color: colors.onTeam,
-              height: 1.0,
+              italic: false,
             ),
           ),
         ),
         const SizedBox(width: 12),
-        // Nome e resumo de jogos
+        // Kicker, nome e resumo de jogos
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SectionLabel(
+                context.l10n.navStats,
+                color: colors.isDark ? colors.teamA : colors.muted,
+              ),
+              const SizedBox(height: 2),
               Text(
                 profile.name.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  height: 1.0,
-                  color: colors.text,
-                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: kineticDisplay(colors, 28, italic: true),
               ),
               const SizedBox(height: 3),
               Text(
                 profile.localizedSubtitle(context.l10n),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: colors.muted),
               ),
             ],
           ),
         ),
-        // Bloco ELO
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              'ELO',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-                color: colors.muted,
-              ),
+        const SizedBox(width: 10),
+        // Bloco ELO destacado
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: colors.isDark
+                ? Color.alphaBlend(
+                    colors.teamA.withValues(alpha: 0.10),
+                    colors.surface,
+                  )
+                : colors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: colors.isDark
+                  ? colors.teamA.withValues(alpha: 0.40)
+                  : colors.line,
+              width: colors.borderWidth,
             ),
-            Text(
-              _formatElo(profile.elo),
-              style: TextStyle(
-                fontFamily: displayFont,
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
-                height: 1.0,
-                color: colors.text,
+            boxShadow: colors.isDark
+                ? [
+                    BoxShadow(
+                      color: colors.teamA.withValues(alpha: 0.18),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'ELO',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: colors.isDark ? colors.teamA : colors.muted,
+                ),
               ),
-            ),
-            Text(
-              profile.eloDelta >= 0
-                  ? '▲ ${profile.eloDelta}'
-                  : '▼ ${profile.eloDelta.abs()}',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: profile.eloDelta >= 0 ? colors.success : colors.danger,
+              const SizedBox(height: 2),
+              Text(
+                _formatElo(profile.elo),
+                style: kineticDisplay(
+                  colors,
+                  30,
+                  glowColor: colors.teamA,
+                  italic: false,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                profile.eloDelta >= 0
+                    ? '▲ ${profile.eloDelta}'
+                    : '▼ ${profile.eloDelta.abs()}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: profile.eloDelta >= 0 ? colors.success : colors.danger,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -255,6 +306,15 @@ class _PlayerSelectorRow extends StatelessWidget {
                     color: active ? c.teamA : c.line,
                     width: c.borderWidth,
                   ),
+                  boxShadow: active && c.isDark
+                      ? [
+                          BoxShadow(
+                            color: c.teamA.withValues(alpha: 0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Text(
                   label,
@@ -274,33 +334,59 @@ class _PlayerSelectorRow extends StatelessWidget {
 }
 
 class _NavBanner extends StatelessWidget {
-  const _NavBanner({required this.label, this.onTap});
+  const _NavBanner({
+    required this.label,
+    required this.icon,
+    this.accentColor,
+    this.onTap,
+  });
 
   final String label;
+  final IconData icon;
+  final Color? accentColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final accent = accentColor ?? colors.teamA;
 
     return Material(
       color: colors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: colors.line, width: colors.borderWidth),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 46),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: colors.isDark ? 0.14 : 0.10),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(
+                    color: accent.withValues(
+                      alpha: colors.isDark ? 0.28 : 0.45,
+                    ),
+                    width: colors.borderWidth,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 16, color: accent),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -309,7 +395,11 @@ class _NavBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.chevron_right, size: 18, color: colors.text),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: colors.isDark ? accent : colors.text,
+              ),
             ],
           ),
         ),
@@ -364,69 +454,130 @@ class _KpisRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Row(
+    return Column(
       children: [
-        for (int i = 0; i < kpis.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: colors.line,
-                  width: colors.borderWidth,
+        for (var i = 0; i < kpis.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _buildKpiCard(
+                  context,
+                  colors,
+                  kpis[i],
+                  isPrimary: i == 0,
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _kpiLabel(kpis[i].label, context.l10n),
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                      color: colors.muted,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      kpis[i].value,
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        height: 1.0,
-                        color: colors.text,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    kpis[i].delta,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: kpis[i].isPositive
-                          ? colors.success
-                          : colors.danger,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: i + 1 < kpis.length
+                    ? _buildKpiCard(context, colors, kpis[i + 1])
+                    : const SizedBox.shrink(),
               ),
-            ),
+            ],
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildKpiCard(
+    BuildContext context,
+    VoleiColors colors,
+    KpiData kpi, {
+    bool isPrimary = false,
+  }) {
+    final bgColor = isPrimary && colors.isDark
+        ? Color.alphaBlend(colors.teamA.withValues(alpha: 0.06), colors.surface)
+        : colors.surface;
+    final borderColor = isPrimary && colors.isDark
+        ? colors.teamA.withValues(alpha: 0.35)
+        : colors.line;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: colors.borderWidth),
+        boxShadow: isPrimary && colors.isDark
+            ? [
+                BoxShadow(
+                  color: colors.teamA.withValues(alpha: 0.14),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (isPrimary) ...[
+                Container(
+                  width: 3,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: colors.teamA,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 5),
+              ],
+              Expanded(
+                child: Text(
+                  _kpiLabel(kpi.label, context.l10n),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                    color: isPrimary && colors.isDark
+                        ? colors.teamA
+                        : colors.muted,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    kpi.value,
+                    style: kineticDisplay(
+                      colors,
+                      30,
+                      glowColor: isPrimary ? colors.teamA : null,
+                      italic: false,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                kpi.delta,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: kpi.isPositive ? colors.success : colors.danger,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -806,11 +957,12 @@ class _AttackEfficiencyCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 efficiencyPoints.isEmpty ? '—' : '$latestPercentage%',
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                style: kineticDisplay(
+                  colors,
+                  24,
                   color: efficiencyPoints.isEmpty ? colors.muted : colors.teamA,
+                  glowColor: efficiencyPoints.isEmpty ? null : colors.teamA,
+                  italic: false,
                 ),
               ),
             ],
@@ -863,11 +1015,18 @@ class _TrainingSuggestionBanner extends StatelessWidget {
     final colors = context.colors;
 
     return Material(
-      color: colors.teamB.withValues(alpha: 0.12),
+      color: colors.isDark
+          ? Color.alphaBlend(
+              colors.teamB.withValues(alpha: 0.10),
+              colors.surface,
+            )
+          : colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: colors.teamB.withValues(alpha: 0.35),
+          color: colors.isDark
+              ? colors.teamB.withValues(alpha: 0.35)
+              : colors.line,
           width: colors.borderWidth,
         ),
       ),
@@ -879,6 +1038,29 @@ class _TrainingSuggestionBanner extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: colors.teamB.withValues(
+                    alpha: colors.isDark ? 0.16 : 0.10,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: colors.teamB.withValues(
+                      alpha: colors.isDark ? 0.35 : 0.45,
+                    ),
+                    width: colors.borderWidth,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.fitness_center_rounded,
+                  size: 18,
+                  color: colors.teamB,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text.rich(
                   TextSpan(
@@ -912,7 +1094,11 @@ class _TrainingSuggestionBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Icon(Icons.chevron_right, size: 20, color: colors.teamB),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: colors.isDark ? colors.teamB : colors.text,
+              ),
             ],
           ),
         ),

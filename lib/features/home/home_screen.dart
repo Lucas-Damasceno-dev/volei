@@ -249,11 +249,7 @@ class HomeScreen extends ConsumerWidget {
               ref.invalidate(homeAllMatchesProvider);
               messenger
                 ?..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Dados de demonstração carregados!'),
-                  ),
-                );
+                ..showSnackBar(SnackBar(content: Text(l10n.demoLoadedMessage)));
             },
             style: OutlinedButton.styleFrom(
               backgroundColor: c.surface,
@@ -264,9 +260,9 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             icon: Icon(Icons.auto_awesome_outlined, size: 18, color: c.teamA),
-            label: const Text(
-              'Carregar dados de demonstração',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            label: Text(
+              l10n.demoLoadEmptyButton,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ),
         ),

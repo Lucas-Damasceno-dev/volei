@@ -86,53 +86,71 @@ class TrainingScreen extends ConsumerWidget {
 
   Widget _buildHeader(BuildContext context) {
     final c = context.colors;
-    final t = Theme.of(context).textTheme;
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionLabel(context.l10n.trainingKicker),
-            Text(
-              context.l10n.trainingTitle,
-              style: t.displaySmall?.copyWith(
-                fontFamily: displayFont,
-                fontWeight: FontWeight.w800,
-                height: 1.05,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SectionLabel(
+                context.l10n.trainingKicker,
+                color: c.isDark ? c.teamA : c.muted,
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                context.l10n.trainingTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: kineticDisplay(c, 28, italic: true),
+              ),
+            ],
+          ),
         ),
+        const SizedBox(width: 8),
         Semantics(
           label: context.l10n.trainingNewDrill,
           button: true,
-          child: Material(
-            color: c.teamA,
-            borderRadius: BorderRadius.circular(14),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onNewDrill,
-              child: Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.add, size: 18, color: c.onTeam),
-                    const SizedBox(width: 6),
-                    Text(
-                      context.l10n.trainingNewDrill,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        color: c.onTeam,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: c.isDark
+                  ? [
+                      BoxShadow(
+                        color: c.teamA.withValues(alpha: 0.25),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
                       ),
-                    ),
-                  ],
+                    ]
+                  : null,
+            ),
+            child: Material(
+              color: c.teamA,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onNewDrill,
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.add, size: 18, color: c.onTeam),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.l10n.trainingNewDrill,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          color: c.onTeam,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -149,11 +167,11 @@ class TrainingScreen extends ConsumerWidget {
       label: context.l10n.trainingSoloTitle,
       button: true,
       child: Material(
-        color: c.teamB.withValues(alpha: 0.10),
+        color: c.isDark ? c.teamB.withValues(alpha: 0.12) : c.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: c.teamB.withValues(alpha: 0.35),
+            color: c.teamB.withValues(alpha: c.isDark ? 0.35 : 0.65),
             width: c.borderWidth,
           ),
         ),
@@ -161,9 +179,9 @@ class TrainingScreen extends ConsumerWidget {
         child: InkWell(
           onTap: onSolo,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: const BoxConstraints(minHeight: 58),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
                   Container(
@@ -172,6 +190,15 @@ class TrainingScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: c.teamB,
                       borderRadius: BorderRadius.circular(12),
+                      boxShadow: c.isDark
+                          ? [
+                              BoxShadow(
+                                color: c.teamB.withValues(alpha: 0.28),
+                                blurRadius: 12,
+                                offset: const Offset(0, 3),
+                              ),
+                            ]
+                          : null,
                     ),
                     alignment: Alignment.center,
                     child: Icon(Icons.home_outlined, size: 20, color: c.onTeam),
@@ -184,20 +211,30 @@ class TrainingScreen extends ConsumerWidget {
                       children: [
                         Text(
                           context.l10n.trainingSoloTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: c.text,
                           ),
                         ),
+                        const SizedBox(height: 1),
                         Text(
                           context.l10n.trainingSoloSubtitle,
-                          style: TextStyle(fontSize: 12, color: c.teamB),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: c.teamB,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right, size: 18, color: c.teamB),
+                  const SizedBox(width: 6),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: c.teamB),
                 ],
               ),
             ),
@@ -235,178 +272,243 @@ class TrainingScreen extends ConsumerWidget {
       children: [
         // Card da próxima sessão
         Container(
-          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: c.surface,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: c.line, width: c.borderWidth),
+            border: Border.all(
+              color: c.isDark ? c.teamB.withValues(alpha: 0.28) : c.line,
+              width: c.borderWidth,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22 - c.borderWidth),
+            child: Stack(
+              children: [
+                const Positioned.fill(child: CourtLinesBackdrop()),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SectionLabel(
-                        context.l10n.trainingNextSessionKicker,
-                        color: c.teamB,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 3,
+                                      height: 12,
+                                      decoration: BoxDecoration(
+                                        color: c.teamB,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: SectionLabel(
+                                        context.l10n.trainingNextSessionKicker,
+                                        color: c.teamB,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  context.l10n.trainingNextSessionTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: kineticDisplay(
+                                    c,
+                                    30,
+                                    glowColor: c.teamB,
+                                    italic: true,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  context.l10n.trainingNextSessionSubtitle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: c.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.success.withValues(
+                                alpha: c.isDark ? 0.14 : 0.10,
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: c.success.withValues(
+                                  alpha: c.isDark ? 0.35 : 0.6,
+                                ),
+                                width: c.borderWidth,
+                              ),
+                            ),
+                            child: Text(
+                              context.l10n.trainingConfirmedBadge,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: c.success,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        context.l10n.trainingNextSessionTitle,
-                        style: TextStyle(
-                          fontFamily: displayFont,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          height: 1.0,
-                          color: c.text,
+                      const SizedBox(height: 14),
+                      // Barra de tempo segmentada
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: SizedBox(
+                          height: 10,
+                          child: Row(
+                            children: [
+                              for (int i = 0; i < state.blocks.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 3),
+                                Expanded(
+                                  flex: state.blocks[i].min,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: state.blocks[i].colorSelector(c),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        context.l10n.trainingNextSessionSubtitle,
-                        style: TextStyle(fontSize: 12, color: c.muted),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.success.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      context.l10n.trainingConfirmedBadge,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: c.success,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Barra de tempo segmentada
-              ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: SizedBox(
-                  height: 10,
-                  child: Row(
-                    children: [
-                      for (int i = 0; i < state.blocks.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 3),
-                        Expanded(
-                          flex: state.blocks[i].min,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: state.blocks[i].colorSelector(c),
-                              borderRadius: BorderRadius.circular(5),
+                      const SizedBox(height: 12),
+                      // Lista de blocos
+                      for (final block in state.blocks) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(
+                                color: c.line,
+                                width: c.borderWidth,
+                              ),
                             ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: block.colorSelector(c),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      block.name,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: c.text,
+                                      ),
+                                    ),
+                                    Text(
+                                      block.items,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: c.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                "${block.min}'",
+                                style: kineticDisplay(c, 19, italic: false),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Lista de blocos
-              for (final block in state.blocks) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: c.line, width: c.borderWidth),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: block.colorSelector(c),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              block.name,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: c.text,
+                      const SizedBox(height: 12),
+                      // Botão Iniciar Treino
+                      Semantics(
+                        label: context.l10n.trainingStartTraining,
+                        button: true,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: c.isDark
+                                ? [
+                                    BoxShadow(
+                                      color: c.teamA.withValues(alpha: 0.28),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Material(
+                            color: c.teamA,
+                            borderRadius: BorderRadius.circular(16),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: onStart,
+                              child: Container(
+                                height: 50,
+                                alignment: Alignment.center,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: 20,
+                                      color: c.onTeam,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      context.l10n.trainingStartTraining,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.4,
+                                        color: c.onTeam,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            Text(
-                              block.items,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: c.muted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        "${block.min}'",
-                        style: TextStyle(
-                          fontFamily: displayFont,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: c.text,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
-              // Botão Iniciar Treino
-              Semantics(
-                label: context.l10n.trainingStartTraining,
-                button: true,
-                child: Material(
-                  color: c.text,
-                  borderRadius: BorderRadius.circular(16),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onStart,
-                    child: Container(
-                      height: 50,
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.play_arrow, size: 16, color: c.bg),
-                          const SizedBox(width: 8),
-                          Text(
-                            context.l10n.trainingStartTraining,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: c.bg,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -694,19 +796,29 @@ class TrainingScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isSelected ? c.text : c.surface,
+              color: isSelected
+                  ? c.teamA.withValues(alpha: c.isDark ? 0.18 : 0.12)
+                  : c.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: isSelected ? c.text : c.line,
+                color: isSelected ? c.teamA : c.line,
                 width: c.borderWidth,
               ),
+              boxShadow: isSelected && c.isDark
+                  ? [
+                      BoxShadow(
+                        color: c.teamA.withValues(alpha: 0.2),
+                        blurRadius: 10,
+                      ),
+                    ]
+                  : null,
             ),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? c.bg : c.text,
+                color: isSelected ? c.teamA : c.text,
               ),
             ),
           ),
@@ -717,6 +829,7 @@ class TrainingScreen extends ConsumerWidget {
 
   Widget _buildDrillCard(BuildContext context, DrillFixture drill) {
     final c = context.colors;
+    final tagColor = drill.tagColorSelector(c);
 
     return Material(
       color: c.surface,
@@ -738,6 +851,7 @@ class TrainingScreen extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: c.freeZone,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: c.line, width: c.borderWidth),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: CustomPaint(
@@ -763,12 +877,18 @@ class TrainingScreen extends ConsumerWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
+                      horizontal: 7,
+                      vertical: 3,
                     ),
                     decoration: BoxDecoration(
                       color: c.surface2,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(
+                        color: c.isDark
+                            ? c.line
+                            : c.line.withValues(alpha: 0.35),
+                        width: 1,
+                      ),
                     ),
                     child: Text(
                       context.l10n.trainingDrillMinutes(drill.min),
@@ -776,25 +896,38 @@ class TrainingScreen extends ConsumerWidget {
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         color: c.muted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.text.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      drill.tag,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: drill.tagColorSelector(c),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tagColor.withValues(
+                          alpha: c.isDark ? 0.14 : 0.10,
+                        ),
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(
+                          color: tagColor.withValues(
+                            alpha: c.isDark ? 0.32 : 0.50,
+                          ),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        drill.tag,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: tagColor,
+                        ),
                       ),
                     ),
                   ),
@@ -1110,14 +1243,15 @@ class TrainingScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   SizedBox(
-                    width: 34,
+                    width: 38,
                     child: Text(
                       '${person.frequency}%',
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: c.muted,
+                      style: kineticDisplay(
+                        c,
+                        15,
+                        color: _attendanceColor(person.frequency, c),
+                        italic: false,
                       ),
                     ),
                   ),

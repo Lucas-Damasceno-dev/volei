@@ -57,6 +57,7 @@ class DrawScreen extends ConsumerWidget {
       data: (players) {
         if (players.length < 4) {
           return Scaffold(
+            backgroundColor: context.colors.bg,
             body: SafeArea(
               child: UnderConstruction(
                 kicker: context.l10n.drawTitle,
@@ -96,6 +97,7 @@ class DrawScreen extends ConsumerWidget {
         final kicker = turma?.turma.nome;
 
         return Scaffold(
+          backgroundColor: context.colors.bg,
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -239,164 +241,182 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: context.l10n.drawBack,
-          button: true,
-          child: InkWell(
-            onTap: onBack,
-            borderRadius: BorderRadius.circular(22),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: colors.text,
+        Row(
+          children: [
+            Semantics(
+              label: context.l10n.drawBack,
+              button: true,
+              child: InkWell(
+                onTap: onBack,
+                borderRadius: BorderRadius.circular(22),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 20,
+                    color: colors.text,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                kicker?.toUpperCase() ?? subtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                  color: colors.muted,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                context.l10n.drawTitle,
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 28,
-                  height: 1.05,
-                  color: colors.text,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 6),
-        Semantics(
-          button: true,
-          label: 'Fila · $queueTeamCount times',
-          child: InkWell(
-            key: const Key('btn_queue_shortcut'),
-            onTap:
-                onQueueTap ??
-                () {
-                  GoRouter.maybeOf(context)?.push('/turma/fila');
-                },
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: colors.line,
-                  width: colors.borderWidth,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Fila · $queueTeamCount times',
+                    kicker?.toUpperCase() ?? subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.4,
+                      color: colors.isDark ? colors.teamA : colors.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    context.l10n.drawTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: kineticDisplay(colors, 28, italic: true),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: 'Fila · $queueTeamCount times',
+                child: InkWell(
+                  key: const Key('btn_queue_shortcut'),
+                  onTap:
+                      onQueueTap ??
+                      () {
+                        GoRouter.maybeOf(context)?.push('/turma/fila');
+                      },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: colors.line,
+                        width: colors.borderWidth,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Fila · $queueTeamCount times',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: colors.text,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: colors.text,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Semantics(
+              label: context.l10n.shareTeams,
+              button: true,
+              enabled: onShare != null,
+              child: Tooltip(
+                message: context.l10n.shareTeams,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Material(
+                    color: colors.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: onShare != null
+                            ? colors.line
+                            : colors.line.withValues(alpha: 0.5),
+                        width: colors.borderWidth,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: onShare,
+                      child: Icon(
+                        Icons.share,
+                        size: 20,
+                        color: onShare != null
+                            ? colors.text
+                            : colors.muted.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Semantics(
+              button: true,
+              label: context.l10n.drawRestart,
+              child: InkWell(
+                onTap: onRestart,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: colors.line,
+                      width: colors.borderWidth,
+                    ),
+                  ),
+                  child: Text(
+                    context.l10n.drawRestart,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: colors.text,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: colors.text,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Semantics(
-          label: context.l10n.shareTeams,
-          button: true,
-          enabled: onShare != null,
-          child: Tooltip(
-            message: context.l10n.shareTeams,
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: Material(
-                color: colors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: onShare != null
-                        ? colors.line
-                        : colors.line.withValues(alpha: 0.5),
-                    width: colors.borderWidth,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: onShare,
-                  child: Icon(
-                    Icons.share,
-                    size: 20,
-                    color: onShare != null
-                        ? colors.text
-                        : colors.muted.withValues(alpha: 0.4),
-                  ),
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Semantics(
-          button: true,
-          label: context.l10n.drawRestart,
-          child: InkWell(
-            onTap: onRestart,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: colors.line,
-                  width: colors.borderWidth,
-                ),
-              ),
-              child: Text(
-                context.l10n.drawRestart,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: colors.text,
-                ),
-              ),
-            ),
-          ),
+          ],
         ),
       ],
     );
@@ -424,34 +444,35 @@ class _LiveDrawCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.drawCodeTitle,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                      color: colors.muted,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.drawCodeTitle,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                        color: colors.muted,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    state.seedFormatted,
-                    style: TextStyle(
-                      fontFamily: displayFont,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2,
-                      height: 1.0,
-                      color: colors.text,
+                    const SizedBox(height: 4),
+                    Text(
+                      state.seedFormatted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: kineticDisplay(
+                        colors,
+                        30,
+                        italic: false,
+                      ).copyWith(letterSpacing: 2),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Semantics(
                 button: true,
                 label: context.l10n.drawNewCode,
@@ -472,6 +493,8 @@ class _LiveDrawCard extends StatelessWidget {
                     ),
                     child: Text(
                       context.l10n.drawNewCode,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -497,13 +520,25 @@ class _LiveDrawCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.teamA,
                   borderRadius: BorderRadius.circular(14),
+                  boxShadow: colors.isDark && !state.isDrawing
+                      ? [
+                          BoxShadow(
+                            color: colors.teamA.withValues(alpha: 0.28),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Text(
                   state.localizedDrawButtonLabel(context.l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -754,6 +789,10 @@ class _CaptainsSection extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.surface2,
                 borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: colors.line,
+                  width: colors.borderWidth,
+                ),
               ),
               child: Text(
                 context.l10n.drawSnakeOrderBadge,
@@ -772,36 +811,50 @@ class _CaptainsSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDone ? colors.success : activeColor,
             borderRadius: BorderRadius.circular(16),
+            boxShadow: colors.isDark
+                ? [
+                    BoxShadow(
+                      color: (isDone ? colors.success : activeColor).withValues(
+                        alpha: 0.22,
+                      ),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    isDone
-                        ? context.l10n.drawTeamsComplete
-                        : context.l10n.drawTurnOf(
-                            (state.currentCaptainName ?? '').toUpperCase(),
-                            teamName,
-                          ),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: colors.onTeam,
+                  Expanded(
+                    child: Text(
+                      isDone
+                          ? context.l10n.drawTeamsComplete
+                          : context.l10n.drawTurnOf(
+                              (state.currentCaptainName ?? '').toUpperCase(),
+                              teamName,
+                            ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: colors.onTeam,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     isDone
                         ? '✓'
                         : '0:${state.draftSecondsLeft.toString().padLeft(2, '0')}',
-                    style: TextStyle(
-                      fontFamily: displayFont,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
+                    style: kineticDisplay(
+                      colors,
+                      26,
                       color: colors.onTeam,
+                      italic: false,
                     ),
                   ),
                 ],
@@ -882,13 +935,7 @@ class _EquilibriumAndCoverageCard extends StatelessWidget {
                     ),
                     Text(
                       '${state.probA}%',
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 36,
-                        fontWeight: FontWeight.w800,
-                        height: 0.95,
-                        color: colors.text,
-                      ),
+                      style: kineticDisplay(colors, 34, italic: false),
                     ),
                   ],
                 ),
@@ -931,13 +978,7 @@ class _EquilibriumAndCoverageCard extends StatelessWidget {
                     ),
                     Text(
                       '${state.probB}%',
-                      style: TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 36,
-                        fontWeight: FontWeight.w800,
-                        height: 0.95,
-                        color: colors.text,
-                      ),
+                      style: kineticDisplay(colors, 34, italic: false),
                     ),
                   ],
                 ),
@@ -978,22 +1019,31 @@ class _EquilibriumAndCoverageCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Força ${state.strengthAFormatted} · Elo ${state.avgEloA}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: colors.muted,
+              Expanded(
+                child: Text(
+                  'Força ${state.strengthAFormatted} · Elo ${state.avgEloA}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colors.muted,
+                  ),
                 ),
               ),
-              Text(
-                'Força ${state.strengthBFormatted} · Elo ${state.avgEloB}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: colors.muted,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Força ${state.strengthBFormatted} · Elo ${state.avgEloB}',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colors.muted,
+                  ),
                 ),
               ),
             ],
@@ -1002,15 +1052,20 @@ class _EquilibriumAndCoverageCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildCoverageBadge(
-                state.hasSetterA,
-                state.coverageTextA,
-                colors,
+              Flexible(
+                child: _buildCoverageBadge(
+                  state.hasSetterA,
+                  state.coverageTextA,
+                  colors,
+                ),
               ),
-              _buildCoverageBadge(
-                state.hasSetterB,
-                state.coverageTextB,
-                colors,
+              const SizedBox(width: 6),
+              Flexible(
+                child: _buildCoverageBadge(
+                  state.hasSetterB,
+                  state.coverageTextB,
+                  colors,
+                ),
               ),
             ],
           ),
@@ -1052,6 +1107,8 @@ class _EquilibriumAndCoverageCard extends StatelessWidget {
       ),
       child: Text(
         text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
       ),
     );
@@ -1095,9 +1152,19 @@ class _AntiHegemonyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1508),
+        color: colors.isDark
+            ? Color.alphaBlend(
+                colors.warning.withValues(alpha: 0.12),
+                colors.surface,
+              )
+            : colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF5C4A16), width: 1.0),
+        border: Border.all(
+          color: colors.isDark
+              ? colors.warning.withValues(alpha: 0.42)
+              : colors.warning,
+          width: colors.borderWidth,
+        ),
       ),
       child: Row(
         children: [
@@ -1107,11 +1174,11 @@ class _AntiHegemonyCard extends StatelessWidget {
               children: [
                 Text(
                   'ANTI-HEGEMONIA · $streak VITÓRIAS SEGUIDAS',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: Color(0xFFFFC24B),
+                    color: colors.warning,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1139,15 +1206,15 @@ class _AntiHegemonyCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFC24B),
+                  color: colors.warning,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
+                child: Text(
                   'Aplicar',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF0B0D10),
+                    color: colors.onTeam,
                   ),
                 ),
               ),
@@ -1318,77 +1385,156 @@ class _TeamBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final avgElo = players.isEmpty
+        ? 0
+        : (players.fold<int>(0, (acc, p) => acc + p.playerElo) / players.length)
+              .round();
 
     return Container(
       constraints: const BoxConstraints(minHeight: 214),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.isDark
+            ? Color.alphaBlend(
+                teamColor.withValues(alpha: 0.08),
+                colors.surface,
+              )
+            : colors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isActive ? teamColor : colors.line,
+          color: isActive
+              ? teamColor
+              : (colors.isDark
+                    ? teamColor.withValues(alpha: 0.30)
+                    : colors.line),
           width: colors.borderWidth,
         ),
+        boxShadow: isActive && colors.isDark
+            ? [
+                BoxShadow(
+                  color: teamColor.withValues(alpha: 0.22),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Container(
+            height: 3,
+            decoration: BoxDecoration(
+              color: teamColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 8),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: teamColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  teamName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: kineticDisplay(
+                    colors,
+                    18,
+                    color: teamColor,
+                    italic: true,
+                  ),
+                ),
+              ),
+              if (isIncomplete) ...[
+                const SizedBox(width: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.warning.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: colors.warning.withValues(alpha: 0.4),
+                      width: colors.borderWidth,
+                    ),
+                  ),
+                  child: Text(
+                    context.l10n.drawNIncomplete,
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      color: colors.warning,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
             children: [
               Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      teamName,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                        color: teamColor,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (isIncomplete)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.warning.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: colors.warning.withValues(alpha: 0.4),
-                            width: colors.borderWidth,
-                          ),
-                        ),
-                        child: Text(
-                          context.l10n.drawNIncomplete,
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: colors.warning,
-                          ),
-                        ),
-                      ),
-                  ],
+                child: Text(
+                  '${players.length}/$targetSize · $totalStrength',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: colors.muted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
-                '${players.length}/$targetSize · $totalStrength',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: colors.muted,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  color: colors.surface2,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: colors.line,
+                    width: colors.borderWidth,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'ELO ',
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: colors.muted,
+                      ),
+                    ),
+                    Text(
+                      players.isEmpty ? '—' : '$avgElo',
+                      style: kineticDisplay(
+                        colors,
+                        14,
+                        color: colors.text,
+                        italic: false,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           for (final player in players)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -1436,12 +1582,27 @@ class _PlayerRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 46),
           padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
           decoration: BoxDecoration(
-            color: isSelected ? colors.surface2 : colors.surface,
+            color: isSelected
+                ? Color.alphaBlend(
+                    teamColor.withValues(alpha: colors.isDark ? 0.16 : 0.10),
+                    colors.surface2,
+                  )
+                : colors.surface2,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? colors.text : colors.line,
-              width: isSelected ? 1.5 : colors.borderWidth,
+              color: isSelected ? teamColor : colors.line,
+              width: isSelected
+                  ? math.max(1.5, colors.borderWidth)
+                  : colors.borderWidth,
             ),
+            boxShadow: isSelected && colors.isDark
+                ? [
+                    BoxShadow(
+                      color: teamColor.withValues(alpha: 0.22),
+                      blurRadius: 10,
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             children: [
@@ -1479,12 +1640,7 @@ class _PlayerRow extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 player.ratingFormatted,
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: colors.text,
-                ),
+                style: kineticDisplay(colors, 18, italic: false),
               ),
             ],
           ),
@@ -1594,17 +1750,29 @@ class _ConfirmButton extends ConsumerWidget {
         borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: colors.text,
+            color: colors.teamA,
             borderRadius: BorderRadius.circular(14),
+            boxShadow: colors.isDark
+                ? [
+                    BoxShadow(
+                      color: colors.teamA.withValues(alpha: 0.28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Text(
             context.l10n.drawConfirmTeams,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: colors.bg,
+              color: colors.onTeam,
             ),
           ),
         ),

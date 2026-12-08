@@ -202,9 +202,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               width: 44,
               height: 44,
               child: Material(
-                color: Colors.transparent,
+                color: c.surface,
+                shape: CircleBorder(
+                  side: BorderSide(color: c.line, width: c.borderWidth),
+                ),
+                clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
+                  customBorder: const CircleBorder(),
                   onTap:
                       widget.onBack ??
                       () {
@@ -214,14 +218,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       },
                   child: Icon(
                     Icons.chevron_left_rounded,
-                    size: 28,
+                    size: 26,
                     color: c.text,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,13 +235,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   state.isGuest
                       ? l10n.playerKickerGuest
                       : l10n.playerKickerMember,
-                  style: Theme.of(context).textTheme.labelSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                    color: c.isDark ? c.teamA : c.muted,
+                  ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   state.heading.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.headlineMedium,
+                  style: kineticDisplay(c, 28, italic: true),
                 ),
               ],
             ),
@@ -247,7 +259,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             key: const Key('player_open_roster_btn'),
             color: c.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               side: BorderSide(color: c.line, width: c.borderWidth),
             ),
             clipBehavior: Clip.antiAlias,
@@ -255,7 +267,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               onTap: () => _openRosterSheet(context),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -287,89 +299,218 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   ) {
     final l10n = context.l10n;
     final c = context.colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: c.isDark ? c.teamA.withValues(alpha: 0.25) : c.line,
+          width: c.borderWidth,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22 - c.borderWidth),
+        child: Stack(
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: c.teamA,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                state.initials,
-                style: const TextStyle(
-                  fontFamily: displayFont,
-                  fontSize: 40,
-                  fontWeight: FontWeight.w800,
-                  height: 1.0,
-                ).copyWith(color: c.onTeam),
-              ),
-            ),
-            Positioned(
-              right: -6,
-              bottom: -6,
-              child: Semantics(
-                label: l10n.playerChangePhoto,
-                button: true,
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: c.text,
-                        border: Border.all(color: c.bg, width: 3),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: widget.onChangePhoto,
-                          child: Icon(
-                            Icons.camera_alt_rounded,
-                            size: 16,
-                            color: c.bg,
+            const Positioned.fill(child: CourtLinesBackdrop()),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 84,
+                            height: 84,
+                            decoration: BoxDecoration(
+                              color: c.teamA,
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: c.isDark
+                                    ? c.text.withValues(alpha: 0.25)
+                                    : c.line,
+                                width: c.borderWidth,
+                              ),
+                              boxShadow: c.isDark
+                                  ? [
+                                      BoxShadow(
+                                        color: c.teamA.withValues(alpha: 0.35),
+                                        blurRadius: 18,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              state.initials,
+                              style: kineticDisplay(
+                                c,
+                                40,
+                                color: c.onTeam,
+                                italic: false,
+                              ),
+                            ),
                           ),
+                          Positioned(
+                            right: -6,
+                            bottom: -6,
+                            child: Semantics(
+                              label: l10n.playerChangePhoto,
+                              button: true,
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: Center(
+                                  child: Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: c.text,
+                                      border: Border.all(
+                                        color: c.surface,
+                                        width: 3,
+                                      ),
+                                    ),
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: widget.onChangePhoto,
+                                        child: Icon(
+                                          Icons.camera_alt_rounded,
+                                          size: 16,
+                                          color: c.bg,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildTextInput(
+                              context: context,
+                              label: l10n.playerNameLabel,
+                              controller: _nameController,
+                              onChanged: notifier.setName,
+                            ),
+                            const SizedBox(height: 8),
+                            _buildTextInput(
+                              context: context,
+                              label: l10n.playerNicknameLabel,
+                              controller: _nicknameController,
+                              onChanged: notifier.setNickname,
+                            ),
+                          ],
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildHeroStatTile(
+                          context: context,
+                          label: l10n.seasonEloLabel,
+                          value: '${state.elo.round()}',
+                          valueColor: c.teamA,
+                          glowColor: c.teamA,
+                          italic: true,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _buildHeroStatTile(
+                          context: context,
+                          label: l10n.notificationsFilterJogos.toUpperCase(),
+                          value: '${state.jogos}',
+                          valueColor: c.text,
+                          italic: false,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _buildHeroStatTile(
+                          context: context,
+                          label: l10n.turmaSetupPlayerPosLabel.toUpperCase(),
+                          value: state.position.code.toUpperCase(),
+                          valueColor: c.teamB,
+                          glowColor: c.teamB,
+                          italic: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildTextInput(
-                context: context,
-                label: l10n.playerNameLabel,
-                controller: _nameController,
-                onChanged: notifier.setName,
-              ),
-              const SizedBox(height: 8),
-              _buildTextInput(
-                context: context,
-                label: l10n.playerNicknameLabel,
-                controller: _nicknameController,
-                onChanged: notifier.setNickname,
-              ),
-            ],
+      ),
+    );
+  }
+
+  Widget _buildHeroStatTile({
+    required BuildContext context,
+    required String label,
+    required String value,
+    required Color valueColor,
+    Color? glowColor,
+    required bool italic,
+  }) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: c.isDark ? c.bg.withValues(alpha: 0.45) : c.surface2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.0,
+              color: c.muted,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: kineticDisplay(
+              c,
+              24,
+              color: valueColor,
+              glowColor: glowColor,
+              italic: italic,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -411,7 +552,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 vertical: 12,
               ),
               filled: true,
-              fillColor: c.surface,
+              fillColor: c.isDark ? c.bg.withValues(alpha: 0.55) : c.surface2,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: c.line, width: c.borderWidth),
@@ -695,6 +836,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: c.muted,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
@@ -825,9 +967,23 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           top: BorderSide(color: c.line, width: c.borderWidth),
         ),
       ),
-      child: SizedBox(
+      child: Container(
         width: double.infinity,
         height: 52,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: c.isDark
+              ? [
+                  BoxShadow(
+                    color: (isSaved ? c.success : c.teamA).withValues(
+                      alpha: 0.25,
+                    ),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
         child: ElevatedButton(
           onPressed: () {
             notifier.save();

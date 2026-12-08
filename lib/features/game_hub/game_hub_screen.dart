@@ -93,15 +93,27 @@ class GameHubScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
           children: [
-            // Cabeçalho da aba Jogo
-            Text(
-              l10n.gameHubKicker,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontFamily: displayFont,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.0,
-                color: c.text,
-              ),
+            // Cabeçalho Kinetic da aba Jogo
+            Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: c.teamA,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.gameHubKicker,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: kineticDisplay(c, 28, italic: true),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 
@@ -122,80 +134,178 @@ class GameHubScreen extends ConsumerWidget {
             const SizedBox(height: 10),
 
             // Gerenciar partida
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: VCard(
-                onTap: () {
-                  if (onManageMatch != null) {
-                    onManageMatch!();
-                  } else {
-                    context.go('/jogo/partida');
-                  }
-                },
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.gameHubManageMatch,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
+            _buildShortcutCard(
+              context: context,
+              theme: theme,
+              label: l10n.gameHubManageMatch,
+              icon: Icons.tune_rounded,
+              accent: c.teamA,
+              onTap: () {
+                if (onManageMatch != null) {
+                  onManageMatch!();
+                } else {
+                  context.go('/jogo/partida');
+                }
+              },
             ),
 
             // Fila
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: VCard(
-                onTap: () {
-                  if (onQueue != null) {
-                    onQueue!();
-                  } else {
-                    context.go('/turma/fila');
-                  }
-                },
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.gameHubQueue,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
+            _buildShortcutCard(
+              context: context,
+              theme: theme,
+              label: l10n.gameHubQueue,
+              icon: Icons.format_list_numbered_rounded,
+              accent: c.teamB,
+              onTap: () {
+                if (onQueue != null) {
+                  onQueue!();
+                } else {
+                  context.go('/turma/fila');
+                }
+              },
             ),
 
             // Rotação
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: VCard(
-                onTap: () {
-                  if (onRotation != null) {
-                    onRotation!();
-                  } else {
-                    context.go('/jogo/rotacao');
-                  }
-                },
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.gameHubRotation,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
+            _buildShortcutCard(
+              context: context,
+              theme: theme,
+              label: l10n.gameHubRotation,
+              icon: Icons.rotate_right_rounded,
+              accent: c.success,
+              onTap: () {
+                if (onRotation != null) {
+                  onRotation!();
+                } else {
+                  context.go('/jogo/rotacao');
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShortcutCard({
+    required BuildContext context,
+    required ThemeData theme,
+    required String label,
+    required IconData icon,
+    required Color accent,
+    required VoidCallback onTap,
+  }) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: VCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: c.isDark ? 0.14 : 0.10),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: accent.withValues(alpha: c.isDark ? 0.30 : 0.45),
+                  width: c.borderWidth,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 20, color: accent),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded, size: 20, color: c.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeroCard({
+    required BuildContext context,
+    required VoidCallback onTap,
+    required Widget child,
+  }) {
+    final c = context.colors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: c.isDark ? c.teamA.withValues(alpha: 0.30) : c.line,
+          width: c.borderWidth,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22 - c.borderWidth),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                const Positioned.fill(child: CourtLinesBackdrop()),
+                Padding(padding: const EdgeInsets.all(18), child: child),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeroCta({
+    required VoleiColors c,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      height: 46,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: c.isDark
+            ? [
+                BoxShadow(
+                  color: c.teamA.withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Material(
+        color: c.teamA,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Center(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: c.onTeam,
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -208,7 +318,6 @@ class GameHubScreen extends ConsumerWidget {
     PeladaSessionEntry session,
   ) {
     final c = context.colors;
-    final theme = Theme.of(context);
 
     final teams = PeladaSessionRepository.decodeTeams(session.teams);
     final queue = PeladaSessionRepository.decodeQueue(session.queue);
@@ -230,52 +339,35 @@ class GameHubScreen extends ConsumerWidget {
       }
     }
 
-    return VCard(
-      padding: const EdgeInsets.all(18),
+    return _buildHeroCard(
+      context: context,
       onTap: onStartNext,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.gameHubNextMatch(teamA, teamB),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontFamily: displayFont,
-                    fontWeight: FontWeight.w800,
-                    color: c.text,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Container(
+                width: 3,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: c.teamA,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(width: 8),
-              Material(
-                color: c.teamA,
-                borderRadius: BorderRadius.circular(8),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onStartNext,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      l10n.gameHubNextStart,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: c.onTeam,
-                      ),
-                    ),
-                  ),
+              Expanded(
+                child: Text(
+                  l10n.gameHubNextMatch(teamA, teamB),
+                  style: kineticDisplay(c, 22, italic: true),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          _buildHeroCta(c: c, label: l10n.gameHubNextStart, onTap: onStartNext),
         ],
       ),
     );
@@ -283,42 +375,78 @@ class GameHubScreen extends ConsumerWidget {
 
   Widget _buildNoMatchCard(BuildContext context, AppLocalizations l10n) {
     final c = context.colors;
-    final theme = Theme.of(context);
 
-    return VCard(
-      padding: const EdgeInsets.all(18),
-      onTap: () {
-        if (onScout != null) {
-          onScout!();
-        } else {
-          context.go('/jogo/scout');
-        }
-      },
+    void openScout() {
+      if (onScout != null) {
+        onScout!();
+      } else {
+        context.go('/jogo/scout');
+      }
+    }
+
+    return _buildHeroCard(
+      context: context,
+      onTap: openScout,
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: c.teamA.withValues(alpha: 0.15),
+              color: c.teamA.withValues(alpha: c.isDark ? 0.16 : 0.10),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.teamA, width: c.borderWidth),
+              border: Border.all(
+                color: c.teamA.withValues(alpha: c.isDark ? 0.35 : 0.50),
+                width: c.borderWidth,
+              ),
             ),
             alignment: Alignment.center,
             child: Icon(Icons.sports_volleyball, size: 24, color: c.teamA),
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              l10n.gameHubMarkScore,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: displayFont,
-                fontWeight: FontWeight.w800,
-                color: c.text,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 24,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: c.teamA,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.gameHubMarkScore,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: kineticDisplay(c, 26, italic: true),
+                ),
+              ],
             ),
           ),
-          const Icon(Icons.chevron_right),
+          const SizedBox(width: 10),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: c.teamA,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: c.isDark
+                  ? [
+                      BoxShadow(
+                        color: c.teamA.withValues(alpha: 0.25),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            alignment: Alignment.center,
+            child: Icon(Icons.play_arrow_rounded, size: 24, color: c.onTeam),
+          ),
         ],
       ),
     );
@@ -356,42 +484,58 @@ class GameHubScreen extends ConsumerWidget {
       }
     } catch (_) {}
 
-    return VCard(
-      padding: const EdgeInsets.all(18),
-      onTap: () {
-        if (onScout != null) {
-          onScout!();
-        } else {
-          context.go('/jogo/scout');
-        }
-      },
+    void openScout() {
+      if (onScout != null) {
+        onScout!();
+      } else {
+        context.go('/jogo/scout');
+      }
+    }
+
+    return _buildHeroCard(
+      context: context,
+      onTap: openScout,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n.gameHubActiveMatch.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
-                  color: c.teamA,
-                ),
-              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                width: 3,
+                height: 14,
                 decoration: BoxDecoration(
                   color: c.teamA,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(2),
                 ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: c.teamA,
+                  shape: BoxShape.circle,
+                  boxShadow: c.isDark
+                      ? [
+                          BoxShadow(
+                            color: c.teamA.withValues(alpha: 0.55),
+                            blurRadius: 8,
+                          ),
+                        ]
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
                 child: Text(
-                  l10n.gameHubContinue,
+                  l10n.gameHubActiveMatch.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: c.onTeam,
+                    letterSpacing: 1.2,
+                    color: c.teamA,
                   ),
                 ),
               ),
@@ -406,6 +550,8 @@ class GameHubScreen extends ConsumerWidget {
                 child: Text(
                   teamA,
                   textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -414,13 +560,24 @@ class GameHubScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                '$homeScore - $awayScore',
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  color: c.text,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: c.isDark ? c.bg.withValues(alpha: 0.55) : c.surface2,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: c.line, width: c.borderWidth),
+                ),
+                child: Text(
+                  '$homeScore - $awayScore',
+                  style: kineticDisplay(
+                    c,
+                    32,
+                    glowColor: c.teamA,
+                    italic: false,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -428,6 +585,8 @@ class GameHubScreen extends ConsumerWidget {
                 child: Text(
                   teamB,
                   textAlign: TextAlign.start,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -437,6 +596,8 @@ class GameHubScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          _buildHeroCta(c: c, label: l10n.gameHubContinue, onTap: openScout),
         ],
       ),
     );

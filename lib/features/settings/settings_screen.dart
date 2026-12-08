@@ -910,10 +910,11 @@ class SettingsScreen extends ConsumerWidget {
 
   Widget _buildDemoDataSection(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel('Dados de demonstração'),
+        SectionLabel(l10n.demoSectionTitle),
         const SizedBox(height: 6),
         VCard(
           padding: const EdgeInsets.all(12),
@@ -921,7 +922,7 @@ class SettingsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Popula turma, jogadores, partidas, scout e fila para testar todas as telas.',
+                l10n.demoSectionSubtitle,
                 style: TextStyle(fontSize: 12, color: c.muted, height: 1.35),
               ),
               const SizedBox(height: 10),
@@ -950,18 +951,14 @@ class SettingsScreen extends ConsumerWidget {
                           messenger
                             ?..hideCurrentSnackBar()
                             ..showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Dados de demonstração carregados!',
-                                ),
-                              ),
+                              SnackBar(content: Text(l10n.demoLoadedMessage)),
                             );
                         },
-                        child: const FittedBox(
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'Carregar dados demo',
-                            style: TextStyle(
+                            l10n.demoLoadButton,
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                             ),
@@ -994,20 +991,18 @@ class SettingsScreen extends ConsumerWidget {
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (dialogContext) => AlertDialog(
-                              title: const Text('Limpar dados'),
-                              content: const Text(
-                                'Remover turma, jogadores, partidas, fila e notificações?',
-                              ),
+                              title: Text(l10n.demoClearDialogTitle),
+                              content: Text(l10n.demoClearDialogBody),
                               actions: [
                                 TextButton(
                                   onPressed: () =>
                                       Navigator.of(dialogContext).pop(false),
-                                  child: const Text('Cancelar'),
+                                  child: Text(l10n.settingsCancel),
                                 ),
                                 TextButton(
                                   onPressed: () =>
                                       Navigator.of(dialogContext).pop(true),
-                                  child: const Text('Limpar'),
+                                  child: Text(l10n.demoClearDialogConfirm),
                                 ),
                               ],
                             ),
@@ -1020,14 +1015,14 @@ class SettingsScreen extends ConsumerWidget {
                           messenger
                             ?..hideCurrentSnackBar()
                             ..showSnackBar(
-                              const SnackBar(content: Text('Dados removidos!')),
+                              SnackBar(content: Text(l10n.demoClearedMessage)),
                             );
                         },
-                        child: const FittedBox(
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'Limpar dados',
-                            style: TextStyle(
+                            l10n.demoClearButton,
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),

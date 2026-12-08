@@ -2673,4 +2673,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsKpiWins => 'WINS';
+
+  @override
+  String get demoSectionTitle => 'Demo data';
+
+  @override
+  String get demoSectionSubtitle =>
+      'Populates group, players, matches, scout, and queue to test every screen.';
+
+  @override
+  String get demoLoadEmptyButton => 'Load demo data';
+
+  @override
+  String get demoLoadButton => 'Load demo data';
+
+  @override
+  String get demoClearButton => 'Clear data';
+
+  @override
+  String get demoLoadedMessage => 'Demo data loaded!';
+
+  @override
+  String get demoClearedMessage => 'Data cleared!';
+
+  @override
+  String get demoClearDialogTitle => 'Clear data';
+
+  @override
+  String get demoClearDialogBody =>
+      'Remove group, players, matches, queue, and notifications?';
+
+  @override
+  String get demoClearDialogConfirm => 'Clear';
+
+  @override
+  String get queueRecordResult => 'Record result';
+
+  @override
+  String get queueChallengerBadge => 'Challenger';
+
+  @override
+  String queueStreakBadge(int streak, String label) {
+    return '${streak}W · $label';
+  }
 }

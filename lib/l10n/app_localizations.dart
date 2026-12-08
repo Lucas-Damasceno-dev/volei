@@ -4685,6 +4685,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'VITÓRIAS'**
   String get statsKpiWins;
+
+  /// Título da seção de dados de demonstração nas configurações
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados de demonstração'**
+  String get demoSectionTitle;
+
+  /// Descrição da seção de dados de demonstração nas configurações
+  ///
+  /// In pt, this message translates to:
+  /// **'Popula turma, jogadores, partidas, scout e fila para testar todas as telas.'**
+  String get demoSectionSubtitle;
+
+  /// Botão no estado vazio da tela inicial para carregar dados de demonstração
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregar dados de demonstração'**
+  String get demoLoadEmptyButton;
+
+  /// Botão nas configurações para carregar dados de demonstração
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregar dados demo'**
+  String get demoLoadButton;
+
+  /// Botão nas configurações para limpar dados locais
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar dados'**
+  String get demoClearButton;
+
+  /// Mensagem exibida após carregar dados de demonstração
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados de demonstração carregados!'**
+  String get demoLoadedMessage;
+
+  /// Mensagem exibida após remover dados locais
+  ///
+  /// In pt, this message translates to:
+  /// **'Dados removidos!'**
+  String get demoClearedMessage;
+
+  /// Título do diálogo de confirmação para limpar dados locais
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar dados'**
+  String get demoClearDialogTitle;
+
+  /// Corpo do diálogo de confirmação para limpar dados locais
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover turma, jogadores, partidas, fila e notificações?'**
+  String get demoClearDialogBody;
+
+  /// Botão de confirmação para limpar dados locais
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get demoClearDialogConfirm;
+
+  /// Botão e título do diálogo para registrar o resultado do jogo em quadra
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar resultado'**
+  String get queueRecordResult;
+
+  /// Selo do time desafiante sem sequência de vitórias
+  ///
+  /// In pt, this message translates to:
+  /// **'Desafiante'**
+  String get queueChallengerBadge;
+
+  /// Selo da sequência de vitórias do time em quadra
+  ///
+  /// In pt, this message translates to:
+  /// **'{streak}V · {label}'**
+  String queueStreakBadge(int streak, String label);
 }
 
 class _AppLocalizationsDelegate

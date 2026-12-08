@@ -615,7 +615,7 @@ class QueueScreen extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           alignment: Alignment.center,
           child: Text(
-            'Registrar resultado',
+            l10n.queueRecordResult,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -665,7 +665,7 @@ class QueueScreen extends ConsumerWidget {
     final winnerSide = await showDialog<Side>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Registrar resultado'),
+        title: Text(l10n.queueRecordResult),
         content: Text(l10n.queueInCourtGame(state.gameNumber)),
         actions: [
           TextButton(
@@ -733,12 +733,12 @@ class QueueScreen extends ConsumerWidget {
     final Color pillBorderColor;
     final Color pillTextColor;
     if (hasStreak) {
-      pillText = '${streak}V · $streakText';
+      pillText = context.l10n.queueStreakBadge(streak, streakText);
       pillBg = c.warning.withValues(alpha: 0.16);
       pillBorderColor = c.warning;
       pillTextColor = c.warning;
     } else if (isChallengerSide) {
-      pillText = 'Desafiante';
+      pillText = context.l10n.queueChallengerBadge;
       pillBg = accent.withValues(alpha: c.isDark ? 0.16 : 0.12);
       pillBorderColor = accent;
       pillTextColor = accent;

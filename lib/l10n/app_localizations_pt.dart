@@ -2672,4 +2672,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get statsKpiWins => 'VITÓRIAS';
+
+  @override
+  String get demoSectionTitle => 'Dados de demonstração';
+
+  @override
+  String get demoSectionSubtitle =>
+      'Popula turma, jogadores, partidas, scout e fila para testar todas as telas.';
+
+  @override
+  String get demoLoadEmptyButton => 'Carregar dados de demonstração';
+
+  @override
+  String get demoLoadButton => 'Carregar dados demo';
+
+  @override
+  String get demoClearButton => 'Limpar dados';
+
+  @override
+  String get demoLoadedMessage => 'Dados de demonstração carregados!';
+
+  @override
+  String get demoClearedMessage => 'Dados removidos!';
+
+  @override
+  String get demoClearDialogTitle => 'Limpar dados';
+
+  @override
+  String get demoClearDialogBody =>
+      'Remover turma, jogadores, partidas, fila e notificações?';
+
+  @override
+  String get demoClearDialogConfirm => 'Limpar';
+
+  @override
+  String get queueRecordResult => 'Registrar resultado';
+
+  @override
+  String get queueChallengerBadge => 'Desafiante';
+
+  @override
+  String queueStreakBadge(int streak, String label) {
+    return '${streak}V · $label';
+  }
 }

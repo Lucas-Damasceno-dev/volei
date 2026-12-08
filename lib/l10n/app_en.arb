@@ -949,5 +949,18 @@
   "drawLessPlayers": "Fewer players",
   "drawMorePlayers": "More players",
   "drawApply": "Apply",
-  "statsKpiWins": "WINS"
+  "statsKpiWins": "WINS",
+  "demoSectionTitle": "Demo data",
+  "demoSectionSubtitle": "Populates group, players, matches, scout, and queue to test every screen.",
+  "demoLoadEmptyButton": "Load demo data",
+  "demoLoadButton": "Load demo data",
+  "demoClearButton": "Clear data",
+  "demoLoadedMessage": "Demo data loaded!",
+  "demoClearedMessage": "Data cleared!",
+  "demoClearDialogTitle": "Clear data",
+  "demoClearDialogBody": "Remove group, players, matches, queue, and notifications?",
+  "demoClearDialogConfirm": "Clear",
+  "queueRecordResult": "Record result",
+  "queueChallengerBadge": "Challenger",
+  "queueStreakBadge": "{streak}W · {label}"
 }

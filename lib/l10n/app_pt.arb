@@ -3744,5 +3744,67 @@
   "statsKpiWins": "VITÓRIAS",
   "@statsKpiWins": {
     "description": "Rótulo do KPI de vitórias nas estatísticas"
+  },
+  "demoSectionTitle": "Dados de demonstração",
+  "@demoSectionTitle": {
+    "description": "Título da seção de dados de demonstração nas configurações"
+  },
+  "demoSectionSubtitle": "Popula turma, jogadores, partidas, scout e fila para testar todas as telas.",
+  "@demoSectionSubtitle": {
+    "description": "Descrição da seção de dados de demonstração nas configurações"
+  },
+  "demoLoadEmptyButton": "Carregar dados de demonstração",
+  "@demoLoadEmptyButton": {
+    "description": "Botão no estado vazio da tela inicial para carregar dados de demonstração"
+  },
+  "demoLoadButton": "Carregar dados demo",
+  "@demoLoadButton": {
+    "description": "Botão nas configurações para carregar dados de demonstração"
+  },
+  "demoClearButton": "Limpar dados",
+  "@demoClearButton": {
+    "description": "Botão nas configurações para limpar dados locais"
+  },
+  "demoLoadedMessage": "Dados de demonstração carregados!",
+  "@demoLoadedMessage": {
+    "description": "Mensagem exibida após carregar dados de demonstração"
+  },
+  "demoClearedMessage": "Dados removidos!",
+  "@demoClearedMessage": {
+    "description": "Mensagem exibida após remover dados locais"
+  },
+  "demoClearDialogTitle": "Limpar dados",
+  "@demoClearDialogTitle": {
+    "description": "Título do diálogo de confirmação para limpar dados locais"
+  },
+  "demoClearDialogBody": "Remover turma, jogadores, partidas, fila e notificações?",
+  "@demoClearDialogBody": {
+    "description": "Corpo do diálogo de confirmação para limpar dados locais"
+  },
+  "demoClearDialogConfirm": "Limpar",
+  "@demoClearDialogConfirm": {
+    "description": "Botão de confirmação para limpar dados locais"
+  },
+  "queueRecordResult": "Registrar resultado",
+  "@queueRecordResult": {
+    "description": "Botão e título do diálogo para registrar o resultado do jogo em quadra"
+  },
+  "queueChallengerBadge": "Desafiante",
+  "@queueChallengerBadge": {
+    "description": "Selo do time desafiante sem sequência de vitórias"
+  },
+  "queueStreakBadge": "{streak}V · {label}",
+  "@queueStreakBadge": {
+    "description": "Selo da sequência de vitórias do time em quadra",
+    "placeholders": {
+      "streak": {
+        "type": "int",
+        "example": "2"
+      },
+      "label": {
+        "type": "String",
+        "example": "2 seguidas"
+      }
+    }
   }
 }

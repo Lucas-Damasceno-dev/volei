@@ -40,9 +40,21 @@ class RotationScreen extends ConsumerWidget {
               Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: SizedBox(
+                  child: Container(
                     width: 358,
                     height: 358,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: c.isDark
+                          ? [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                blurRadius: 20,
+                                offset: const Offset(0, 6),
+                              ),
+                            ]
+                          : null,
+                    ),
                     child: _Court(state: state),
                   ),
                 ),
@@ -72,47 +84,102 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
+    final titleText = l10n.rotationTitle(state.rotation);
+    final rotToken = 'R${state.rotation}';
+    final rotIndex = titleText.lastIndexOf(rotToken);
+    final statusColor = state.isLegal ? c.success : c.danger;
+    final rotAccent = state.isLegal ? c.teamA : c.danger;
 
     return Row(
       children: [
-        SizedBox(
+        Container(
           width: 44,
           height: 44,
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: c.line, width: c.borderWidth),
+          ),
           child: IconButton(
             padding: EdgeInsets.zero,
-            icon: const Icon(Icons.arrow_back, size: 24),
+            icon: Icon(Icons.chevron_left_rounded, size: 26, color: c.text),
             tooltip: l10n.rotationVoltar,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SectionLabel(l10n.rotationHeaderKicker),
-              const SizedBox(height: 1),
-              Text(
-                l10n.rotationTitle(state.rotation),
-                style: TextStyle(
-                  fontFamily: displayFont,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 28,
-                  height: 1.05,
-                  color: c.text,
-                ),
+              SectionLabel(
+                l10n.rotationHeaderKicker,
+                color: c.isDark ? c.teamA : c.muted,
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: rotIndex >= 0
+                    ? Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: titleText.substring(0, rotIndex),
+                              style: kineticDisplay(c, 28, italic: true),
+                            ),
+                            TextSpan(
+                              text: rotToken,
+                              style: kineticDisplay(
+                                c,
+                                30,
+                                color: rotAccent,
+                                glowColor: rotAccent,
+                                italic: true,
+                              ),
+                            ),
+                            if (rotIndex + rotToken.length < titleText.length)
+                              TextSpan(
+                                text: titleText.substring(
+                                  rotIndex + rotToken.length,
+                                ),
+                                style: kineticDisplay(c, 28, italic: true),
+                              ),
+                          ],
+                        ),
+                      )
+                    : Text(
+                        titleText,
+                        style: kineticDisplay(
+                          c,
+                          28,
+                          glowColor: rotAccent,
+                          italic: true,
+                        ),
+                      ),
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: state.isLegal
-                ? c.success.withValues(alpha: 0.14)
-                : c.danger.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(8),
+            color: statusColor.withValues(alpha: c.isDark ? 0.14 : 0.10),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: statusColor.withValues(alpha: c.isDark ? 0.45 : 0.75),
+              width: c.borderWidth,
+            ),
+            boxShadow: c.isDark
+                ? [
+                    BoxShadow(
+                      color: statusColor.withValues(alpha: 0.18),
+                      blurRadius: 10,
+                    ),
+                  ]
+                : null,
           ),
           child: Text(
             state.isLegal
@@ -122,7 +189,7 @@ class _Header extends StatelessWidget {
               fontFamily: bodyFont,
               fontWeight: FontWeight.w800,
               fontSize: 11,
-              color: state.isLegal ? c.success : c.danger,
+              color: statusColor,
             ),
           ),
         ),
@@ -154,7 +221,7 @@ class _Controls extends StatelessWidget {
           width: 154,
           child: Semantics(
             label: l10n.rotationSistema,
-            child: VSegmented<RotationSystem>(
+            child: _KineticPillSegment<RotationSystem>(
               options: const [
                 (RotationSystem.v5_1, '5-1'),
                 (RotationSystem.v6_2, '6-2'),
@@ -169,7 +236,7 @@ class _Controls extends StatelessWidget {
         Expanded(
           child: Semantics(
             label: l10n.rotationFase,
-            child: VSegmented<Phase>(
+            child: _KineticPillSegment<Phase>(
               options: [
                 (Phase.serve, l10n.rotationFaseSaque),
                 (Phase.receive, l10n.rotationFaseRecepcao),
@@ -180,6 +247,86 @@ class _Controls extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _KineticPillSegment<T> extends StatelessWidget {
+  const _KineticPillSegment({
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<(T, String)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: c.line, width: c.borderWidth),
+      ),
+      child: Row(
+        children: [
+          for (final (v, label) in options)
+            Expanded(
+              child: Semantics(
+                selected: v == value,
+                button: true,
+                child: GestureDetector(
+                  onTap: () => onChanged(v),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: v == value
+                          ? (c.isDark
+                                ? c.teamA.withValues(alpha: 0.18)
+                                : c.text)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      border: v == value && c.isDark
+                          ? Border.all(
+                              color: c.teamA.withValues(alpha: 0.55),
+                              width: 1,
+                            )
+                          : null,
+                      boxShadow: v == value && c.isDark
+                          ? [
+                              BoxShadow(
+                                color: c.teamA.withValues(alpha: 0.2),
+                                blurRadius: 8,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          color: v == value
+                              ? (c.isDark ? c.teamA : c.bg)
+                              : c.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -262,13 +409,15 @@ class _PlayerMarker extends StatelessWidget {
               shape: BoxShape.circle,
               color: roleColor,
               border: Border.all(color: c.bg, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              boxShadow: c.isDark
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
             ),
             alignment: Alignment.center,
             child: Text(
@@ -377,12 +526,16 @@ class _RotationButton extends StatelessWidget {
 
     final Color bgColor;
     final Color borderColor;
-    final Color textColor;
+    final Color titleColor;
+    final Color pctColor;
 
     if (isSelected) {
-      bgColor = colors.text;
-      borderColor = colors.text;
-      textColor = colors.bg;
+      bgColor = colors.isDark
+          ? colors.teamA.withValues(alpha: 0.18)
+          : colors.text;
+      borderColor = colors.isDark ? colors.teamA : colors.text;
+      titleColor = colors.isDark ? colors.teamA : colors.bg;
+      pctColor = colors.isDark ? colors.text : colors.bg;
     } else if (isWeak) {
       bgColor = Color.alphaBlend(
         colors.danger.withValues(alpha: 0.12),
@@ -392,14 +545,16 @@ class _RotationButton extends StatelessWidget {
         colors.danger.withValues(alpha: 0.4),
         colors.line,
       );
-      textColor = colors.text;
+      titleColor = colors.text;
+      pctColor = colors.text;
     } else {
       bgColor = colors.surface;
       borderColor = colors.line;
-      textColor = colors.text;
+      titleColor = colors.text;
+      pctColor = colors.muted;
     }
 
-    final barTrackColor = isSelected
+    final barTrackColor = isSelected && !colors.isDark
         ? colors.bg.withValues(alpha: 0.25)
         : colors.line;
     final barFillColor = isWeak ? colors.danger : colors.success;
@@ -409,61 +564,75 @@ class _RotationButton extends StatelessWidget {
       selected: isSelected,
       label: l10n.rotationRotAria(n, pct),
       excludeSemantics: true,
-      child: Material(
-        color: bgColor,
-        shape: RoundedRectangleBorder(
+      child: Container(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: borderColor, width: colors.borderWidth),
+          boxShadow: isSelected && colors.isDark
+              ? [
+                  BoxShadow(
+                    color: colors.teamA.withValues(alpha: 0.22),
+                    blurRadius: 10,
+                  ),
+                ]
+              : null,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            height: 66,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'R$n',
-                  style: TextStyle(
-                    fontFamily: displayFont,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    height: 1.0,
-                    color: textColor,
+        child: Material(
+          color: bgColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: borderColor, width: colors.borderWidth),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              height: 66,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'R$n',
+                    style: kineticDisplay(
+                      colors,
+                      20,
+                      color: titleColor,
+                      glowColor: isSelected ? colors.teamA : null,
+                      italic: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$pct%',
-                  style: TextStyle(
-                    fontFamily: bodyFont,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: textColor,
+                  const SizedBox(height: 4),
+                  Text(
+                    '$pct%',
+                    style: TextStyle(
+                      fontFamily: bodyFont,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: pctColor,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  width: double.infinity,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: barTrackColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: (pct / 100).clamp(0.0, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: barFillColor,
-                        borderRadius: BorderRadius.circular(2),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: barTrackColor,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: (pct / 100).clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: barFillColor,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
